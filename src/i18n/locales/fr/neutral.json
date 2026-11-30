@@ -2275,12 +2275,12 @@
       "other": "Autre transporteur"
     },
     "source": {
-      "mail": "Mail",
-      "ai": "IA",
-      "client": "App",
-      "carrier": "Transporteur"
+      "mail": "Depuis l’e-mail",
+      "ai": "Lu par l’assistant",
+      "client": "Par {{name}}",
+      "hand": "Ajouté à la main",
+      "carrier": "Demandé au transporteur"
     },
-    "via": "via {{source}}",
     "finished": {
       "delivered": "Livré : {{date}}",
       "returned": "Retourné : {{date}}",
@@ -2303,9 +2303,9 @@
     "mark": "Définir le statut",
     "rename": "Renommer",
     "hide": "Masquer",
-    "delete": "Supprimer",
-    "deleteTitle": "Supprimer le colis ?",
-    "deleteBody": "« {{name}} » quitte la liste et n’est plus suivi.",
+    "delete": "Pas un colis",
+    "deleteTitle": "Pas un colis ?",
+    "deleteBody": "« {{name}} » disparaît de la liste. Les e-mails sur cet envoi ne créeront plus de carte.",
     "actions": "Actions pour {{name}}",
     "name": "Nom",
     "nameHint": "Laisse vide pour afficher à nouveau la boutique.",
@@ -2316,7 +2316,7 @@
     "undo": "Annuler",
     "toast": {
       "hidden": "Colis masqué",
-      "deleted": "Colis supprimé",
+      "deleted": "Marqué comme pas un colis",
       "marked": "Marqué comme « {{status}} »"
     },
     "error": {
@@ -2344,6 +2344,22 @@
         "unavailable": "Le transporteur n’a pas répondu.",
         "rateLimited": "Trop de demandes, le serveur réessaiera plus tard."
       }
+    },
+    "ignoreSenders": "Ne plus afficher non plus cet expéditeur comme colis",
+    "merge": {
+      "action": "Fusionner avec un autre colis",
+      "title": "Fusionner des colis",
+      "body": "Quel colis va avec « {{name}} » ? Il rejoint cette carte et peut être séparé plus tard.",
+      "other": "Colis",
+      "button": "Fusionner",
+      "none": "Il n’y a aucun autre colis dans la liste.",
+      "list": "Colis fusionnés",
+      "undo": "Séparer à nouveau"
+    },
+    "ignored": {
+      "title": "Expéditeurs ignorés",
+      "hint": "Les e-mails de ces expéditeurs ne sont pas traités comme des colis.",
+      "remove": "Retirer : {{sender}}"
     }
   }
 }

@@ -2121,12 +2121,12 @@
       "other": "其他快递"
     },
     "source": {
-      "mail": "邮件",
-      "ai": "AI",
-      "client": "应用",
-      "carrier": "快递公司"
+      "mail": "来自邮件",
+      "ai": "由助手读取",
+      "client": "来自 {{name}}",
+      "hand": "手动添加",
+      "carrier": "向快递公司查询"
     },
-    "via": "来自 {{source}}",
     "finished": {
       "delivered": "已送达：{{date}}",
       "returned": "已退回：{{date}}",
@@ -2149,9 +2149,9 @@
     "mark": "设置状态",
     "rename": "重命名",
     "hide": "隐藏",
-    "delete": "删除",
-    "deleteTitle": "删除这个包裹？",
-    "deleteBody": "“{{name}}”将从列表中移除，不再跟踪。",
+    "delete": "不是包裹",
+    "deleteTitle": "不是包裹？",
+    "deleteBody": "“{{name}}”将从列表中移除。有关此货件的邮件不会再生成新卡片。",
     "actions": "{{name}} 的操作",
     "name": "名称",
     "nameHint": "留空则重新显示商家名称。",
@@ -2162,7 +2162,7 @@
     "undo": "撤销",
     "toast": {
       "hidden": "已隐藏包裹",
-      "deleted": "已删除包裹",
+      "deleted": "已标记为不是包裹",
       "marked": "已标记为“{{status}}”"
     },
     "error": {
@@ -2190,6 +2190,22 @@
         "unavailable": "快递公司没有回应。",
         "rateLimited": "请求过多，服务器稍后会再次查询。"
       }
+    },
+    "ignoreSenders": "同时不再将此发件人的邮件显示为包裹",
+    "merge": {
+      "action": "与其他包裹合并",
+      "title": "合并包裹",
+      "body": "哪个包裹属于“{{name}}”？它会并入此卡片，之后也可以再拆分。",
+      "other": "包裹",
+      "button": "合并",
+      "none": "列表中没有其他包裹。",
+      "list": "已合并的包裹",
+      "undo": "拆分"
+    },
+    "ignored": {
+      "title": "已忽略的发件人",
+      "hint": "来自这些发件人的邮件不会被识别为包裹。",
+      "remove": "移除：{{sender}}"
     }
   }
 }

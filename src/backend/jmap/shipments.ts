@@ -7,11 +7,13 @@
 import { BackendError } from "../backend";
 import type { JmapSession } from "./client";
 import type {
+  IgnoredSender,
   Shipment,
   ShipmentCarrier,
   ShipmentEvent,
   ShipmentInput,
   ShipmentLookupError,
+  ShipmentMerged,
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentPickup,
@@ -111,6 +113,18 @@ function pickupOf(value: unknown): ShipmentPickup | null {
   return { kind, name: text(value.name), address: text(value.address), until: textOrNull(value.until) };
 }
 
+function mergedOf(value: unknown): ShipmentMerged | null {
+  if (!isObject(value) || typeof value.id !== "string") return null;
+  return {
+    id: value.id,
+    carrier: oneOf(CARRIERS, value.carrier) ?? "other",
+    number: text(value.number),
+    trackingUrl: webUrl(value.trackingUrl),
+    merchant: textOrNull(value.merchant),
+    orderRef: textOrNull(value.orderRef),
+  };
+}
+
 /** One `Shipment` as the server sends it; null when it lacks its id. */
 export function toShipment(value: unknown): Shipment | null {
   if (!isObject(value) || typeof value.id !== "string") return null;
@@ -146,6 +160,10 @@ export function toShipment(value: unknown): Shipment | null {
     lookupError: oneOf(LOOKUP_ERRORS, value.lookupError),
     created: text(value.created) || updated,
     updated,
+    // Servers before 0.40 don't send it: they can't merge.
+    merged: Array.isArray(value.merged)
+      ? value.merged.map(mergedOf).filter((item): item is ShipmentMerged => item !== null)
+      : null,
   };
 }
 
@@ -179,7 +197,23 @@ export function shipmentUpdate(patch: ShipmentPatch): Json {
   if (patch.hidden !== undefined) out.hidden = patch.hidden;
   if (patch.addEvents?.length) out.addEvents = patch.addEvents.map(({ at, status }) => ({ at, status }));
   if (patch.removeEvents?.length) out.removeEvents = patch.removeEvents.map(({ at, status }) => ({ at, status }));
+  if (patch.mergeIds?.length) out.mergeIds = patch.mergeIds;
+  if (patch.unmergeIds?.length) out.unmergeIds = patch.unmergeIds;
   return out;
+}
+
+/** `Shipment/set` for "Kein Paket": destroy, and with `ignoreSenders` the senders too. */
+export function shipmentDestroy(id: string, ignoreSenders = false): Json {
+  return { destroy: [id], ...(ignoreSenders ? { onDestroyIgnoreSenders: true } : {}) };
+}
+
+/** The list of `Shipment/ignored`, without what it can't read. */
+export function ignoredSendersOf(response: { list?: unknown }): IgnoredSender[] {
+  return (Array.isArray(response.list) ? response.list : []).flatMap((item) =>
+    isObject(item) && typeof item.id === "string" && typeof item.sender === "string"
+      ? [{ id: item.id, sender: item.sender }]
+      : [],
+  );
 }
 
 /** A refused create, update or destroy, in the codes the view explains. */

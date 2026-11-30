@@ -81,6 +81,7 @@ import type {
   MaskedAddressInput,
   MaskedAddressPatch,
   MaskedOptions,
+  IgnoredSender,
   Shipment,
   ShipmentInput,
   ShipmentNotRefreshed,
@@ -245,7 +246,9 @@ import {
   SHIPMENTS_SETTING,
   shipmentCalls,
   shipmentsSupport,
+  ignoredSendersOf,
   shipmentCreate,
+  shipmentDestroy,
   shipmentSetError,
   shipmentUpdate,
   refreshOutcome,
@@ -2641,12 +2644,28 @@ export class JmapBackend implements Backend {
     this.emit({ type: "shipments:changed" });
   }
 
-  async deleteShipment(id: string): Promise<void> {
+  async deleteShipment(id: string, ignoreSenders = false): Promise<void> {
     await this.start();
-    const response = await this.shipmentSet({ destroy: [id] });
+    const response = await this.shipmentSet(shipmentDestroy(id, ignoreSenders));
     const problem = response.notDestroyed?.[id];
     if (problem) throw shipmentSetError(problem);
     this.emit({ type: "shipments:changed" });
+  }
+
+  /** On the own account only: the method is the owner's (one() asks with it). */
+  private async shipmentIgnored(remove: string[] = []): Promise<IgnoredSender[]> {
+    await this.start();
+    if (!shipmentsSupport(jmapSession()).enabled) return [];
+    const args = remove.length ? { remove } : {};
+    return ignoredSendersOf(await one<{ list?: unknown }>("Shipment/ignored", args, [CORE, SHIPMENTS]));
+  }
+
+  ignoredSenders(): Promise<IgnoredSender[]> {
+    return this.shipmentIgnored();
+  }
+
+  async removeIgnoredSenders(ids: string[]): Promise<void> {
+    await this.shipmentIgnored(ids);
   }
 
   async refreshShipment(id: string): Promise<ShipmentNotRefreshed | null> {

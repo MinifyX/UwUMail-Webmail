@@ -56,6 +56,7 @@ import type {
   MaskedAddress,
   MaskedAddressInput,
   MaskedAddressPatch,
+  IgnoredSender,
   Shipment,
   ShipmentInput,
   ShipmentNotRefreshed,
@@ -394,7 +395,15 @@ export interface Backend {
   createShipment(input: ShipmentInput): Promise<string>;
   /** Renames it (null goes back to the shop) or hides it. */
   updateShipment(id: string, patch: ShipmentPatch): Promise<void>;
-  deleteShipment(id: string): Promise<void>;
+  /**
+   * "Kein Paket": deletes it, and the server makes no parcel again from mail about it; with
+   * `ignoreSenders` none from its senders' mail either.
+   */
+  deleteShipment(id: string, ignoreSenders?: boolean): Promise<void>;
+  /** The senders whose mail makes no parcel (`Shipment/ignored`, own account only). */
+  ignoredSenders(): Promise<IgnoredSender[]>;
+  /** Takes senders off that list again. */
+  removeIgnoredSenders(ids: string[]): Promise<void>;
   /** Asks the carrier about it now (`Shipment/refresh`); null when asked, else why not. */
   refreshShipment(id: string): Promise<ShipmentNotRefreshed | null>;
   /** The id the reader opens just the mail `emailId` by, e.g. from a parcel. */

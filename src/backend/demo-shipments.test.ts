@@ -47,6 +47,35 @@ describe("demo parcels", () => {
     expect(changed).toHaveBeenCalledTimes(7);
   });
 
+  it("merges, splits off again and remembers ignored senders", () => {
+    const store = new DemoShipments("en", null, vi.fn());
+    const [a, b] = store.list();
+    expect(() => store.update(a!.id, { mergeIds: [a!.id] })).toThrow();
+    store.update(a!.id, { mergeIds: [b!.id] });
+    expect(store.list().some((s) => s.id === b!.id)).toBe(false);
+    expect(
+      store
+        .list()
+        .find((s) => s.id === a!.id)!
+        .merged!.map((m) => m.id),
+    ).toContain(b!.id);
+    store.update(a!.id, { unmergeIds: [b!.id] });
+    expect(store.list().find((s) => s.id === b!.id)).toBeTruthy();
+    expect(
+      store
+        .list()
+        .find((s) => s.id === a!.id)!
+        .merged!.some((m) => m.id === b!.id),
+    ).toBe(false);
+
+    const before = store.ignoredSenders().length;
+    store.remove(b!.id, true);
+    const ignored = store.ignoredSenders();
+    expect(ignored).toHaveLength(before + 1);
+    store.removeIgnored([ignored.at(-1)!.id]);
+    expect(store.ignoredSenders()).toHaveLength(before);
+  });
+
   it("asks the carrier at most once in five minutes, and only while it can", () => {
     const now = new Date(2026, 10, 14, 9, 0).getTime();
     const store = new DemoShipments("en", null, () => {}, now);

@@ -2199,12 +2199,12 @@
       "other": "Andere vervoerder"
     },
     "source": {
-      "mail": "Mail",
-      "ai": "AI",
-      "client": "App",
-      "carrier": "Vervoerder"
+      "mail": "Uit e-mail",
+      "ai": "Gelezen door de assistent",
+      "client": "Van {{name}}",
+      "hand": "Met de hand",
+      "carrier": "Opgevraagd bij de vervoerder"
     },
-    "via": "via {{source}}",
     "finished": {
       "delivered": "Bezorgd: {{date}}",
       "returned": "Teruggestuurd: {{date}}",
@@ -2227,9 +2227,9 @@
     "mark": "Status instellen",
     "rename": "Hernoemen",
     "hide": "Verbergen",
-    "delete": "Verwijderen",
-    "deleteTitle": "Pakket verwijderen?",
-    "deleteBody": "‘{{name}}’ verdwijnt uit de lijst en wordt niet meer gevolgd.",
+    "delete": "Geen pakket",
+    "deleteTitle": "Geen pakket?",
+    "deleteBody": "‘{{name}}’ verdwijnt uit de lijst. Mails over deze zending maken geen nieuwe kaart meer aan.",
     "actions": "Acties voor {{name}}",
     "name": "Naam",
     "nameHint": "Laat leeg om de winkel weer te tonen.",
@@ -2240,7 +2240,7 @@
     "undo": "Ongedaan maken",
     "toast": {
       "hidden": "Pakket verborgen",
-      "deleted": "Pakket verwijderd",
+      "deleted": "Gemarkeerd als geen pakket",
       "marked": "Gemarkeerd als ‘{{status}}’"
     },
     "error": {
@@ -2268,6 +2268,22 @@
         "unavailable": "De vervoerder heeft niet geantwoord.",
         "rateLimited": "Te veel verzoeken, de server vraagt later opnieuw."
       }
+    },
+    "ignoreSenders": "Ook niets meer van deze afzender als pakket tonen",
+    "merge": {
+      "action": "Samenvoegen met ander pakket",
+      "title": "Pakketten samenvoegen",
+      "body": "Welk pakket hoort bij ‘{{name}}’? Het wordt deel van deze kaart en kan later weer worden losgemaakt.",
+      "other": "Pakket",
+      "button": "Samenvoegen",
+      "none": "Er staat geen ander pakket in de lijst.",
+      "list": "Samengevoegde pakketten",
+      "undo": "Weer losmaken"
+    },
+    "ignored": {
+      "title": "Genegeerde afzenders",
+      "hint": "Mails van deze afzenders worden niet als pakket herkend.",
+      "remove": "Verwijderen: {{sender}}"
     }
   }
 }

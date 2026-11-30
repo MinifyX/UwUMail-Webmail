@@ -21,7 +21,17 @@ import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { addDays, todayKey } from "@/lib/calendarDates";
 import { useIsPhone } from "@/lib/device";
-import { agoText, dayOf, finishedAt, groupShipments, isActive, markable, STEPS, stepOf } from "@/lib/shipments";
+import {
+  agoText,
+  dayOf,
+  finishedAt,
+  groupShipments,
+  isActive,
+  markable,
+  provenanceOf,
+  STEPS,
+  stepOf,
+} from "@/lib/shipments";
 import { useUi } from "@/state/ui";
 import {
   useHiddenShipments,
@@ -62,11 +72,31 @@ function whenText(expected: NonNullable<Shipment["expected"]>, t: T, locale: str
     : t("shipments.from", { day, from });
 }
 
-function sourceText(event: ShipmentEvent, t: T): string {
-  if (event.source === "mail") return t("shipments.source.mail");
-  if (event.source === "ai") return t("shipments.source.ai");
-  if (event.source === "carrier") return t("shipments.source.carrier");
-  return event.clientName ?? t("shipments.source.client");
+function openMail(emailId: string) {
+  const ui = useUi.getState();
+  ui.setSection("mail");
+  ui.selectThread(backend().mailThreadId(emailId));
+}
+
+const TEXT_LINK =
+  "cursor-pointer text-pink-ink underline decoration-pink/40 underline-offset-2 hover:decoration-pink focus-visible:rounded-sm focus-visible:shadow-focus focus-visible:outline-none";
+
+/** "Aus E-Mail" (opening it), "Vom Assistenten gelesen", "Beim Paketdienst abgefragt", "Von Home Assistant". */
+function Provenance({ event }: { event: ShipmentEvent }) {
+  const { t } = useT();
+  const { key, name, emailId } = provenanceOf(event);
+  const mailLink = emailId && (
+    <button type="button" className={TEXT_LINK} onClick={() => openMail(emailId)}>
+      {t("shipments.source.mail")}
+    </button>
+  );
+  if (event.source === "mail" && mailLink) return mailLink;
+  return (
+    <>
+      {t(key, { name })}
+      {mailLink && <> · {mailLink}</>}
+    </>
+  );
 }
 
 /** A link out of the webmail, styled like a small button. */
@@ -223,6 +253,7 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
   const headingId = useId();
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [merging, setMerging] = useState(false);
   const active = isActive(shipment);
   const latest = shipment.events.at(-1);
   const marks = markable(shipment.status);
@@ -322,6 +353,8 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
         </p>
       )}
 
+      {!!shipment.merged?.length && <MergedList shipment={shipment} />}
+
       {shipment.events.length > 0 && (
         <details className="group text-meta">
           <summary className="cursor-pointer rounded-control font-semibold text-muted hover:text-ink">
@@ -338,7 +371,7 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
                   <time dateTime={event.at}>
                     {new Date(event.at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}
                   </time>{" "}
-                  · {t("shipments.via", { source: sourceText(event, t) })}
+                  · <Provenance event={event} />
                 </p>
               </li>
             ))}
@@ -367,16 +400,7 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
           </Button>
         )}
         {mail && (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={ICONS.mail}
-            onClick={() => {
-              const ui = useUi.getState();
-              ui.setSection("mail");
-              ui.selectThread(backend().mailThreadId(mail));
-            }}
-          >
+          <Button size="sm" variant="ghost" icon={ICONS.mail} onClick={() => openMail(mail)}>
             {t("shipments.toMail")}
           </Button>
         )}
@@ -403,8 +427,12 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
             ...(shipment.hidden
               ? []
               : [{ label: t("shipments.hide"), icon: ICONS.hide, onSelect: () => void actions.hide(shipment.id) }]),
+            // Servers before 0.40 send no `merged` and can't merge.
+            ...(shipment.merged
+              ? [{ label: t("shipments.merge.action"), icon: ICONS.link, onSelect: () => setMerging(true) }]
+              : []),
             "separator",
-            { label: t("shipments.delete"), icon: ICONS.delete, danger: true, onSelect: () => setDeleting(true) },
+            { label: t("shipments.delete"), icon: ICONS.block, danger: true, onSelect: () => setDeleting(true) },
           ]}
           trigger={(menu) => (
             <IconButton
@@ -421,32 +449,168 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
       </div>
 
       {renaming && <RenameShipment shipment={shipment} onClose={() => setRenaming(false)} />}
-      <Dialog
-        open={deleting}
-        onClose={() => setDeleting(false)}
-        title={t("shipments.deleteTitle")}
-        width="sm"
-        tone="warning"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDeleting(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setDeleting(false);
-                void actions.remove(shipment.id);
-              }}
-            >
-              {t("shipments.delete")}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-reading">{t("shipments.deleteBody", { name: cardTitle(shipment, t) })}</p>
-      </Dialog>
+      {deleting && <NotAParcel shipment={shipment} onClose={() => setDeleting(false)} />}
+      {merging && <MergeShipment shipment={shipment} onClose={() => setMerging(false)} />}
     </article>
+  );
+}
+
+/** The parcels put into this card, each with a way to take it out again. */
+function MergedList({ shipment }: { shipment: Shipment }) {
+  const { t } = useT();
+  const actions = useShipmentActions();
+  const [busy, setBusy] = useState<string | null>(null);
+  const unmerge = async (otherId: string) => {
+    setBusy(otherId);
+    await actions.unmerge(shipment.id, otherId);
+    setBusy(null);
+  };
+  return (
+    <div className="flex flex-col gap-1.5 text-meta">
+      <p className="font-semibold text-muted">{t("shipments.merge.list")}</p>
+      <ul className="flex flex-col gap-1.5 border-l border-hairline pl-3">
+        {shipment.merged!.map((other) => (
+          <li key={other.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="min-w-0 flex-1 text-muted">
+              {t(`shipments.carrier.${other.carrier}`)}
+              {other.number && (
+                <>
+                  {" · "}
+                  {other.trackingUrl ? (
+                    <a href={other.trackingUrl} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                      <span className="font-mono">{other.number}</span>
+                      <span className="sr-only"> {t("shipments.newTab")}</span>
+                    </a>
+                  ) : (
+                    <span className="selectable font-mono text-ink">{other.number}</span>
+                  )}
+                </>
+              )}
+              {other.merchant && ` · ${other.merchant}`}
+              {other.orderRef && ` · ${t("shipments.order", { ref: other.orderRef })}`}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={ICONS.unlink}
+              busy={busy === other.id}
+              onClick={() => void unmerge(other.id)}
+            >
+              {t("shipments.merge.undo")}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Picks another card of the list to put into this one. */
+function MergeShipment({ shipment, onClose }: { shipment: Shipment; onClose: () => void }) {
+  const { t } = useT();
+  const actions = useShipmentActions();
+  const { data: shipments = [] } = useShipments();
+  const others = shipments.filter((s) => s.id !== shipment.id);
+  const [otherId, setOtherId] = useState(others[0]?.id ?? "");
+  const [busy, setBusy] = useState(false);
+  const formId = useId();
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!otherId) return;
+    setBusy(true);
+    if (await actions.merge(shipment.id, otherId)) onClose();
+    setBusy(false);
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("shipments.merge.title")}
+      width="sm"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="primary" type="submit" form={formId} busy={busy} disabled={!otherId}>
+            {t("shipments.merge.button")}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} className="flex flex-col gap-3" onSubmit={(event) => void submit(event)}>
+        <p className="text-reading">{t("shipments.merge.body", { name: cardTitle(shipment, t) })}</p>
+        {others.length === 0 ? (
+          <p className="text-meta text-muted">{t("shipments.merge.none")}</p>
+        ) : (
+          <Field label={t("shipments.merge.other")}>
+            {(id) => (
+              <Select id={id} value={otherId} onChange={(event) => setOtherId(event.target.value)}>
+                {others.map((other) => (
+                  <option key={other.id} value={other.id}>
+                    {[cardTitle(other, t), t(`shipments.carrier.${other.carrier}`), other.number]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
+/** "Kein Paket": the card goes, and the server makes none again from its mail (or its senders'). */
+function NotAParcel({ shipment, onClose }: { shipment: Shipment; onClose: () => void }) {
+  const { t } = useT();
+  const actions = useShipmentActions();
+  const [senders, setSenders] = useState(false);
+  const checkId = useId();
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("shipments.deleteTitle")}
+      width="sm"
+      tone="warning"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              onClose();
+              void actions.remove(shipment.id, senders);
+            }}
+          >
+            {t("shipments.delete")}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <p className="text-reading">{t("shipments.deleteBody", { name: cardTitle(shipment, t) })}</p>
+        {/* Servers before 0.40 (no `merged`) don't know the sender list. */}
+        {shipment.merged && (
+          <div className="flex items-start gap-2.5">
+            <input
+              id={checkId}
+              type="checkbox"
+              checked={senders}
+              onChange={(event) => setSenders(event.target.checked)}
+              className="mt-1 size-4 shrink-0 accent-pink"
+            />
+            <label htmlFor={checkId} className="text-reading">
+              {t("shipments.ignoreSenders")}
+            </label>
+          </div>
+        )}
+      </div>
+    </Dialog>
   );
 }
 
