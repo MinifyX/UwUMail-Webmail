@@ -287,17 +287,56 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
       aria-labelledby={headingId}
       className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-4 focus-visible:shadow-focus focus-visible:outline-hidden"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control bg-canvas text-muted">
           <Icon icon={ICONS.parcel} size="lg" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 id={headingId} className="truncate text-body font-semibold">
+          <h3 id={headingId} className="line-clamp-2 text-body font-semibold break-words">
             {cardTitle(shipment, t)}
           </h3>
           <p className="truncate text-meta text-muted">{sub.join(" · ")}</p>
         </div>
-        <StatusTag shipment={shipment} />
+        {/* Phone: own line under the title, so a long status never squeezes the name. */}
+        <span className="max-sm:order-last max-sm:basis-full max-sm:pl-[52px]">
+          <StatusTag shipment={shipment} />
+        </span>
+        <Menu
+          align="end"
+          items={[
+            ...(marks.length > 0
+              ? [
+                  { heading: t("shipments.mark") },
+                  ...marks.map((status) => ({
+                    label: t(`shipments.status.${status}`),
+                    onSelect: () => void actions.mark(shipment.id, status),
+                  })),
+                  "separator" as const,
+                ]
+              : []),
+            { label: t("shipments.rename"), icon: ICONS.edit, onSelect: () => setRenaming(true) },
+            ...(shipment.hidden
+              ? []
+              : [{ label: t("shipments.hide"), icon: ICONS.hide, onSelect: () => void actions.hide(shipment.id) }]),
+            // Servers before 0.40 send no `merged` and can't merge.
+            ...(shipment.merged
+              ? [{ label: t("shipments.merge.action"), icon: ICONS.link, onSelect: () => setMerging(true) }]
+              : []),
+            "separator",
+            { label: t("shipments.delete"), icon: ICONS.block, danger: true, onSelect: () => setDeleting(true) },
+          ]}
+          trigger={(menu) => (
+            <IconButton
+              icon={ICONS.more}
+              size="sm"
+              label={t("shipments.actions", { name: cardTitle(shipment, t) })}
+              onClick={menu.toggle}
+              aria-haspopup={menu["aria-haspopup"]}
+              aria-expanded={menu["aria-expanded"]}
+              aria-controls={menu["aria-controls"]}
+            />
+          )}
+        />
       </div>
 
       {active && shipment.status !== "readyForPickup" && shipment.expected && (
@@ -379,7 +418,7 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
         </details>
       )}
 
-      <div className="-mb-1 flex flex-wrap items-center gap-2">
+      <div className="-mb-1 flex flex-wrap items-center gap-2 empty:hidden">
         {shipment.trackingUrl && (
           <a href={shipment.trackingUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
             <Icon icon={ICONS.openExternal} size="sm" />
@@ -409,43 +448,6 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
             {t("shipments.unhide")}
           </Button>
         )}
-        <span className="flex-1" />
-        <Menu
-          align="end"
-          items={[
-            ...(marks.length > 0
-              ? [
-                  { heading: t("shipments.mark") },
-                  ...marks.map((status) => ({
-                    label: t(`shipments.status.${status}`),
-                    onSelect: () => void actions.mark(shipment.id, status),
-                  })),
-                  "separator" as const,
-                ]
-              : []),
-            { label: t("shipments.rename"), icon: ICONS.edit, onSelect: () => setRenaming(true) },
-            ...(shipment.hidden
-              ? []
-              : [{ label: t("shipments.hide"), icon: ICONS.hide, onSelect: () => void actions.hide(shipment.id) }]),
-            // Servers before 0.40 send no `merged` and can't merge.
-            ...(shipment.merged
-              ? [{ label: t("shipments.merge.action"), icon: ICONS.link, onSelect: () => setMerging(true) }]
-              : []),
-            "separator",
-            { label: t("shipments.delete"), icon: ICONS.block, danger: true, onSelect: () => setDeleting(true) },
-          ]}
-          trigger={(menu) => (
-            <IconButton
-              icon={ICONS.more}
-              size="sm"
-              label={t("shipments.actions", { name: cardTitle(shipment, t) })}
-              onClick={menu.toggle}
-              aria-haspopup={menu["aria-haspopup"]}
-              aria-expanded={menu["aria-expanded"]}
-              aria-controls={menu["aria-controls"]}
-            />
-          )}
-        />
       </div>
 
       {renaming && <RenameShipment shipment={shipment} onClose={() => setRenaming(false)} />}
@@ -471,7 +473,7 @@ function MergedList({ shipment }: { shipment: Shipment }) {
       <ul className="flex flex-col gap-1.5 border-l border-hairline pl-3">
         {shipment.merged!.map((other) => (
           <li key={other.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="min-w-0 flex-1 text-muted">
+            <span className="min-w-0 flex-1 basis-56 break-words text-muted">
               {t(`shipments.carrier.${other.carrier}`)}
               {other.number && (
                 <>
@@ -538,7 +540,7 @@ function MergeShipment({ shipment, onClose }: { shipment: Shipment; onClose: () 
         </>
       }
     >
-      <form id={formId} className="flex flex-col gap-3" onSubmit={(event) => void submit(event)}>
+      <form id={formId} className="flex flex-col gap-3 px-6 pt-1 pb-5" onSubmit={(event) => void submit(event)}>
         <p className="text-reading">{t("shipments.merge.body", { name: cardTitle(shipment, t) })}</p>
         {others.length === 0 ? (
           <p className="text-meta text-muted">{t("shipments.merge.none")}</p>
@@ -592,7 +594,7 @@ function NotAParcel({ shipment, onClose }: { shipment: Shipment; onClose: () => 
         </>
       }
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 px-6 pt-1 pb-5">
         <p className="text-reading">{t("shipments.deleteBody", { name: cardTitle(shipment, t) })}</p>
         {/* Servers before 0.40 (no `merged`) don't know the sender list. */}
         {shipment.merged && (
@@ -643,7 +645,7 @@ function RenameShipment({ shipment, onClose }: { shipment: Shipment; onClose: ()
         </>
       }
     >
-      <form id={formId} onSubmit={(event) => void submit(event)}>
+      <form id={formId} className="px-6 pt-1 pb-5" onSubmit={(event) => void submit(event)}>
         <Field label={t("shipments.name")} hint={t("shipments.nameHint")}>
           {(id, describedBy) => (
             <TextInput
@@ -704,7 +706,12 @@ function AddShipment({ open, onClose }: { open: boolean; onClose: () => void }) 
         </>
       }
     >
-      <form id={formId} className="flex flex-col gap-4" onSubmit={(event) => void submit(event)} noValidate>
+      <form
+        id={formId}
+        className="flex flex-col gap-4 px-6 pt-1 pb-5"
+        onSubmit={(event) => void submit(event)}
+        noValidate
+      >
         <Field label={t("shipments.carrierLabel")}>
           {(id) => (
             <Select id={id} value={carrier} onChange={(event) => setCarrier(event.target.value as ShipmentCarrier)}>
