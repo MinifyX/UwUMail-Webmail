@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  ignoredSendersOf,
   refreshOutcome,
   SHIPMENTS,
   shipmentCalls,
   shipmentCreate,
+  shipmentDestroy,
   shipmentSetError,
   shipmentsSupport,
   shipmentUpdate,
@@ -98,6 +100,28 @@ describe("JMAP shipments", () => {
     expect(toShipment({ carrier: "dhl" })).toBeNull();
   });
 
+  it("reads merged parcels, and none at all from servers before merging", () => {
+    expect(toShipment({ id: "s1" })!.merged).toBeNull();
+    const shipment = toShipment({
+      id: "s1",
+      merged: [
+        { id: "s2", carrier: "dpd", number: "0150", trackingUrl: "javascript:alert(1)", merchant: "Shop" },
+        { carrier: "dhl" },
+        "junk",
+      ],
+    })!;
+    expect(shipment.merged).toEqual([
+      { id: "s2", carrier: "dpd", number: "0150", trackingUrl: null, merchant: "Shop", orderRef: null },
+    ]);
+  });
+
+  it("reads the ignored senders", () => {
+    expect(
+      ignoredSendersOf({ list: [{ id: "1", sender: "news@shop.example" }, { id: 2, sender: "x" }, null] }),
+    ).toEqual([{ id: "1", sender: "news@shop.example" }]);
+    expect(ignoredSendersOf({})).toEqual([]);
+  });
+
   it("keeps only web links", () => {
     expect(webUrl("https://track.example/1")).toBe("https://track.example/1");
     expect(webUrl("data:text/html,hi")).toBeNull();
@@ -119,6 +143,10 @@ describe("JMAP shipments", () => {
     const mark = { at: "2026-11-15T10:00:00Z", status: "delivered" as const };
     expect(shipmentUpdate({ addEvents: [mark] })).toEqual({ addEvents: [mark] });
     expect(shipmentUpdate({ removeEvents: [mark], addEvents: [] })).toEqual({ removeEvents: [mark] });
+    expect(shipmentUpdate({ mergeIds: ["s2"], unmergeIds: [] })).toEqual({ mergeIds: ["s2"] });
+    expect(shipmentUpdate({ unmergeIds: ["s2"] })).toEqual({ unmergeIds: ["s2"] });
+    expect(shipmentDestroy("s1")).toEqual({ destroy: ["s1"] });
+    expect(shipmentDestroy("s1", true)).toEqual({ destroy: ["s1"], onDestroyIgnoreSenders: true });
     expect(shipmentSetError({ type: "notFound" }).code).toBe("not_found");
     expect(shipmentSetError({ type: "alreadyExists" }).code).toBe("invalid_input");
   });

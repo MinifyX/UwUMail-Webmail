@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Shipment } from "@/backend/types";
-import { agoText, dayOf, groupShipments, markable, markNow, shipmentOfMail, stepOf } from "./shipments";
+import type { Shipment, ShipmentEvent } from "@/backend/types";
+import { agoText, dayOf, groupShipments, markable, markNow, provenanceOf, shipmentOfMail, stepOf } from "./shipments";
 
 const now = new Date(2026, 10, 14, 9, 0);
 const at = (days: number) => new Date(now.getTime() + days * 86_400_000).toISOString();
@@ -20,6 +20,7 @@ const parcel = (id: string, patch: Partial<Shipment>): Shipment => ({
   pickup: null,
   hidden: false,
   emailIds: [],
+  merged: [],
   events: [],
   lookedUpAt: null,
   lookupError: null,
@@ -60,6 +61,38 @@ describe("shipments", () => {
     const list = [parcel("a", { emailIds: ["m1"] }), parcel("b", { emailIds: ["m2"], hidden: true })];
     expect(shipmentOfMail(list, "m1")?.id).toBe("a");
     expect(shipmentOfMail(list, "m2")).toBeNull();
+  });
+});
+
+describe("where a history entry came from", () => {
+  it("names the source and links the mail it was read from", () => {
+    const event = (patch: Partial<ShipmentEvent>): ShipmentEvent => ({
+      at: at(0),
+      status: "inTransit",
+      text: "",
+      location: null,
+      source: "mail",
+      clientName: null,
+      emailId: null,
+      ...patch,
+    });
+    expect(provenanceOf(event({ source: "mail", emailId: "m1" }))).toEqual({
+      key: "shipments.source.mail",
+      emailId: "m1",
+    });
+    expect(provenanceOf(event({ source: "ai", emailId: "m2" }))).toMatchObject({
+      key: "shipments.source.ai",
+      emailId: "m2",
+    });
+    expect(provenanceOf(event({ source: "carrier", emailId: "m3" }))).toEqual({
+      key: "shipments.source.carrier",
+      emailId: null,
+    });
+    expect(provenanceOf(event({ source: "client", clientName: "Home Assistant" }))).toMatchObject({
+      key: "shipments.source.client",
+      name: "Home Assistant",
+    });
+    expect(provenanceOf(event({ source: "client", clientName: null }))).toMatchObject({ key: "shipments.source.hand" });
   });
 });
 

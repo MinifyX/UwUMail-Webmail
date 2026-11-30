@@ -3,6 +3,7 @@
 import { isActive, movesTo } from "@/lib/shipments";
 import { BackendError } from "./backend";
 import type {
+  IgnoredSender,
   Shipment,
   ShipmentCarrier,
   ShipmentEvent,
@@ -61,6 +62,7 @@ export function sampleShipments(lang: Lang, now: number, pixelPartsMail: string 
     events: [],
     lookedUpAt: null,
     lookupError: null,
+    merged: [],
     created: ago(3 * DAY),
     updated: patch.statusAt ?? ago(3 * HOUR),
     ...patch,
@@ -168,6 +170,17 @@ export function sampleShipments(lang: Lang, now: number, pixelPartsMail: string 
       status: "shipped",
       statusAt: ago(30 * HOUR),
       expected: { from: dayKey(now, 3), to: null, allDay: true },
+      // The second half of a split order, put into this card by hand.
+      merged: [
+        {
+          id: "p11",
+          carrier: "dhl",
+          number: "00340434161094099991",
+          trackingUrl: "https://track.example/dhl/00340434161094099991",
+          merchant: "Online-Kaufhaus",
+          orderRef: "302-1234567-7654321",
+        },
+      ],
     }),
     item({
       id: "p6",
@@ -236,6 +249,9 @@ export function sampleShipments(lang: Lang, now: number, pixelPartsMail: string 
 export class DemoShipments {
   private items: Shipment[];
   private next = 1;
+  /** Parcels merged into others, kept whole to take them out again. */
+  private mergedAway = new Map<string, Shipment>();
+  private ignored: IgnoredSender[] = [{ id: "1", sender: "newsletter@shop.example" }];
 
   constructor(
     lang: Lang,
@@ -291,6 +307,7 @@ export class DemoShipments {
       ],
       lookedUpAt: null,
       lookupError: null,
+      merged: [],
       created: now,
       updated: now,
     });
@@ -327,8 +344,45 @@ export class DemoShipments {
         }
       }
     }
+    for (const otherId of patch.mergeIds ?? []) {
+      if (otherId === id) throw new BackendError("invalid_input", "self");
+      const other = this.find(otherId);
+      this.items = this.items.filter((s) => s !== other);
+      this.mergedAway.set(otherId, other);
+      const { carrier, number, trackingUrl, merchant, orderRef } = other;
+      item.merged = [...(item.merged ?? []), { id: otherId, carrier, number, trackingUrl, merchant, orderRef }];
+      item.events = [...item.events, ...other.events].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+      item.emailIds = [...item.emailIds, ...other.emailIds];
+    }
+    for (const otherId of patch.unmergeIds ?? []) {
+      const summary = item.merged?.find((m) => m.id === otherId);
+      if (!summary) continue;
+      item.merged = item.merged!.filter((m) => m !== summary);
+      // The sample's merged parcel has nothing kept; it comes back with what the card showed.
+      const other = this.mergedAway.get(otherId) ?? {
+        ...structuredClone(item),
+        ...summary,
+        title: null,
+        shopTrackingUrl: null,
+        emailIds: [],
+        events: [],
+        merged: [],
+      };
+      this.mergedAway.delete(otherId);
+      item.events = item.events.filter((e) => !other.events.includes(e));
+      item.emailIds = item.emailIds.filter((e) => !other.emailIds.includes(e));
+      this.items.push(other);
+    }
     item.updated = new Date().toISOString();
     this.changed();
+  }
+
+  ignoredSenders(): IgnoredSender[] {
+    return structuredClone(this.ignored);
+  }
+
+  removeIgnored(ids: string[]) {
+    this.ignored = this.ignored.filter((s) => !ids.includes(s.id));
   }
 
   /** Like `Shipment/refresh`: at most once in five minutes, only for the carriers "asked". */
@@ -344,8 +398,13 @@ export class DemoShipments {
     return null;
   }
 
-  remove(id: string) {
-    this.find(id);
+  remove(id: string, ignoreSenders = false) {
+    const item = this.find(id);
+    // The demo's parcels have no real senders; one made up from the shop stands in.
+    const sender = `versand@${(item.merchant ?? item.carrier).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.example`;
+    if (ignoreSenders && !this.ignored.some((s) => s.sender === sender)) {
+      this.ignored.push({ id: `i${this.next++}`, sender });
+    }
     this.items = this.items.filter((s) => s.id !== id);
     this.changed();
   }

@@ -2199,12 +2199,12 @@
       "other": "Other carrier"
     },
     "source": {
-      "mail": "Mail",
-      "ai": "AI",
-      "client": "App",
-      "carrier": "Carrier"
+      "mail": "From email",
+      "ai": "Read by the assistant",
+      "client": "From {{name}}",
+      "hand": "Added by hand",
+      "carrier": "Asked at the carrier"
     },
-    "via": "via {{source}}",
     "finished": {
       "delivered": "Delivered: {{date}}",
       "returned": "Returned: {{date}}",
@@ -2227,9 +2227,9 @@
     "mark": "Set status",
     "rename": "Rename",
     "hide": "Hide",
-    "delete": "Delete",
-    "deleteTitle": "Delete parcel?",
-    "deleteBody": "“{{name}}” leaves the list and is no longer tracked.",
+    "delete": "Not a parcel",
+    "deleteTitle": "Not a parcel?",
+    "deleteBody": "“{{name}}” leaves the list. Mail about this shipment won’t create a new card again.",
     "actions": "Actions for {{name}}",
     "name": "Name",
     "nameHint": "Leave it empty to show the shop again.",
@@ -2240,7 +2240,7 @@
     "undo": "Undo",
     "toast": {
       "hidden": "Parcel hidden",
-      "deleted": "Parcel deleted",
+      "deleted": "Marked as not a parcel",
       "marked": "Marked as “{{status}}”"
     },
     "error": {
@@ -2268,6 +2268,22 @@
         "unavailable": "The carrier didn't answer.",
         "rateLimited": "Too many requests, the server will ask again later."
       }
+    },
+    "ignoreSenders": "Also stop showing anything from this sender as a parcel",
+    "merge": {
+      "action": "Merge with another parcel",
+      "title": "Merge parcels",
+      "body": "Which parcel belongs to “{{name}}”? It becomes part of this card and can be split off again later.",
+      "other": "Parcel",
+      "button": "Merge",
+      "none": "There is no other parcel in the list.",
+      "list": "Merged parcels",
+      "undo": "Split off again"
+    },
+    "ignored": {
+      "title": "Ignored senders",
+      "hint": "Mail from these senders isn’t treated as a parcel.",
+      "remove": "Remove: {{sender}}"
     }
   }
 }

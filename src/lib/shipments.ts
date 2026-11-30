@@ -1,4 +1,4 @@
-import type { Shipment, ShipmentStatus } from "@/backend/types";
+import type { Shipment, ShipmentEvent, ShipmentStatus } from "@/backend/types";
 import { todayKey } from "./calendarDates";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -103,4 +103,18 @@ export function agoText(at: string, locale: string, now = Date.now()): string {
   if (abs < 3600) return format.format(Math.round(seconds / 60), "minute");
   if (abs < 86400) return format.format(Math.round(seconds / 3600), "hour");
   return format.format(Math.round(seconds / 86400), "day");
+}
+
+/**
+ * Where an event came from, as the text key (with `name` for an app) and the mail it links to:
+ * a mail or the assistant reading one, the carrier asked by the server, an app or the person.
+ */
+export function provenanceOf(event: ShipmentEvent): { key: string; name?: string; emailId: string | null } {
+  if (event.source === "mail" || event.source === "ai") {
+    return { key: `shipments.source.${event.source}`, emailId: event.emailId };
+  }
+  if (event.source === "carrier") return { key: "shipments.source.carrier", emailId: null };
+  return event.clientName
+    ? { key: "shipments.source.client", name: event.clientName, emailId: null }
+    : { key: "shipments.source.hand", emailId: null };
 }

@@ -37,6 +37,17 @@ export function useHiddenShipments() {
   });
 }
 
+/** The senders whose mail makes no parcel; an older server without the list gives an error, and nothing shows. */
+export function useIgnoredSenders(enabled = true) {
+  const { data: available = false } = useShipmentsAvailable();
+  return useQuery({
+    queryKey: queryKeys.ignoredSenders,
+    queryFn: () => backend().ignoredSenders(),
+    enabled: available && enabled,
+    retry: false,
+  });
+}
+
 /** The card the mail's parcel chip leads to; the view scrolls to it and focuses it once. */
 export const useShipmentFocus = create<{ id: string | null; set: (id: string | null) => void }>()((set) => ({
   id: null,
@@ -113,8 +124,14 @@ export function useShipmentActions() {
         toast(shipmentErrorText(error), "error");
       }
     },
-    remove: async (id: string) => {
-      if (await run(() => backend().deleteShipment(id))) toast(translate("shipments.toast.deleted"), "success");
+    merge: (id: string, otherId: string) => update(id, { mergeIds: [otherId] }),
+    unmerge: (id: string, otherId: string) => update(id, { unmergeIds: [otherId] }),
+    /** "Kein Paket": gone, and its mail (with `ignoreSenders` its senders' too) makes none again. */
+    remove: async (id: string, ignoreSenders = false) => {
+      if (await run(() => backend().deleteShipment(id, ignoreSenders))) {
+        toast(translate("shipments.toast.deleted"), "success");
+      }
     },
+    unignore: (id: string) => run(() => backend().removeIgnoredSenders([id])),
   };
 }

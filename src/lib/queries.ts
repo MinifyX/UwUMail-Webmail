@@ -42,6 +42,7 @@ export const queryKeys = {
   shipments: ["shipments"] as const,
   // Under `shipments`, so the same invalidation reloads it.
   hiddenShipments: ["shipments", "hidden"] as const,
+  ignoredSenders: ["shipments", "ignoredSenders"] as const,
   maskedAddresses: ["maskedAddresses"] as const,
   verificationCodes: ["verificationCodes"] as const,
   profilePicture: ["profilePicture"] as const,

@@ -898,6 +898,24 @@ export interface Shipment {
   lookupError: ShipmentLookupError | null;
   created: string;
   updated: string;
+  /** The parcels the person put into this one, oldest first; null when the server doesn't know merging (older than 0.40). */
+  merged: ShipmentMerged[] | null;
+}
+
+/** A parcel merged into another: what is left of it to show and to take it out again by. */
+export interface ShipmentMerged {
+  id: string;
+  carrier: ShipmentCarrier;
+  number: string;
+  trackingUrl: string | null;
+  merchant: string | null;
+  orderRef: string | null;
+}
+
+/** A sender whose mail makes no parcel any more (`Shipment/ignored`). */
+export interface IgnoredSender {
+  id: string;
+  sender: string;
 }
 
 export type ShipmentLookupError = "notFound" | "unavailable" | "rateLimited";
@@ -930,6 +948,9 @@ export interface ShipmentPatch {
   hidden?: boolean;
   addEvents?: ShipmentMark[];
   removeEvents?: ShipmentMark[];
+  /** Other parcels to put into this one, or to take out again. */
+  mergeIds?: string[];
+  unmergeIds?: string[];
 }
 
 /** What the server lets the account make masked addresses on. */

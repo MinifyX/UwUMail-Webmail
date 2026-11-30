@@ -1343,9 +1343,19 @@ export class DemoBackend implements Backend {
     return `m:${emailId}`;
   }
 
-  async deleteShipment(id: string) {
+  async deleteShipment(id: string, ignoreSenders = false) {
     await wait(100);
-    this.parcels.remove(id);
+    this.parcels.remove(id, ignoreSenders);
+  }
+
+  async ignoredSenders() {
+    await wait(80);
+    return this.parcels.ignoredSenders();
+  }
+
+  async removeIgnoredSenders(ids: string[]) {
+    await wait(80);
+    this.parcels.removeIgnored(ids);
   }
 
   async refreshShipment(id: string) {

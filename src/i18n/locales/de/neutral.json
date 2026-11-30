@@ -2199,12 +2199,12 @@
       "other": "Anderer Versand"
     },
     "source": {
-      "mail": "Mail",
-      "ai": "KI",
-      "client": "App",
-      "carrier": "Paketdienst"
+      "mail": "Aus E-Mail",
+      "ai": "Vom Assistenten gelesen",
+      "client": "Von {{name}}",
+      "hand": "Von Hand",
+      "carrier": "Beim Paketdienst abgefragt"
     },
-    "via": "über {{source}}",
     "finished": {
       "delivered": "Zugestellt: {{date}}",
       "returned": "Zurückgeschickt: {{date}}",
@@ -2227,9 +2227,9 @@
     "mark": "Status setzen",
     "rename": "Umbenennen",
     "hide": "Ausblenden",
-    "delete": "Löschen",
-    "deleteTitle": "Paket löschen?",
-    "deleteBody": "„{{name}}“ verschwindet aus der Liste und wird nicht mehr verfolgt.",
+    "delete": "Kein Paket",
+    "deleteTitle": "Kein Paket?",
+    "deleteBody": "„{{name}}“ verschwindet aus der Liste. Mails zu dieser Sendung legen keine neue Karte mehr an.",
     "actions": "Aktionen für {{name}}",
     "name": "Name",
     "nameHint": "Leer lassen, dann steht hier wieder der Shop.",
@@ -2240,7 +2240,7 @@
     "undo": "Rückgängig",
     "toast": {
       "hidden": "Paket ausgeblendet",
-      "deleted": "Paket gelöscht",
+      "deleted": "Kein Paket mehr",
       "marked": "Als „{{status}}“ markiert"
     },
     "error": {
@@ -2268,6 +2268,22 @@
         "unavailable": "Der Paketdienst hat nicht geantwortet.",
         "rateLimited": "Zu viele Anfragen, der Server fragt später noch mal."
       }
+    },
+    "ignoreSenders": "Auch nichts mehr von diesem Absender als Paket anzeigen",
+    "merge": {
+      "action": "Mit anderem Paket zusammenführen",
+      "title": "Pakete zusammenführen",
+      "body": "Welches Paket gehört zu „{{name}}“? Es wird Teil dieser Karte und lässt sich später wieder trennen.",
+      "other": "Paket",
+      "button": "Zusammenführen",
+      "none": "Es gibt kein anderes Paket in der Liste.",
+      "list": "Zusammengeführte Pakete",
+      "undo": "Wieder trennen"
+    },
+    "ignored": {
+      "title": "Ignorierte Absender",
+      "hint": "Mails dieser Absender werden nicht als Paket erkannt.",
+      "remove": "Entfernen: {{sender}}"
     }
   }
 }
