@@ -33,6 +33,11 @@ export const queryKeys = {
   calendarEvents: ["calendarEvents"] as const,
   addressBooks: ["addressBooks"] as const,
   contacts: ["contacts"] as const,
+  // Under `contacts`, so a change of the contacts reloads them too.
+  contactEntries: ["contacts", "entries"] as const,
+  contactMails: ["contacts", "mails"] as const,
+  prmSupport: ["prmSupport"] as const,
+  prmSettings: ["prmSettings"] as const,
   scheduled: ["scheduled"] as const,
   sharedAccounts: ["sharedAccounts"] as const,
   people: ["people"] as const,
@@ -544,6 +549,7 @@ export function useBackendEvents() {
         case "settings:changed":
           void client.invalidateQueries({ queryKey: queryKeys.signatures });
           void client.invalidateQueries({ queryKey: queryKeys.identities });
+          void client.invalidateQueries({ queryKey: queryKeys.prmSettings });
           break;
         case "calendar:changed":
           void client.invalidateQueries({ queryKey: queryKeys.calendars });

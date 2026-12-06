@@ -5,6 +5,7 @@ import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import { demoAttachmentBlob } from "./demo-attachments";
 import { DemoCalendar } from "./demo-calendar";
 import { DemoContacts } from "./demo-contacts";
+import { DemoEntries } from "./demo-prm";
 import { DemoAssist } from "./demo-assist";
 import { sampleBackupMails, searchDemoBackups } from "./demo-backups";
 import { DemoMasked } from "./demo-masked";
@@ -51,6 +52,8 @@ import type {
   Address,
   BackendEvent,
   Contact,
+  ContactEntry,
+  ContactEntryInput,
   ContactInput,
   DraftContent,
   DraftSaveResult,
@@ -1256,7 +1259,67 @@ export class DemoBackend implements Backend {
 
   async deleteContact(id: string) {
     await wait(120);
+    this.entries.contactGone(id);
     this.addressBook.deleteContact(id);
+  }
+
+  private entries = new DemoEntries(lang(), this.addressBook, () => this.emit({ type: "contacts:changed" }));
+
+  async prmSupport() {
+    return { available: true, calendars: true };
+  }
+
+  async updateContactPrivate(id: string, patch: Parameters<Backend["updateContactPrivate"]>[1]) {
+    await wait(80);
+    this.addressBook.updatePrivate(id, patch);
+  }
+
+  async contactEntries(contactId: string) {
+    await wait(80);
+    return this.entries.of(contactId);
+  }
+
+  async createContactEntry(input: ContactEntryInput) {
+    await wait(120);
+    return this.entries.create(input);
+  }
+
+  async updateContactEntry(before: ContactEntry, input: ContactEntryInput) {
+    await wait(120);
+    this.entries.update(before, input);
+  }
+
+  async deleteContactEntry(id: string) {
+    await wait(100);
+    this.entries.delete(id);
+  }
+
+  /** Mail to or from the contact's addresses, newest first, without junk and trash. */
+  async contactMails(contactId: string, position: number) {
+    await wait(100);
+    const contact = this.addressBook.contacts().find((c) => c.id === contactId);
+    const addresses = new Set(contact?.emails.map((e) => e.address.toLowerCase()) ?? []);
+    const mails = this.messages
+      .filter((m) => !/:(junk|trash)$/.test(m.folderId))
+      .filter((m) => [m.from, ...m.to, ...m.cc].some((a) => addresses.has(a.email.toLowerCase())))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const page = mails.slice(position, position + 50);
+    return {
+      mails: page.map((m) => ({
+        id: m.id,
+        threadId: m.threadId,
+        subject: m.subject,
+        from: m.from,
+        preview: m.snippet,
+        date: m.date,
+      })),
+      next: position + 50 < mails.length ? position + 50 : null,
+    };
+  }
+
+  contactVcardUrl() {
+    // shortcut: the demo has no vCard blobs, so the menu hides the export.
+    return null;
   }
 
   /** Only the demo's JMAP mailbox plays a server with mail rules; its script starts with examples. */

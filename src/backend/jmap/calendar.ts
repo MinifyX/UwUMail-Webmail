@@ -95,6 +95,18 @@ export interface JmapCalendarEvent {
     name?: string;
     year?: number | null;
   } | null;
+  /** Written from a contact's activity, reminder or stay-in-touch (only with the PRM). */
+  uwuPrm?: { kind?: string; entryId?: string | null; contactIds?: string[] } | null;
+}
+
+const PRM_KINDS = ["activity", "reminder", "stayInTouch"] as const;
+
+/** The contact an event was written from; null for every other event. */
+export function prmOf(event: Pick<JmapCalendarEvent, "uwuPrm">): CalendarOccurrence["prm"] {
+  const found = event.uwuPrm;
+  if (!found || !PRM_KINDS.includes(found.kind as (typeof PRM_KINDS)[number])) return null;
+  const contactId = Array.isArray(found.contactIds) ? found.contactIds.find((id) => typeof id === "string") : undefined;
+  return { kind: found.kind as (typeof PRM_KINDS)[number], contactId: contactId ?? null };
 }
 
 /** What calendarEvents asks for of every occurrence. */
@@ -516,6 +528,7 @@ export function toOccurrence(event: JmapCalendarEvent, context: OccurrenceContex
     end = zonedWall(startUtc + exactSeconds(event.duration) * 1000, context.viewerZone);
   }
   const { recurrence, editable } = toRecurrence(context.base ?? event);
+  const prm = prmOf(event);
   return {
     id: event.id,
     eventId: event.baseEventId ?? event.id,
@@ -531,11 +544,12 @@ export function toOccurrence(event: JmapCalendarEvent, context: OccurrenceContex
     recurrence,
     recurrenceEditable: editable,
     recurrenceId: event.recurrenceId ?? null,
-    readOnly: !(context.calendar?.mayWrite ?? true) || event.isOrigin === false,
+    readOnly: !(context.calendar?.mayWrite ?? true) || event.isOrigin === false || prm !== null,
     color: safeColor(event.color),
     invitation: invitationOf(event, context.ownAddresses ?? []),
     participants: participantsOf(event),
     birthday: birthdayOf(event, start),
+    prm,
   };
 }
 

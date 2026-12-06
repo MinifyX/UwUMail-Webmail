@@ -95,6 +95,24 @@ export function EventPopover() {
             </Button>
           </div>
         )}
+        {occurrence.prm?.contactId && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-canvas px-3 py-2.5">
+            <Icon icon={ICONS.contact} className="size-5 shrink-0 text-muted" />
+            <span className="min-w-0 flex-1 text-meta text-muted">{t(`calendar.prm.${occurrence.prm.kind}`)}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={ICONS.contact}
+              data-autofocus
+              onClick={() => {
+                close();
+                showContact(occurrence.prm!.contactId!);
+              }}
+            >
+              {t("calendar.prm.openContact")}
+            </Button>
+          </div>
+        )}
         {occurrence.invitation && (
           <Detail icon={ICONS.mail}>
             <p className="mb-2 flex items-center gap-2 text-muted">

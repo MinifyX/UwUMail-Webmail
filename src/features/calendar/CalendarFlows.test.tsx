@@ -139,6 +139,15 @@ describe("calendar flows", () => {
     expect(fake.createEvent).not.toHaveBeenCalled();
   });
 
+  it("shows a people reminder read-only, with a way to the contact", async () => {
+    renderCalendarParts();
+    const reminder = { ...YOGA, readOnly: true, recurrence: null, prm: { kind: "reminder" as const, contactId: "c1" } };
+    act(() => useCalendarUi.getState().showPopover(reminder, { left: 100, top: 100, width: 80, height: 40 }));
+    expect(await screen.findByRole("button", { name: "Open contact" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  });
+
   it("asks whether only this occurrence or the whole series goes", async () => {
     renderCalendarParts();
     act(() => useCalendarUi.getState().showPopover(YOGA, { left: 100, top: 100, width: 80, height: 40 }));

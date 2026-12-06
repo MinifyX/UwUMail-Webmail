@@ -115,6 +115,11 @@ import type {
   VerificationCode,
   ImageSizeProbe,
   ImageTextResult,
+  ContactEntry,
+  ContactEntryInput,
+  ContactMailPage,
+  ContactPrivate,
+  PrmSupport,
 } from "../types";
 import {
   EDIT_PROPERTIES,
@@ -138,6 +143,7 @@ import {
 import { importEntries, importResultFrom, scanFrom } from "./birthdays";
 import {
   CARD_PROPERTIES,
+  PRM_CARD_PROPERTIES,
   cardFromInput,
   contactPhotoSource,
   contactSuggestions,
@@ -147,6 +153,17 @@ import {
   type JmapAddressBook,
   type JmapCard,
 } from "./contacts";
+import {
+  MAIL_PROPERTIES,
+  MAILS_PER_PAGE,
+  entryCreate,
+  entryPatch,
+  mailFilter,
+  toContactEntry,
+  toContactMail,
+  vcardFileName,
+  type PrmAccount,
+} from "./prm";
 import {
   BIRTHDAYS,
   CALENDARS,
@@ -180,6 +197,8 @@ import {
   supports,
   uploadBlob,
   watchPush,
+  PRM,
+  downloadPath,
 } from "./client";
 import {
   SETTINGS,
@@ -589,7 +608,7 @@ export class JmapBackend implements Backend {
       if (changed.Email || changed.Mailbox) this.emit({ type: "mail:changed", accountId: this.accountId });
       if (changed.EmailSubmission) this.emit({ type: "scheduled:changed" });
       if (changed.Calendar || changed.CalendarEvent) this.emit({ type: "calendar:changed" });
-      if (changed.AddressBook || changed.ContactCard) this.emit({ type: "contacts:changed" });
+      if (changed.AddressBook || changed.ContactCard || changed.ContactEntry) this.emit({ type: "contacts:changed" });
       if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
       if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
       if (changed.Shipment) this.emit({ type: "shipments:changed" });
@@ -2141,6 +2160,7 @@ export class JmapBackend implements Backend {
   async calendarEvents(from: string, to: string, timeZone: string): Promise<CalendarOccurrence[]> {
     await this.start();
     const accountId = this.accountId;
+    const prm = this.prm() !== null;
     const body = await call(
       [
         ["Calendar/get", { accountId, ids: null, properties: CALENDAR_PROPERTIES }, "c"],
@@ -2161,13 +2181,13 @@ export class JmapBackend implements Backend {
           {
             accountId,
             "#ids": { resultOf: "q", name: "CalendarEvent/query", path: "/ids" },
-            properties: EVENT_PROPERTIES,
+            properties: prm ? [...EVENT_PROPERTIES, "uwuPrm"] : EVENT_PROPERTIES,
             timeZone,
           },
           "e",
         ],
       ],
-      [CORE, CALENDARS],
+      prm ? [CORE, CALENDARS, PRM] : [CORE, CALENDARS],
     );
     const calendars = new Map(
       responseOf<GetResponse<JmapCalendar>>(body, "c").list.map((calendar) => [
@@ -2450,7 +2470,21 @@ export class JmapBackend implements Backend {
   }
 
   private contactCall<T>(name: string, args: Record<string, unknown>): Promise<T> {
-    return one<T>(name, args, [CORE, CONTACTS]);
+    return one<T>(name, args, this.prm() ? [CORE, CONTACTS, PRM] : [CORE, CONTACTS]);
+  }
+
+  /** The PRM of the own account; the private card properties only exist with it. */
+  private prm(): PrmAccount | null {
+    return supports(PRM) ? accountCapability<PrmAccount>(PRM) : null;
+  }
+
+  private cardProperties(): string[] {
+    return this.prm() ? [...CARD_PROPERTIES, ...PRM_CARD_PROPERTIES] : CARD_PROPERTIES;
+  }
+
+  private entryCall<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    if (!this.prm()) throw new BackendError("not_supported", "This server keeps no notes on contacts.");
+    return one<T>(name, args, [CORE, PRM]);
   }
 
   async addressBooks(): Promise<AddressBookInfo[]> {
@@ -2505,10 +2539,10 @@ export class JmapBackend implements Backend {
     const body = await call(
       pages.map((ids, index) => [
         "ContactCard/get",
-        { accountId: this.accountId, ids, properties: CARD_PROPERTIES },
+        { accountId: this.accountId, ids, properties: this.cardProperties() },
         `p${index}`,
       ]),
-      [CORE, CONTACTS],
+      this.prm() ? [CORE, CONTACTS, PRM] : [CORE, CONTACTS],
     );
     return pages.flatMap((_, index) =>
       responseOf<GetResponse<JmapCard>>(body, `p${index}`).list.map((card) => toContactRecord(card, this.accountId)),
@@ -2532,7 +2566,7 @@ export class JmapBackend implements Backend {
     await this.start();
     const current = await this.contactCall<GetResponse<JmapCard>>("ContactCard/get", {
       ids: [id],
-      properties: CARD_PROPERTIES,
+      properties: this.cardProperties(),
     });
     const card = current.list[0];
     if (!card) throw new BackendError("not_found", "This contact is gone.");
@@ -2546,6 +2580,114 @@ export class JmapBackend implements Backend {
     await this.start();
     throwOnError(await this.contactCall<SetResponse>("ContactCard/set", { destroy: [id] }));
     this.emit({ type: "contacts:changed" });
+  }
+
+  async prmSupport(): Promise<PrmSupport> {
+    await this.start();
+    const prm = this.prm();
+    return { available: prm !== null, calendars: prm?.calendars === true };
+  }
+
+  async updateContactPrivate(
+    id: string,
+    patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>,
+  ): Promise<void> {
+    await this.start();
+    const update: Record<string, unknown> = {};
+    if (patch.favorite !== undefined) update.uwuFavorite = patch.favorite;
+    if (patch.archived !== undefined) update.uwuArchived = patch.archived;
+    if (patch.stayInTouchDays !== undefined) update.uwuStayInTouchDays = patch.stayInTouchDays;
+    if (Object.keys(update).length === 0) return;
+    throwOnContactError(await this.contactCall<SetResponse>("ContactCard/set", { update: { [id]: update } }));
+    this.emit({ type: "contacts:changed" });
+  }
+
+  async contactEntries(contactId: string): Promise<ContactEntry[]> {
+    await this.start();
+    if (!this.prm()) return [];
+    const body = await call(
+      [
+        // shortcut: one page = the server's maxObjectsInGet (500); page with position if people ever log more.
+        ["ContactEntry/query", { accountId: this.accountId, filter: { contactId }, limit: 500 }, "q"],
+        [
+          "ContactEntry/get",
+          { accountId: this.accountId, "#ids": { resultOf: "q", name: "ContactEntry/query", path: "/ids" } },
+          "g",
+        ],
+      ],
+      [CORE, PRM],
+    );
+    return responseOf<GetResponse<Record<string, unknown>>>(body, "g")
+      .list.map(toContactEntry)
+      .filter((entry): entry is ContactEntry => entry !== null);
+  }
+
+  async createContactEntry(input: ContactEntryInput): Promise<string> {
+    await this.start();
+    const response = await this.entryCall<SetResponse>("ContactEntry/set", { create: { new: entryCreate(input) } });
+    throwOnContactError(response);
+    const id = response.created?.new?.id;
+    if (!id) throw new BackendError("internal", "The server didn't save the entry.");
+    this.emit({ type: "contacts:changed" });
+    return id;
+  }
+
+  async updateContactEntry(before: ContactEntry, input: ContactEntryInput): Promise<void> {
+    await this.start();
+    const patch = entryPatch(before, input);
+    if (Object.keys(patch).length === 0) return;
+    throwOnContactError(await this.entryCall<SetResponse>("ContactEntry/set", { update: { [before.id]: patch } }));
+    this.emit({ type: "contacts:changed" });
+  }
+
+  async deleteContactEntry(id: string): Promise<void> {
+    await this.start();
+    throwOnError(await this.entryCall<SetResponse>("ContactEntry/set", { destroy: [id] }));
+    this.emit({ type: "contacts:changed" });
+  }
+
+  async contactMails(contactId: string, position: number): Promise<ContactMailPage> {
+    await this.start();
+    if (!this.prm()) return { mails: [], next: null };
+    const excluded = (["junk", "trash"] as const)
+      .map((role) => this.folderWithRole(role)?.id)
+      .filter((id): id is string => Boolean(id));
+    const accountId = this.accountId;
+    const body = await call(
+      [
+        [
+          "Email/query",
+          {
+            accountId,
+            filter: mailFilter(contactId, excluded),
+            sort: [{ property: "receivedAt", isAscending: false }],
+            collapseThreads: false,
+            position,
+            limit: MAILS_PER_PAGE,
+          },
+          "q",
+        ],
+        [
+          "Email/get",
+          {
+            accountId,
+            "#ids": { resultOf: "q", name: "Email/query", path: "/ids" },
+            properties: MAIL_PROPERTIES,
+          },
+          "g",
+        ],
+      ],
+      [CORE, MAIL, PRM],
+    );
+    const ids = responseOf<{ ids: string[] }>(body, "q").ids;
+    const mails = responseOf<GetResponse<Record<string, unknown>>>(body, "g").list.map(toContactMail);
+    return { mails, next: ids.length === MAILS_PER_PAGE ? position + MAILS_PER_PAGE : null };
+  }
+
+  contactVcardUrl(contact: ContactRecord): string | null {
+    const blobId = contact.prm?.vcardBlobId;
+    if (!blobId || contact.accountId !== this.accountId) return null;
+    return downloadPath(blobId, vcardFileName(contact.displayName), undefined, "text/vcard");
   }
 
   async maskedOptions(): Promise<MaskedOptions | null> {

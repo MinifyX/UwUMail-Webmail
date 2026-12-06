@@ -1,4 +1,4 @@
-import { Button, Dialog, Field, Icon, IconButton, ICONS, TextInput } from "@uwusuite/design";
+import { Button, Dialog, Field, Icon, IconButton, ICONS, Select, TextInput } from "@uwusuite/design";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
@@ -12,6 +12,8 @@ import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
+import { usePrmSettings, usePrmSupport, useSavePrmSetting, type PrmSettings } from "./usePrmData";
+import { useCalendars } from "../calendar/useCalendarData";
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -34,6 +36,7 @@ export function ContactsSidebar({ className, onNavigate }: { className?: string;
       <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1">
         <AddressBookList onNavigate={onNavigate} />
       </div>
+      <PrmCalendars />
     </nav>
   );
 }
@@ -254,5 +257,42 @@ function BookForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Which calendar activities and reminders land in; only when the server makes events of them. */
+function PrmCalendars() {
+  const { data: support } = usePrmSupport();
+  return support?.calendars ? <PrmCalendarPickers /> : null;
+}
+
+function PrmCalendarPickers() {
+  const { t } = useT();
+  const { data: settings } = usePrmSettings(true);
+  const { data: calendars = [] } = useCalendars();
+  const save = useSavePrmSetting();
+  if (!settings) return null;
+  const own = calendars.filter((calendar) => calendar.mayWrite && !calendar.sharedBy && !calendar.isBirthdays);
+  const picker = (key: keyof PrmSettings) => (
+    <Field label={t(`calendar.prm.${key}`)}>
+      {(id) => (
+        <Select id={id} value={settings[key]} onChange={(event) => void save(key, event.target.value)}>
+          <option value="auto">{t("calendar.prm.auto")}</option>
+          <option value="off">{t("calendar.prm.off")}</option>
+          {own.map((calendar) => (
+            <option key={calendar.id} value={calendar.id}>
+              {calendar.name}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
+  );
+  return (
+    <section className="flex flex-col gap-2 border-t border-line pt-3" aria-label={t("calendar.prm.title")}>
+      <h2 className="px-1 text-badge font-bold tracking-wide text-muted uppercase">{t("calendar.prm.title")}</h2>
+      {picker("activitiesCalendar")}
+      {picker("remindersCalendar")}
+    </section>
   );
 }
