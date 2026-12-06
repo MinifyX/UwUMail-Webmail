@@ -150,6 +150,15 @@ choice made on one device holds on all of them.
   company's logo; the server fetches them, never the browser. Without any, the
   sender gets a blob ([blobatar](https://blobatar.dev), MIT) drawn in the
   browser from the address, the same one as in the UwUMail app.
+- **People (PRM).** Favourite contacts open with three tabs. Overview holds
+  the people and pets around them, how you met, work, food, how to reach them
+  and pinned notes; History is one timeline of mails, activities and life
+  events; Plan holds reminders, tasks, gift ideas and debts with their sums.
+  "Stay in touch" sets a rhythm and lists who is due; private tags, nicknames,
+  pronouns and the department are kept in the card, the tags only for your own
+  account. A relationship to another contact shows on both cards. Activities
+  and reminders can go into a calendar of their own choice, where they show
+  read-only and open the contact.
 
 ## Appointments in mail
 
