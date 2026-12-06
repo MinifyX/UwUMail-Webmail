@@ -382,3 +382,79 @@ describe("writing cards", () => {
     expect(patchFromInput(card(), input({ addressBookId: "b2" }))).toEqual({ addressBookIds: { b2: true } });
   });
 });
+
+describe("PRM card data", () => {
+  const prmCard = () =>
+    card({
+      nicknames: { n1: { name: "Minnie" } },
+      speakToAs: { pronouns: { p1: { pronouns: "she/her" } } },
+      onlineServices: { s1: { service: "Mastodon", user: "@mina@social.example" } },
+      links: { l1: { uri: "https://mina.example" } },
+      organizations: { o1: { name: "Nyu & Co", units: [{ name: "Bakery" }] } },
+      uwuFavorite: true,
+      uwuArchived: false,
+      uwuTags: ["Running"],
+      uwuStayInTouchDays: 30,
+      uwuStayInTouchDue: "2026-04-01",
+      uwuHowMet: { date: "2019-05", context: "Climbing" },
+      uwuFood: "No nuts",
+      uwuLastContact: { date: "2026-03-02", source: "mail" },
+    });
+
+  it("reads the profile and the private data only when the server sends them", () => {
+    expect(toContactRecord(card(), "a").prm).toBeUndefined();
+    const record = toContactRecord(prmCard(), "a");
+    expect(record.profile).toEqual({
+      nicknames: ["Minnie"],
+      pronouns: "she/her",
+      socialProfiles: [{ service: "Mastodon", user: "@mina@social.example", uri: "" }],
+      websites: ["https://mina.example"],
+      department: "Bakery",
+    });
+    expect(record.prm).toMatchObject({
+      favorite: true,
+      tags: ["Running"],
+      stayInTouchDays: 30,
+      howMet: { date: "2019-05", context: "Climbing", introducedBy: null, introducedByName: null },
+      food: "No nuts",
+      lastContact: { date: "2026-03-02", source: "mail" },
+    });
+  });
+
+  it("writes tags as private uwuTags, cleaned, and only what changed", () => {
+    const from = toContactRecord(prmCard(), "a");
+    const same = { ...inputOf(prmCard()), profile: from.profile, prm: from.prm };
+    expect(patchFromInput(prmCard(), same)).toEqual({});
+    expect(
+      patchFromInput(prmCard(), { ...same, prm: { ...from.prm!, tags: [" Running ", "Running", "", "Books"] } }),
+    ).toEqual({ uwuTags: ["Running", "Books"] });
+    expect(patchFromInput(prmCard(), { ...same, prm: { ...from.prm!, howMet: null, food: " " } })).toEqual({
+      uwuHowMet: null,
+      uwuFood: null,
+    });
+    expect(patchFromInput(prmCard(), { ...same, profile: { ...from.profile!, department: null } })).toEqual({
+      "organizations/o1/units": null,
+    });
+  });
+
+  it("creates a card with profile and private data", () => {
+    const created = cardFromInput(
+      input({
+        profile: { nicknames: ["Mi"], pronouns: null, socialProfiles: [], websites: [], department: "Bakery" },
+        prm: {
+          tags: ["Studio"],
+          howMet: { date: null, context: null, introducedBy: "k2", introducedByName: "ignored" },
+          food: null,
+        },
+      }),
+    );
+    expect(created).toMatchObject({
+      nicknames: { n1: { name: "Mi" } },
+      organizations: { o1: { name: "Nyu & Co", units: [{ name: "Bakery" }] } },
+      uwuTags: ["Studio"],
+      uwuHowMet: { introducedBy: "k2", introducedByName: null },
+    });
+    expect(created).not.toHaveProperty("uwuFood");
+    expect(created).not.toHaveProperty("CATEGORIES");
+  });
+});
