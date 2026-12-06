@@ -41,7 +41,8 @@ export const ENTRY_KINDS: readonly ContactEntryKind[] = [
 export const MAILS_PER_PAGE = 50;
 export const MAIL_PROPERTIES = ["id", "threadId", "subject", "from", "preview", "receivedAt"];
 
-const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
+const isObject = (value: unknown): value is Json =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 const textOrNull = (value: unknown): string | null => (typeof value === "string" && value ? value : null);
 const oneOf = <T extends string>(list: readonly T[], value: unknown, fallback: T): T =>
   list.includes(value as T) ? (value as T) : fallback;
@@ -57,7 +58,9 @@ export function toContactEntry(raw: Json): ContactEntry | null {
   if (!ENTRY_KINDS.includes(kind) || typeof raw.id !== "string") return null;
   const common = {
     id: raw.id,
-    contactIds: Array.isArray(raw.contactIds) ? raw.contactIds.filter((id): id is string => typeof id === "string") : [],
+    contactIds: Array.isArray(raw.contactIds)
+      ? raw.contactIds.filter((id): id is string => typeof id === "string")
+      : [],
     title: textOrNull(raw.title),
     text: textOrNull(raw.text),
     date: textOrNull(raw.date),
@@ -78,7 +81,12 @@ export function toContactEntry(raw: Json): ContactEntry | null {
         pairId: textOrNull(raw.pairId),
       };
     case "pet":
-      return { ...common, kind, name: typeof raw.name === "string" ? raw.name : "", species: oneOf(PET_SPECIES, raw.species, "other") };
+      return {
+        ...common,
+        kind,
+        name: typeof raw.name === "string" ? raw.name : "",
+        species: oneOf(PET_SPECIES, raw.species, "other"),
+      };
     case "lifeEvent":
       return { ...common, kind, category: oneOf(LIFE_CATEGORIES, raw.category, "other") };
     case "activity":
@@ -95,7 +103,9 @@ export function toContactEntry(raw: Json): ContactEntry | null {
         kind,
         time: textOrNull(raw.time),
         repeat:
-          repeat && ["week", "month", "year"].includes(repeat.frequency as string) && typeof repeat.interval === "number"
+          repeat &&
+          ["week", "month", "year"].includes(repeat.frequency as string) &&
+          typeof repeat.interval === "number"
             ? { frequency: repeat.frequency as "week" | "month" | "year", interval: repeat.interval }
             : null,
         emailAlert: raw.emailAlert === true,
@@ -188,6 +198,7 @@ export function toContactMail(raw: Json): ContactMail {
 
 /** A file name for the vCard export: the contact's name without what a file system refuses. */
 export function vcardFileName(name: string): string {
+  // eslint-disable-next-line no-control-regex
   const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "").trim();
   return `${safe || "contact"}.vcf`;
 }

@@ -47,7 +47,9 @@ function withDue(prm: ContactPrm): ContactPrm {
 }
 
 /** The extras of the sample contacts, by id. */
-export function demoPrmSeed(lang: Lang): Record<string, { profile?: Partial<ContactProfile>; prm?: Partial<ContactPrm> }> {
+export function demoPrmSeed(
+  lang: Lang,
+): Record<string, { profile?: Partial<ContactProfile>; prm?: Partial<ContactPrm> }> {
   const de = lang === "de";
   return {
     "contact-leni": {
@@ -61,7 +63,12 @@ export function demoPrmSeed(lang: Lang): Record<string, { profile?: Partial<Cont
         favorite: true,
         tags: de ? ["Familie", "Laufen"] : ["Family", "Running"],
         stayInTouchDays: 14,
-        howMet: { date: "2014-09-01", context: de ? "Erster Tag an der Uni, Mensa" : "First day at uni, cafeteria", introducedBy: null, introducedByName: null },
+        howMet: {
+          date: "2014-09-01",
+          context: de ? "Erster Tag an der Uni, Mensa" : "First day at uni, cafeteria",
+          introducedBy: null,
+          introducedByName: null,
+        },
         food: de ? "Vegetarisch, keine Pilze. Liebt Zimtschnecken." : "Vegetarian, no mushrooms. Loves cinnamon buns.",
         lastContact: { date: demoDay(-8), source: "activity" },
       },
@@ -108,24 +115,177 @@ function sampleEntries(lang: Lang): ContactEntryInput[] {
   const de = lang === "de";
   const leni = ["contact-leni"];
   return [
-    { kind: "note", contactIds: leni, title: null, text: de ? "Sucht gerade eine neue Wohnung in der Altstadt." : "Looking for a new flat in the old town.", date: demoDay(-3), pinned: true },
-    { kind: "note", contactIds: leni, title: null, text: de ? "Hat im Frühjahr den Halbmarathon geschafft." : "Finished the half marathon in spring.", date: demoDay(-60), pinned: false },
-    { kind: "relationship", contactIds: leni, title: null, text: null, date: null, relation: "sibling", relatedContactId: "contact-noah", name: null, label: null },
-    { kind: "relationship", contactIds: leni, title: null, text: null, date: null, relation: "partner", relatedContactId: null, name: "Sam", label: null },
-    { kind: "pet", contactIds: leni, title: null, text: de ? "Schläft am liebsten auf Laptops." : "Prefers sleeping on laptops.", date: null, name: "Mochi", species: "cat" },
-    { kind: "activity", contactIds: ["contact-leni", "contact-noah"], title: de ? "Kaffee im Park" : "Coffee in the park", text: de ? "Pläne für den Sommer besprochen." : "Talked about summer plans.", date: demoDay(-8), time: "15:00", durationMinutes: 90 },
-    { kind: "activity", contactIds: leni, title: de ? "Laufen am Fluss" : "Run by the river", text: null, date: demoDay(-40), time: null, durationMinutes: null },
-    { kind: "lifeEvent", contactIds: leni, title: de ? "Neuer Job als Fotografin" : "New job as a photographer", text: null, date: demoDay(-120), category: "work" },
-    { kind: "reminder", contactIds: leni, title: de ? "Jahrestag mit Sam" : "Anniversary with Sam", text: null, date: "2019-03-21", time: "09:00", repeat: { frequency: "year", interval: 1 }, emailAlert: false },
-    { kind: "reminder", contactIds: leni, title: de ? "Fotos vom Ausflug schicken" : "Send the trip photos", text: null, date: demoDay(5), time: null, repeat: null, emailAlert: true },
-    { kind: "task", contactIds: leni, title: de ? "Buch zurückgeben" : "Return the book", text: null, date: demoDay(7), done: false },
-    { kind: "task", contactIds: leni, title: de ? "Umzugskartons bringen" : "Bring moving boxes", text: null, date: demoDay(-20), done: true },
-    { kind: "gift", contactIds: leni, title: de ? "Kletterkurs" : "Climbing course", text: null, date: null, direction: "idea", url: "https://kletterhalle.example/kurse", price: { amount: "49.00", currency: "EUR" }, occasion: de ? "Geburtstag" : "Birthday" },
-    { kind: "gift", contactIds: leni, title: de ? "Pflanze für die Küche" : "Plant for the kitchen", text: null, date: demoDay(-200), direction: "given", url: null, price: null, occasion: de ? "Einzug" : "Housewarming" },
-    { kind: "gift", contactIds: leni, title: de ? "Selbstgemachte Marmelade" : "Home-made jam", text: null, date: demoDay(-90), direction: "received", url: null, price: null, occasion: null },
-    { kind: "debt", contactIds: leni, title: de ? "Konzertkarte" : "Concert ticket", text: null, date: demoDay(-12), direction: "owesMe", amount: { amount: "35.00", currency: "EUR" }, settled: false },
-    { kind: "debt", contactIds: leni, title: de ? "Pizza" : "Pizza", text: null, date: demoDay(-70), direction: "iOwe", amount: { amount: "14.50", currency: "EUR" }, settled: true },
-    { kind: "activity", contactIds: ["contact-noah"], title: de ? "Spieleabend" : "Game night", text: null, date: demoDay(-50), time: "20:00", durationMinutes: 180 },
+    {
+      kind: "note",
+      contactIds: leni,
+      title: null,
+      text: de ? "Sucht gerade eine neue Wohnung in der Altstadt." : "Looking for a new flat in the old town.",
+      date: demoDay(-3),
+      pinned: true,
+    },
+    {
+      kind: "note",
+      contactIds: leni,
+      title: null,
+      text: de ? "Hat im Frühjahr den Halbmarathon geschafft." : "Finished the half marathon in spring.",
+      date: demoDay(-60),
+      pinned: false,
+    },
+    {
+      kind: "relationship",
+      contactIds: leni,
+      title: null,
+      text: null,
+      date: null,
+      relation: "sibling",
+      relatedContactId: "contact-noah",
+      name: null,
+      label: null,
+    },
+    {
+      kind: "relationship",
+      contactIds: leni,
+      title: null,
+      text: null,
+      date: null,
+      relation: "partner",
+      relatedContactId: null,
+      name: "Sam",
+      label: null,
+    },
+    {
+      kind: "pet",
+      contactIds: leni,
+      title: null,
+      text: de ? "Schläft am liebsten auf Laptops." : "Prefers sleeping on laptops.",
+      date: null,
+      name: "Mochi",
+      species: "cat",
+    },
+    {
+      kind: "activity",
+      contactIds: ["contact-leni", "contact-noah"],
+      title: de ? "Kaffee im Park" : "Coffee in the park",
+      text: de ? "Pläne für den Sommer besprochen." : "Talked about summer plans.",
+      date: demoDay(-8),
+      time: "15:00",
+      durationMinutes: 90,
+    },
+    {
+      kind: "activity",
+      contactIds: leni,
+      title: de ? "Laufen am Fluss" : "Run by the river",
+      text: null,
+      date: demoDay(-40),
+      time: null,
+      durationMinutes: null,
+    },
+    {
+      kind: "lifeEvent",
+      contactIds: leni,
+      title: de ? "Neuer Job als Fotografin" : "New job as a photographer",
+      text: null,
+      date: demoDay(-120),
+      category: "work",
+    },
+    {
+      kind: "reminder",
+      contactIds: leni,
+      title: de ? "Jahrestag mit Sam" : "Anniversary with Sam",
+      text: null,
+      date: "2019-03-21",
+      time: "09:00",
+      repeat: { frequency: "year", interval: 1 },
+      emailAlert: false,
+    },
+    {
+      kind: "reminder",
+      contactIds: leni,
+      title: de ? "Fotos vom Ausflug schicken" : "Send the trip photos",
+      text: null,
+      date: demoDay(5),
+      time: null,
+      repeat: null,
+      emailAlert: true,
+    },
+    {
+      kind: "task",
+      contactIds: leni,
+      title: de ? "Buch zurückgeben" : "Return the book",
+      text: null,
+      date: demoDay(7),
+      done: false,
+    },
+    {
+      kind: "task",
+      contactIds: leni,
+      title: de ? "Umzugskartons bringen" : "Bring moving boxes",
+      text: null,
+      date: demoDay(-20),
+      done: true,
+    },
+    {
+      kind: "gift",
+      contactIds: leni,
+      title: de ? "Kletterkurs" : "Climbing course",
+      text: null,
+      date: null,
+      direction: "idea",
+      url: "https://kletterhalle.example/kurse",
+      price: { amount: "49.00", currency: "EUR" },
+      occasion: de ? "Geburtstag" : "Birthday",
+    },
+    {
+      kind: "gift",
+      contactIds: leni,
+      title: de ? "Pflanze für die Küche" : "Plant for the kitchen",
+      text: null,
+      date: demoDay(-200),
+      direction: "given",
+      url: null,
+      price: null,
+      occasion: de ? "Einzug" : "Housewarming",
+    },
+    {
+      kind: "gift",
+      contactIds: leni,
+      title: de ? "Selbstgemachte Marmelade" : "Home-made jam",
+      text: null,
+      date: demoDay(-90),
+      direction: "received",
+      url: null,
+      price: null,
+      occasion: null,
+    },
+    {
+      kind: "debt",
+      contactIds: leni,
+      title: de ? "Konzertkarte" : "Concert ticket",
+      text: null,
+      date: demoDay(-12),
+      direction: "owesMe",
+      amount: { amount: "35.00", currency: "EUR" },
+      settled: false,
+    },
+    {
+      kind: "debt",
+      contactIds: leni,
+      title: de ? "Pizza" : "Pizza",
+      text: null,
+      date: demoDay(-70),
+      direction: "iOwe",
+      amount: { amount: "14.50", currency: "EUR" },
+      settled: true,
+    },
+    {
+      kind: "activity",
+      contactIds: ["contact-noah"],
+      title: de ? "Spieleabend" : "Game night",
+      text: null,
+      date: demoDay(-50),
+      time: "20:00",
+      durationMinutes: 180,
+    },
   ];
 }
 
@@ -155,12 +315,18 @@ export class DemoEntries {
       throw new BackendError("invalid_input", "An entry needs its contacts.");
     }
     const now = new Date().toISOString();
-    const entry = { ...structuredClone(input), id: `entry-${nextEntry++}`, createdAt: now, updatedAt: now } as ContactEntry;
+    const entry = {
+      ...structuredClone(input),
+      id: `entry-${nextEntry++}`,
+      createdAt: now,
+      updatedAt: now,
+    } as ContactEntry;
     if (entry.kind === "task") entry.doneAt = entry.done ? now : null;
     if (entry.kind === "debt") entry.settledAt = entry.settled ? now : null;
     this.list.push(entry);
     if (entry.kind === "relationship" && entry.relatedContactId) {
-      if (!this.contacts.exists(entry.relatedContactId)) throw new BackendError("invalid_input", "That contact is gone.");
+      if (!this.contacts.exists(entry.relatedContactId))
+        throw new BackendError("invalid_input", "That contact is gone.");
       const mirror: ContactEntry = {
         ...entry,
         id: `entry-${nextEntry++}`,
@@ -190,9 +356,16 @@ export class DemoEntries {
     const old = this.list[index]!;
     if (old.kind !== input.kind) throw new BackendError("invalid_input", "The kind of an entry stays.");
     const now = new Date().toISOString();
-    const next = { ...old, ...structuredClone(input), id: old.id, createdAt: old.createdAt, updatedAt: now } as ContactEntry;
+    const next = {
+      ...old,
+      ...structuredClone(input),
+      id: old.id,
+      createdAt: old.createdAt,
+      updatedAt: now,
+    } as ContactEntry;
     if (next.kind === "task" && old.kind === "task" && next.done !== old.done) next.doneAt = next.done ? now : null;
-    if (next.kind === "debt" && old.kind === "debt" && next.settled !== old.settled) next.settledAt = next.settled ? now : null;
+    if (next.kind === "debt" && old.kind === "debt" && next.settled !== old.settled)
+      next.settledAt = next.settled ? now : null;
     if (next.kind === "relationship" && old.kind === "relationship") {
       next.contactIds = old.contactIds;
       next.pairId = old.pairId ?? null;
@@ -224,7 +397,11 @@ export class DemoEntries {
   contactGone(contactId: string) {
     const gone = new Set(
       this.list
-        .filter((entry) => entry.kind === "relationship" && (entry.contactIds.includes(contactId) || entry.relatedContactId === contactId))
+        .filter(
+          (entry) =>
+            entry.kind === "relationship" &&
+            (entry.contactIds.includes(contactId) || entry.relatedContactId === contactId),
+        )
         .map((entry) => entry.id),
     );
     this.list = this.list

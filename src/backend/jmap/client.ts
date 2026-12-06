@@ -257,7 +257,12 @@ export async function one<T>(name: string, args: Record<string, unknown>, using:
   return responseOf<T>(body, "0");
 }
 
-export function downloadPath(blobId: string, name: string, account?: string, type = "application/octet-stream"): string {
+export function downloadPath(
+  blobId: string,
+  name: string,
+  account?: string,
+  type = "application/octet-stream",
+): string {
   const { downloadUrl, accountId: own } = jmapSession();
   const accountId = account ?? own;
   const filled = downloadUrl

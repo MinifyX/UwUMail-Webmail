@@ -1305,7 +1305,14 @@ export class DemoBackend implements Backend {
       .sort((a, b) => b.date.localeCompare(a.date));
     const page = mails.slice(position, position + 50);
     return {
-      mails: page.map((m) => ({ id: m.id, threadId: m.threadId, subject: m.subject, from: m.from, preview: m.snippet, date: m.date })),
+      mails: page.map((m) => ({
+        id: m.id,
+        threadId: m.threadId,
+        subject: m.subject,
+        from: m.from,
+        preview: m.snippet,
+        date: m.date,
+      })),
       next: position + 50 < mails.length ? position + 50 : null,
     };
   }

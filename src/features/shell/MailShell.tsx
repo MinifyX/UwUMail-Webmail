@@ -16,6 +16,7 @@ import { DeleteScopeQuestion } from "../calendar/DeleteScopeQuestion";
 import { EventEditor } from "../calendar/EventEditor";
 import { openLinkedMail } from "../dates/mailLink";
 import { ContactEditor } from "../contacts/ContactEditor";
+import { EntrySheet } from "../contacts/EntrySheet";
 import { ContactsShell } from "../contacts/ContactsShell";
 import { ShipmentsView } from "../shipments/ShipmentsView";
 import { useShipmentsAvailable } from "../shipments/useShipments";
@@ -274,6 +275,7 @@ export function MailShell() {
         </>
       )}
       <ContactEditor />
+      <EntrySheet />
       <DeleteContactQuestion />
       {/* Also for appointments found in a mail, so outside the calendar too. */}
       {calendarAvailable && (

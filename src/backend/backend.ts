@@ -378,7 +378,10 @@ export interface Backend {
   /** Whether the server keeps private notes, relationships and plans on contacts (the PRM). */
   prmSupport(): Promise<PrmSupport>;
   /** Changes only what the own account keeps about a card (star, archive, stay in touch, …); also on read-only books. */
-  updateContactPrivate(id: string, patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>): Promise<void>;
+  updateContactPrivate(
+    id: string,
+    patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>,
+  ): Promise<void>;
   /** Every entry on a contact. */
   contactEntries(contactId: string): Promise<ContactEntry[]>;
   /** Returns the new entry's id. A relationship to another card also appears there. */
