@@ -50,6 +50,8 @@ interface DemoEvent {
   invitation?: Invitation;
   /** People the demo invited to its own event, with their answers. */
   guests?: { name: string; email: string; status: ParticipationStatus }[];
+  /** Written from a contact (the PRM); read-only. */
+  prm?: CalendarOccurrence["prm"];
 }
 
 /** Occurrence ids of a series: the event's id and the occurrence's original start. */
@@ -195,6 +197,14 @@ function sampleEvents(lang: Lang): DemoEvent[] {
       allDay: true,
       start: withClock(addDays(today, 6), "00:00"),
       end: withClock(addDays(today, 8), "00:00"),
+    }),
+    event({
+      id: "ev-prm-photos",
+      title: de ? "Fotos vom Ausflug schicken · Leni" : "Send the trip photos · Leni",
+      allDay: true,
+      start: withClock(addDays(today, 5), "00:00"),
+      end: withClock(addDays(today, 6), "00:00"),
+      prm: { kind: "reminder", contactId: "contact-leni" },
     }),
     event({
       id: "ev-birthday",
@@ -439,7 +449,8 @@ export class DemoCalendar {
         timeZone: null,
         recurrence: event.recurrence ? structuredClone(event.recurrence) : null,
         recurrenceEditable: true,
-        readOnly: !colors.get(event.calendarId)!.mayWrite || event.invitation !== undefined,
+        readOnly: !colors.get(event.calendarId)!.mayWrite || event.invitation !== undefined || !!event.prm,
+        prm: event.prm ?? null,
         color: null,
         invitation: event.invitation ? { ...event.invitation } : null,
         participants: this.participantsOf(event),

@@ -29,6 +29,8 @@ export const UNSUBSCRIBE = "urn:uwumail:jmap:unsubscribe";
 export const IMAGETEXT = "urn:uwumail:jmap:imagetext";
 /** Our own: birthday events of other calendars moved into the contacts (`Birthdays/scan`, `/import`). */
 export const BIRTHDAYS = "urn:uwumail:jmap:birthdays";
+/** Private notes, relationships and plans on contacts (docs/plans/prm.md in the server). */
+export const PRM = "urn:uwumail:jmap:prm";
 
 /** An account of the session: the person's own, or one somebody shares folders from. */
 export interface JmapAccount {
@@ -255,14 +257,14 @@ export async function one<T>(name: string, args: Record<string, unknown>, using:
   return responseOf<T>(body, "0");
 }
 
-function downloadPath(blobId: string, name: string, account?: string): string {
+export function downloadPath(blobId: string, name: string, account?: string, type = "application/octet-stream"): string {
   const { downloadUrl, accountId: own } = jmapSession();
   const accountId = account ?? own;
   const filled = downloadUrl
     .replaceAll("{accountId}", encodeURIComponent(accountId))
     .replaceAll("{blobId}", encodeURIComponent(blobId))
     .replaceAll("{name}", encodeURIComponent(name))
-    .replaceAll("{type}", "application/octet-stream");
+    .replaceAll("{type}", type);
   return onOwnOrigin(filled);
 }
 

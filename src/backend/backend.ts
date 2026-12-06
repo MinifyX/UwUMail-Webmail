@@ -90,6 +90,11 @@ import type {
   VerificationCode,
   ImageSizeProbe,
   ImageTextResult,
+  ContactEntry,
+  ContactEntryInput,
+  ContactMailPage,
+  ContactPrivate,
+  PrmSupport,
 } from "./types";
 import type { ImageProxy } from "@/lib/remoteImages";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
@@ -369,6 +374,22 @@ export interface Backend {
   deleteContact(id: string): Promise<void>;
   /** Address suggestions for the composer: the server ranks address books and mail history, older ones only the address books. */
   searchContacts(query: string): Promise<Contact[]>;
+
+  /** Whether the server keeps private notes, relationships and plans on contacts (the PRM). */
+  prmSupport(): Promise<PrmSupport>;
+  /** Changes only what the own account keeps about a card (star, archive, stay in touch, …); also on read-only books. */
+  updateContactPrivate(id: string, patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>): Promise<void>;
+  /** Every entry on a contact. */
+  contactEntries(contactId: string): Promise<ContactEntry[]>;
+  /** Returns the new entry's id. A relationship to another card also appears there. */
+  createContactEntry(input: ContactEntryInput): Promise<string>;
+  /** What can't change (the kind, whom a linked relationship names) stays as it was. */
+  updateContactEntry(before: ContactEntry, input: ContactEntryInput): Promise<void>;
+  deleteContactEntry(id: string): Promise<void>;
+  /** A page of the mail to and from a contact, newest first, without junk and trash. */
+  contactMails(contactId: string, position: number): Promise<ContactMailPage>;
+  /** Where the contact's vCard downloads; null when the server doesn't offer it. */
+  contactVcardUrl(contact: ContactRecord): string | null;
 
   /**
    * Whether the server makes masked addresses for the account (Fastmail's MaskedEmail extension)
