@@ -2607,7 +2607,8 @@ export class JmapBackend implements Backend {
     if (!this.prm()) return [];
     const body = await call(
       [
-        ["ContactEntry/query", { accountId: this.accountId, filter: { contactId }, limit: 5000 }, "q"],
+        // shortcut: one page = the server's maxObjectsInGet (500); page with position if people ever log more.
+        ["ContactEntry/query", { accountId: this.accountId, filter: { contactId }, limit: 500 }, "q"],
         [
           "ContactEntry/get",
           { accountId: this.accountId, "#ids": { resultOf: "q", name: "ContactEntry/query", path: "/ids" } },

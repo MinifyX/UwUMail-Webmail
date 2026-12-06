@@ -51,13 +51,16 @@ export function OverviewTab({ contact }: { contact: ContactRecord }) {
                 title={linked ?? entry.name ?? t("contacts.nameless")}
                 meta={relation}
                 before={
-                  linked && (
+                  // Unlinked rows get an empty slot of the button's size so all names line up.
+                  linked ? (
                     <IconButton
                       icon={ICONS.contact}
                       label={t("prm.openContact", { name: linked })}
                       className="ml-1"
                       onClick={() => useContactsUi.getState().select(entry.relatedContactId)}
                     />
+                  ) : (
+                    <span aria-hidden className="ml-1 size-9 shrink-0" />
                   )
                 }
               />
