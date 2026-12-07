@@ -5,6 +5,7 @@ import {
   DEFAULT_TEXTS,
   FILTER_KEY,
   MESSAGE_OPEN,
+  MESSAGE_OPEN_APPROVAL,
   MESSAGE_VERIFIED,
   type KeyValue,
   type PushConfig,
@@ -249,6 +250,18 @@ describe("the service worker's events", () => {
     const closed = started();
     await closed.fire("notificationclick", { notification: { data, close: () => {} } });
     expect(closed.opened).toEqual(["/mail/?open=x1&thread=tx1&account=a3&mailbox=s2"]);
+  });
+
+  it("opens an approval of an AI assistant, in the open webmail or a new window", async () => {
+    const data = { approvalId: "q17" };
+    const open = started([{ url: "https://mail.example.org/mail/", focused: true }]);
+    await open.fire("notificationclick", { notification: { data, close: () => {} } });
+    expect(open.messages[0]).toEqual([{ type: MESSAGE_OPEN_APPROVAL, approvalId: "q17" }]);
+    expect(open.opened).toEqual([]);
+
+    const closed = started();
+    await closed.fire("notificationclick", { notification: { data, close: () => {} } });
+    expect(closed.opened).toEqual(["/mail/?approval=q17"]);
   });
 
   it("opens a new window on the message when the webmail is closed", async () => {

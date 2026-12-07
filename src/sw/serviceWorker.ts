@@ -7,7 +7,15 @@
  * so the few parts used here are described below.
  */
 
-import { MESSAGE_OPEN, messageTarget, openUrl, type KeyValue } from "@/push/shared";
+import {
+  MESSAGE_OPEN,
+  MESSAGE_OPEN_APPROVAL,
+  approvalTarget,
+  approvalUrl,
+  messageTarget,
+  openUrl,
+  type KeyValue,
+} from "@/push/shared";
 import { handlePush, resubscribe, type SubscriptionJson, type WorkerEnv } from "@/push/worker";
 
 export interface ExtendableEvent {
@@ -122,10 +130,23 @@ async function replacement(
   }
 }
 
-/** Opens the message a notification was for: in a webmail window that is open, or in a new one. */
+/**
+ * Opens what a notification was for, a message or an approval of an AI assistant: in a webmail
+ * window that is open, or in a new one.
+ */
 async function openFromNotification(scope: ServiceWorkerScope, data: unknown): Promise<void> {
-  const target = messageTarget(data);
+  const approvalId = approvalTarget(data);
+  const target = approvalId ? null : messageTarget(data);
   const [open] = await webmailWindows(scope);
+  if (approvalId) {
+    if (open) {
+      await open.focus();
+      open.postMessage({ type: MESSAGE_OPEN_APPROVAL, approvalId });
+    } else {
+      await scope.clients.openWindow(approvalUrl(basePath(scope), approvalId));
+    }
+    return;
+  }
   if (open) {
     await open.focus();
     if (target) open.postMessage({ type: MESSAGE_OPEN, ...target });

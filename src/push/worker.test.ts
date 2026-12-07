@@ -166,6 +166,37 @@ const QUIET = { title: DEFAULT_TEXTS.newMail, options: { tag: "uwumail-quiet", s
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
 describe("the service worker", () => {
+  it("shows an approval an AI assistant waits for without asking the server, quiet hours or not", async () => {
+    const server = fakeServer([]);
+    const filter = { mutedAccounts: ["a1"], quietHours: { from: "00:00", to: "00:00", days: EVERY_DAY } };
+    const request = {
+      "@type": "McpApprovalRequest",
+      accountId: "a1",
+      approvalId: "q17",
+      kind: "send",
+      summary: "Claude wants to send a mail",
+    };
+    const { env, shown } = environment(memory({ [CONFIG_KEY]: CONFIG, [FILTER_KEY]: filter }), server.fetch);
+    await handlePush(env, request);
+    expect(server.calls).toEqual([]);
+    expect(shown).toEqual([
+      {
+        title: DEFAULT_TEXTS.approval,
+        options: {
+          tag: "uwumail-approval-q17",
+          body: "Claude wants to send a mail",
+          requireInteraction: true,
+          data: { approvalId: "q17" },
+        },
+      },
+    ]);
+
+    // With the webmail in front its banner says it.
+    const inFront = environment(memory({ [CONFIG_KEY]: CONFIG }), server.fetch, true);
+    await handlePush(inFront.env, request);
+    expect(inFront.shown).toEqual([]);
+  });
+
   it("sends the verification code back with the session's CSRF token", async () => {
     const server = fakeServer([]);
     const { env, posted } = environment(memory({ [CONFIG_KEY]: CONFIG }), server.fetch);
@@ -393,7 +424,7 @@ describe("the service worker", () => {
           url: "https://push.example.net/new",
           keys: { p256dh: "BNew", auth: "aNew" },
           expires: "2026-10-04T12:00:00Z",
-          types: ["EmailDelivery"],
+          types: ["EmailDelivery", "McpApprovalRequest"],
         },
       },
     });
