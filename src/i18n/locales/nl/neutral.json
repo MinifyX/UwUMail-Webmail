@@ -1949,7 +1949,8 @@
         "account": "Account & beveiliging",
         "personal": "Persoonlijk",
         "work": "Werk & zakelijk",
-        "advertising": "Reclame"
+        "advertising": "Reclame",
+        "notForAI": "Niet voor AI"
       }
     },
     "overlap": {
@@ -1958,6 +1959,9 @@
       "meaning": "Betekent hetzelfde als het basislabel ‘{{name}}’.",
       "words": "Heel vergelijkbare woorden als ‘{{name}}’: {{words}}",
       "hint": "Opslaan kan nog steeds, maar mail krijgt dan misschien de verkeerde van de twee."
+    },
+    "notForAI": {
+      "description": "Mails met dit label, en hun hele gesprek, zijn verborgen voor elke AI-assistent. Het wordt alleen met de hand gezet en kan niet worden hernoemd of verwijderd."
     }
   },
   "font": {

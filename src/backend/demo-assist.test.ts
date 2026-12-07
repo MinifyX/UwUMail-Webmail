@@ -38,8 +38,10 @@ describe("the demo's assistant", () => {
       "persoenlich",
       "arbeit-geschaeftlich",
       "werbung",
+      // "Not for AI": every person has it, only ever put on by hand.
+      "$notforai",
     ]);
-    expect(labels.every((label) => label.base !== null && label.auto)).toBe(true);
+    expect(labels.every((label) => label.base !== null && label.auto === (label.base !== "notForAI"))).toBe(true);
     const order = messages.find((message) => message.subject.startsWith("Deine Bestellung"))!;
     expect(order.keywords).toEqual(["versand"]);
     const [entry] = assist.labelLog([order.id], 10);
@@ -54,7 +56,13 @@ describe("the demo's assistant", () => {
     const asking = assist.suggest(order.id);
     await vi.runAllTimersAsync();
     const result = await asking;
-    expect(result.verdicts.map((verdict) => verdict.labelId)).toEqual(assist.listLabels().map((label) => label.id));
+    // Every label but "Not for AI", which is never the model's to judge.
+    expect(result.verdicts.map((verdict) => verdict.labelId)).toEqual(
+      assist
+        .listLabels()
+        .filter((label) => label.base !== "notForAI")
+        .map((label) => label.id),
+    );
     expect(result.verdicts.every((verdict) => verdict.reason !== "")).toBe(true);
     expect(result.verdicts.find((verdict) => verdict.isSet)?.labelId).toBe(
       assist.listLabels().find((label) => label.keyword === "shipping")!.id,
@@ -66,13 +74,21 @@ describe("the demo's assistant", () => {
 
   it("suggests new labels only when none fits", async () => {
     const { assist, messages } = setup("en");
-    for (const label of assist.listLabels()) assist.deleteLabel(label.id);
+    for (const label of assist.listLabels()) if (label.base !== "notForAI") assist.deleteLabel(label.id);
     const asking = assist.suggest(messages[0]!.id);
     await vi.runAllTimersAsync();
     const result = await asking;
     expect(result.verdicts).toEqual([]);
     expect(result.newLabels.length).toBeGreaterThan(0);
     expect(result.newLabels.length).toBeLessThanOrEqual(2);
+  });
+
+  it('never renames or deletes "Not for AI"', () => {
+    const { assist } = setup("de");
+    const fixed = assist.listLabels().find((label) => label.base === "notForAI")!;
+    expect(fixed).toMatchObject({ name: "Nicht für KI", keyword: "$notforai", auto: false });
+    expect(() => assist.updateLabel(fixed.id, { name: "Privat" })).toThrow(AssistError);
+    expect(() => assist.deleteLabel(fixed.id)).toThrow(AssistError);
   });
 
   it("keeps base definitions fixed, lets them come back, and doesn't count them toward the limit", () => {

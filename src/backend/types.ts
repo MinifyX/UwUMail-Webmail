@@ -1694,8 +1694,17 @@ export const LABEL_DETECTORS: readonly LabelDetector[] = [
  * changed, its name, colour and automatic parts can.
  */
 export type LabelBase =
-  "invoice" | "shipping" | "appointment" | "newsletter" | "account" | "personal" | "work" | "advertising";
-/** In the server's order. */
+  | "invoice"
+  | "shipping"
+  | "appointment"
+  | "newsletter"
+  | "account"
+  | "personal"
+  | "work"
+  | "advertising"
+  /** "Not for AI": hides a mail and its thread from every AI assistant; can't be renamed or deleted. */
+  | "notForAI";
+/** The base labels that can be renamed, switched and deleted (and made again), in the server's order. */
 export const LABEL_BASES: readonly LabelBase[] = [
   "invoice",
   "shipping",
@@ -1706,6 +1715,15 @@ export const LABEL_BASES: readonly LabelBase[] = [
   "work",
   "advertising",
 ];
+
+/** The base label of "Not for AI" and the keyword it puts on mail (JMAP keywords are lower case here). */
+export const NOT_FOR_AI_BASE = "notForAI" satisfies LabelBase;
+export const NOT_FOR_AI_KEYWORD = "$notforai";
+
+/** Whether a label is "Not for AI", which can't be renamed, deleted or put on by itself. */
+export function isNotForAI(label: Pick<AssistLabel, "base" | "keyword">): boolean {
+  return label.base === NOT_FOR_AI_BASE || label.keyword === NOT_FOR_AI_KEYWORD;
+}
 
 /** What a label's own condition looks at; `hasAttachment` takes "true" or "false". */
 export type LabelRuleField = "from" | "subject" | "text" | "hasAttachment";

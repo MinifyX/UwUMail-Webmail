@@ -2016,7 +2016,8 @@
         "account": "Compte & sécurité",
         "personal": "Personnel",
         "work": "Travail",
-        "advertising": "Publicité"
+        "advertising": "Publicité",
+        "notForAI": "Pas pour l'IA"
       }
     },
     "overlap": {
@@ -2025,6 +2026,9 @@
       "meaning": "Signifie la même chose que l'étiquette de base « {{name}} ».",
       "words": "Mots très proches de « {{name}} » : {{words}}",
       "hint": "Vous pouvez quand même enregistrer, mais les e-mails risquent alors de recevoir la mauvaise des deux."
+    },
+    "notForAI": {
+      "description": "Les messages avec ce libellé, et toute leur conversation, sont cachés à tous les assistants IA. Il ne se pose qu'à la main et ne peut être ni renommé ni supprimé."
     }
   },
   "font": {

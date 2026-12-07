@@ -38,6 +38,8 @@ import {
   type ChatgptLogin,
   type ChatgptPoll,
   LABEL_BASES,
+  NOT_FOR_AI_BASE,
+  NOT_FOR_AI_KEYWORD,
   type LabelBase,
   type LabelOverlap,
   type LabelSettings,
@@ -261,6 +263,8 @@ export class DemoAssist {
       lang === "de"
         ? "Newsletter und Rundmails von Vereinen, die ich abonniert habe"
         : "Newsletters and circulars from clubs I signed up for";
+    // "Not for AI": every person has it, put on only by hand, never renamed or deleted.
+    this.labels.push({ ...this.baseLabel(NOT_FOR_AI_BASE), keyword: NOT_FOR_AI_KEYWORD, auto: false });
     this.seedLabels();
     this.seedUsage();
   }
@@ -1176,6 +1180,9 @@ export class DemoAssist {
   updateLabel(id: string, patch: AssistLabelPatch) {
     const label = this.labels.find((entry) => entry.id === id);
     if (!label) throw new AssistError("notFound", "No such label.");
+    if (label.base === NOT_FOR_AI_BASE && (patch.name !== undefined || patch.auto === true)) {
+      throw new AssistError("invalidProperties", '"Not for AI" can\'t be changed.', { properties: ["name"] });
+    }
     this.checkLabel(patch, id);
     if (patch.name !== undefined) label.name = patch.name.trim();
     if (patch.description !== undefined) label.description = patch.description.trim();
@@ -1193,6 +1200,7 @@ export class DemoAssist {
   deleteLabel(id: string) {
     const label = this.labels.find((entry) => entry.id === id);
     if (!label) throw new AssistError("notFound", "No such label.");
+    if (label.base === NOT_FOR_AI_BASE) throw new AssistError("forbidden", '"Not for AI" can\'t be deleted.');
     this.labels = this.labels.filter((entry) => entry.id !== id);
     this.log = this.log.filter((entry) => entry.labelId !== id);
     for (const message of this.messages()) {
@@ -1307,7 +1315,9 @@ export class DemoAssist {
     await thinking(700);
     const de = this.lang === "de";
     const text = `${message.subject} ${message.from.email} ${this.text(message)}`.toLowerCase();
-    const verdicts: LabelVerdict[] = this.labels.map((label) => {
+    // "Not for AI" is never the model's to judge.
+    const judged = this.labels.filter((label) => label.base !== NOT_FOR_AI_BASE);
+    const verdicts: LabelVerdict[] = judged.map((label) => {
       const hit = words(label).find((word) => text.includes(word));
       const isSet = message.keywords?.includes(label.keyword) === true;
       return {
@@ -1462,6 +1472,14 @@ export const DEMO_BASE_LABELS: Record<
       "Mails, die vor allem etwas verkaufen wollen: Angebote, Rabatte, Sale, Gutscheine, Produktwerbung, Bitten um Bewertungen. Nicht: abonnierte Inhalte ohne Verkaufsabsicht (Newsletter), Bestellung, Versand oder Rechnung eines echten Kaufs.",
     enDescription:
       "Mail mainly meant to sell something: offers, discounts, sales, coupons, product promotion, requests for reviews. Not: subscribed content without a sales pitch (Newsletter), the order, shipping or invoice of a real purchase.",
+  },
+  notForAI: {
+    de: "Nicht für KI",
+    en: "Not for AI",
+    color: "#64748b",
+    stems: [],
+    deDescription: "Mails, die kein KI-Assistent sehen darf, samt ihrer ganzen Unterhaltung. Nur von Hand.",
+    enDescription: "Mail no AI assistant may see, with its whole conversation. Only by hand.",
   },
 };
 

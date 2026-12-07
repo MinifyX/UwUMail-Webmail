@@ -410,6 +410,27 @@ describe("the assistant's UI", () => {
     expect(screen.queryByRole("button", { name: "Restore Invoice" })).toBeNull();
   });
 
+  it('shows "Not for AI" as fixed: no switch, no editing, no deleting', async () => {
+    labels = [
+      {
+        ...LABEL_DEFAULTS,
+        id: "g9",
+        name: "Not for AI",
+        keyword: "$notforai",
+        description: "Hidden from assistants",
+        color: null,
+        base: "notForAI",
+        auto: false,
+      },
+    ];
+    renderWith(<LabelSettings options={OPTIONS} />);
+    expect(await screen.findByText("Not for AI")).toBeTruthy();
+    expect(screen.getByText(/hidden from every AI assistant/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edit Not for AI" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Delete Not for AI" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Put “Not for AI” on by itself" })).toBeNull();
+  });
+
   it("edits a base label's name but never its definition", async () => {
     labels = [
       {

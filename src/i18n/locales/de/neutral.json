@@ -1949,7 +1949,8 @@
         "account": "Konto & Sicherheit",
         "personal": "Persönlich",
         "work": "Arbeit/Geschäftlich",
-        "advertising": "Werbung"
+        "advertising": "Werbung",
+        "notForAI": "Nicht für KI"
       }
     },
     "overlap": {
@@ -1958,6 +1959,9 @@
       "meaning": "Meint dasselbe wie das Basis-Label „{{name}}“.",
       "words": "Sehr ähnliche Wörter wie „{{name}}“: {{words}}",
       "hint": "Speichern geht trotzdem, aber Mails bekommen dann vielleicht das falsche der beiden."
+    },
+    "notForAI": {
+      "description": "Mails mit diesem Label und ihre ganze Unterhaltung sieht kein KI-Assistent. Es wird nur von Hand gesetzt und lässt sich nicht umbenennen oder löschen."
     }
   },
   "font": {

@@ -1949,7 +1949,8 @@
         "account": "Account & security",
         "personal": "Personal",
         "work": "Work & business",
-        "advertising": "Promotions"
+        "advertising": "Promotions",
+        "notForAI": "Not for AI"
       }
     },
     "overlap": {
@@ -1958,6 +1959,9 @@
       "meaning": "Means the same as the base label “{{name}}”.",
       "words": "Very similar words to “{{name}}”: {{words}}",
       "hint": "You can still save it, but mail might then get the wrong one of the two."
+    },
+    "notForAI": {
+      "description": "Mail with this label, and its whole conversation, is hidden from every AI assistant. It is only put on by hand and can't be renamed or deleted."
     }
   },
   "font": {

@@ -1880,7 +1880,8 @@
         "account": "账户与安全",
         "personal": "个人",
         "work": "工作",
-        "advertising": "广告"
+        "advertising": "广告",
+        "notForAI": "不供 AI"
       }
     },
     "overlap": {
@@ -1889,6 +1890,9 @@
       "meaning": "与基础标签“{{name}}”意思相同。",
       "words": "与“{{name}}”的用词非常相似：{{words}}",
       "hint": "仍然可以保存，但邮件可能会被加上两者中错误的那个。"
+    },
+    "notForAI": {
+      "description": "带有此标签的邮件及其整个会话对所有 AI 助手隐藏。只能手动添加，无法重命名或删除。"
     }
   },
   "font": {

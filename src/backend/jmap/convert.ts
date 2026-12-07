@@ -13,6 +13,7 @@ import type {
   ThreadSummary,
   Unsubscribe,
 } from "../types";
+import { NOT_FOR_AI_KEYWORD } from "../types";
 
 export interface JmapMailbox {
   id: string;
@@ -136,13 +137,17 @@ export function toFlags(keywords: Record<string, boolean>): MessageFlags {
   };
 }
 
-/** The own keywords of a mail: set, lower case, without the `$` system ones (`$seen`, `$junk`, …). */
+/**
+ * The own keywords of a mail: set, lower case, without the `$` system ones (`$seen`, `$junk`, …),
+ * but with `$notforai`, which is a label ("Not for AI").
+ */
 export function ownKeywords(keywords: Record<string, boolean> | undefined): string[] {
   return [
     ...new Set(
       Object.entries(keywords ?? {})
-        .filter(([keyword, set]) => set === true && !keyword.startsWith("$"))
-        .map(([keyword]) => keyword.toLowerCase()),
+        .filter(([, set]) => set === true)
+        .map(([keyword]) => keyword.toLowerCase())
+        .filter((keyword) => !keyword.startsWith("$") || keyword === NOT_FOR_AI_KEYWORD),
     ),
   ].sort();
 }

@@ -47,6 +47,7 @@ import {
   type ChatgptLogin,
   type ChatgptPoll,
   LABEL_BASES,
+  NOT_FOR_AI_BASE,
   LABEL_DETECTORS,
   LABEL_RULE_FIELDS,
   type LabelBase,
@@ -304,6 +305,7 @@ export function toLabelRules(value: unknown): LabelRules | null {
 }
 
 function asBase(value: unknown): LabelBase | null {
+  if (value === NOT_FOR_AI_BASE) return NOT_FOR_AI_BASE;
   return LABEL_BASES.includes(value as LabelBase) ? (value as LabelBase) : null;
 }
 
