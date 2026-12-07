@@ -131,7 +131,9 @@
     "copyAddress": "复制 {{email}}",
     "addressCopied": "地址已复制",
     "teamsMeeting": "Teams 会议",
-    "teamsJoin": "加入"
+    "teamsJoin": "加入",
+    "aiDraft": "由 {{name}} 撰写",
+    "aiDraftUnnamed": "由 AI 助手撰写"
   },
   "compose": {
     "new": "新邮件",
@@ -1146,7 +1148,8 @@
       "newMail": "新邮件",
       "newMails": "{{count}} 封新邮件",
       "noSubject": "（无主题）",
-      "hidden": "打开 {{brand}} 阅读。"
+      "hidden": "打开 {{brand}} 阅读。",
+      "approval": "一个 AI 助手正在等待你的审批"
     }
   },
   "masked": {
@@ -2441,5 +2444,113 @@
       "archived": "已归档",
       "unarchived": "已移出归档"
     }
+  },
+  "approvals": {
+    "title": "AI 助手的审批",
+    "intro": "你的 AI 助手请求执行并等待你同意的操作，以及你在过去 7 天内的决定。",
+    "empty": "没有等待你审批的内容。",
+    "loadFailed": "无法加载审批。请稍后再试。",
+    "gone": "此审批已不存在：它已超过 7 天，或从来不属于你。",
+    "back": "全部审批",
+    "asks": "{{name}} 请求你的审批",
+    "anAssistant": "一个 AI 助手",
+    "asked": "请求于 {{date}}",
+    "expires": "等待至 {{date}}",
+    "decidedAt": "决定于 {{date}}",
+    "status": {
+      "pending": "等待中",
+      "approved": "已批准",
+      "declined": "已拒绝",
+      "expired": "已过期",
+      "changed": "已更改",
+      "failed": "失败"
+    },
+    "kind": {
+      "send": "发送邮件",
+      "delete": "删除邮件",
+      "emptyTrash": "清空废纸篓",
+      "vacation": "自动回复",
+      "invite": "发送邀请",
+      "respond": "回复邀请",
+      "cancel": "取消日程",
+      "prmDelete": "删除联系人笔记",
+      "unknown": "其他"
+    },
+    "result": {
+      "approved": "你已批准。{{name}} 已完成。",
+      "declined": "你已拒绝。什么也没有发生。",
+      "expired": "没有人及时回复。什么也没有发生。",
+      "changed": "请求后草稿已更改。什么也没有发生；助手需要重新请求。",
+      "failed": "已批准，但无法执行。"
+    },
+    "decided": {
+      "pending": "审批仍在等待。",
+      "approved": "已批准。{{name}} 正在执行。",
+      "declined": "已拒绝。什么也不会发生。",
+      "expired": "太晚了：审批已过期。",
+      "changed": "草稿在此期间已更改，因此什么也没有发生。",
+      "failed": "无法执行。"
+    },
+    "outcome": {
+      "approval_changed": "请求审批后草稿已更改。",
+      "quota": "已达到你的发送上限。",
+      "not_found": "相关内容已不存在。",
+      "disabled": "AI 助手已被关闭。",
+      "send_failed": "服务器无法发送此邮件。",
+      "other": "原因：{{outcome}}"
+    },
+    "notPending": "此审批已被决定或已过期。",
+    "disabled": "你的账户已关闭 AI 助手。你仍可以拒绝；要批准，请先在门户中开启。",
+    "reject": "拒绝",
+    "send": "发送",
+    "approve": "批准",
+    "from": "发件人",
+    "to": "收件人",
+    "cc": "抄送",
+    "bcc": "密送",
+    "subject": "主题",
+    "text": "正文",
+    "noSubject": "（无主题）",
+    "noText": "（无正文）",
+    "attachments_other": "{{count}} 个附件",
+    "unnamed": "（无名称）",
+    "known": "已知",
+    "unknown": "未知",
+    "sendAs": {
+      "self": "以你的身份",
+      "shared": "以共享邮箱身份",
+      "alias": "从别名",
+      "masked": "从隐藏地址"
+    },
+    "deleteCount_other": "以下 {{count}} 封邮件将被删除：",
+    "trashCount_other": "将清空废纸篓：{{count}} 封邮件，永久删除。",
+    "more_other": "还有 {{count}} 封",
+    "prmCount_other": "以下 {{count}} 条笔记将被删除：",
+    "vacation": {
+      "state": "自动回复",
+      "on": "开启",
+      "off": "关闭",
+      "period": "时间",
+      "range": "{{from}} 至 {{to}}"
+    },
+    "event": {
+      "title": "日程",
+      "when": "时间",
+      "answer": "回复",
+      "attendees": "参与者",
+      "note": "备注",
+      "participation": {
+        "accepted": "接受",
+        "declined": "拒绝",
+        "tentative": "待定"
+      }
+    },
+    "unknownKind": "此网页邮箱尚不认识这种审批。上面的摘要是服务器的说明。",
+    "banner": {
+      "one": "{{name}} 正在等待你的审批",
+      "many_other": "{{count}} 个审批正在等待",
+      "look": "查看"
+    },
+    "command": "AI 审批"
   }
 }

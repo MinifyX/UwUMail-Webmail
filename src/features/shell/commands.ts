@@ -50,7 +50,8 @@ export function buildCommands(
     calendar = false,
     contacts = false,
     labels = false,
-  }: { calendar?: boolean; contacts?: boolean; labels?: boolean } = {},
+    approvals = false,
+  }: { calendar?: boolean; contacts?: boolean; labels?: boolean; approvals?: boolean } = {},
 ): Command[] {
   const ui = useUi.getState();
   const settings = useSettings.getState();
@@ -192,6 +193,16 @@ export function buildCommands(
                 checkedThreadIds.length > 0 ? checkedThreadIds : selectedThreadId ? [selectedThreadId] : [],
               );
             },
+          },
+        ]
+      : []),
+    ...(approvals
+      ? [
+          {
+            id: "approvals",
+            title: t("approvals.command"),
+            icon: ICONS.bot,
+            run: () => useUi.getState().openApprovals(),
           },
         ]
       : []),

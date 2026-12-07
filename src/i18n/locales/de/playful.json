@@ -267,5 +267,8 @@
   },
   "notify": {
     "quietDesc": "Pssst, Nyu schläft (˘ω˘) In dieser Zeit gibt es keine Mitteilungen, auch über Mitternacht."
+  },
+  "approvals": {
+    "empty": "Nichts wartet, deine Assistenten sind brav (=^･ω･^=)"
   }
 }

@@ -109,6 +109,8 @@ interface UiState {
   labelPicker: { threadIds: string[] } | null;
   /** The mail "Label again" asks the assistant about. */
   labelSuggest: { emailId: string } | null;
+  /** The approvals of AI assistants: the list (`id` null) or one approval. */
+  approvals: { id: string | null } | null;
 
   setSection: (section: AppSection) => void;
   /** Also switches back to the mail. */
@@ -145,6 +147,9 @@ interface UiState {
   closeLabelPicker: () => void;
   openLabelSuggest: (emailId: string) => void;
   closeLabelSuggest: () => void;
+  /** Opens the approvals of AI assistants, at one of them when an id is given. */
+  openApprovals: (id?: string | null) => void;
+  closeApprovals: () => void;
 }
 
 export const useUi = create<UiState>()((set, get) => ({
@@ -171,6 +176,7 @@ export const useUi = create<UiState>()((set, get) => ({
   labelFilter: [],
   labelPicker: null,
   labelSuggest: null,
+  approvals: null,
 
   setSection: (section) => set({ section, folderDrawerOpen: false, moreOpen: false, paletteOpen: false }),
   setView: (view) =>
@@ -248,4 +254,7 @@ export const useUi = create<UiState>()((set, get) => ({
   closeLabelPicker: () => set({ labelPicker: null }),
   openLabelSuggest: (emailId) => set({ labelSuggest: { emailId } }),
   closeLabelSuggest: () => set({ labelSuggest: null }),
+  // Over everything else: the settings and the phone's "More" make room for it.
+  openApprovals: (id = null) => set({ approvals: { id }, settingsOpen: null, moreOpen: false, paletteOpen: false }),
+  closeApprovals: () => set({ approvals: null }),
 }));

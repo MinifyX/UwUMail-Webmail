@@ -2,6 +2,7 @@
 
 import { cleanFilename } from "@/lib/filename";
 import type { JmapRights } from "./sharing";
+import { aiDraftOf } from "./mcp";
 import { toVerificationCode } from "./verification";
 import type {
   Address,
@@ -74,6 +75,8 @@ export interface JmapEmail {
   "header:List-Unsubscribe-Post:asText"?: string | null;
   /** UwUMail's verification extension: the code or sign-in link found in it, null without. */
   verification?: unknown;
+  /** UwUMail's MCP extension: which assistant wrote this draft (`{ connectionName }`), null otherwise. */
+  uwuAiDraft?: unknown;
 }
 
 export interface JmapThread {
@@ -211,6 +214,7 @@ export function toMessage(
   const unsubscribe = toUnsubscribe(email, serverOneClick);
   const keywords = ownKeywords(email.keywords);
   const verification = toVerificationCode(email);
+  const aiDraft = email.keywords.$draft === true ? aiDraftOf(email) : undefined;
   return {
     id: email.id,
     threadId: email.threadId,
@@ -232,6 +236,7 @@ export function toMessage(
     ...(unsubscribe ? { unsubscribe } : {}),
     ...(keywords.length > 0 ? { keywords } : {}),
     ...(verification ? { verification } : {}),
+    ...(aiDraft ? { aiDraft } : {}),
   };
 }
 

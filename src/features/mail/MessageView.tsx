@@ -260,6 +260,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
           {message.flags.draft ? <span className="text-danger">{t("reader.draft")}</span> : displayName(message.from)}
         </span>
         <span className="min-w-0 flex-1 truncate text-meta text-muted">{message.snippet}</span>
+        {message.flags.draft && message.aiDraft && <AiDraftNote draft={message.aiDraft} />}
         {message.flags.draft && <Icon icon={ICONS.drafts} className="shrink-0 text-muted" />}
         <span className="shrink-0 text-caption text-muted">
           {formatListDate(message.date, i18n.language, t("common.yesterday"))}
@@ -310,6 +311,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                 <span className="rounded-full bg-danger-tint px-2 py-0.5 text-caption font-bold text-danger">
                   {t("reader.draft")}
                 </span>
+                {message.aiDraft && <AiDraftNote draft={message.aiDraft} />}
                 <Button size="sm" icon={ICONS.compose} onClick={() => void openDraftMessage(message.id)}>
                   {t("reader.continueDraft")}
                 </Button>
@@ -589,4 +591,20 @@ function printMessage(
     setTimeout(() => frame.remove(), 10 * 60 * 1000);
   };
   document.body.append(frame);
+}
+
+/** "Written by Claude": a draft an AI assistant wrote and nobody changed since. */
+function AiDraftNote({ draft }: { draft: { connectionName: string } }) {
+  const { t } = useT();
+  const text = draft.connectionName ? t("reader.aiDraft", { name: draft.connectionName }) : t("reader.aiDraftUnnamed");
+  return (
+    <span
+      dir="auto"
+      title={text}
+      className="inline-flex max-w-48 shrink-0 items-center gap-1 rounded-full bg-pink-tint px-2 py-0.5 text-caption font-semibold text-pink-ink"
+    >
+      <Icon icon={ICONS.bot} size="xs" className="shrink-0" />
+      <span className="truncate">{text}</span>
+    </span>
+  );
 }

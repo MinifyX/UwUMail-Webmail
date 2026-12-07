@@ -135,7 +135,9 @@
     "copyAddress": "{{email}} kopieren",
     "addressCopied": "Adresse kopiert",
     "teamsMeeting": "Teams-Besprechung",
-    "teamsJoin": "Teilnehmen"
+    "teamsJoin": "Teilnehmen",
+    "aiDraft": "Geschrieben von {{name}}",
+    "aiDraftUnnamed": "Von einem KI-Assistenten geschrieben"
   },
   "compose": {
     "new": "Neue Mail",
@@ -1186,7 +1188,8 @@
       "newMail": "Neue Mail",
       "newMails": "{{count}} neue Nachrichten",
       "noSubject": "(kein Betreff)",
-      "hidden": "Öffne {{brand}}, um sie zu lesen."
+      "hidden": "Öffne {{brand}}, um sie zu lesen.",
+      "approval": "Ein KI-Assistent wartet auf deine Freigabe"
     }
   },
   "masked": {
@@ -2522,5 +2525,119 @@
       "archived": "Archiviert",
       "unarchived": "Aus dem Archiv geholt"
     }
+  },
+  "approvals": {
+    "title": "Freigaben für KI-Assistenten",
+    "intro": "Was deine KI-Assistenten tun möchten und wofür sie auf dein Ja warten, und was du in den letzten 7 Tagen entschieden hast.",
+    "empty": "Gerade wartet nichts auf deine Freigabe.",
+    "loadFailed": "Die Freigaben ließen sich nicht laden. Versuch es gleich noch einmal.",
+    "gone": "Diese Freigabe gibt es nicht mehr: Sie ist älter als 7 Tage oder war nie deine.",
+    "back": "Alle Freigaben",
+    "asks": "{{name}} bittet um deine Freigabe",
+    "anAssistant": "Ein KI-Assistent",
+    "asked": "Gefragt {{date}}",
+    "expires": "wartet bis {{date}}",
+    "decidedAt": "Entschieden {{date}}",
+    "status": {
+      "pending": "Wartet",
+      "approved": "Freigegeben",
+      "declined": "Abgelehnt",
+      "expired": "Abgelaufen",
+      "changed": "Geändert",
+      "failed": "Fehlgeschlagen"
+    },
+    "kind": {
+      "send": "Mail senden",
+      "delete": "Mails löschen",
+      "emptyTrash": "Papierkorb leeren",
+      "vacation": "Abwesenheitsnotiz",
+      "invite": "Einladung senden",
+      "respond": "Auf Einladung antworten",
+      "cancel": "Termin absagen",
+      "prmDelete": "Kontaktnotizen löschen",
+      "unknown": "Etwas anderes"
+    },
+    "result": {
+      "approved": "Du hast es freigegeben. {{name}} hat es erledigt.",
+      "declined": "Du hast es abgelehnt. Es ist nichts passiert.",
+      "expired": "Niemand hat rechtzeitig geantwortet. Es ist nichts passiert.",
+      "changed": "Der Entwurf hat sich nach der Anfrage geändert. Es ist nichts passiert; der Assistent muss neu fragen.",
+      "failed": "Es wurde freigegeben, ließ sich aber nicht ausführen."
+    },
+    "decided": {
+      "pending": "Die Freigabe wartet noch.",
+      "approved": "Freigegeben. {{name}} erledigt es jetzt.",
+      "declined": "Abgelehnt. Es passiert nichts.",
+      "expired": "Zu spät: Die Freigabe ist abgelaufen.",
+      "changed": "Der Entwurf hat sich inzwischen geändert, darum ist nichts passiert.",
+      "failed": "Es ließ sich nicht ausführen."
+    },
+    "outcome": {
+      "approval_changed": "Der Entwurf hat sich nach der Anfrage geändert.",
+      "quota": "Dein Sendelimit ist erreicht.",
+      "not_found": "Worum es ging, gibt es nicht mehr.",
+      "disabled": "KI-Assistenten wurden ausgeschaltet.",
+      "send_failed": "Der Server konnte die Mail nicht senden.",
+      "other": "Grund: {{outcome}}"
+    },
+    "notPending": "Über diese Freigabe wurde schon entschieden, oder sie ist abgelaufen.",
+    "disabled": "KI-Assistenten sind für dein Konto ausgeschaltet. Ablehnen geht trotzdem; zum Freigeben schalte sie zuerst im Portal ein.",
+    "reject": "Ablehnen",
+    "send": "Senden",
+    "approve": "Freigeben",
+    "from": "Von",
+    "to": "An",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "Betreff",
+    "text": "Text",
+    "noSubject": "(kein Betreff)",
+    "noText": "(kein Text)",
+    "attachments_one": "Anhang",
+    "attachments_other": "{{count}} Anhänge",
+    "unnamed": "(ohne Namen)",
+    "known": "bekannt",
+    "unknown": "nicht bekannt",
+    "sendAs": {
+      "self": "als du",
+      "shared": "als geteiltes Postfach",
+      "alias": "von einem Alias",
+      "masked": "von einer maskierten Adresse"
+    },
+    "deleteCount_one": "Diese Mail wird gelöscht:",
+    "deleteCount_other": "Diese {{count}} Mails werden gelöscht:",
+    "trashCount_one": "Der Papierkorb wird geleert: eine Mail, endgültig.",
+    "trashCount_other": "Der Papierkorb wird geleert: {{count}} Mails, endgültig.",
+    "more_one": "und eine weitere",
+    "more_other": "und {{count}} weitere",
+    "prmCount_one": "Diese Notiz wird gelöscht:",
+    "prmCount_other": "Diese {{count}} Notizen werden gelöscht:",
+    "vacation": {
+      "state": "Abwesenheitsnotiz",
+      "on": "Einschalten",
+      "off": "Ausschalten",
+      "period": "Wann",
+      "range": "{{from}} bis {{to}}"
+    },
+    "event": {
+      "title": "Termin",
+      "when": "Wann",
+      "answer": "Antwort",
+      "attendees": "Teilnehmende",
+      "note": "Notiz",
+      "participation": {
+        "accepted": "Zusagen",
+        "declined": "Absagen",
+        "tentative": "Vielleicht"
+      }
+    },
+    "unknownKind": "Diese Art von Freigabe kennt das Webmail noch nicht. Oben steht, was der Server dazu sagt.",
+    "banner": {
+      "one": "{{name}} wartet auf deine Freigabe",
+      "many_one": "Eine Freigabe wartet",
+      "many_other": "{{count}} Freigaben warten",
+      "look": "Ansehen"
+    },
+    "command": "KI-Freigaben"
   }
 }

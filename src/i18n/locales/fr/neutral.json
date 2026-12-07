@@ -139,7 +139,9 @@
     "copyAddress": "Copier {{email}}",
     "addressCopied": "Adresse copiée",
     "teamsMeeting": "Réunion Teams",
-    "teamsJoin": "Rejoindre"
+    "teamsJoin": "Rejoindre",
+    "aiDraft": "Écrit par {{name}}",
+    "aiDraftUnnamed": "Écrit par un assistant IA"
   },
   "compose": {
     "new": "Nouveau message",
@@ -1224,7 +1226,8 @@
       "newMail": "Nouveau message",
       "newMails": "{{count}} nouveaux messages",
       "noSubject": "(sans objet)",
-      "hidden": "Ouvrez {{brand}} pour le lire."
+      "hidden": "Ouvrez {{brand}} pour le lire.",
+      "approval": "Un assistant IA attend votre validation"
     }
   },
   "masked": {
@@ -2601,5 +2604,119 @@
       "archived": "Archivé",
       "unarchived": "Sorti des archives"
     }
+  },
+  "approvals": {
+    "title": "Validations des assistants IA",
+    "intro": "Ce que vos assistants IA ont demandé de faire et qui attend votre accord, et ce que vous avez décidé ces 7 derniers jours.",
+    "empty": "Rien n'attend votre validation.",
+    "loadFailed": "Impossible de charger les validations. Réessayez dans un instant.",
+    "gone": "Cette validation n'existe plus : elle a plus de 7 jours, ou ne vous a jamais concerné.",
+    "back": "Toutes les validations",
+    "asks": "{{name}} demande votre validation",
+    "anAssistant": "Un assistant IA",
+    "asked": "Demandé le {{date}}",
+    "expires": "attend jusqu'au {{date}}",
+    "decidedAt": "Décidé le {{date}}",
+    "status": {
+      "pending": "En attente",
+      "approved": "Validé",
+      "declined": "Refusé",
+      "expired": "Expiré",
+      "changed": "Modifié",
+      "failed": "Échec"
+    },
+    "kind": {
+      "send": "Envoyer un message",
+      "delete": "Supprimer des messages",
+      "emptyTrash": "Vider la corbeille",
+      "vacation": "Réponse d'absence",
+      "invite": "Envoyer une invitation",
+      "respond": "Répondre à une invitation",
+      "cancel": "Annuler un événement",
+      "prmDelete": "Supprimer des notes de contact",
+      "unknown": "Autre chose"
+    },
+    "result": {
+      "approved": "Vous l'avez validé. {{name}} l'a fait.",
+      "declined": "Vous l'avez refusé. Rien ne s'est passé.",
+      "expired": "Personne n'a répondu à temps. Rien ne s'est passé.",
+      "changed": "Le brouillon a changé après la demande. Rien ne s'est passé ; l'assistant doit redemander.",
+      "failed": "C'était validé, mais cela n'a pas pu être fait."
+    },
+    "decided": {
+      "pending": "La validation attend encore.",
+      "approved": "Validé. {{name}} s'en occupe maintenant.",
+      "declined": "Refusé. Rien ne se passe.",
+      "expired": "Trop tard : la validation a expiré.",
+      "changed": "Le brouillon a changé entre-temps, donc rien ne s'est passé.",
+      "failed": "Cela n'a pas pu être fait."
+    },
+    "outcome": {
+      "approval_changed": "Le brouillon a changé après la demande de validation.",
+      "quota": "Votre limite d'envoi est atteinte.",
+      "not_found": "Ce dont il s'agissait n'existe plus.",
+      "disabled": "Les assistants IA ont été désactivés.",
+      "send_failed": "Le serveur n'a pas pu envoyer le message.",
+      "other": "Raison : {{outcome}}"
+    },
+    "notPending": "Cette validation a déjà été décidée ou a expiré.",
+    "disabled": "Les assistants IA sont désactivés pour votre compte. Vous pouvez toujours refuser ; pour valider, activez-les d'abord dans le portail.",
+    "reject": "Refuser",
+    "send": "Envoyer",
+    "approve": "Valider",
+    "from": "De",
+    "to": "À",
+    "cc": "Cc",
+    "bcc": "Cci",
+    "subject": "Objet",
+    "text": "Texte",
+    "noSubject": "(sans objet)",
+    "noText": "(sans texte)",
+    "attachments_one": "Pièce jointe",
+    "attachments_other": "{{count}} pièces jointes",
+    "unnamed": "(sans nom)",
+    "known": "connu",
+    "unknown": "inconnu",
+    "sendAs": {
+      "self": "en votre nom",
+      "shared": "comme boîte partagée",
+      "alias": "depuis un alias",
+      "masked": "depuis une adresse masquée"
+    },
+    "deleteCount_one": "Ce message sera supprimé :",
+    "deleteCount_other": "Ces {{count}} messages seront supprimés :",
+    "trashCount_one": "La corbeille sera vidée : un message, définitivement.",
+    "trashCount_other": "La corbeille sera vidée : {{count}} messages, définitivement.",
+    "more_one": "et un autre",
+    "more_other": "et {{count}} autres",
+    "prmCount_one": "Cette note sera supprimée :",
+    "prmCount_other": "Ces {{count}} notes seront supprimées :",
+    "vacation": {
+      "state": "Réponse d'absence",
+      "on": "Activer",
+      "off": "Désactiver",
+      "period": "Quand",
+      "range": "du {{from}} au {{to}}"
+    },
+    "event": {
+      "title": "Événement",
+      "when": "Quand",
+      "answer": "Réponse",
+      "attendees": "Participants",
+      "note": "Note",
+      "participation": {
+        "accepted": "Accepter",
+        "declined": "Décliner",
+        "tentative": "Peut-être"
+      }
+    },
+    "unknownKind": "Ce webmail ne connaît pas encore ce type de validation. Le résumé ci-dessus est ce qu'en dit le serveur.",
+    "banner": {
+      "one": "{{name}} attend votre validation",
+      "many_one": "Une validation attend",
+      "many_other": "{{count}} validations attendent",
+      "look": "Voir"
+    },
+    "command": "Validations IA"
   }
 }
