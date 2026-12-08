@@ -253,7 +253,8 @@ export async function renewPush(deps: PushDeps, showContent: boolean): Promise<R
       if (found?.verificationCode) {
         const asked = expires(deps);
         const responses = await deps.jmap([
-          ["PushSubscription/set", { update: { [found.id]: { expires: asked } } }, "s"],
+          // The types too: a subscription made by an older webmail gets the ones asked for now.
+          ["PushSubscription/set", { update: { [found.id]: { expires: asked, types: PUSH_TYPES } } }, "s"],
         ]);
         const set = responseOf<{ updated?: Record<string, { expires?: string } | null> | null }>(responses, "s");
         if (set.updated && found.id in set.updated) {

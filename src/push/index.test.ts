@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSettings } from "@/state/settings";
 import { useUi } from "@/state/ui";
 import { handleWorkerMessage } from "./index";
-import { MESSAGE_OPEN } from "./shared";
+import { MESSAGE_OPEN, MESSAGE_OPEN_APPROVAL } from "./shared";
 
 vi.mock("@/backend/jmap/client", async (original) => ({
   ...(await original<typeof import("@/backend/jmap/client")>()),
@@ -48,6 +48,16 @@ describe("messages from the service worker", () => {
     handleWorkerMessage({ type: MESSAGE_OPEN, emailId: "e1", threadId: "t1", accountId: "a1", mailboxId: "m1" });
     await vi.waitFor(() => expect(useUi.getState().selectedThreadId).toBe("t1"));
     expect(useUi.getState().view).toEqual({ kind: "unified", role: "inbox" });
+  });
+
+  it("opens the approval a notification was clicked for, over the settings", () => {
+    useUi.setState({ approvals: null });
+    useUi.getState().openSettings("mail");
+    handleWorkerMessage({ type: MESSAGE_OPEN_APPROVAL, approvalId: "q17" });
+    expect(useUi.getState()).toMatchObject({ approvals: { id: "q17" }, settingsOpen: null });
+    useUi.getState().closeApprovals();
+    handleWorkerMessage({ type: MESSAGE_OPEN_APPROVAL, approvalId: "q 17" });
+    expect(useUi.getState().approvals).toBeNull();
   });
 
   it("ignores anything else", () => {

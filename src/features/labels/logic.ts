@@ -4,6 +4,8 @@
  */
 
 import {
+  NOT_FOR_AI_BASE,
+  NOT_FOR_AI_KEYWORD,
   attachmentValue,
   type AssistLabel,
   type AssistLabelLogEntry,
@@ -324,4 +326,35 @@ export function overlapLines(overlaps: readonly LabelOverlap[], t: Translate): s
     }
   }
   return lines;
+}
+
+/**
+ * "Not for AI" as a label, for where the server gives none: a server with assistants but without
+ * the label assistant (`AssistLabel/get`), or one whose list doesn't have it yet. Set by hand
+ * only; `name` is the webmail's own word for it.
+ */
+export function notForAILabel(name: string): AssistLabel {
+  return {
+    id: NOT_FOR_AI_BASE,
+    name,
+    description: "",
+    keyword: NOT_FOR_AI_KEYWORD,
+    base: NOT_FOR_AI_BASE,
+    auto: false,
+    color: null,
+    rules: null,
+    detector: null,
+    learnSenders: false,
+    classifier: false,
+    totalEmails: 0,
+    unreadEmails: 0,
+    examples: 0,
+    previousDescription: null,
+  };
+}
+
+/** The labels with "Not for AI" among them: the server's own when it lists it, else the stand-in at the end. */
+export function withNotForAI(labels: AssistLabel[], name: string): AssistLabel[] {
+  if (labels.some((label) => label.base === NOT_FOR_AI_BASE || label.keyword === NOT_FOR_AI_KEYWORD)) return labels;
+  return [...labels, notForAILabel(name)];
 }

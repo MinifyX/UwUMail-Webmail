@@ -267,5 +267,8 @@
   },
   "notify": {
     "quietDesc": "Sst, Nyu slaapt (˘ω˘) Geen meldingen tijdens deze uren, ook over middernacht."
+  },
+  "approvals": {
+    "empty": "Niets wacht, je assistenten gedragen zich (=^･ω･^=)"
   }
 }

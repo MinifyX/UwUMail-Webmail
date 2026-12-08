@@ -95,6 +95,9 @@ import type {
   ContactMailPage,
   ContactPrivate,
   PrmSupport,
+  McpApproval,
+  McpDecision,
+  McpOptions,
 } from "./types";
 import type { ImageProxy } from "@/lib/remoteImages";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
@@ -447,6 +450,22 @@ export interface Backend {
    * null without it, and the code bar stays hidden.
    */
   verificationCodes(): Promise<VerificationCode[] | null>;
+
+  /**
+   * What the server says about AI assistants connected over MCP (`urn:uwumail:jmap:mcp`); null
+   * without it, and approvals, AI draft notes and "Not for AI" stay hidden.
+   */
+  mcpOptions(): Promise<McpOptions | null>;
+  /** The approvals pending and those of the last 7 days (or these ones), as the server has them. */
+  approvals(ids?: string[]): Promise<McpApproval[]>;
+  /** Only the pending ones, newest first. */
+  pendingApprovals(): Promise<McpApproval[]>;
+  /**
+   * Says yes or no to a pending approval. On yes the action runs at once; when the draft changed
+   * meanwhile the answer is `changed` and nothing happens. Throws `invalid_input` when it is no
+   * longer pending.
+   */
+  decideApproval(id: string, decision: "approved" | "declined"): Promise<McpDecision>;
 
   /** Whether the account may have a profile picture here, and what the server allows; null without. */
   profilePictureOptions(): Promise<ProfilePictureOptions | null>;

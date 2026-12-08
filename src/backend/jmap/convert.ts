@@ -2,6 +2,7 @@
 
 import { cleanFilename } from "@/lib/filename";
 import type { JmapRights } from "./sharing";
+import { aiDraftOf } from "./mcp";
 import { toVerificationCode } from "./verification";
 import type {
   Address,
@@ -13,6 +14,7 @@ import type {
   ThreadSummary,
   Unsubscribe,
 } from "../types";
+import { NOT_FOR_AI_KEYWORD } from "../types";
 
 export interface JmapMailbox {
   id: string;
@@ -73,6 +75,8 @@ export interface JmapEmail {
   "header:List-Unsubscribe-Post:asText"?: string | null;
   /** UwUMail's verification extension: the code or sign-in link found in it, null without. */
   verification?: unknown;
+  /** UwUMail's MCP extension: which assistant wrote this draft (`{ connectionName }`), null otherwise. */
+  uwuAiDraft?: unknown;
 }
 
 export interface JmapThread {
@@ -136,13 +140,17 @@ export function toFlags(keywords: Record<string, boolean>): MessageFlags {
   };
 }
 
-/** The own keywords of a mail: set, lower case, without the `$` system ones (`$seen`, `$junk`, …). */
+/**
+ * The own keywords of a mail: set, lower case, without the `$` system ones (`$seen`, `$junk`, …),
+ * but with `$notforai`, which is a label ("Not for AI").
+ */
 export function ownKeywords(keywords: Record<string, boolean> | undefined): string[] {
   return [
     ...new Set(
       Object.entries(keywords ?? {})
-        .filter(([keyword, set]) => set === true && !keyword.startsWith("$"))
-        .map(([keyword]) => keyword.toLowerCase()),
+        .filter(([, set]) => set === true)
+        .map(([keyword]) => keyword.toLowerCase())
+        .filter((keyword) => !keyword.startsWith("$") || keyword === NOT_FOR_AI_KEYWORD),
     ),
   ].sort();
 }
@@ -206,6 +214,7 @@ export function toMessage(
   const unsubscribe = toUnsubscribe(email, serverOneClick);
   const keywords = ownKeywords(email.keywords);
   const verification = toVerificationCode(email);
+  const aiDraft = email.keywords.$draft === true ? aiDraftOf(email) : undefined;
   return {
     id: email.id,
     threadId: email.threadId,
@@ -227,6 +236,7 @@ export function toMessage(
     ...(unsubscribe ? { unsubscribe } : {}),
     ...(keywords.length > 0 ? { keywords } : {}),
     ...(verification ? { verification } : {}),
+    ...(aiDraft ? { aiDraft } : {}),
   };
 }
 

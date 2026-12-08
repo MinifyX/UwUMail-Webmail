@@ -131,7 +131,9 @@
     "copyAddress": "{{email}} をコピー",
     "addressCopied": "アドレスをコピーしました",
     "teamsMeeting": "Teams 会議",
-    "teamsJoin": "参加"
+    "teamsJoin": "参加",
+    "aiDraft": "{{name}}が作成",
+    "aiDraftUnnamed": "AIアシスタントが作成"
   },
   "compose": {
     "new": "新規メール",
@@ -1146,7 +1148,8 @@
       "newMail": "新着メール",
       "newMails": "新着メッセージ {{count}} 件",
       "noSubject": "（件名なし）",
-      "hidden": "{{brand}} を開いて読んでください。"
+      "hidden": "{{brand}} を開いて読んでください。",
+      "approval": "AIアシスタントが承認を待っています"
     }
   },
   "masked": {
@@ -1880,7 +1883,8 @@
         "account": "アカウントとセキュリティ",
         "personal": "個人",
         "work": "仕事",
-        "advertising": "広告"
+        "advertising": "広告",
+        "notForAI": "AI対象外"
       }
     },
     "overlap": {
@@ -1889,6 +1893,9 @@
       "meaning": "基本ラベル「{{name}}」と同じ意味です。",
       "words": "「{{name}}」ととても似た言葉です: {{words}}",
       "hint": "このまま保存できますが、メールに2つのうち違う方が付くかもしれません。"
+    },
+    "notForAI": {
+      "description": "このラベルの付いたメールとその会話全体は、どのAIアシスタントからも見えません。手動でのみ付けられ、名前の変更や削除はできません。"
     }
   },
   "font": {
@@ -2437,5 +2444,113 @@
       "archived": "アーカイブしました",
       "unarchived": "アーカイブから戻しました"
     }
+  },
+  "approvals": {
+    "title": "AIアシスタントの承認",
+    "intro": "AIアシスタントが実行を求めて承認を待っているもの、および過去7日間に判断したもの。",
+    "empty": "承認待ちのものはありません。",
+    "loadFailed": "承認を読み込めませんでした。少ししてからもう一度お試しください。",
+    "gone": "この承認はもうありません。7日より前のものか、あなたのものではありません。",
+    "back": "すべての承認",
+    "asks": "{{name}}が承認を求めています",
+    "anAssistant": "AIアシスタント",
+    "asked": "依頼日時 {{date}}",
+    "expires": "{{date}}まで待機",
+    "decidedAt": "判断日時 {{date}}",
+    "status": {
+      "pending": "待機中",
+      "approved": "承認済み",
+      "declined": "却下",
+      "expired": "期限切れ",
+      "changed": "変更あり",
+      "failed": "失敗"
+    },
+    "kind": {
+      "send": "メールを送信",
+      "delete": "メールを削除",
+      "emptyTrash": "ごみ箱を空にする",
+      "vacation": "不在通知",
+      "invite": "招待を送信",
+      "respond": "招待に返答",
+      "cancel": "予定を取り消す",
+      "prmDelete": "連絡先メモを削除",
+      "unknown": "その他"
+    },
+    "result": {
+      "approved": "承認しました。{{name}}が実行しました。",
+      "declined": "却下しました。何も行われていません。",
+      "expired": "期限内に返答がありませんでした。何も行われていません。",
+      "changed": "依頼後に下書きが変更されました。何も行われていません。アシスタントがもう一度依頼する必要があります。",
+      "failed": "承認されましたが、実行できませんでした。"
+    },
+    "decided": {
+      "pending": "承認はまだ待機中です。",
+      "approved": "承認しました。{{name}}が今実行しています。",
+      "declined": "却下しました。何も行われません。",
+      "expired": "遅すぎました。承認の期限が切れています。",
+      "changed": "その間に下書きが変更されたため、何も行われませんでした。",
+      "failed": "実行できませんでした。"
+    },
+    "outcome": {
+      "approval_changed": "承認の依頼後に下書きが変更されました。",
+      "quota": "送信の上限に達しました。",
+      "not_found": "対象がもう存在しません。",
+      "disabled": "AIアシスタントがオフになりました。",
+      "send_failed": "サーバーがメールを送信できませんでした。",
+      "other": "理由: {{outcome}}"
+    },
+    "notPending": "この承認はすでに判断済みか、期限切れです。",
+    "disabled": "このアカウントではAIアシスタントがオフです。却下はできます。承認するには、まずポータルでオンにしてください。",
+    "reject": "却下",
+    "send": "送信",
+    "approve": "承認",
+    "from": "差出人",
+    "to": "宛先",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "件名",
+    "text": "本文",
+    "noSubject": "(件名なし)",
+    "noText": "(本文なし)",
+    "attachments_other": "添付ファイル {{count}} 件",
+    "unnamed": "(名前なし)",
+    "known": "既知",
+    "unknown": "未知",
+    "sendAs": {
+      "self": "あなたとして",
+      "shared": "共有メールボックスとして",
+      "alias": "エイリアスから",
+      "masked": "マスクアドレスから"
+    },
+    "deleteCount_other": "次の {{count}} 件のメールが削除されます:",
+    "trashCount_other": "ごみ箱を空にします: {{count}} 件のメールが完全に削除されます。",
+    "more_other": "ほか {{count}} 件",
+    "prmCount_other": "次の {{count}} 件のメモが削除されます:",
+    "vacation": {
+      "state": "不在通知",
+      "on": "オンにする",
+      "off": "オフにする",
+      "period": "期間",
+      "range": "{{from}} から {{to}} まで"
+    },
+    "event": {
+      "title": "予定",
+      "when": "日時",
+      "answer": "返答",
+      "attendees": "参加者",
+      "note": "メモ",
+      "participation": {
+        "accepted": "参加",
+        "declined": "不参加",
+        "tentative": "未定"
+      }
+    },
+    "unknownKind": "このWebメールはこの種類の承認にまだ対応していません。上の要約はサーバーからの説明です。",
+    "banner": {
+      "one": "{{name}}が承認を待っています",
+      "many_other": "{{count}} 件の承認が待機中です",
+      "look": "見る"
+    },
+    "command": "AIの承認"
   }
 }

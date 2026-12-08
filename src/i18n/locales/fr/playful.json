@@ -272,5 +272,8 @@
   },
   "notify": {
     "quietDesc": "Chut, Nyu dort (˘ω˘) Aucune notification pendant ces heures, minuit compris."
+  },
+  "approvals": {
+    "empty": "Rien en attente, vos assistants sont sages (=^･ω･^=)"
   }
 }

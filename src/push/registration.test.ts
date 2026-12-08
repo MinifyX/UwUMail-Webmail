@@ -249,7 +249,10 @@ describe("keeping Web Push alive", () => {
     deps.now = () => new Date("2026-09-30T12:00:00Z");
     expect(await renewPush(deps, false)).toBe("ok");
     expect(state.server.map((s) => [s.id, s.expires])).toEqual([[id, "2026-10-07T12:00:00Z"]]);
-    expect(state.requests.flat().filter(([name]) => name === "PushSubscription/set")).toHaveLength(1);
+    const sets = state.requests.flat().filter(([name]) => name === "PushSubscription/set");
+    expect(sets).toHaveLength(1);
+    // An older webmail's subscription learns the types asked for now (AI approvals came later).
+    expect(sets[0]![1]).toEqual({ update: { [id]: { expires: "2026-10-07T12:00:00Z", types: PUSH_TYPES } } });
     expect((kv.get(CONFIG_KEY) as PushConfig).showContent).toBe(false);
   });
 

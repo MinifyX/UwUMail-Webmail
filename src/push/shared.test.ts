@@ -2,6 +2,10 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_TEXTS,
+  PUSH_TYPES,
+  approvalNotification,
+  approvalTarget,
+  approvalUrl,
   deliveredTo,
   inQuietHours,
   messageTarget,
@@ -31,6 +35,54 @@ describe("what the server pushes", () => {
     for (const junk of [null, "text", 5, { "@type": "PushVerification" }, { "@type": "Other" }]) {
       expect(parsePayload(junk)).toEqual({ kind: "unknown" });
     }
+  });
+
+  it("reads an AI assistant's approval request, and only with a usable id", () => {
+    const request = {
+      "@type": "McpApprovalRequest",
+      accountId: "a3",
+      approvalId: "q17",
+      kind: "send",
+      summary: "Claude wants to send a mail to sam@example.net: Re: Invoice 1234",
+    };
+    expect(parsePayload(request)).toEqual({
+      kind: "approval",
+      accountId: "a3",
+      approvalId: "q17",
+      summary: "Claude wants to send a mail to sam@example.net: Re: Invoice 1234",
+    });
+    expect(parsePayload({ ...request, approvalId: "../q17" })).toEqual({ kind: "unknown" });
+    expect(parsePayload({ ...request, approvalId: 17 })).toEqual({ kind: "unknown" });
+    expect(PUSH_TYPES).toContain("McpApprovalRequest");
+  });
+
+  it("shows an approval as a notification that waits, with the server's sentence cleaned", () => {
+    const payload = {
+      kind: "approval" as const,
+      accountId: null,
+      approvalId: "q17",
+      summary: "Claude\u202e wants\n to send " + "x".repeat(400),
+    };
+    const spec = approvalNotification(payload, { texts: { ...DEFAULT_TEXTS, approval: "Approval needed" } });
+    expect(spec.title).toBe("Approval needed");
+    expect(spec.options).toMatchObject({
+      tag: "uwumail-approval-q17",
+      requireInteraction: true,
+      data: { approvalId: "q17" },
+    });
+    expect(spec.options.body!.startsWith("Claude wants to send x")).toBe(true);
+    expect([...spec.options.body!]).toHaveLength(300);
+    // Texts left by an older webmail have no title for it.
+    const old = { ...DEFAULT_TEXTS, approval: undefined };
+    expect(approvalNotification(payload, { texts: old }).title).toBe(DEFAULT_TEXTS.approval);
+  });
+
+  it("leads a click to the approval", () => {
+    expect(approvalTarget({ approvalId: "q17" })).toBe("q17");
+    expect(approvalTarget({ approvalId: "q 17" })).toBeNull();
+    expect(approvalTarget({ emailId: "e1", threadId: "t1" })).toBeNull();
+    expect(approvalTarget(null)).toBeNull();
+    expect(approvalUrl("/mail/", "q17")).toBe("/mail/?approval=q17");
   });
 
   it("leads a click to the message, in a shared folder too", () => {

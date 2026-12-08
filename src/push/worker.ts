@@ -20,6 +20,7 @@ import {
   PROGRESS_KEY,
   PUSH_TYPES,
   QUIET_TAG,
+  approvalNotification,
   deliveredTo,
   genericNotification,
   inQuietHours,
@@ -169,6 +170,10 @@ export async function handlePush(env: WorkerEnv, data: unknown): Promise<void> {
     return;
   }
   const payload = parsePayload(data);
+  if (payload.kind === "approval") {
+    await announceApproval(env, config, payload);
+    return;
+  }
   await withServer(env, config, async (server) => {
     if (payload.kind === "verification") {
       await verify(env, server, payload.subscriptionId, payload.code);
@@ -178,6 +183,20 @@ export async function handlePush(env: WorkerEnv, data: unknown): Promise<void> {
     if (accounts.length > 0) await announceNewMail(env, server, config, accounts);
     await renewIfDue(env, server, config);
   });
+}
+
+/**
+ * An AI assistant waits for the person's yes. The push says everything a notification needs, so
+ * the server isn't asked. It is no new mail: muted mailboxes and quiet hours don't keep it back,
+ * the person just asked an assistant for something. With the webmail in front its banner shows it.
+ */
+async function announceApproval(
+  env: WorkerEnv,
+  config: PushConfig,
+  payload: Extract<ReturnType<typeof parsePayload>, { kind: "approval" }>,
+): Promise<void> {
+  if (await env.webmailInFront()) return;
+  await env.showNotification(approvalNotification(payload, config));
 }
 
 /** Sends a verification code back to the server (RFC 8620, 7.2.2) and tells the page. */

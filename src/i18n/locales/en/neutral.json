@@ -135,7 +135,9 @@
     "copyAddress": "Copy {{email}}",
     "addressCopied": "Address copied",
     "teamsMeeting": "Teams meeting",
-    "teamsJoin": "Join"
+    "teamsJoin": "Join",
+    "aiDraft": "Written by {{name}}",
+    "aiDraftUnnamed": "Written by an AI assistant"
   },
   "compose": {
     "new": "New message",
@@ -1186,7 +1188,8 @@
       "newMail": "New mail",
       "newMails": "{{count}} new messages",
       "noSubject": "(no subject)",
-      "hidden": "Open {{brand}} to read it."
+      "hidden": "Open {{brand}} to read it.",
+      "approval": "An AI assistant is waiting for your approval"
     }
   },
   "masked": {
@@ -1949,7 +1952,8 @@
         "account": "Account & security",
         "personal": "Personal",
         "work": "Work & business",
-        "advertising": "Promotions"
+        "advertising": "Promotions",
+        "notForAI": "Not for AI"
       }
     },
     "overlap": {
@@ -1958,6 +1962,9 @@
       "meaning": "Means the same as the base label “{{name}}”.",
       "words": "Very similar words to “{{name}}”: {{words}}",
       "hint": "You can still save it, but mail might then get the wrong one of the two."
+    },
+    "notForAI": {
+      "description": "Mail with this label, and its whole conversation, is hidden from every AI assistant. It is only put on by hand and can't be renamed or deleted."
     }
   },
   "font": {
@@ -2518,5 +2525,119 @@
       "archived": "Archived",
       "unarchived": "Taken out of the archive"
     }
+  },
+  "approvals": {
+    "title": "Approvals of AI assistants",
+    "intro": "What your AI assistants asked to do and are waiting for your yes, and what you decided in the last 7 days.",
+    "empty": "Nothing is waiting for your approval.",
+    "loadFailed": "The approvals could not be loaded. Try again in a moment.",
+    "gone": "This approval is gone: it is older than 7 days, or it was never yours.",
+    "back": "All approvals",
+    "asks": "{{name}} asks for your approval",
+    "anAssistant": "An AI assistant",
+    "asked": "Asked {{date}}",
+    "expires": "waits until {{date}}",
+    "decidedAt": "Decided {{date}}",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "declined": "Rejected",
+      "expired": "Expired",
+      "changed": "Changed",
+      "failed": "Failed"
+    },
+    "kind": {
+      "send": "Send a mail",
+      "delete": "Delete mail",
+      "emptyTrash": "Empty the trash",
+      "vacation": "Vacation reply",
+      "invite": "Send an invitation",
+      "respond": "Answer an invitation",
+      "cancel": "Cancel an event",
+      "prmDelete": "Delete contact notes",
+      "unknown": "Something else"
+    },
+    "result": {
+      "approved": "You approved it. {{name}} did it.",
+      "declined": "You rejected it. Nothing happened.",
+      "expired": "Nobody answered in time. Nothing happened.",
+      "changed": "The draft changed after it was asked for. Nothing happened; the assistant has to ask again.",
+      "failed": "It was approved, but it could not be done."
+    },
+    "decided": {
+      "pending": "The approval is still waiting.",
+      "approved": "Approved. {{name}} is doing it now.",
+      "declined": "Rejected. Nothing happens.",
+      "expired": "Too late: the approval expired.",
+      "changed": "The draft changed meanwhile, so nothing happened.",
+      "failed": "It could not be done."
+    },
+    "outcome": {
+      "approval_changed": "The draft changed after the approval was asked for.",
+      "quota": "Your sending limit was reached.",
+      "not_found": "What it was about is gone.",
+      "disabled": "AI assistants were switched off.",
+      "send_failed": "The server could not send the mail.",
+      "other": "Reason: {{outcome}}"
+    },
+    "notPending": "This approval was already decided or has expired.",
+    "disabled": "AI assistants are switched off for your account. You can still reject; to approve, switch them on in the portal first.",
+    "reject": "Reject",
+    "send": "Send",
+    "approve": "Approve",
+    "from": "From",
+    "to": "To",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "Subject",
+    "text": "Text",
+    "noSubject": "(no subject)",
+    "noText": "(no text)",
+    "attachments_one": "Attachment",
+    "attachments_other": "{{count}} attachments",
+    "unnamed": "(no name)",
+    "known": "known",
+    "unknown": "not known",
+    "sendAs": {
+      "self": "as you",
+      "shared": "as a shared mailbox",
+      "alias": "from an alias",
+      "masked": "from a masked address"
+    },
+    "deleteCount_one": "This mail will be deleted:",
+    "deleteCount_other": "These {{count}} mails will be deleted:",
+    "trashCount_one": "The trash will be emptied: one mail, for good.",
+    "trashCount_other": "The trash will be emptied: {{count}} mails, for good.",
+    "more_one": "and one more",
+    "more_other": "and {{count}} more",
+    "prmCount_one": "This note will be deleted:",
+    "prmCount_other": "These {{count}} notes will be deleted:",
+    "vacation": {
+      "state": "Vacation reply",
+      "on": "Switch on",
+      "off": "Switch off",
+      "period": "When",
+      "range": "{{from}} to {{to}}"
+    },
+    "event": {
+      "title": "Event",
+      "when": "When",
+      "answer": "Answer",
+      "attendees": "Attendees",
+      "note": "Note",
+      "participation": {
+        "accepted": "Accept",
+        "declined": "Decline",
+        "tentative": "Maybe"
+      }
+    },
+    "unknownKind": "This webmail does not know this kind of approval yet. The summary above is what the server says about it.",
+    "banner": {
+      "one": "{{name}} is waiting for your approval",
+      "many_one": "One approval is waiting",
+      "many_other": "{{count}} approvals are waiting",
+      "look": "Look"
+    },
+    "command": "AI approvals"
   }
 }

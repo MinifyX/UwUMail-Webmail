@@ -120,6 +120,9 @@ import type {
   ContactMailPage,
   ContactPrivate,
   PrmSupport,
+  McpApproval,
+  McpDecision,
+  McpOptions,
 } from "../types";
 import {
   EDIT_PROPERTIES,
@@ -198,6 +201,8 @@ import {
   uploadBlob,
   watchPush,
   PRM,
+  type Invocation,
+  type MethodResponse,
   downloadPath,
 } from "./client";
 import {
@@ -285,6 +290,7 @@ import {
   type JmapBackupRestoreResponse,
 } from "./backups";
 import { VERIFICATION, activeCodes, codeCalls, verificationSupported, type JmapCodeEmail } from "./verification";
+import { MCP, asStatus, mcpOptionsFrom, toApprovals } from "./mcp";
 import {
   PROFILE,
   PROFILE_ID,
@@ -614,6 +620,7 @@ export class JmapBackend implements Backend {
       if (changed.Shipment) this.emit({ type: "shipments:changed" });
       if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
         this.emit({ type: "assist:changed" });
+      if (changed.McpApproval) this.emit({ type: "approvals:changed" });
       if (changed.Identity) {
         this.forgetIdentities();
         this.emit({ type: "settings:changed", accountId: this.accountId });
@@ -709,6 +716,64 @@ export class JmapBackend implements Backend {
     const { ids } = responseOf<{ ids: string[] }>(body, "q");
     const { list } = responseOf<GetResponse<JmapCodeEmail>>(body, "e");
     return activeCodes(ids, list);
+  }
+
+  async mcpOptions(): Promise<McpOptions | null> {
+    await this.start();
+    return mcpOptionsFrom(jmapSession());
+  }
+
+  /** One call with the MCP capability; refused as `not_supported` on a server without it. */
+  private async mcpCall(calls: Invocation[]): Promise<MethodResponse> {
+    await this.start();
+    if (!mcpOptionsFrom(jmapSession())) throw new BackendError("not_supported", "This server has no AI assistants.");
+    return call(calls, [CORE, MCP]);
+  }
+
+  async approvals(ids?: string[]): Promise<McpApproval[]> {
+    const body = await this.mcpCall([["McpApproval/get", { accountId: this.accountId, ids: ids ?? null }, "g"]]);
+    return toApprovals(responseOf<{ list?: unknown }>(body, "g").list);
+  }
+
+  async pendingApprovals(): Promise<McpApproval[]> {
+    const accountId = this.accountId;
+    const body = await this.mcpCall([
+      ["McpApproval/query", { accountId, filter: { status: "pending" } }, "q"],
+      ["McpApproval/get", { accountId, "#ids": { resultOf: "q", name: "McpApproval/query", path: "/ids" } }, "g"],
+    ]);
+    const { ids } = responseOf<{ ids?: string[] }>(body, "q");
+    const found = toApprovals(responseOf<{ list?: unknown }>(body, "g").list);
+    // In the query's order (newest first), and only what is still pending.
+    const order = new Map((ids ?? []).map((id, index) => [id, index]));
+    return found
+      .filter((approval) => approval.status === "pending")
+      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  }
+
+  async decideApproval(id: string, decision: "approved" | "declined"): Promise<McpDecision> {
+    const body = await this.mcpCall([
+      ["McpApproval/set", { accountId: this.accountId, update: { [id]: { status: decision } } }, "s"],
+    ]);
+    const set = responseOf<{
+      updated?: Record<string, { status?: unknown } | null> | null;
+      notUpdated?: Record<string, { type?: string; description?: string }> | null;
+    }>(body, "s");
+    this.emit({ type: "approvals:changed" });
+    const problem = set.notUpdated?.[id];
+    if (problem) {
+      const type = problem.type ?? "invalidPatch";
+      throw new JmapMethodError(
+        type === "notFound" ? "not_found" : "invalid_input",
+        problem.description ?? type,
+        type,
+        problem.description ?? null,
+      );
+    }
+    if (!set.updated || !(id in set.updated))
+      throw new BackendError("internal", "The server didn't take the decision.");
+    // The answer names the status only when it isn't the one asked for (`changed`).
+    const status = set.updated[id]?.status;
+    return { status: status === undefined ? decision : asStatus(status) };
   }
 
   async listAccounts(): Promise<Account[]> {
@@ -1166,9 +1231,21 @@ export class JmapBackend implements Backend {
     const accountId = target.accountId;
     // The code hint in the reader: only the own account's mail has codes.
     const codes = accountId === own && verificationSupported(jmapSession());
-    const properties = codes ? [...this.messageProperties(), "verification"] : this.messageProperties();
+    // Which assistant wrote a draft: only the own account's drafts, and only where the server knows.
+    const aiDrafts = accountId === own && mcpOptionsFrom(jmapSession()) !== null;
+    const properties = [
+      ...this.messageProperties(),
+      ...(codes ? ["verification"] : []),
+      ...(aiDrafts ? ["uwuAiDraft"] : []),
+    ];
 
-    const using = [CORE, MAIL, ...(supports(WEBMAIL) ? [WEBMAIL] : []), ...(codes ? [VERIFICATION] : [])];
+    const using = [
+      CORE,
+      MAIL,
+      ...(supports(WEBMAIL) ? [WEBMAIL] : []),
+      ...(codes ? [VERIFICATION] : []),
+      ...(aiDrafts ? [MCP] : []),
+    ];
     const ids = single
       ? [target.id]
       : ((await one<GetResponse<JmapThread>>("Thread/get", { accountId, ids: [target.id] })).list[0]?.emailIds ?? []);

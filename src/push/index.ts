@@ -24,7 +24,9 @@ import {
   CONFIG_KEY,
   FILTER_KEY,
   MESSAGE_OPEN,
+  MESSAGE_OPEN_APPROVAL,
   MESSAGE_VERIFIED,
+  approvalTarget,
   WEBPUSH_VAPID,
   idbKeyValue,
   messageTarget,
@@ -99,6 +101,7 @@ function texts(): PushTexts {
     newMails: template,
     noSubject: t("push.notification.noSubject"),
     hidden: t("push.notification.hidden"),
+    approval: t("push.notification.approval"),
   };
 }
 
@@ -165,6 +168,9 @@ export function handleWorkerMessage(data: unknown): void {
   } else if (type === MESSAGE_OPEN) {
     const target = messageTarget(data);
     if (target) void openMessage(target);
+  } else if (type === MESSAGE_OPEN_APPROVAL) {
+    const approvalId = approvalTarget(data);
+    if (approvalId) useUi.getState().openApprovals(approvalId);
   }
 }
 

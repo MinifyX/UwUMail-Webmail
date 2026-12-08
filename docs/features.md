@@ -202,6 +202,11 @@ Details in [dates.md](dates.md).
 - **Learns from you.** Putting a label on or taking it off by hand (the chips,
   the label menu, _Label again_) is a keyword change on the server
   (`Email/set`), which the server learns from.
+- **Not for AI.** Where the server lets AI assistants in over MCP, there is
+  one more base label, _Not for AI_ (`$notforai`): a mail with it, and its
+  whole conversation, is hidden from every assistant. It is offered wherever
+  labels are set (label menu, quick picker, mail rules), also without the AI
+  assistant set up, goes on by hand only, and can't be renamed or deleted.
 
 ## AI assistant
 
@@ -214,6 +219,28 @@ labelling incoming mail where the labels without AI aren't sure, each label
 with its reason and one click to undo. Every AI
 button tells on hover what it will take in tokens, what it costs and what is
 left today. Setup, costs and privacy: [ai-assistant.md](ai-assistant.md).
+
+## Approvals of AI assistants
+
+Where the server lets AI assistants in over MCP (`urn:uwumail:jmap:mcp`), what
+an assistant may only do with your yes waits for it: sending a mail, deleting
+mail or emptying the trash, the vacation reply, invitations and their answers,
+deleting notes on contacts.
+
+- **A bar over everything** says that something waits (who, or how many) and
+  opens it. _AI approvals_ in the command palette opens the list any time.
+- **Exactly what will happen.** For a mail: the sender, every recipient marked
+  known or not known, the subject, the whole text and the attachments with
+  their size; for deleting, the mails; for the vacation reply, its text and
+  dates; for invitations, the event and who is invited. Everything is shown as
+  plain text, never as HTML. _Send_ (or _Approve_) and _Reject_ decide; afterwards
+  it says what came of it: approved, rejected, expired, changed (the draft was
+  edited after the question, so nothing happened) or failed, with the reason.
+- **From a notification.** With notifications on, an approval comes as one
+  (also during quiet hours: you just asked an assistant for something); a click
+  opens it, as does the address `/mail/?approval=<id>`.
+- **Drafts an assistant wrote** say so: _Written by Claude_. Editing one makes
+  it yours.
 
 ## Phone and notifications
 

@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AssistError, backend, BackendError } from "@/backend/backend";
 import type { AssistAnswer, AssistFeature, AssistLabel, AssistStreamHandlers } from "@/backend/types";
-import { translate } from "@/i18n";
+import { translate, useT } from "@/i18n";
+import { withNotForAI } from "../labels/logic";
 import { queryKeys } from "@/lib/queries";
+import { useMcpOptions } from "../approvals/useApprovals";
 import { useAssistCurrency } from "./cost";
 
 /** What the assistant may do for the account; null hides everything about it. */
@@ -35,14 +37,23 @@ export function useAssistProviders(enabled = true) {
   });
 }
 
-/** The person's labels; only fetched where the server has the assistant. */
+/**
+ * The person's labels; only fetched where the server has the assistant. Where it has AI assistants
+ * over MCP, "Not for AI" is always among them: from the server's list, or, where the server lists
+ * none (no label assistant), as a label of its own that only sets the keyword.
+ */
 export function useAssistLabels() {
   const { data: options } = useAssistOptions();
+  const { data: mcp } = useMcpOptions();
+  const { t } = useT();
+  const name = t("labels.base.names.notForAI");
+  const select = useCallback((labels: AssistLabel[]) => (mcp ? withNotForAI(labels, name) : labels), [mcp, name]);
   return useQuery({
     queryKey: queryKeys.assistLabels,
-    queryFn: () => backend().assistLabels(),
-    enabled: Boolean(options),
+    queryFn: async () => ((await backend().assistOptions()) ? backend().assistLabels() : []),
+    enabled: Boolean(options) || Boolean(mcp),
     staleTime: 5 * 60_000,
+    select,
   });
 }
 

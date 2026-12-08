@@ -99,6 +99,8 @@ describe("PRM flows (demo backend)", () => {
     fireEvent.change(within(dialog).getByLabelText("Person"), { target: { value: "contact-emma" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(within(detail).getByText("Emma Vogt")).toBeTruthy());
+    // The save finishes (and closes the sheet) before the test goes on or ends.
+    await waitFor(() => expect(dialog.isConnected).toBe(false));
 
     fireEvent.click(within(detail).getByRole("button", { name: "Open Emma Vogt" }));
     const emma = await screen.findByRole("region", { name: "Emma Vogt" });
@@ -119,5 +121,6 @@ describe("PRM flows (demo backend)", () => {
     fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "Board games night" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(await within(detail).findByText("Board games night")).toBeTruthy();
+    await waitFor(() => expect(dialog.isConnected).toBe(false));
   });
 });

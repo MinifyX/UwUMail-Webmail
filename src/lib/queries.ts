@@ -59,6 +59,10 @@ export const queryKeys = {
   labelSettings: ["labelSettings"] as const,
   assistUsage: ["assistUsage"] as const,
   assistEstimate: ["assistEstimate"] as const,
+  mcpOptions: ["mcpOptions"] as const,
+  // The pending ones under `approvals`, so one invalidation reloads both.
+  approvals: ["approvals"] as const,
+  pendingApprovals: ["approvals", "pending"] as const,
 };
 
 const ERROR_KEYS: Partial<Record<BackendErrorCode, string>> = {
@@ -536,6 +540,8 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: ["sendPolicy"] });
           // And whether parcels are on: the admin or the account may have switched them off.
           void client.invalidateQueries({ queryKey: queryKeys.shipmentsAvailable });
+          // And whether AI assistants are allowed, which approving needs.
+          void client.invalidateQueries({ queryKey: queryKeys.mcpOptions });
           break;
         case "scheduled:changed":
           void client.invalidateQueries({ queryKey: queryKeys.scheduled });
@@ -573,6 +579,9 @@ export function useBackendEvents() {
           break;
         case "shipments:changed":
           void client.invalidateQueries({ queryKey: queryKeys.shipments });
+          break;
+        case "approvals:changed":
+          void client.invalidateQueries({ queryKey: queryKeys.approvals });
           break;
         case "assist:changed":
           for (const key of [

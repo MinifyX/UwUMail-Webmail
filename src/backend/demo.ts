@@ -6,6 +6,7 @@ import { demoAttachmentBlob } from "./demo-attachments";
 import { DemoCalendar } from "./demo-calendar";
 import { DemoContacts } from "./demo-contacts";
 import { DemoEntries } from "./demo-prm";
+import { DemoApprovals } from "./demo-approvals";
 import { DemoAssist } from "./demo-assist";
 import { sampleBackupMails, searchDemoBackups } from "./demo-backups";
 import { DemoMasked } from "./demo-masked";
@@ -1501,6 +1502,27 @@ export class DemoBackend implements Backend {
     }
     if (Object.keys(result.restored).length > 0) this.emit({ type: "mail:changed", accountId: account.id });
     return result;
+  }
+
+  private approvalStore = new DemoApprovals(lang(), () => this.emit({ type: "approvals:changed" }));
+
+  async mcpOptions() {
+    return { enabled: true, approvalTtlSecs: 86_400 };
+  }
+
+  async approvals(ids?: string[]) {
+    await wait(80);
+    return this.approvalStore.all(ids);
+  }
+
+  async pendingApprovals() {
+    await wait(60);
+    return this.approvalStore.pending();
+  }
+
+  async decideApproval(id: string, decision: "approved" | "declined") {
+    await wait(200);
+    return this.approvalStore.decide(id, decision);
   }
 
   /** The demo has no server that reads codes; `pnpm dev` with `?demoCodes` shows sample ones. */

@@ -10,14 +10,20 @@
 /** The server's VAPID key for push subscriptions (RFC 9749), as `applicationServerKey`. */
 export const WEBPUSH_VAPID = "urn:ietf:params:jmap:webpush-vapid";
 
-/** The only type the webmail asks to be pushed: new mail, since every push has to show something. */
-export const PUSH_TYPES = ["EmailDelivery"];
+/**
+ * The types the webmail asks to be pushed, each one something to show, since every push has to:
+ * new mail, and an AI assistant waiting for an approval (`McpApprovalRequest`, see the server's
+ * docs/jmap-mcp.md; servers without assistants never send it).
+ */
+export const PUSH_TYPES = ["EmailDelivery", "McpApprovalRequest"];
 /** A week, which is what the server allows at most. */
 export const LIFETIME_MS = 7 * 24 * 3600 * 1000;
 
 /** Messages between the service worker and the page. */
 export const MESSAGE_OPEN = "uwumail-push-open";
 export const MESSAGE_VERIFIED = "uwumail-push-verified";
+/** A notification of an approval was clicked: `{ type, approvalId }`. */
+export const MESSAGE_OPEN_APPROVAL = "uwumail-push-approval";
 
 /** Texts of the notifications, in the language and tone of the webmail when push was set up. */
 export interface PushTexts {
@@ -28,6 +34,8 @@ export interface PushTexts {
   noSubject: string;
   /** Body when the content is hidden. */
   hidden: string;
+  /** Title of an approval an AI assistant waits for (missing in what older webmails left). */
+  approval?: string;
 }
 
 export const DEFAULT_TEXTS: PushTexts = {
@@ -35,6 +43,7 @@ export const DEFAULT_TEXTS: PushTexts = {
   newMails: "{{count}} new messages",
   noSubject: "(no subject)",
   hidden: "Open the webmail to read it.",
+  approval: "An AI assistant is waiting for your approval",
 };
 
 /** What the page leaves for the service worker in IndexedDB. */
@@ -204,7 +213,11 @@ export const idbKeyValue: KeyValue = {
 export type PushPayload =
   | { kind: "verification"; subscriptionId: string; code: string }
   | { kind: "state"; changed: Record<string, Record<string, string>> }
+  | { kind: "approval"; accountId: string | null; approvalId: string; summary: string }
   | { kind: "unknown" };
+
+/** A JMAP Id (RFC 8620, 1.2), as an approval's has to be before it goes into an address. */
+const JMAP_ID = /^[A-Za-z0-9_-]{1,255}$/;
 
 /** Reads what the server pushed: a PushVerification or a StateChange. */
 export function parsePayload(data: unknown): PushPayload {
@@ -216,6 +229,18 @@ export function parsePayload(data: unknown): PushPayload {
     typeof object.verificationCode === "string"
   ) {
     return { kind: "verification", subscriptionId: object.pushSubscriptionId, code: object.verificationCode };
+  }
+  if (
+    object["@type"] === "McpApprovalRequest" &&
+    typeof object.approvalId === "string" &&
+    JMAP_ID.test(object.approvalId)
+  ) {
+    return {
+      kind: "approval",
+      accountId: typeof object.accountId === "string" ? object.accountId : null,
+      approvalId: object.approvalId,
+      summary: typeof object.summary === "string" ? object.summary : "",
+    };
   }
   if (object["@type"] === "StateChange" && typeof object.changed === "object" && object.changed !== null) {
     return { kind: "state", changed: object.changed as Record<string, Record<string, string>> };
@@ -276,7 +301,42 @@ export interface NewMail {
 
 export interface NotificationSpec {
   title: string;
-  options: NotificationOptions & { data: Partial<MessageTarget> };
+  options: NotificationOptions & { data: Partial<MessageTarget> & { approvalId?: string } };
+}
+
+/** The longest text of an approval a notification shows. */
+const MAX_SUMMARY = 300;
+
+/**
+ * An AI assistant waits for a yes: the server's sentence about it ("Claude wants to send a mail
+ * to …"), cleaned like a sender's name, and a click opens the approval. It stays until it is
+ * clicked or closed, since nothing happens without an answer.
+ */
+export function approvalNotification(
+  payload: Extract<PushPayload, { kind: "approval" }>,
+  config: Pick<PushConfig, "texts">,
+): NotificationSpec {
+  return {
+    title: config.texts.approval ?? DEFAULT_TEXTS.approval!,
+    options: {
+      tag: `uwumail-approval-${payload.approvalId}`,
+      body: notificationText(payload.summary, MAX_SUMMARY),
+      requireInteraction: true,
+      data: { approvalId: payload.approvalId },
+    },
+  };
+}
+
+/** The approval a notification was for, or null. */
+export function approvalTarget(data: unknown): string | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { approvalId } = data as Record<string, unknown>;
+  return typeof approvalId === "string" && JMAP_ID.test(approvalId) ? approvalId : null;
+}
+
+/** Where a click on an approval's notification leads when the webmail is not open. */
+export function approvalUrl(base: string, approvalId: string): string {
+  return `${base}?${new URLSearchParams({ approval: approvalId }).toString()}`;
 }
 
 /** How many single notifications at most; more new mail than that becomes one summary. */
@@ -351,14 +411,19 @@ const MAX_SENDER = 80;
  * and cut to a sane length.
  */
 export function notificationName(name: string): string {
-  const plain = name
+  return notificationText(name, MAX_SENDER);
+}
+
+/** Text for a notification, cleaned like `notificationName`, at most `max` characters. */
+export function notificationText(text: string, max: number): string {
+  const plain = text
     .replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ")
     // Direction marks, isolates and invisible spaces; the joiner stays, emoji need it.
     .replace(/[\u061c\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
   const chars = [...plain];
-  return chars.length > MAX_SENDER ? `${chars.slice(0, MAX_SENDER - 1).join("")}…` : plain;
+  return chars.length > max ? `${chars.slice(0, max - 1).join("")}…` : plain;
 }
 
 function sender(mail: NewMail, texts: PushTexts): string {

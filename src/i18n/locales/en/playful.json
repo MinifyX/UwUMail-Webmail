@@ -267,5 +267,8 @@
   },
   "notify": {
     "quietDesc": "Shh, Nyu is sleeping (˘ω˘) No notifications during these hours, midnight included."
+  },
+  "approvals": {
+    "empty": "Nothing waiting, your assistants are behaving (=^･ω･^=)"
   }
 }

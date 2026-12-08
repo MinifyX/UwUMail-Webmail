@@ -18,6 +18,8 @@ import {
   listKeywords,
   missingBases,
   NO_SUCH_LABEL,
+  notForAILabel,
+  withNotForAI,
   overlapLines,
   parseLabelSearch,
   ruleProblems,
@@ -304,5 +306,24 @@ describe("base labels and overlaps", () => {
       'labels.overlap.words{"name":"Leer","words":"…"}',
     ]);
     expect(overlapLines([], t)).toEqual([]);
+  });
+});
+
+describe("Not for AI", () => {
+  const own = { ...LABEL_DEFAULTS, id: "g1", name: "Travel", keyword: "travel", description: "", color: null };
+
+  it("is added where the server lists none, set by hand only", () => {
+    const labels = withNotForAI([own], "Nicht für KI");
+    expect(labels.map((label) => label.keyword)).toEqual(["travel", "$notforai"]);
+    expect(labels[1]).toMatchObject({ name: "Nicht für KI", base: "notForAI", auto: false, classifier: false });
+  });
+
+  it("keeps the server's own and never adds a second one", () => {
+    const server = { ...notForAILabel("Not for AI"), id: "g9", name: "Not for AI" };
+    expect(withNotForAI([own, server], "Nicht für KI")).toEqual([own, server]);
+  });
+
+  it("is never offered as a deleted base label to restore", () => {
+    expect(missingBases([{ base: "invoice" }], LABEL_BASES, [...LABEL_BASES, "notForAI"])).not.toContain("notForAI");
   });
 });

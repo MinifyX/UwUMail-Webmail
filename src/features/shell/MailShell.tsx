@@ -26,6 +26,10 @@ import { useCalendarsAvailable } from "../calendar/useCalendarData";
 import { Composer } from "../compose/Composer";
 import { loadLocalDraft } from "../compose/localDraft";
 import { useAssistOptions } from "../assist/useAssist";
+import { ApprovalBanner } from "../approvals/ApprovalBanner";
+import { ApprovalsDialog } from "../approvals/ApprovalsDialog";
+import { openApprovalFromAddress } from "../approvals/open";
+import { useMcpOptions } from "../approvals/useApprovals";
 import { LabelPicker } from "../labels/LabelMenus";
 import { LabelSuggestDialog } from "../labels/LabelSuggest";
 import { FolderDialogs } from "../mail/FolderDialogs";
@@ -108,6 +112,8 @@ export function MailShell() {
 
   // A link back to a mail, as an event found in it carries in its notes.
   useEffect(() => openLinkedMail(), []);
+  // An approval of an AI assistant, as a notification click opens the webmail with (`?approval=`).
+  useEffect(() => openApprovalFromAddress(), []);
 
   const section = useUi((s) => s.section);
   const { data: calendarAvailable = false } = useCalendarsAvailable();
@@ -119,11 +125,18 @@ export function MailShell() {
       useUi.getState().setView({ kind: "unified", role: "inbox" });
   }, [section, shipmentsAvailable]);
   const { data: assistOptions } = useAssistOptions();
-  const labelsAvailable = Boolean(assistOptions);
+  const { data: mcpOptions } = useMcpOptions();
+  // "Not for AI" is a label too, also where the server has no label assistant.
+  const labelsAvailable = Boolean(assistOptions) || Boolean(mcpOptions);
   const commands = useMemo(
     () =>
-      buildCommands(client, t, { calendar: calendarAvailable, contacts: contactsAvailable, labels: labelsAvailable }),
-    [client, t, calendarAvailable, contactsAvailable, labelsAvailable],
+      buildCommands(client, t, {
+        calendar: calendarAvailable,
+        contacts: contactsAvailable,
+        labels: labelsAvailable,
+        approvals: Boolean(mcpOptions),
+      }),
+    [client, t, calendarAvailable, contactsAvailable, labelsAvailable, mcpOptions],
   );
 
   const hotkeys = useMemo(() => {
@@ -177,6 +190,7 @@ export function MailShell() {
           {t("status.demo")}
         </p>
       )}
+      <ApprovalBanner />
 
       {phone ? (
         <div className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)]">
@@ -268,6 +282,7 @@ export function MailShell() {
       <MoveDialog />
       <SnoozeDialog />
       <FolderDialogs />
+      {mcpOptions && <ApprovalsDialog />}
       {labelsAvailable && (
         <>
           <LabelPicker />

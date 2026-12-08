@@ -245,6 +245,8 @@ export interface Message {
   keywords?: string[];
   /** The sign-in code or link the server found in it (`Email.verification`), expired ones too. */
   verification?: VerificationCode;
+  /** A draft an AI assistant wrote (keyword `$aiDraft`): which connection, as the server names it. */
+  aiDraft?: { connectionName: string };
 }
 
 /** What a code or a sign-in link is for, as the server reads it from the mail. */
@@ -1255,7 +1257,9 @@ export type BackendEvent =
   /** The own profile picture or its settings changed, here or elsewhere. */
   | { type: "profile:changed" }
   /** The AI assistant's providers, settings or labels changed, here or on another device. */
-  | { type: "assist:changed" };
+  | { type: "assist:changed" }
+  /** Approvals of AI assistants came, were decided or ran out (`McpApproval`). */
+  | { type: "approvals:changed" };
 
 // ---------------------------------------------------------------------------------------------
 // AI assistant (UwUMail Server's `urn:uwumail:jmap:assist`, see the server's docs/jmap-assist.md).
@@ -1694,8 +1698,17 @@ export const LABEL_DETECTORS: readonly LabelDetector[] = [
  * changed, its name, colour and automatic parts can.
  */
 export type LabelBase =
-  "invoice" | "shipping" | "appointment" | "newsletter" | "account" | "personal" | "work" | "advertising";
-/** In the server's order. */
+  | "invoice"
+  | "shipping"
+  | "appointment"
+  | "newsletter"
+  | "account"
+  | "personal"
+  | "work"
+  | "advertising"
+  /** "Not for AI": hides a mail and its thread from every AI assistant; can't be renamed or deleted. */
+  | "notForAI";
+/** The base labels that can be renamed, switched and deleted (and made again), in the server's order. */
 export const LABEL_BASES: readonly LabelBase[] = [
   "invoice",
   "shipping",
@@ -1706,6 +1719,15 @@ export const LABEL_BASES: readonly LabelBase[] = [
   "work",
   "advertising",
 ];
+
+/** The base label of "Not for AI" and the keyword it puts on mail (JMAP keywords are lower case here). */
+export const NOT_FOR_AI_BASE = "notForAI" satisfies LabelBase;
+export const NOT_FOR_AI_KEYWORD = "$notforai";
+
+/** Whether a label is "Not for AI", which can't be renamed, deleted or put on by itself. */
+export function isNotForAI(label: Pick<AssistLabel, "base" | "keyword">): boolean {
+  return label.base === NOT_FOR_AI_BASE || label.keyword === NOT_FOR_AI_KEYWORD;
+}
 
 /** What a label's own condition looks at; `hasAttachment` takes "true" or "false". */
 export type LabelRuleField = "from" | "subject" | "text" | "hasAttachment";
@@ -1875,4 +1897,102 @@ export interface AssistUsageToday {
 export interface AssistUsage {
   days: AssistUsageDay[];
   today: AssistUsageToday[];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Approvals of AI assistants (UwUMail Server's `urn:uwumail:jmap:mcp`, see its docs/jmap-mcp.md).
+// An assistant connected over MCP asks; the person says yes or no here.
+
+/** What the server says about AI assistants for the own account; null without the capability. */
+export interface McpOptions {
+  /** The admin allows assistants and the person switched them on. Approving needs it; declining doesn't. */
+  enabled: boolean;
+  /** How long an approval waits, in seconds. */
+  approvalTtlSecs: number;
+}
+
+export type McpApprovalKind =
+  "send" | "delete" | "emptyTrash" | "vacation" | "invite" | "respond" | "cancel" | "prmDelete";
+
+export type McpApprovalStatus = "pending" | "approved" | "declined" | "expired" | "changed" | "failed";
+
+/** An address in an approval; `known` says whether it is in the contacts or was written to before. */
+export interface McpRecipient {
+  name: string | null;
+  email: string;
+  known: boolean;
+}
+
+export interface McpSendDetails {
+  kind: "send";
+  emailId: string | null;
+  from: { name: string | null; email: string };
+  sendAs: "self" | "shared" | "alias" | "masked";
+  to: McpRecipient[];
+  cc: McpRecipient[];
+  bcc: McpRecipient[];
+  subject: string;
+  /** The whole text, as plain text. */
+  text: string;
+  attachments: { name: string; type: string; size: number }[];
+}
+
+export interface McpDeleteDetails {
+  kind: "delete" | "emptyTrash";
+  emails: { id: string; from: string; subject: string; receivedAt: string | null }[];
+  /** For `emptyTrash`: how many go, which may be more than `emails` lists. */
+  count: number | null;
+}
+
+export interface McpVacationDetails {
+  kind: "vacation";
+  isEnabled: boolean;
+  fromDate: string | null;
+  toDate: string | null;
+  subject: string;
+  textBody: string;
+}
+
+export interface McpEventDetails {
+  kind: "invite" | "respond" | "cancel";
+  title: string;
+  start: string | null;
+  /** ISO 8601 duration, e.g. `PT1H`. */
+  duration: string | null;
+  attendees: McpRecipient[];
+  participation: "accepted" | "declined" | "tentative" | null;
+  note: string | null;
+}
+
+export interface McpPrmDeleteDetails {
+  kind: "prmDelete";
+  entries: { id: string; kind: string; contactName: string; title: string; text: string }[];
+}
+
+/** Exactly what will happen; `unknown` for a kind this webmail doesn't know yet. */
+export type McpApprovalDetails =
+  McpSendDetails | McpDeleteDetails | McpVacationDetails | McpEventDetails | McpPrmDeleteDetails | { kind: "unknown" };
+
+/** An action an AI assistant asked for, waiting for the person's yes (or already decided). */
+export interface McpApproval {
+  id: string;
+  connectionId: string;
+  /** The connection's name, e.g. "Claude". */
+  connectionName: string;
+  /** The server's kind; a kind unknown here is kept as it came. */
+  kind: string;
+  status: McpApprovalStatus;
+  /** One sentence in the person's language, from the server. */
+  summary: string;
+  details: McpApprovalDetails;
+  createdAt: string;
+  expiresAt: string;
+  decidedAt: string | null;
+  /** Why it failed (`approval_changed`, `quota`, …). */
+  outcome: string | null;
+}
+
+/** The answer to a decision: the approval's status afterwards (`changed` when the draft changed meanwhile). */
+export interface McpDecision {
+  status: McpApprovalStatus;
 }

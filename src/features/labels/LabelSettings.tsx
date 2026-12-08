@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AssistError, backend } from "@/backend/backend";
 import {
   attachmentValue,
+  isNotForAI,
   LABEL_BASES,
   LABEL_DETECTORS,
   LABEL_RULE_FIELDS,
@@ -367,6 +368,8 @@ function LabelRow({
       });
   };
   const automation = automationSummary(label, t);
+  // "Not for AI" is fixed: no name of one's own, never on by itself, never deleted.
+  const fixed = isNotForAI(label);
   return (
     <li className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface px-3.5 py-2.5">
       <div className="flex items-start gap-3">
@@ -381,7 +384,9 @@ function LabelRow({
               {t("labels.settings.mailCount", { count: label.totalEmails })}
             </span>
           </p>
-          {label.base ? (
+          {fixed ? (
+            <p className="text-meta break-words text-muted">{t("labels.notForAI.description")}</p>
+          ) : label.base ? (
             <>
               <button
                 type="button"
@@ -423,7 +428,7 @@ function LabelRow({
           )}
           {automation && <p className="text-caption text-faint">{automation}</p>}
         </div>
-        {label.base && (
+        {label.base && !fixed && (
           <div className="flex shrink-0 items-center gap-2">
             <span className="hidden text-caption text-muted sm:inline">
               {isAuto ? t("labels.base.autoOn") : t("labels.base.autoOff")}
@@ -436,18 +441,22 @@ function LabelRow({
             />
           </div>
         )}
-        <IconButton
-          icon={ICONS.edit}
-          size="sm"
-          label={t("assist.labels.edit", { name: label.name })}
-          onClick={onEdit}
-        />
-        <IconButton
-          icon={ICONS.delete}
-          size="sm"
-          label={t("assist.labels.delete", { name: label.name })}
-          onClick={() => setConfirm(true)}
-        />
+        {!fixed && (
+          <>
+            <IconButton
+              icon={ICONS.edit}
+              size="sm"
+              label={t("assist.labels.edit", { name: label.name })}
+              onClick={onEdit}
+            />
+            <IconButton
+              icon={ICONS.delete}
+              size="sm"
+              label={t("assist.labels.delete", { name: label.name })}
+              onClick={() => setConfirm(true)}
+            />
+          </>
+        )}
       </div>
       {confirm && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">

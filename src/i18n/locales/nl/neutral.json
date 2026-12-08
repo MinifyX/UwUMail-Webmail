@@ -135,7 +135,9 @@
     "copyAddress": "{{email}} kopiëren",
     "addressCopied": "Adres gekopieerd",
     "teamsMeeting": "Teams-vergadering",
-    "teamsJoin": "Deelnemen"
+    "teamsJoin": "Deelnemen",
+    "aiDraft": "Geschreven door {{name}}",
+    "aiDraftUnnamed": "Geschreven door een AI-assistent"
   },
   "compose": {
     "new": "Nieuw bericht",
@@ -1186,7 +1188,8 @@
       "newMail": "Nieuwe mail",
       "newMails": "{{count}} nieuwe berichten",
       "noSubject": "(geen onderwerp)",
-      "hidden": "Open {{brand}} om hem te lezen."
+      "hidden": "Open {{brand}} om hem te lezen.",
+      "approval": "Een AI-assistent wacht op je goedkeuring"
     }
   },
   "masked": {
@@ -1949,7 +1952,8 @@
         "account": "Account & beveiliging",
         "personal": "Persoonlijk",
         "work": "Werk & zakelijk",
-        "advertising": "Reclame"
+        "advertising": "Reclame",
+        "notForAI": "Niet voor AI"
       }
     },
     "overlap": {
@@ -1958,6 +1962,9 @@
       "meaning": "Betekent hetzelfde als het basislabel ‘{{name}}’.",
       "words": "Heel vergelijkbare woorden als ‘{{name}}’: {{words}}",
       "hint": "Opslaan kan nog steeds, maar mail krijgt dan misschien de verkeerde van de twee."
+    },
+    "notForAI": {
+      "description": "Mails met dit label, en hun hele gesprek, zijn verborgen voor elke AI-assistent. Het wordt alleen met de hand gezet en kan niet worden hernoemd of verwijderd."
     }
   },
   "font": {
@@ -2518,5 +2525,119 @@
       "archived": "Gearchiveerd",
       "unarchived": "Uit het archief gehaald"
     }
+  },
+  "approvals": {
+    "title": "Goedkeuringen voor AI-assistenten",
+    "intro": "Wat je AI-assistenten willen doen en waarvoor ze op je ja wachten, en wat je de afgelopen 7 dagen hebt besloten.",
+    "empty": "Er wacht niets op je goedkeuring.",
+    "loadFailed": "De goedkeuringen konden niet worden geladen. Probeer het zo nog eens.",
+    "gone": "Deze goedkeuring bestaat niet meer: ze is ouder dan 7 dagen, of was nooit van jou.",
+    "back": "Alle goedkeuringen",
+    "asks": "{{name}} vraagt om je goedkeuring",
+    "anAssistant": "Een AI-assistent",
+    "asked": "Gevraagd {{date}}",
+    "expires": "wacht tot {{date}}",
+    "decidedAt": "Besloten {{date}}",
+    "status": {
+      "pending": "Wacht",
+      "approved": "Goedgekeurd",
+      "declined": "Afgewezen",
+      "expired": "Verlopen",
+      "changed": "Gewijzigd",
+      "failed": "Mislukt"
+    },
+    "kind": {
+      "send": "Mail versturen",
+      "delete": "Mails verwijderen",
+      "emptyTrash": "Prullenbak legen",
+      "vacation": "Afwezigheidsbericht",
+      "invite": "Uitnodiging versturen",
+      "respond": "Uitnodiging beantwoorden",
+      "cancel": "Afspraak afzeggen",
+      "prmDelete": "Contactnotities verwijderen",
+      "unknown": "Iets anders"
+    },
+    "result": {
+      "approved": "Je hebt het goedgekeurd. {{name}} heeft het gedaan.",
+      "declined": "Je hebt het afgewezen. Er is niets gebeurd.",
+      "expired": "Niemand antwoordde op tijd. Er is niets gebeurd.",
+      "changed": "Het concept is na de vraag gewijzigd. Er is niets gebeurd; de assistent moet opnieuw vragen.",
+      "failed": "Het is goedgekeurd, maar kon niet worden uitgevoerd."
+    },
+    "decided": {
+      "pending": "De goedkeuring wacht nog.",
+      "approved": "Goedgekeurd. {{name}} doet het nu.",
+      "declined": "Afgewezen. Er gebeurt niets.",
+      "expired": "Te laat: de goedkeuring is verlopen.",
+      "changed": "Het concept is intussen gewijzigd, dus er is niets gebeurd.",
+      "failed": "Het kon niet worden uitgevoerd."
+    },
+    "outcome": {
+      "approval_changed": "Het concept is gewijzigd nadat om goedkeuring werd gevraagd.",
+      "quota": "Je verzendlimiet is bereikt.",
+      "not_found": "Waar het om ging, bestaat niet meer.",
+      "disabled": "AI-assistenten zijn uitgeschakeld.",
+      "send_failed": "De server kon de mail niet versturen.",
+      "other": "Reden: {{outcome}}"
+    },
+    "notPending": "Over deze goedkeuring is al besloten, of ze is verlopen.",
+    "disabled": "AI-assistenten staan uit voor je account. Afwijzen kan nog; om goed te keuren zet je ze eerst aan in het portaal.",
+    "reject": "Afwijzen",
+    "send": "Versturen",
+    "approve": "Goedkeuren",
+    "from": "Van",
+    "to": "Aan",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "Onderwerp",
+    "text": "Tekst",
+    "noSubject": "(geen onderwerp)",
+    "noText": "(geen tekst)",
+    "attachments_one": "Bijlage",
+    "attachments_other": "{{count}} bijlagen",
+    "unnamed": "(zonder naam)",
+    "known": "bekend",
+    "unknown": "niet bekend",
+    "sendAs": {
+      "self": "als jezelf",
+      "shared": "als gedeelde mailbox",
+      "alias": "vanaf een alias",
+      "masked": "vanaf een gemaskeerd adres"
+    },
+    "deleteCount_one": "Deze mail wordt verwijderd:",
+    "deleteCount_other": "Deze {{count}} mails worden verwijderd:",
+    "trashCount_one": "De prullenbak wordt geleegd: één mail, definitief.",
+    "trashCount_other": "De prullenbak wordt geleegd: {{count}} mails, definitief.",
+    "more_one": "en nog één",
+    "more_other": "en nog {{count}}",
+    "prmCount_one": "Deze notitie wordt verwijderd:",
+    "prmCount_other": "Deze {{count}} notities worden verwijderd:",
+    "vacation": {
+      "state": "Afwezigheidsbericht",
+      "on": "Aanzetten",
+      "off": "Uitzetten",
+      "period": "Wanneer",
+      "range": "{{from}} tot {{to}}"
+    },
+    "event": {
+      "title": "Afspraak",
+      "when": "Wanneer",
+      "answer": "Antwoord",
+      "attendees": "Deelnemers",
+      "note": "Notitie",
+      "participation": {
+        "accepted": "Accepteren",
+        "declined": "Afslaan",
+        "tentative": "Misschien"
+      }
+    },
+    "unknownKind": "Deze webmail kent dit soort goedkeuring nog niet. Hierboven staat wat de server erover zegt.",
+    "banner": {
+      "one": "{{name}} wacht op je goedkeuring",
+      "many_one": "Eén goedkeuring wacht",
+      "many_other": "{{count}} goedkeuringen wachten",
+      "look": "Bekijken"
+    },
+    "command": "AI-goedkeuringen"
   }
 }
