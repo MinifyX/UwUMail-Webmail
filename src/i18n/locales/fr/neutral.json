@@ -2630,6 +2630,7 @@
       "delete": "Supprimer des messages",
       "emptyTrash": "Vider la corbeille",
       "vacation": "Réponse d'absence",
+      "vacationOff": "Désactiver la réponse d'absence",
       "invite": "Envoyer une invitation",
       "respond": "Répondre à une invitation",
       "cancel": "Annuler un événement",
@@ -2653,6 +2654,7 @@
     },
     "outcome": {
       "approval_changed": "Le brouillon a changé après la demande de validation.",
+      "scope_removed": "L'assistant n'a plus le droit de faire cela (l'autorisation a été retirée ou c'est désactivé pour votre compte), donc rien ne s'est passé.",
       "quota": "Votre limite d'envoi est atteinte.",
       "not_found": "Ce dont il s'agissait n'existe plus.",
       "disabled": "Les assistants IA ont été désactivés.",
@@ -2698,6 +2700,7 @@
       "period": "Quand",
       "range": "du {{from}} au {{to}}"
     },
+    "vacationOff": "La réponse d'absence sera désactivée.",
     "event": {
       "title": "Événement",
       "when": "Quand",
@@ -2710,7 +2713,13 @@
         "tentative": "Peut-être"
       }
     },
+    "changes": {
+      "title": "Ce qui change",
+      "shortened": "Affiché en abrégé : la valeur est plus longue.",
+      "unreadable": "Les modifications de cet événement n'ont pas pu être lues, on ne sait donc pas ce qui changerait."
+    },
     "unknownKind": "Ce webmail ne connaît pas encore ce type de validation. Le résumé ci-dessus est ce qu'en dit le serveur.",
+    "onlyReject": "Impossible de valider ici, seulement de refuser.",
     "banner": {
       "one": "{{name}} attend votre validation",
       "many_one": "Une validation attend",

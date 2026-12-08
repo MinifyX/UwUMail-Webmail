@@ -224,18 +224,25 @@ left today. Setup, costs and privacy: [ai-assistant.md](ai-assistant.md).
 
 Where the server lets AI assistants in over MCP (`urn:uwumail:jmap:mcp`), what
 an assistant may only do with your yes waits for it: sending a mail, deleting
-mail or emptying the trash, the vacation reply, invitations and their answers,
-deleting notes on contacts.
+mail or emptying the trash, setting or switching off the vacation reply,
+invitations, changes of events and answers to invitations, deleting notes on
+contacts.
 
 - **A bar over everything** says that something waits (who, or how many) and
   opens it. _AI approvals_ in the command palette opens the list any time.
 - **Exactly what will happen.** For a mail: the sender, every recipient marked
   known or not known, the subject, the whole text and the attachments with
   their size; for deleting, the mails; for the vacation reply, its text and
-  dates; for invitations, the event and who is invited. Everything is shown as
-  plain text, never as HTML. _Send_ (or _Approve_) and _Reject_ decide; afterwards
-  it says what came of it: approved, rejected, expired, changed (the draft was
-  edited after the question, so nothing happened) or failed, with the reason.
+  dates; for invitations, the event and who is invited; for a changed event,
+  every change as "property: old → new" (a very long value is shortened, and it
+  says so). Everything is shown as plain text, never as HTML. _Send_ (or
+  _Approve_) and _Reject_ decide; afterwards it says what came of it: approved,
+  rejected, expired, changed (the draft was edited after the question, so nothing
+  happened) or failed, with the reason (for example: the assistant lost the
+  permission for it).
+- **Only Reject when it can't be shown.** A kind of approval this webmail
+  doesn't know yet, or changes of an event that can't be read, show a warning
+  and only _Reject_.
 - **From a notification.** With notifications on, an approval comes as one
   (also during quiet hours: you just asked an assistant for something); a click
   opens it, as does the address `/mail/?approval=<id>`.

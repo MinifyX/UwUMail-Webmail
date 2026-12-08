@@ -2551,6 +2551,7 @@
       "delete": "Delete mail",
       "emptyTrash": "Empty the trash",
       "vacation": "Vacation reply",
+      "vacationOff": "Switch the vacation reply off",
       "invite": "Send an invitation",
       "respond": "Answer an invitation",
       "cancel": "Cancel an event",
@@ -2574,6 +2575,7 @@
     },
     "outcome": {
       "approval_changed": "The draft changed after the approval was asked for.",
+      "scope_removed": "The assistant may no longer do this (its permission was taken away or this is switched off for your account), so nothing happened.",
       "quota": "Your sending limit was reached.",
       "not_found": "What it was about is gone.",
       "disabled": "AI assistants were switched off.",
@@ -2619,6 +2621,7 @@
       "period": "When",
       "range": "{{from}} to {{to}}"
     },
+    "vacationOff": "The vacation reply will be switched off.",
     "event": {
       "title": "Event",
       "when": "When",
@@ -2631,7 +2634,13 @@
         "tentative": "Maybe"
       }
     },
+    "changes": {
+      "title": "What changes",
+      "shortened": "Shown shortened: the value is longer.",
+      "unreadable": "The changes to this event could not be read, so it is not clear what would change."
+    },
     "unknownKind": "This webmail does not know this kind of approval yet. The summary above is what the server says about it.",
+    "onlyReject": "It can't be approved here, only rejected.",
     "banner": {
       "one": "{{name}} is waiting for your approval",
       "many_one": "One approval is waiting",

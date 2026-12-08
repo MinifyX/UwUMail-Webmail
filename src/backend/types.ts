@@ -1912,7 +1912,7 @@ export interface McpOptions {
 }
 
 export type McpApprovalKind =
-  "send" | "delete" | "emptyTrash" | "vacation" | "invite" | "respond" | "cancel" | "prmDelete";
+  "send" | "delete" | "emptyTrash" | "vacation" | "vacationOff" | "invite" | "respond" | "cancel" | "prmDelete";
 
 export type McpApprovalStatus = "pending" | "approved" | "declined" | "expired" | "changed" | "failed";
 
@@ -1953,6 +1953,18 @@ export interface McpVacationDetails {
   textBody: string;
 }
 
+/** Switching the vacation reply off: nothing more to show than that. */
+export interface McpVacationOffDetails {
+  kind: "vacationOff";
+}
+
+/** One property of an event that changes, with its JSON values before and after (either may be null). */
+export interface McpEventChange {
+  property: string;
+  old: unknown;
+  new: unknown;
+}
+
 export interface McpEventDetails {
   kind: "invite" | "respond" | "cancel";
   title: string;
@@ -1962,6 +1974,11 @@ export interface McpEventDetails {
   attendees: McpRecipient[];
   participation: "accepted" | "declined" | "tentative" | null;
   note: string | null;
+  /**
+   * For a change of an event: every property that changes. Null when the server sent none (a new
+   * event); `unreadable` when it sent something that isn't a list of changes, which can't be approved.
+   */
+  changes: McpEventChange[] | "unreadable" | null;
 }
 
 export interface McpPrmDeleteDetails {
@@ -1971,7 +1988,13 @@ export interface McpPrmDeleteDetails {
 
 /** Exactly what will happen; `unknown` for a kind this webmail doesn't know yet. */
 export type McpApprovalDetails =
-  McpSendDetails | McpDeleteDetails | McpVacationDetails | McpEventDetails | McpPrmDeleteDetails | { kind: "unknown" };
+  | McpSendDetails
+  | McpDeleteDetails
+  | McpVacationDetails
+  | McpVacationOffDetails
+  | McpEventDetails
+  | McpPrmDeleteDetails
+  | { kind: "unknown" };
 
 /** An action an AI assistant asked for, waiting for the person's yes (or already decided). */
 export interface McpApproval {
@@ -1988,7 +2011,7 @@ export interface McpApproval {
   createdAt: string;
   expiresAt: string;
   decidedAt: string | null;
-  /** Why it failed (`approval_changed`, `quota`, …). */
+  /** Why it failed (`approval_changed`, `scope_removed`, `quota`, …). */
   outcome: string | null;
 }
 

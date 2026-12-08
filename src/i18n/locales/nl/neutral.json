@@ -2551,6 +2551,7 @@
       "delete": "Mails verwijderen",
       "emptyTrash": "Prullenbak legen",
       "vacation": "Afwezigheidsbericht",
+      "vacationOff": "Afwezigheidsbericht uitzetten",
       "invite": "Uitnodiging versturen",
       "respond": "Uitnodiging beantwoorden",
       "cancel": "Afspraak afzeggen",
@@ -2574,6 +2575,7 @@
     },
     "outcome": {
       "approval_changed": "Het concept is gewijzigd nadat om goedkeuring werd gevraagd.",
+      "scope_removed": "De assistent mag dit niet meer (de toestemming is ingetrokken of het staat uit voor je account), dus er is niets gebeurd.",
       "quota": "Je verzendlimiet is bereikt.",
       "not_found": "Waar het om ging, bestaat niet meer.",
       "disabled": "AI-assistenten zijn uitgeschakeld.",
@@ -2619,6 +2621,7 @@
       "period": "Wanneer",
       "range": "{{from}} tot {{to}}"
     },
+    "vacationOff": "Het afwezigheidsbericht wordt uitgezet.",
     "event": {
       "title": "Afspraak",
       "when": "Wanneer",
@@ -2631,7 +2634,13 @@
         "tentative": "Misschien"
       }
     },
+    "changes": {
+      "title": "Wat er verandert",
+      "shortened": "Ingekort weergegeven: de waarde is langer.",
+      "unreadable": "De wijzigingen aan deze afspraak konden niet worden gelezen, dus het is niet duidelijk wat er zou veranderen."
+    },
     "unknownKind": "Deze webmail kent dit soort goedkeuring nog niet. Hierboven staat wat de server erover zegt.",
+    "onlyReject": "Goedkeuren kan hier niet, alleen afwijzen.",
     "banner": {
       "one": "{{name}} wacht op je goedkeuring",
       "many_one": "Eén goedkeuring wacht",
