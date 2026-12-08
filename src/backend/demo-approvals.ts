@@ -1,6 +1,7 @@
 /**
  * Approvals of AI assistants in the demo: an assistant called "Claude" waits for a yes to send a
- * reply, to delete two newsletters and to set a vacation reply. Deciding works as on the server,
+ * reply, to delete two newsletters and to move a lunch (a changed event, with every change), and
+ * asked to set a vacation reply. Deciding works as on the server,
  * without anything really happening.
  */
 
@@ -22,7 +23,51 @@ export function demoApprovals(lang: "de" | "en", now = Date.now()): McpApproval[
     decidedAt: null,
     outcome: null,
   };
+  const lunch = new Date(now + 2 * 24 * HOUR);
+  lunch.setUTCHours(11, 0, 0, 0);
   return [
+    {
+      ...base,
+      id: "q4",
+      kind: "invite",
+      summary: de
+        ? "Claude möchte den Termin „Mittagessen mit Sam“ ändern"
+        : "Claude wants to change the event “Lunch with Sam”",
+      createdAt: iso(now - 5 * 60_000),
+      expiresAt: iso(now - 5 * 60_000 + 24 * HOUR),
+      details: {
+        kind: "invite",
+        title: de ? "Mittagessen mit Sam im Café Pfote" : "Lunch with Sam at Café Pfote",
+        start: iso(lunch.getTime() + 30 * 60_000),
+        duration: "PT1H30M",
+        attendees: [{ name: "Sam Example", email: "sam@example.net", known: true }],
+        participation: null,
+        note: null,
+        changes: [
+          {
+            property: "title",
+            old: de ? "Mittagessen mit Sam" : "Lunch with Sam",
+            new: de ? "Mittagessen mit Sam im Café Pfote" : "Lunch with Sam at Café Pfote",
+          },
+          {
+            property: "start",
+            old: iso(lunch.getTime()).slice(0, 19),
+            new: iso(lunch.getTime() + 30 * 60_000).slice(0, 19),
+          },
+          { property: "duration", old: "PT1H", new: "PT1H30M" },
+          {
+            property: "locations",
+            old: null,
+            new: { l1: { "@type": "Location", name: "Café Pfote" } },
+          },
+          {
+            property: "description",
+            old: "",
+            new: de ? "<b>Tisch</b> ist auf Nyu reserviert." : "<b>Table</b> is booked for Nyu.",
+          },
+        ],
+      },
+    },
     {
       ...base,
       id: "q3",

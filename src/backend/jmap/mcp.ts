@@ -8,7 +8,14 @@
  */
 
 import type { JmapAccount } from "./client";
-import type { McpApproval, McpApprovalDetails, McpApprovalStatus, McpOptions, McpRecipient } from "../types";
+import type {
+  McpApproval,
+  McpApprovalDetails,
+  McpApprovalStatus,
+  McpEventChange,
+  McpOptions,
+  McpRecipient,
+} from "../types";
 
 export const MCP = "urn:uwumail:jmap:mcp";
 
@@ -74,6 +81,24 @@ function sender(value: unknown): string {
   return asString(raw.name)?.trim() || text(raw.email);
 }
 
+/**
+ * The changes of a changed event: null when there are none (`changes` missing or null), else every
+ * entry `{ property, old, new }`. Anything else (not a list, an empty list, one entry without a
+ * property or without `old` or `new`) is `unreadable`: a change that can't be shown can't be approved.
+ */
+export function eventChanges(value: unknown): McpEventChange[] | "unreadable" | null {
+  if (value === undefined || value === null) return null;
+  if (!Array.isArray(value) || value.length === 0) return "unreadable";
+  const changes: McpEventChange[] = [];
+  for (const entry of value) {
+    const raw = asObject(entry);
+    const property = asString(raw?.property);
+    if (!raw || !property || !("old" in raw) || !("new" in raw)) return "unreadable";
+    changes.push({ property, old: raw.old, new: raw.new });
+  }
+  return changes;
+}
+
 const SEND_AS = ["self", "shared", "alias", "masked"] as const;
 const PARTICIPATION = ["accepted", "declined", "tentative"] as const;
 
@@ -128,6 +153,8 @@ export function toDetails(kind: string, value: unknown): McpApprovalDetails {
         subject: text(raw.subject),
         textBody: text(raw.textBody),
       };
+    case "vacationOff":
+      return { kind: "vacationOff" };
     case "invite":
     case "respond":
     case "cancel":
@@ -139,6 +166,7 @@ export function toDetails(kind: string, value: unknown): McpApprovalDetails {
         attendees: recipients(raw.attendees),
         participation: PARTICIPATION.find((entry) => entry === raw.participation) ?? null,
         note: asString(raw.note),
+        changes: eventChanges(raw.changes),
       };
     case "prmDelete":
       return {

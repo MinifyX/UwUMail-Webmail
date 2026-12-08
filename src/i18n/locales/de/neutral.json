@@ -2551,6 +2551,7 @@
       "delete": "Mails löschen",
       "emptyTrash": "Papierkorb leeren",
       "vacation": "Abwesenheitsnotiz",
+      "vacationOff": "Abwesenheitsnotiz ausschalten",
       "invite": "Einladung senden",
       "respond": "Auf Einladung antworten",
       "cancel": "Termin absagen",
@@ -2574,6 +2575,7 @@
     },
     "outcome": {
       "approval_changed": "Der Entwurf hat sich nach der Anfrage geändert.",
+      "scope_removed": "Der Assistent darf das nicht mehr (die Berechtigung wurde entzogen oder es ist für dein Konto ausgeschaltet), deshalb ist nichts passiert.",
       "quota": "Dein Sendelimit ist erreicht.",
       "not_found": "Worum es ging, gibt es nicht mehr.",
       "disabled": "KI-Assistenten wurden ausgeschaltet.",
@@ -2619,6 +2621,7 @@
       "period": "Wann",
       "range": "{{from}} bis {{to}}"
     },
+    "vacationOff": "Die Abwesenheitsnotiz wird ausgeschaltet.",
     "event": {
       "title": "Termin",
       "when": "Wann",
@@ -2631,7 +2634,13 @@
         "tentative": "Vielleicht"
       }
     },
+    "changes": {
+      "title": "Was sich ändert",
+      "shortened": "Gekürzt angezeigt: der Wert ist länger.",
+      "unreadable": "Die Änderungen an diesem Termin konnten nicht gelesen werden. Es ist also nicht klar, was sich ändern würde."
+    },
     "unknownKind": "Diese Art von Freigabe kennt das Webmail noch nicht. Oben steht, was der Server dazu sagt.",
+    "onlyReject": "Freigeben geht hier nicht, nur ablehnen.",
     "banner": {
       "one": "{{name}} wartet auf deine Freigabe",
       "many_one": "Eine Freigabe wartet",

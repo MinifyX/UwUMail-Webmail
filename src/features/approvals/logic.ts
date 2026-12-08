@@ -3,7 +3,7 @@
  * tested on its own.
  */
 
-import type { McpApproval, McpApprovalStatus, McpOptions } from "@/backend/types";
+import type { McpApproval, McpApprovalDetails, McpApprovalStatus, McpOptions } from "@/backend/types";
 
 /** A JMAP Id (RFC 8620, 1.2): 1 to 255 of A-Z, a-z, 0-9, "-" and "_". */
 const JMAP_ID = /^[A-Za-z0-9_-]{1,255}$/;
@@ -31,6 +31,16 @@ export function approvalFromSearch(search: string): { id: string | null; rest: s
 /** Whether a yes can be given here: still pending, and assistants are on (declining works without). */
 export function canApprove(approval: Pick<McpApproval, "status">, options: McpOptions | null | undefined): boolean {
   return approval.status === "pending" && options?.enabled === true;
+}
+
+/**
+ * Whether the details can be shown completely, so that a yes means something: not for a kind this
+ * webmail doesn't know, nor for an event change whose changes can't be read. Only a no is offered then.
+ */
+export function detailsApprovable(details: McpApprovalDetails): boolean {
+  if (details.kind === "unknown") return false;
+  if ("changes" in details && details.changes === "unreadable") return false;
+  return true;
 }
 
 export function canDecline(approval: Pick<McpApproval, "status">): boolean {
@@ -74,7 +84,14 @@ export function statusTone(status: McpApprovalStatus): "pending" | "good" | "neu
 }
 
 /** Outcomes the server names that have their own words here; others are shown as they come. */
-export const KNOWN_OUTCOMES = ["approval_changed", "quota", "not_found", "disabled", "send_failed"] as const;
+export const KNOWN_OUTCOMES = [
+  "approval_changed",
+  "scope_removed",
+  "quota",
+  "not_found",
+  "disabled",
+  "send_failed",
+] as const;
 
 export function outcomeKey(outcome: string | null): string | null {
   if (!outcome) return null;
@@ -96,4 +113,28 @@ export function eventEnd(start: string | null, duration: string | null): Date | 
   if (!start || minutes === null) return null;
   const begin = Date.parse(start);
   return Number.isFinite(begin) ? new Date(begin + minutes * 60_000) : null;
+}
+
+/** How many characters of one value of a change are shown; a whole description can be long. */
+export const CHANGE_VALUE_MAX = 300;
+
+/**
+ * One value of an event change as plain text: a string as it is, anything else as compact JSON
+ * (`null`, `30`, `{"a":1}`; an empty string as `""`), cut to `max` characters with an ellipsis. `shortened` says it was cut.
+ */
+export function changeValue(value: unknown, max = CHANGE_VALUE_MAX): { text: string; shortened: boolean } {
+  let full: string;
+  // An empty string would vanish from the line; it shows as "".
+  if (typeof value === "string") full = value || '""';
+  else {
+    try {
+      full = JSON.stringify(value) ?? String(value);
+    } catch {
+      full = String(value);
+    }
+  }
+  // Count characters, not UTF-16 units, so an emoji is never cut in half.
+  const chars = Array.from(full.slice(0, max * 2 + 2));
+  if (chars.length <= max) return { text: full, shortened: false };
+  return { text: `${chars.slice(0, max).join("")}…`, shortened: true };
 }

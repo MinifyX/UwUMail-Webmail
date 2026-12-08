@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiDraftOf, asStatus, mcpOptionsFrom, MCP, toApproval, toApprovals, toDetails } from "./mcp";
+import { aiDraftOf, asStatus, eventChanges, mcpOptionsFrom, MCP, toApproval, toApprovals, toDetails } from "./mcp";
 import { toMessage } from "./convert";
 
 const session = (account: Record<string, unknown> | undefined, announced = true) => ({
@@ -103,12 +103,53 @@ describe("toApproval", () => {
         attendees: [{ email: "leni@example.net", known: true }],
         participation: "tentative",
       }),
-    ).toMatchObject({ kind: "respond", participation: "tentative", note: null, attendees: [{ known: true }] });
+    ).toMatchObject({
+      kind: "respond",
+      participation: "tentative",
+      note: null,
+      attendees: [{ known: true }],
+      changes: null,
+    });
+    expect(toDetails("vacationOff", {})).toEqual({ kind: "vacationOff" });
     expect(toDetails("prmDelete", { entries: [{ id: "n1", kind: "note", contactName: "Leni" }] })).toEqual({
       kind: "prmDelete",
       entries: [{ id: "n1", kind: "note", contactName: "Leni", title: "", text: "" }],
     });
     expect(toDetails("teleport", { anything: 1 })).toEqual({ kind: "unknown" });
+  });
+
+  it("reads every change of a changed event, and nothing it can't read", () => {
+    expect(
+      toDetails("invite", {
+        title: "Lunch",
+        changes: [
+          { property: "title", old: "Brunch", new: "Lunch" },
+          { property: "locations", old: null, new: { l1: { name: "Café" } } },
+          { property: "priority", old: 0, new: 5 },
+        ],
+      }),
+    ).toMatchObject({
+      kind: "invite",
+      changes: [
+        { property: "title", old: "Brunch", new: "Lunch" },
+        { property: "locations", old: null, new: { l1: { name: "Café" } } },
+        { property: "priority", old: 0, new: 5 },
+      ],
+    });
+    expect(eventChanges(undefined)).toBeNull();
+    expect(eventChanges(null)).toBeNull();
+    for (const bad of [
+      "title",
+      { property: "title", old: "a", new: "b" },
+      [],
+      [null],
+      [{ property: "title", old: "a" }],
+      [{ property: "", old: "a", new: "b" }],
+      [{ property: 3, old: "a", new: "b" }],
+      [{ property: "title", old: "a", new: "b" }, ["start"]],
+    ]) {
+      expect(eventChanges(bad)).toBe("unreadable");
+    }
   });
 
   it("drops what has no id and treats an unknown status as failed", () => {

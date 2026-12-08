@@ -2,13 +2,29 @@ import { Button, Dialog, Icon, ICONS, Tag, type TagTone } from "@uwusuite/design
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { backend, BackendError } from "@/backend/backend";
-import type { McpApprovalDetails, McpApprovalStatus, McpEventDetails, McpRecipient } from "@/backend/types";
+import type {
+  McpApprovalDetails,
+  McpApprovalStatus,
+  McpEventChange,
+  McpEventDetails,
+  McpRecipient,
+} from "@/backend/types";
 import { useT } from "@/i18n";
 import { formatFullDate, formatSize } from "@/lib/format";
 import { errorText, queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
-import { canApprove, canDecline, effectiveStatus, eventEnd, outcomeKey, sortApprovals, statusTone } from "./logic";
+import {
+  canApprove,
+  canDecline,
+  changeValue,
+  detailsApprovable,
+  effectiveStatus,
+  eventEnd,
+  outcomeKey,
+  sortApprovals,
+  statusTone,
+} from "./logic";
 import { useApproval, useApprovals, useMcpOptions } from "./useApprovals";
 
 /*
@@ -22,6 +38,7 @@ const KIND_ICONS: Record<string, typeof ICONS.send> = {
   delete: ICONS.delete,
   emptyTrash: ICONS.delete,
   vacation: ICONS.vacation,
+  vacationOff: ICONS.vacation,
   invite: ICONS.invitation,
   respond: ICONS.invitation,
   cancel: ICONS.removeEvent,
@@ -89,7 +106,7 @@ function ApprovalList() {
   );
 }
 
-const KINDS = ["send", "delete", "emptyTrash", "vacation", "invite", "respond", "cancel", "prmDelete"];
+const KINDS = ["send", "delete", "emptyTrash", "vacation", "vacationOff", "invite", "respond", "cancel", "prmDelete"];
 
 /** The kind for texts: one this webmail doesn't know is "something else". */
 function known(kind: string): string {
@@ -147,6 +164,8 @@ function ApprovalDetail({ id }: { id: string }) {
     }
   };
   const outcome = outcomeKey(approval.outcome);
+  // What can't be shown completely (an unknown kind, unreadable changes) can only be rejected.
+  const approvable = detailsApprovable(approval.details);
   const approveLabel = approval.kind === "send" ? t("approvals.send") : t("approvals.approve");
 
   return (
@@ -191,7 +210,9 @@ function ApprovalDetail({ id }: { id: string }) {
 
       {canDecline(live) && (
         <div className="flex flex-col gap-2">
-          {!canApprove(live, options) && <p className="text-meta text-muted">{t("approvals.disabled")}</p>}
+          {approvable && !canApprove(live, options) && (
+            <p className="text-meta text-muted">{t("approvals.disabled")}</p>
+          )}
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               variant="danger"
@@ -202,15 +223,17 @@ function ApprovalDetail({ id }: { id: string }) {
             >
               {t("approvals.reject")}
             </Button>
-            <Button
-              variant="primary"
-              icon={approval.kind === "send" ? ICONS.send : ICONS.done}
-              busy={busy === "approved"}
-              disabled={busy !== null || !canApprove(live, options)}
-              onClick={() => void decide("approved")}
-            >
-              {approveLabel}
-            </Button>
+            {approvable && (
+              <Button
+                variant="primary"
+                icon={approval.kind === "send" ? ICONS.send : ICONS.done}
+                busy={busy === "approved"}
+                disabled={busy !== null || !canApprove(live, options)}
+                onClick={() => void decide("approved")}
+              >
+                {approveLabel}
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -230,6 +253,17 @@ function Part({ label, children }: { label: string; children: ReactNode }) {
     <div className="flex flex-col gap-0.5">
       <p className="text-caption font-semibold text-muted">{label}</p>
       <div className="text-body">{children}</div>
+    </div>
+  );
+}
+
+/** Why only a no is offered: shown where the details would be. */
+function Warning({ children }: { children: ReactNode }) {
+  const { t } = useT();
+  return (
+    <div className="flex flex-col gap-1 rounded-xl border border-hairline bg-canvas px-3 py-2 text-meta text-danger">
+      <p className="font-semibold">{children}</p>
+      <p>{t("approvals.onlyReject")}</p>
     </div>
   );
 }
@@ -386,6 +420,12 @@ function Details({ details }: { details: McpApprovalDetails }) {
           )}
         </section>
       );
+    case "vacationOff":
+      return (
+        <section className="flex flex-col gap-3">
+          <p className="text-body font-semibold">{t("approvals.vacationOff")}</p>
+        </section>
+      );
     case "invite":
     case "respond":
     case "cancel":
@@ -419,7 +459,7 @@ function Details({ details }: { details: McpApprovalDetails }) {
         </section>
       );
     default:
-      return <p className="text-meta text-muted">{t("approvals.unknownKind")}</p>;
+      return <Warning>{t("approvals.unknownKind")}</Warning>;
   }
 }
 
@@ -433,6 +473,12 @@ function EventDetails({ details }: { details: McpEventDetails }) {
     : "—";
   return (
     <section className="flex flex-col gap-3">
+      {details.changes === "unreadable" && <Warning>{t("approvals.changes.unreadable")}</Warning>}
+      {Array.isArray(details.changes) && (
+        <Part label={t("approvals.changes.title")}>
+          <EventChanges changes={details.changes} />
+        </Part>
+      )}
       <Part label={t("approvals.event.title")}>
         <span dir="auto" className="font-semibold break-words">
           {details.title || t("approvals.noSubject")}
@@ -453,5 +499,28 @@ function EventDetails({ details }: { details: McpEventDetails }) {
         </Part>
       )}
     </section>
+  );
+}
+
+/** Every change of an event, one line each: "property: old → new", as plain text. */
+function EventChanges({ changes }: { changes: McpEventChange[] }) {
+  const { t } = useT();
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {changes.map((change, index) => {
+        const before = changeValue(change.old);
+        const after = changeValue(change.new);
+        return (
+          <li key={`${change.property}-${index}`} className="rounded-xl border border-hairline bg-canvas px-3 py-1.5">
+            <p dir="auto" className="selectable text-body break-words whitespace-pre-wrap">
+              {`${change.property}: ${before.text} → ${after.text}`}
+            </p>
+            {(before.shortened || after.shortened) && (
+              <p className="text-caption text-muted">{t("approvals.changes.shortened")}</p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

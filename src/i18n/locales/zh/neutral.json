@@ -2470,6 +2470,7 @@
       "delete": "删除邮件",
       "emptyTrash": "清空废纸篓",
       "vacation": "自动回复",
+      "vacationOff": "关闭自动回复",
       "invite": "发送邀请",
       "respond": "回复邀请",
       "cancel": "取消日程",
@@ -2493,6 +2494,7 @@
     },
     "outcome": {
       "approval_changed": "请求审批后草稿已更改。",
+      "scope_removed": "助手已无权执行此操作（权限已被撤销，或你的账户已关闭此功能），因此什么也没发生。",
       "quota": "已达到你的发送上限。",
       "not_found": "相关内容已不存在。",
       "disabled": "AI 助手已被关闭。",
@@ -2533,6 +2535,7 @@
       "period": "时间",
       "range": "{{from}} 至 {{to}}"
     },
+    "vacationOff": "自动回复将被关闭。",
     "event": {
       "title": "日程",
       "when": "时间",
@@ -2545,7 +2548,13 @@
         "tentative": "待定"
       }
     },
+    "changes": {
+      "title": "变更内容",
+      "shortened": "已缩短显示：实际值更长。",
+      "unreadable": "无法读取此日程的变更内容，因此不清楚会改变什么。"
+    },
     "unknownKind": "此网页邮箱尚不认识这种审批。上面的摘要是服务器的说明。",
+    "onlyReject": "此处无法批准，只能拒绝。",
     "banner": {
       "one": "{{name}} 正在等待你的审批",
       "many_other": "{{count}} 个审批正在等待",
