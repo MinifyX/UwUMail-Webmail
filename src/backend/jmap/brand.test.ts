@@ -12,6 +12,7 @@ describe("brandAddress", () => {
     expect(brandAddress(at("EXAMPLE", "x@sendgrid.net"), [at("", "Help@Shop.Example.ORG")])).toBe(
       "help@shop.example.org",
     );
+    expect(brandAddress(at("Example", "no-reply@mystore.wix.com"), shop)).toBe("call@example.com");
     expect(brandAddress(at("Example UK", "x@sendgrid.net"), [at("", "hi@example.co.uk")])).toBe("hi@example.co.uk");
   });
 

@@ -1,6 +1,7 @@
 /** Pictures for shop mail that comes through a sending service such as Shopify or Sendcloud. */
 
 import type { Address } from "../types";
+import services from "./sending-services.txt?raw";
 
 /** Mail providers never get a logo lookup, see the app's sender pictures. */
 export const MAIL_PROVIDERS = new Set([
@@ -26,35 +27,11 @@ export const MAIL_PROVIDERS = new Set([
   "zoho.com",
 ]);
 
-/** Services shops and newsletters send through: their address says nothing about whose mail it is. */
-const SENDING_SERVICES = [
-  "activecampaign.com",
-  "amazonses.com",
-  "brevo.com",
-  "ccsend.com",
-  "createsend.com",
-  "getresponse.com",
-  "hubspotemail.net",
-  "klaviyomail.com",
-  "mailchimpapp.net",
-  "mailerlite.com",
-  "mailgun.net",
-  "mailgun.org",
-  "mailjet.com",
-  "mandrillapp.com",
-  "mcdlv.net",
-  "mcsv.net",
-  "mlsend.com",
-  "mtasv.net",
-  "postmarkapp.com",
-  "rsgsv.net",
-  "sendcloud.com",
-  "sendcloud.sc",
-  "sendgrid.net",
-  "sendinblue.com",
-  "shopifyemail.com",
-  "sparkpostmail.com",
-];
+/** Services shops and newsletters send through, from `sending-services.txt`. */
+const SENDING_SERVICES = services
+  .split("\n")
+  .map((line) => line.trim())
+  .filter((line) => line && !line.startsWith("#"));
 
 /** Second-level labels under country codes, as in `example.co.uk`. */
 const SECOND_LEVEL = new Set(["co", "com", "net", "org", "or", "ne", "ac", "gv", "gov"]);
