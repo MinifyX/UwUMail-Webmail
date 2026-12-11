@@ -1,7 +1,7 @@
 import { ResizeHandle } from "@uwusuite/design";
 import clsx from "clsx";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { backend } from "@/backend/backend";
 import { useT } from "@/i18n";
 import { useIsPhone, useMediaQuery } from "@/lib/device";
@@ -62,18 +62,24 @@ const TWO_COLUMNS = "(min-width: 1024px)";
 const CHROME = 2;
 const HANDLE = 12;
 
-/** The width of an element, following it as the window changes. */
+/**
+ * The width of an element, following it as the window changes. A callback ref, so the columns
+ * get measured again when the element comes back (after Calendar, News, ...): a ref read once
+ * kept watching the removed element, which reports 0 and squeezed list and folders to their minimum.
+ */
 function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState<number | null>(null);
   useEffect(() => {
-    const element = ref.current;
     if (!element || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? null));
     observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
+    return () => {
+      observer.disconnect();
+      setWidth(null);
+    };
+  }, [element]);
+  return [setElement, width] as const;
 }
 
 export function MailShell() {
