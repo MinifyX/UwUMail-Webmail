@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import type { NewsItem } from "@/backend/types";
+import { dropLocalPictures, proxyCspSource, proxyRemoteImages, type ImageProxy } from "@/lib/remoteImages";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { formatLongDate } from "@/lib/format";
@@ -13,15 +14,52 @@ import { MessageView } from "../mail/MessageView";
 import { sanitize } from "../mail/MessageBody";
 import { useNewsActions, useNewsContent, useNewsSources } from "./useNews";
 
+/** `value` as an absolute address, relative ones against `base`; null when that isn't possible. */
+function absolute(value: string, base: string | null): string | null {
+  try {
+    return new URL(value.trim(), base ?? undefined).href;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The page a feed item is shown in: the server's cleaned HTML, cleaned once more, in a frame that
- * runs nothing and loads pictures only from our own origin (the server's picture proxy). Links
- * open in a new tab, without telling the site where they came from.
+ * runs nothing and loads pictures only through the server's picture proxy, the way the mail reader
+ * does. Relative addresses are resolved against the article's page (or dropped without one), and
+ * nothing may load from the webmail's own origin. Links open in a new tab, without a referrer.
  */
-export function feedDocument(html: string, dark: boolean, origin: string): string {
+export function feedDocument(
+  html: string,
+  dark: boolean,
+  origin: string,
+  link: string | null,
+  imageProxy: ImageProxy | null,
+): string {
   const doc = new DOMParser().parseFromString(`<body>${sanitize(html, ["style"])}</body>`, "text/html");
-  for (const link of doc.querySelectorAll("a")) link.setAttribute("rel", "noopener noreferrer");
-  const csp = `default-src 'none'; script-src 'none'; img-src ${origin} data:; style-src 'unsafe-inline'`;
+  const base = link && /^https?:/i.test(link) ? absolute(link, null) : null;
+  const proxyPath = imageProxy ? proxyCspSource(imageProxy, origin) : null;
+  for (const img of doc.querySelectorAll("img[src]")) {
+    // The server already sent it through the proxy: back to the picture's own address, so it goes
+    // through the same checks as any other. shortcut: assumes the proxy takes it as `?url=`.
+    const url = absolute(img.getAttribute("src")!, origin);
+    const original = url && proxyPath && url.startsWith(proxyPath) ? new URL(url).searchParams.get("url") : null;
+    if (original) img.setAttribute("src", original);
+  }
+  for (const element of doc.querySelectorAll("[href], [src]")) {
+    for (const name of ["href", "src"]) {
+      const value = element.getAttribute(name);
+      if (value === null) continue;
+      const resolved = absolute(value, base);
+      if (resolved === null) element.removeAttribute(name);
+      else element.setAttribute(name, resolved);
+    }
+  }
+  for (const a of doc.querySelectorAll("a")) a.setAttribute("rel", "noopener noreferrer");
+  const foreign = dropLocalPictures(doc.body.innerHTML, origin);
+  const body = imageProxy ? proxyRemoteImages(foreign, imageProxy) : foreign;
+  // Named outright: Firefox reads 'self' in a srcdoc frame's policy as no origin at all.
+  const csp = `default-src 'none'; script-src 'none'; img-src data:${proxyPath ? ` ${proxyPath}` : ""}; style-src 'unsafe-inline'`;
   const ink = dark ? "#f8f2f6" : "#1c1420";
   return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta charset="utf-8"><meta name="referrer" content="no-referrer"><base target="_blank">
@@ -34,13 +72,17 @@ img,video,figure{max-width:100%;height:auto}
 figure{margin:16px 0}
 pre{white-space:pre-wrap}
 blockquote{margin:12px 0;padding-left:12px;border-left:3px solid ${dark ? "#4d2338" : "#ffd0e2"}}</style></head>
-<body>${doc.body.innerHTML}</body></html>`;
+<body>${body}</body></html>`;
 }
 
 /** The frame grows with its content, so the reader around it scrolls as one page. */
-function FeedFrame({ html, title }: { html: string; title: string }) {
+function FeedFrame({ html, title, link }: { html: string; title: string; link: string | null }) {
   const dark = useResolvedTheme() === "dark";
-  const srcDoc = useMemo(() => feedDocument(html, dark, window.location.origin), [html, dark]);
+  const imageProxy = useMemo(() => backend().imageProxy(), []);
+  const srcDoc = useMemo(
+    () => feedDocument(html, dark, window.location.origin, link, imageProxy),
+    [html, dark, link, imageProxy],
+  );
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(40);
   // The body, not the document: the document is at least as tall as the frame already is.
@@ -181,7 +223,7 @@ export function NewsReader({
               <p className="text-body text-muted">{t("news.contentFailed")}</p>
             ) : content ? (
               html ? (
-                <FeedFrame html={html} title={item.title} />
+                <FeedFrame html={html} title={item.title} link={item.link} />
               ) : (
                 <p className="text-reading">{item.summary}</p>
               )
