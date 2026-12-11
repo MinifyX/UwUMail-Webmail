@@ -29,6 +29,7 @@ const fake = {
   markAllNewsRead: vi.fn(async (scope: { sourceId?: string }) => store.markAllRead(scope)),
   addNewsSource: vi.fn(async (input: NewsSourceInput) => store.add(input)),
   saveNewsCollection: vi.fn(async (id: string | null, input: NewsCollectionInput) => store.saveCollection(id, input)),
+  imageProxy: () => null,
 };
 
 vi.mock("@/backend/backend", async (original) => ({
