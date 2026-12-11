@@ -16,7 +16,8 @@
       "mail": "Mail",
       "calendar": "Calendar",
       "contacts": "Contacts",
-      "shipments": "Parcels"
+      "shipments": "Parcels",
+      "news": "News"
     },
     "scheduled": "Scheduled",
     "searchAll": "Search all mailboxes",
@@ -382,7 +383,8 @@
     "showHiddenFolders": "Show hidden folders",
     "showHiddenFoldersDesc": "Hidden folders show dimmed in the sidebar.",
     "mailboxes": "Mailboxes",
-    "mailboxesDesc": "The order of your mailboxes in the sidebar."
+    "mailboxesDesc": "The order of your mailboxes in the sidebar.",
+    "news": "News"
   },
   "theme": {
     "system": "System",
@@ -2648,5 +2650,132 @@
       "look": "Look"
     },
     "command": "AI approvals"
+  },
+  "news": {
+    "title": "News",
+    "add": "Add source",
+    "addButton": "Add",
+    "menu": "News menu",
+    "view": {
+      "all": "All",
+      "unread": "Unread",
+      "starred": "Starred"
+    },
+    "collections": "Collections",
+    "sources": "Sources",
+    "collection": {
+      "new": "New collection",
+      "none": "Collections bring sources and keywords together in one view.",
+      "edit": "Edit collection",
+      "delete": "Delete collection",
+      "nameMissing": "Give the collection a name.",
+      "any": "Contains one of these words",
+      "all": "Contains all of these words",
+      "exclude": "Contains none of these words",
+      "wordsHint": "Separate words with commas. Case doesn't matter.",
+      "searchIn": "Search in",
+      "inTitleAndContent": "Title and text",
+      "inTitle": "Title only",
+      "sources": "Sources",
+      "allSources": "All sources",
+      "notify": "Notify on new articles",
+      "preview_one": "{{count}} of the {{of}} newest articles matches",
+      "preview_other": "{{count}} of the {{of}} newest articles match"
+    },
+    "markAllRead": "Mark all as read",
+    "actionsFor": "Actions for {{name}}",
+    "source": {
+      "failing": "Fetching fails",
+      "settings": "Source settings",
+      "removeTitle": "Remove {{name}}?",
+      "remove": "Remove source",
+      "removeBody": "The articles of this source leave News, starred ones too.",
+      "removeMailBody": "New mail from this sender goes to the inbox again. The mail in the Newsletter folder stays where it is.",
+      "error_one": "Last error: {{error}} ({{count}} time in a row)",
+      "error_other": "Last error: {{error}} ({{count}} times in a row)",
+      "lastFetch": "Last fetched: {{date}}",
+      "notify": "Notify on new articles",
+      "notifyDesc": "At most one notification per fetch.",
+      "fullText": "Load the whole article",
+      "fullTextDesc": "The server loads each article page and shows the text without ads and menus."
+    },
+    "openSite": "Open website",
+    "search": "Search News",
+    "loadFailed": "The articles couldn't be loaded.",
+    "loading": "Loading …",
+    "items": "Articles",
+    "more": "Load more",
+    "noMatches": "Nothing found",
+    "empty": {
+      "title": "No sources yet",
+      "body": "Add the address of a blog or news site. UwUMail finds the feed itself."
+    },
+    "allRead": "All read",
+    "noStarred": "Nothing starred yet",
+    "noItems": "No articles here yet",
+    "starred": "Starred",
+    "untitled": "Untitled",
+    "toast": {
+      "allRead_one": "{{count}} article marked as read",
+      "allRead_other": "{{count}} articles marked as read",
+      "removed": "Source removed",
+      "added": "Source added. The first articles are on their way.",
+      "newsletter": "New mail from this sender shows up in News from now on."
+    },
+    "undo": "Undo",
+    "error": {
+      "exists": "You have this source already.",
+      "notFound": "No feed was found at this address.",
+      "quota": "You've reached the most sources or collections allowed.",
+      "connection": "The server can't be reached right now.",
+      "generic": "That didn't work. Please try again in a moment."
+    },
+    "mailGone": "This mail is gone.",
+    "pick": {
+      "title": "Pick an article",
+      "body": "Use j and k to move through the list."
+    },
+    "star": "Star",
+    "unstar": "Unstar",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "openInBrowser": "Open in browser",
+    "show": "Show",
+    "feedText": "From the feed",
+    "fullText": "Whole article",
+    "contentFailed": "The article couldn't be loaded.",
+    "url": "Address",
+    "urlHint": "A feed, a website or just the site's name.",
+    "urlMissing": "Enter an address.",
+    "pickFeed": "This site has several feeds. Which one do you want?",
+    "folder": "Folder (optional)",
+    "folderHint": "Groups sources in the sidebar.",
+    "name": "Name",
+    "matcher": {
+      "listId": "List {{value}}",
+      "sender": "Sender {{value}}",
+      "domain": "Everything from {{value}}"
+    },
+    "fromMail": {
+      "action": "Add as News source",
+      "title": "Add as News source",
+      "body": "New mail that matches goes to the Newsletter folder and shows up in News instead of the inbox.",
+      "taken": "Already a source",
+      "hint": "Spam stays spam and never becomes News."
+    },
+    "opml": {
+      "imported_one": "{{count}} source imported, {{skipped}} skipped",
+      "imported_other": "{{count}} sources imported, {{skipped}} skipped"
+    },
+    "settings": {
+      "retention": "Keep articles",
+      "retentionDesc": "The server deletes older articles. Starred ones always stay, and so does newsletter mail.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "opml": "OPML",
+      "opmlDesc": "Bring over or back up sources from another feed reader.",
+      "import": "Import",
+      "export": "Export"
+    }
   }
 }

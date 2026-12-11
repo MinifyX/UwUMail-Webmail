@@ -43,6 +43,8 @@ import { openInCalendar } from "../dates/addToCalendar";
 import { DatePopover, EventsBar } from "../dates/EventsBar";
 import { useMailEvents } from "../dates/useMailEvents";
 import { ShipmentChip } from "../shipments/ShipmentChip";
+import { useNewsAvailable } from "../news/useNews";
+import { useNewsUi } from "../news/state";
 import type { DetectedEvent } from "@/lib/dates";
 
 interface AppearanceToggleProps {
@@ -475,6 +477,7 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
   const { data: folders = [] } = useFolders();
   const ownMail = folders.find((folder) => folder.id === message.folderId)?.shared !== true;
   const assistItems = useMessageAssistItems(message, ownMail, own);
+  const { data: newsAvailable = false } = useNewsAvailable();
   const block = (entry: string) => {
     useUi.getState().selectThread(null);
     void blockSender(entry, message.accountId, [message.id], refresh);
@@ -511,6 +514,15 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
                   },
                 ]
               : []),
+          // A newsletter as a News source: its mail goes to News instead of the inbox from now on.
+          ...(newsAvailable && ownMail && email
+            ? [
+                {
+                  label: <MenuLabel icon={ICONS.feed} text={t("news.fromMail.action")} />,
+                  onSelect: () => useNewsUi.setState({ fromMail: message.id }),
+                },
+              ]
+            : []),
           {
             label: <MenuLabel icon={ICONS.block} text={t("reader.blockSender", { email })} />,
             onSelect: () => block(email),

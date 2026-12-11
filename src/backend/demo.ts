@@ -11,6 +11,7 @@ import { DemoAssist } from "./demo-assist";
 import { sampleBackupMails, searchDemoBackups } from "./demo-backups";
 import { DemoMasked } from "./demo-masked";
 import { DEMO_LOOKUP_CARRIERS, DemoShipments } from "./demo-shipments";
+import { DemoNews } from "./demo-news";
 import { DemoSignatures } from "./demo-signatures";
 import type { DomainSignatureChange } from "@/lib/domainSignatures";
 import { rulesToSieve } from "@/lib/sieveRules";
@@ -73,6 +74,10 @@ import type {
   MaskedAddressPatch,
   ShipmentInput,
   ShipmentPatch,
+  NewsCollectionInput,
+  NewsFilter,
+  NewsSourceInput,
+  NewsSourcePatch,
   MovedMessage,
   SnoozedMessage,
   UnsnoozeOutcome,
@@ -1405,6 +1410,88 @@ export class DemoBackend implements Backend {
 
   mailThreadId(emailId: string) {
     return `m:${emailId}`;
+  }
+
+  private newsStore = new DemoNews(lang(), () => this.emit({ type: "news:changed" }));
+
+  async newsSupport() {
+    return {
+      maxSources: 500,
+      maxCollections: 200,
+      retentionDays: [7, 14, 30, 60, 90, 180, 365],
+      defaultRetentionDays: 90,
+    };
+  }
+
+  async newsSources() {
+    await wait(80);
+    return this.newsStore.listSources();
+  }
+
+  async newsCollections() {
+    return this.newsStore.listCollections();
+  }
+
+  async newsItems(filter: NewsFilter, position: number) {
+    await wait(120);
+    return this.newsStore.query(filter, position);
+  }
+
+  async newsContent(id: string) {
+    await wait(60);
+    return this.newsStore.content(id);
+  }
+
+  async setNewsItems(ids: string[], patch: { isRead?: boolean; isStarred?: boolean }) {
+    this.newsStore.set(ids, patch);
+  }
+
+  async markAllNewsRead(scope: { sourceId?: string; collectionId?: string }) {
+    return this.newsStore.markAllRead(scope);
+  }
+
+  async addNewsSource(input: NewsSourceInput) {
+    await wait(400);
+    return this.newsStore.add(input);
+  }
+
+  async updateNewsSource(id: string, patch: NewsSourcePatch) {
+    this.newsStore.update(id, patch);
+  }
+
+  async removeNewsSource(id: string) {
+    this.newsStore.remove(id);
+  }
+
+  async saveNewsCollection(id: string | null, input: NewsCollectionInput) {
+    return this.newsStore.saveCollection(id, input);
+  }
+
+  async removeNewsCollection(id: string) {
+    this.newsStore.removeCollection(id);
+  }
+
+  async suggestNewsSources(emailId: string) {
+    const message = this.messages.find((m) => m.id === emailId);
+    if (!message) throw new BackendError("not_found", "The mail is gone.");
+    return this.newsStore.suggest(message.from.email);
+  }
+
+  async importNewsOpml(file: Blob) {
+    const urls = [...(await file.text()).matchAll(/xmlUrl="([^"]+)"/g)].map((m) => m[1]!);
+    let created = 0;
+    for (const url of urls) {
+      try {
+        if ("id" in this.newsStore.add({ kind: "feed", url })) created += 1;
+      } catch {
+        // Already there: skipped, like the server does.
+      }
+    }
+    return { created, skipped: urls.length - created };
+  }
+
+  async exportNewsOpml() {
+    return this.newsStore.opml();
   }
 
   async deleteShipment(id: string, ignoreSenders = false) {

@@ -16,7 +16,8 @@
       "mail": "E-mails",
       "calendar": "Agenda",
       "contacts": "Contacts",
-      "shipments": "Colis"
+      "shipments": "Colis",
+      "news": "Actualités"
     },
     "scheduled": "Programmés",
     "searchAll": "Rechercher dans toutes les boîtes",
@@ -391,7 +392,8 @@
     "showHiddenFolders": "Afficher les dossiers masqués",
     "showHiddenFoldersDesc": "Les dossiers masqués apparaissent estompés dans la barre latérale.",
     "mailboxes": "Boîtes mail",
-    "mailboxesDesc": "L’ordre de vos boîtes mail dans la barre latérale."
+    "mailboxesDesc": "L’ordre de vos boîtes mail dans la barre latérale.",
+    "news": "Actualités"
   },
   "theme": {
     "system": "Système",
@@ -2727,5 +2729,132 @@
       "look": "Voir"
     },
     "command": "Validations IA"
+  },
+  "news": {
+    "title": "Actualités",
+    "add": "Ajouter une source",
+    "addButton": "Ajouter",
+    "menu": "Menu Actualités",
+    "view": {
+      "all": "Tout",
+      "unread": "Non lus",
+      "starred": "Favoris"
+    },
+    "collections": "Collections",
+    "sources": "Sources",
+    "collection": {
+      "new": "Nouvelle collection",
+      "none": "Les collections réunissent sources et mots-clés dans une vue.",
+      "edit": "Modifier la collection",
+      "delete": "Supprimer la collection",
+      "nameMissing": "Donnez un nom à la collection.",
+      "any": "Contient l’un de ces mots",
+      "all": "Contient tous ces mots",
+      "exclude": "Ne contient aucun de ces mots",
+      "wordsHint": "Séparez les mots par des virgules. La casse ne compte pas.",
+      "searchIn": "Chercher dans",
+      "inTitleAndContent": "Titre et texte",
+      "inTitle": "Titre seulement",
+      "sources": "Sources",
+      "allSources": "Toutes les sources",
+      "notify": "Notifier les nouveaux articles",
+      "preview_one": "{{count}} des {{of}} articles les plus récents correspond",
+      "preview_other": "{{count}} des {{of}} articles les plus récents correspondent"
+    },
+    "markAllRead": "Tout marquer comme lu",
+    "actionsFor": "Actions pour {{name}}",
+    "source": {
+      "failing": "La récupération échoue",
+      "settings": "Réglages de la source",
+      "removeTitle": "Retirer {{name}} ?",
+      "remove": "Retirer la source",
+      "removeBody": "Les articles de cette source quittent Actualités, favoris compris.",
+      "removeMailBody": "Les nouveaux e-mails de cet expéditeur reviennent dans la boîte de réception. Ceux du dossier Newsletter restent en place.",
+      "error_one": "Dernière erreur : {{error}} ({{count}} fois de suite)",
+      "error_other": "Dernière erreur : {{error}} ({{count}} fois de suite)",
+      "lastFetch": "Dernière récupération : {{date}}",
+      "notify": "Notifier les nouveaux articles",
+      "notifyDesc": "Au plus une notification par récupération.",
+      "fullText": "Charger l’article entier",
+      "fullTextDesc": "Le serveur charge chaque page et affiche le texte sans publicités ni menus."
+    },
+    "openSite": "Ouvrir le site",
+    "search": "Chercher dans Actualités",
+    "loadFailed": "Les articles n’ont pas pu être chargés.",
+    "loading": "Chargement …",
+    "items": "Articles",
+    "more": "Charger plus",
+    "noMatches": "Aucun résultat",
+    "empty": {
+      "title": "Pas encore de sources",
+      "body": "Ajoutez l’adresse d’un blog ou d’un site d’actualités. UwUMail trouve le flux tout seul."
+    },
+    "allRead": "Tout est lu",
+    "noStarred": "Aucun favori pour l’instant",
+    "noItems": "Pas encore d’articles ici",
+    "starred": "Favori",
+    "untitled": "Sans titre",
+    "toast": {
+      "allRead_one": "{{count}} article marqué comme lu",
+      "allRead_other": "{{count}} articles marqués comme lus",
+      "removed": "Source retirée",
+      "added": "Source ajoutée. Les premiers articles arrivent.",
+      "newsletter": "Les nouveaux e-mails de cet expéditeur apparaissent désormais dans Actualités."
+    },
+    "undo": "Annuler",
+    "error": {
+      "exists": "Vous avez déjà cette source.",
+      "notFound": "Aucun flux trouvé à cette adresse.",
+      "quota": "Vous avez atteint le nombre maximal de sources ou de collections.",
+      "connection": "Le serveur est injoignable pour le moment.",
+      "generic": "Cela n’a pas marché. Réessayez dans un instant."
+    },
+    "mailGone": "Cet e-mail n’existe plus.",
+    "pick": {
+      "title": "Choisissez un article",
+      "body": "j et k parcourent la liste."
+    },
+    "star": "Mettre en favori",
+    "unstar": "Retirer des favoris",
+    "markRead": "Marquer comme lu",
+    "markUnread": "Marquer comme non lu",
+    "openInBrowser": "Ouvrir dans le navigateur",
+    "show": "Afficher",
+    "feedText": "Du flux",
+    "fullText": "Article entier",
+    "contentFailed": "L’article n’a pas pu être chargé.",
+    "url": "Adresse",
+    "urlHint": "Un flux, un site ou simplement le nom du site.",
+    "urlMissing": "Saisissez une adresse.",
+    "pickFeed": "Ce site a plusieurs flux. Lequel voulez-vous ?",
+    "folder": "Dossier (facultatif)",
+    "folderHint": "Regroupe les sources dans la barre latérale.",
+    "name": "Nom",
+    "matcher": {
+      "listId": "Liste {{value}}",
+      "sender": "Expéditeur {{value}}",
+      "domain": "Tout de {{value}}"
+    },
+    "fromMail": {
+      "action": "Ajouter comme source d’actualités",
+      "title": "Ajouter comme source d’actualités",
+      "body": "Les nouveaux e-mails correspondants vont dans le dossier Newsletter et apparaissent dans Actualités au lieu de la boîte de réception.",
+      "taken": "Déjà une source",
+      "hint": "Le spam reste du spam et ne devient jamais une actualité."
+    },
+    "opml": {
+      "imported_one": "{{count}} source importée, {{skipped}} ignorée(s)",
+      "imported_other": "{{count}} sources importées, {{skipped}} ignorée(s)"
+    },
+    "settings": {
+      "retention": "Conserver les articles",
+      "retentionDesc": "Le serveur supprime les articles plus anciens. Les favoris restent toujours, les e-mails de newsletter aussi.",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "opml": "OPML",
+      "opmlDesc": "Reprendre ou sauvegarder les sources d’un autre lecteur de flux.",
+      "import": "Importer",
+      "export": "Exporter"
+    }
   }
 }

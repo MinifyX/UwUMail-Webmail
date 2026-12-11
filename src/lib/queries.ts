@@ -48,6 +48,11 @@ export const queryKeys = {
   // Under `shipments`, so the same invalidation reloads it.
   hiddenShipments: ["shipments", "hidden"] as const,
   ignoredSenders: ["shipments", "ignoredSenders"] as const,
+  newsSupport: ["newsSupport"] as const,
+  // Everything else of News under `news`, so one invalidation reloads it all.
+  news: ["news"] as const,
+  newsSources: ["news", "sources"] as const,
+  newsCollections: ["news", "collections"] as const,
   maskedAddresses: ["maskedAddresses"] as const,
   verificationCodes: ["verificationCodes"] as const,
   profilePicture: ["profilePicture"] as const,
@@ -540,6 +545,8 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: ["sendPolicy"] });
           // And whether parcels are on: the admin or the account may have switched them off.
           void client.invalidateQueries({ queryKey: queryKeys.shipmentsAvailable });
+          // And whether the admin has News on.
+          void client.invalidateQueries({ queryKey: queryKeys.newsSupport });
           // And whether AI assistants are allowed, which approving needs.
           void client.invalidateQueries({ queryKey: queryKeys.mcpOptions });
           break;
@@ -579,6 +586,9 @@ export function useBackendEvents() {
           break;
         case "shipments:changed":
           void client.invalidateQueries({ queryKey: queryKeys.shipments });
+          break;
+        case "news:changed":
+          void client.invalidateQueries({ queryKey: queryKeys.news });
           break;
         case "approvals:changed":
           void client.invalidateQueries({ queryKey: queryKeys.approvals });

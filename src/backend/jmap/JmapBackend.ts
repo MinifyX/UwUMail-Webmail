@@ -87,6 +87,17 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
+  NewsAddOutcome,
+  NewsCollection,
+  NewsCollectionInput,
+  NewsContent,
+  NewsFilter,
+  NewsImportResult,
+  NewsMatcherSuggestion,
+  NewsSource,
+  NewsSourceInput,
+  NewsSourcePatch,
+  NewsSupport,
   Message,
   MovedMessage,
   SnoozedMessage,
@@ -278,6 +289,7 @@ import {
   refreshOutcome,
   toShipment,
 } from "./shipments";
+import { NewsApi, newsSupport } from "./news";
 import {
   BACKUPS,
   backupFilter,
@@ -618,6 +630,7 @@ export class JmapBackend implements Backend {
       if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
       if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
       if (changed.Shipment) this.emit({ type: "shipments:changed" });
+      if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
       if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
         this.emit({ type: "assist:changed" });
       if (changed.McpApproval) this.emit({ type: "approvals:changed" });
@@ -2902,6 +2915,83 @@ export class JmapBackend implements Backend {
 
   mailThreadId(emailId: string): string {
     return listThreadId(emailId, emailId, false);
+  }
+
+  private newsApi = new NewsApi(() => this.accountId);
+
+  /** Every News call: only while the server has it on for this account. */
+  private async news(): Promise<NewsApi> {
+    await this.start();
+    if (!newsSupport(jmapSession())) throw new BackendError("not_supported", "News is off on this server.");
+    return this.newsApi;
+  }
+
+  /** Runs a change and tells the views, ahead of the server's push. */
+  private async newsChange<T>(work: (api: NewsApi) => Promise<T>): Promise<T> {
+    const result = await work(await this.news());
+    this.emit({ type: "news:changed" });
+    return result;
+  }
+
+  async newsSupport(): Promise<NewsSupport | null> {
+    await this.start();
+    return newsSupport(jmapSession());
+  }
+
+  async newsSources(): Promise<NewsSource[]> {
+    return (await this.news()).sources();
+  }
+
+  async newsCollections(): Promise<NewsCollection[]> {
+    return (await this.news()).collections();
+  }
+
+  async newsItems(filter: NewsFilter, position: number) {
+    return (await this.news()).items(filter, position);
+  }
+
+  async newsContent(id: string): Promise<NewsContent> {
+    return (await this.news()).content(id);
+  }
+
+  setNewsItems(ids: string[], patch: { isRead?: boolean; isStarred?: boolean }): Promise<void> {
+    return this.newsChange((api) => api.setItems(ids, patch));
+  }
+
+  markAllNewsRead(scope: { sourceId?: string; collectionId?: string }): Promise<string[]> {
+    return this.newsChange((api) => api.markAllRead(scope));
+  }
+
+  addNewsSource(input: NewsSourceInput): Promise<NewsAddOutcome> {
+    return this.newsChange((api) => api.addSource(input));
+  }
+
+  updateNewsSource(id: string, patch: NewsSourcePatch): Promise<void> {
+    return this.newsChange((api) => api.updateSource(id, patch));
+  }
+
+  removeNewsSource(id: string): Promise<void> {
+    return this.newsChange((api) => api.removeSource(id));
+  }
+
+  saveNewsCollection(id: string | null, input: NewsCollectionInput): Promise<string> {
+    return this.newsChange((api) => api.saveCollection(id, input));
+  }
+
+  removeNewsCollection(id: string): Promise<void> {
+    return this.newsChange((api) => api.removeCollection(id));
+  }
+
+  async suggestNewsSources(emailId: string): Promise<NewsMatcherSuggestion[]> {
+    return (await this.news()).suggest(emailId);
+  }
+
+  importNewsOpml(file: Blob): Promise<NewsImportResult> {
+    return this.newsChange((api) => api.importOpml(file));
+  }
+
+  async exportNewsOpml(): Promise<Blob> {
+    return (await this.news()).exportOpml();
   }
 
   async backupsAvailable(): Promise<boolean> {

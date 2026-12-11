@@ -16,7 +16,8 @@
       "mail": "邮件",
       "calendar": "日历",
       "contacts": "联系人",
-      "shipments": "包裹"
+      "shipments": "包裹",
+      "news": "新闻"
     },
     "scheduled": "定时发送",
     "searchAll": "搜索所有邮箱",
@@ -373,7 +374,8 @@
     "showHiddenFolders": "显示隐藏的文件夹",
     "showHiddenFoldersDesc": "隐藏的文件夹会在侧边栏中变暗显示。",
     "mailboxes": "邮箱",
-    "mailboxesDesc": "侧边栏中邮箱的排列顺序。"
+    "mailboxesDesc": "侧边栏中邮箱的排列顺序。",
+    "news": "新闻"
   },
   "theme": {
     "system": "系统",
@@ -2561,5 +2563,127 @@
       "look": "查看"
     },
     "command": "AI 审批"
+  },
+  "news": {
+    "title": "新闻",
+    "add": "添加来源",
+    "addButton": "添加",
+    "menu": "新闻菜单",
+    "view": {
+      "all": "全部",
+      "unread": "未读",
+      "starred": "已收藏"
+    },
+    "collections": "合集",
+    "sources": "来源",
+    "collection": {
+      "new": "新建合集",
+      "none": "合集把来源和关键词汇集到一个视图中。",
+      "edit": "编辑合集",
+      "delete": "删除合集",
+      "nameMissing": "请为合集命名。",
+      "any": "包含其中任一词",
+      "all": "包含所有这些词",
+      "exclude": "不包含这些词",
+      "wordsHint": "多个词用逗号分隔，不区分大小写。",
+      "searchIn": "搜索范围",
+      "inTitleAndContent": "标题和正文",
+      "inTitle": "仅标题",
+      "sources": "来源",
+      "allSources": "所有来源",
+      "notify": "有新文章时通知",
+      "preview_other": "最新 {{of}} 篇中有 {{count}} 篇符合"
+    },
+    "markAllRead": "全部标为已读",
+    "actionsFor": "{{name}} 的操作",
+    "source": {
+      "failing": "获取失败",
+      "settings": "来源设置",
+      "removeTitle": "移除 {{name}}？",
+      "remove": "移除来源",
+      "removeBody": "该来源的文章（包括已收藏的）将从新闻中移除。",
+      "removeMailBody": "该发件人的新邮件将重新进入收件箱。新闻简报文件夹中的邮件保持不动。",
+      "error_other": "最近错误：{{error}}（连续 {{count}} 次）",
+      "lastFetch": "上次获取：{{date}}",
+      "notify": "有新文章时通知",
+      "notifyDesc": "每次获取最多一条通知。",
+      "fullText": "加载完整文章",
+      "fullTextDesc": "服务器会加载每篇文章的页面，显示不含广告和菜单的正文。"
+    },
+    "openSite": "打开网站",
+    "search": "搜索新闻",
+    "loadFailed": "无法加载文章。",
+    "loading": "加载中 …",
+    "items": "文章",
+    "more": "加载更多",
+    "noMatches": "未找到",
+    "empty": {
+      "title": "还没有来源",
+      "body": "添加博客或新闻网站的地址，UwUMail 会自动找到订阅源。"
+    },
+    "allRead": "全部已读",
+    "noStarred": "还没有收藏",
+    "noItems": "这里还没有文章",
+    "starred": "已收藏",
+    "untitled": "无标题",
+    "toast": {
+      "allRead_other": "已将 {{count}} 篇文章标为已读",
+      "removed": "已移除来源",
+      "added": "已添加来源，第一批文章马上就到。",
+      "newsletter": "该发件人的新邮件今后会显示在新闻中。"
+    },
+    "undo": "撤销",
+    "error": {
+      "exists": "你已经有这个来源了。",
+      "notFound": "该地址下没有找到订阅源。",
+      "quota": "来源或合集已达到上限。",
+      "connection": "暂时无法连接服务器。",
+      "generic": "操作未成功，请稍后再试。"
+    },
+    "mailGone": "这封邮件已不存在。",
+    "pick": {
+      "title": "选择一篇文章",
+      "body": "用 j 和 k 在列表中移动。"
+    },
+    "star": "收藏",
+    "unstar": "取消收藏",
+    "markRead": "标为已读",
+    "markUnread": "标为未读",
+    "openInBrowser": "在浏览器中打开",
+    "show": "显示",
+    "feedText": "来自订阅源",
+    "fullText": "完整文章",
+    "contentFailed": "无法加载文章。",
+    "url": "地址",
+    "urlHint": "订阅源、网站，或者只填网站名称。",
+    "urlMissing": "请输入地址。",
+    "pickFeed": "该网站有多个订阅源，你想要哪一个？",
+    "folder": "文件夹（可选）",
+    "folderHint": "在侧边栏中分组显示来源。",
+    "name": "名称",
+    "matcher": {
+      "listId": "列表 {{value}}",
+      "sender": "发件人 {{value}}",
+      "domain": "来自 {{value}} 的全部"
+    },
+    "fromMail": {
+      "action": "设为新闻来源",
+      "title": "设为新闻来源",
+      "body": "符合条件的新邮件会进入新闻简报文件夹，并显示在新闻中而不是收件箱。",
+      "taken": "已经是来源",
+      "hint": "垃圾邮件始终是垃圾邮件，不会变成新闻。"
+    },
+    "opml": {
+      "imported_other": "已导入 {{count}} 个来源，跳过 {{skipped}} 个"
+    },
+    "settings": {
+      "retention": "文章保留时间",
+      "retentionDesc": "服务器会删除较旧的文章。已收藏的文章和新闻简报邮件始终保留。",
+      "days_other": "{{count}} 天",
+      "opml": "OPML",
+      "opmlDesc": "从其他阅读器迁移或备份来源。",
+      "import": "导入",
+      "export": "导出"
+    }
   }
 }
