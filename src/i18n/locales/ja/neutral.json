@@ -16,7 +16,8 @@
       "mail": "メール",
       "calendar": "カレンダー",
       "contacts": "連絡先",
-      "shipments": "荷物"
+      "shipments": "荷物",
+      "news": "ニュース"
     },
     "scheduled": "予約済み",
     "searchAll": "すべてのメールボックスを検索",
@@ -373,7 +374,8 @@
     "showHiddenFolders": "非表示のフォルダを表示",
     "showHiddenFoldersDesc": "非表示のフォルダはサイドバーに薄く表示されます。",
     "mailboxes": "メールボックス",
-    "mailboxesDesc": "サイドバーでのメールボックスの並び順です。"
+    "mailboxesDesc": "サイドバーでのメールボックスの並び順です。",
+    "news": "ニュース"
   },
   "theme": {
     "system": "システム",
@@ -2561,5 +2563,127 @@
       "look": "見る"
     },
     "command": "AIの承認"
+  },
+  "news": {
+    "title": "ニュース",
+    "add": "ソースを追加",
+    "addButton": "追加",
+    "menu": "ニュースメニュー",
+    "view": {
+      "all": "すべて",
+      "unread": "未読",
+      "starred": "保存済み"
+    },
+    "collections": "コレクション",
+    "sources": "ソース",
+    "collection": {
+      "new": "新しいコレクション",
+      "none": "コレクションはソースとキーワードを一つのビューにまとめます。",
+      "edit": "コレクションを編集",
+      "delete": "コレクションを削除",
+      "nameMissing": "コレクションに名前を付けてください。",
+      "any": "いずれかの語を含む",
+      "all": "すべての語を含む",
+      "exclude": "いずれの語も含まない",
+      "wordsHint": "複数の語はカンマで区切ります。大文字と小文字は区別しません。",
+      "searchIn": "検索対象",
+      "inTitleAndContent": "タイトルと本文",
+      "inTitle": "タイトルのみ",
+      "sources": "ソース",
+      "allSources": "すべてのソース",
+      "notify": "新着記事を通知",
+      "preview_other": "最新 {{of}} 件中 {{count}} 件が一致"
+    },
+    "markAllRead": "すべて既読にする",
+    "actionsFor": "{{name}} の操作",
+    "source": {
+      "failing": "取得に失敗しています",
+      "settings": "ソースの設定",
+      "removeTitle": "{{name}} を削除しますか？",
+      "remove": "ソースを削除",
+      "removeBody": "このソースの記事は保存済みも含めてニュースから消えます。",
+      "removeMailBody": "この差出人の新着メールは再び受信トレイに届きます。ニュースレターフォルダー内のメールはそのまま残ります。",
+      "error_other": "最後のエラー: {{error}}（{{count}} 回連続）",
+      "lastFetch": "最終取得: {{date}}",
+      "notify": "新着記事を通知",
+      "notifyDesc": "取得ごとに通知は最大1件です。",
+      "fullText": "記事全体を読み込む",
+      "fullTextDesc": "サーバーが記事ページを読み込み、広告やメニューなしで本文を表示します。"
+    },
+    "openSite": "ウェブサイトを開く",
+    "search": "ニュースを検索",
+    "loadFailed": "記事を読み込めませんでした。",
+    "loading": "読み込み中 …",
+    "items": "記事",
+    "more": "さらに読み込む",
+    "noMatches": "見つかりません",
+    "empty": {
+      "title": "ソースはまだありません",
+      "body": "ブログやニュースサイトのアドレスを追加してください。フィードは UwUMail が自動で見つけます。"
+    },
+    "allRead": "すべて既読",
+    "noStarred": "保存済みの記事はまだありません",
+    "noItems": "まだ記事がありません",
+    "starred": "保存済み",
+    "untitled": "無題",
+    "toast": {
+      "allRead_other": "{{count}} 件の記事を既読にしました",
+      "removed": "ソースを削除しました",
+      "added": "ソースを追加しました。最初の記事がまもなく届きます。",
+      "newsletter": "この差出人の新着メールは今後ニュースに表示されます。"
+    },
+    "undo": "元に戻す",
+    "error": {
+      "exists": "このソースはすでに追加されています。",
+      "notFound": "このアドレスにフィードは見つかりませんでした。",
+      "quota": "ソースまたはコレクションの上限に達しました。",
+      "connection": "サーバーに接続できません。",
+      "generic": "うまくいきませんでした。しばらくしてからもう一度お試しください。"
+    },
+    "mailGone": "このメールはもうありません。",
+    "pick": {
+      "title": "記事を選んでください",
+      "body": "j と k で一覧を移動できます。"
+    },
+    "star": "保存",
+    "unstar": "保存を解除",
+    "markRead": "既読にする",
+    "markUnread": "未読にする",
+    "openInBrowser": "ブラウザで開く",
+    "show": "表示",
+    "feedText": "フィードから",
+    "fullText": "記事全体",
+    "contentFailed": "記事を読み込めませんでした。",
+    "url": "アドレス",
+    "urlHint": "フィード、ウェブサイト、またはサイト名だけでも構いません。",
+    "urlMissing": "アドレスを入力してください。",
+    "pickFeed": "このサイトには複数のフィードがあります。どれにしますか？",
+    "folder": "フォルダー（任意）",
+    "folderHint": "サイドバーでソースをまとめます。",
+    "name": "名前",
+    "matcher": {
+      "listId": "リスト {{value}}",
+      "sender": "差出人 {{value}}",
+      "domain": "{{value}} からのすべて"
+    },
+    "fromMail": {
+      "action": "ニュースのソースにする",
+      "title": "ニュースのソースにする",
+      "body": "一致する新着メールはニュースレターフォルダーに入り、受信トレイではなくニュースに表示されます。",
+      "taken": "すでにソースです",
+      "hint": "迷惑メールは迷惑メールのままで、ニュースにはなりません。"
+    },
+    "opml": {
+      "imported_other": "{{count}} 件のソースを読み込み、{{skipped}} 件をスキップしました"
+    },
+    "settings": {
+      "retention": "記事の保存期間",
+      "retentionDesc": "古い記事はサーバーが削除します。保存済みの記事とニュースレターのメールは残ります。",
+      "days_other": "{{count}} 日",
+      "opml": "OPML",
+      "opmlDesc": "他のフィードリーダーからソースを移行またはバックアップします。",
+      "import": "読み込む",
+      "export": "書き出す"
+    }
   }
 }

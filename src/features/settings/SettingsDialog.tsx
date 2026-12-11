@@ -21,6 +21,8 @@ import { MaskedAddresses } from "../masked/MaskedAddresses";
 import { useMaskedOptions } from "../masked/useMasked";
 import { MailRules } from "../rules/MailRules";
 import { ShipmentsSetting } from "../shipments/ShipmentsSetting";
+import { NewsSetting } from "../news/NewsSetting";
+import { useNewsAvailable } from "../news/useNews";
 import { useMailRulesAccounts } from "../rules/useMailRules";
 import { BlockedSenders } from "./BlockedSenders";
 import { FontPicker, SenderFontsSetting } from "./FontPicker";
@@ -54,6 +56,7 @@ const SECTIONS: { id: SettingsSection; icon: LucideIcon }[] = [
   { id: "masked", icon: ICONS.maskedAddress },
   { id: "labels", icon: ICONS.labels },
   { id: "assistant", icon: ICONS.ai },
+  { id: "news", icon: ICONS.feed },
   { id: "about", icon: ICONS.info },
 ];
 
@@ -355,6 +358,8 @@ export function SettingsDialog() {
   const { data: profileOptions } = useProfilePictureOptions();
   // The AI assistant only where the server has one for the account.
   const { data: assistOptions } = useAssistOptions();
+  // News only while the admin has it on.
+  const { data: newsAvailable = false } = useNewsAvailable();
   const sections = SECTIONS.filter(
     ({ id }) =>
       (id !== "rules" || rulesAccounts.length > 0) &&
@@ -362,7 +367,8 @@ export function SettingsDialog() {
       (id !== "profile" || Boolean(profileOptions)) &&
       // Labels live in the assistant's extension, but work without any AI.
       (id !== "labels" || Boolean(assistOptions)) &&
-      (id !== "assistant" || Boolean(assistOptions)),
+      (id !== "assistant" || Boolean(assistOptions)) &&
+      (id !== "news" || newsAvailable),
   );
 
   const requestClose = () => {
@@ -412,6 +418,7 @@ export function SettingsDialog() {
             {section === "masked" && <MaskedAddresses />}
             {section === "labels" && <LabelsSettingsPage />}
             {section === "assistant" && <AssistantSettings />}
+            {section === "news" && <NewsSetting />}
             {section === "about" && <About />}
           </div>
         </div>

@@ -1,0 +1,207 @@
+import { Button, EmptyState, IconButton, ICONS, Segmented } from "@uwusuite/design";
+import clsx from "clsx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { backend } from "@/backend/backend";
+import type { NewsItem } from "@/backend/types";
+import { NyuScene } from "@/components/nyu/scenes";
+import { useT } from "@/i18n";
+import { formatLongDate } from "@/lib/format";
+import { itemDate, sourceName } from "@/lib/news";
+import { useAccounts, useThread } from "@/lib/queries";
+import { useResolvedTheme } from "@/lib/theme";
+import { MessageView } from "../mail/MessageView";
+import { sanitize } from "../mail/MessageBody";
+import { useNewsActions, useNewsContent, useNewsSources } from "./useNews";
+
+/**
+ * The page a feed item is shown in: the server's cleaned HTML, cleaned once more, in a frame that
+ * runs nothing and loads pictures only from our own origin (the server's picture proxy). Links
+ * open in a new tab, without telling the site where they came from.
+ */
+export function feedDocument(html: string, dark: boolean, origin: string): string {
+  const doc = new DOMParser().parseFromString(`<body>${sanitize(html, ["style"])}</body>`, "text/html");
+  for (const link of doc.querySelectorAll("a")) link.setAttribute("rel", "noopener noreferrer");
+  const csp = `default-src 'none'; script-src 'none'; img-src ${origin} data:; style-src 'unsafe-inline'`;
+  const ink = dark ? "#f8f2f6" : "#1c1420";
+  return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${csp}">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><base target="_blank">
+<style>:root{color-scheme:${dark ? "dark" : "light"}}
+html,body{margin:0;padding:0;height:auto;overflow:hidden}
+body{display:flow-root}
+body{color:${ink};background:transparent;font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+a{color:${dark ? "#ff9dbf" : "#c8165f"}}
+img,video,figure{max-width:100%;height:auto}
+figure{margin:16px 0}
+pre{white-space:pre-wrap}
+blockquote{margin:12px 0;padding-left:12px;border-left:3px solid ${dark ? "#4d2338" : "#ffd0e2"}}</style></head>
+<body>${doc.body.innerHTML}</body></html>`;
+}
+
+/** The frame grows with its content, so the reader around it scrolls as one page. */
+function FeedFrame({ html, title }: { html: string; title: string }) {
+  const dark = useResolvedTheme() === "dark";
+  const srcDoc = useMemo(() => feedDocument(html, dark, window.location.origin), [html, dark]);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(40);
+  // The body, not the document: the document is at least as tall as the frame already is.
+  const measure = () => {
+    const body = frame.current?.contentDocument?.body;
+    if (body) setHeight(Math.ceil(body.getBoundingClientRect().height));
+  };
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) return;
+    let observer: ResizeObserver | null = null;
+    const onLoad = () => {
+      measure();
+      const body = node.contentDocument?.body;
+      if (body && "ResizeObserver" in window) {
+        observer = new ResizeObserver(measure);
+        observer.observe(body);
+      }
+    };
+    node.addEventListener("load", onLoad);
+    return () => {
+      node.removeEventListener("load", onLoad);
+      observer?.disconnect();
+    };
+  }, [srcDoc]);
+  return (
+    <iframe
+      ref={frame}
+      key={srcDoc}
+      title={title}
+      srcDoc={srcDoc}
+      // Same origin for measuring only: scripts can't run (no allow-scripts, and the page's own policy).
+      sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      style={{ height }}
+      className="block w-full border-0"
+    />
+  );
+}
+
+/** A newsletter: the mail itself, with its picture protection and unsubscribe. */
+function NewsletterMail({ emailId }: { emailId: string }) {
+  const { t } = useT();
+  const { data, isPending } = useThread(backend().mailThreadId(emailId));
+  const { data: accounts = [] } = useAccounts();
+  const message = data?.messages.find((m) => m.id === emailId) ?? data?.messages[0];
+  if (isPending) return <p className="p-6 text-meta text-muted">{t("news.loading")}</p>;
+  if (!message) return <p className="p-6 text-meta text-muted">{t("news.mailGone")}</p>;
+  return <MessageView message={message} accounts={accounts} collapsed={false} onExpand={() => undefined} />;
+}
+
+export function NewsReader({
+  item,
+  className,
+  onBack,
+}: {
+  item: NewsItem | null;
+  className?: string;
+  onBack?: () => void;
+}) {
+  const { t, i18n } = useT();
+  const actions = useNewsActions();
+  const { data: sources = [] } = useNewsSources();
+  const isFeed = item !== null && item.emailId === null;
+  const { data: content, isError } = useNewsContent(isFeed ? item.id : null);
+  // The article's full text instead of the feed's, for the item it was picked on.
+  const [fullFor, setFullFor] = useState<string | null>(null);
+  const fullText = item !== null && fullFor === item.id;
+
+  // Opening it reads it, once per item.
+  const id = item?.id;
+  useEffect(() => {
+    if (item && !item.isRead) void actions.setRead(item, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  if (!item) {
+    return (
+      <section className={clsx("flex h-full items-center justify-center bg-surface", className)}>
+        <EmptyState art={<NyuScene name="pick" />} title={t("news.pick.title")} body={t("news.pick.body")} />
+      </section>
+    );
+  }
+
+  const source = sources.find((s) => s.id === item.sourceId);
+  const html = fullText && content?.fullTextHtml ? content.fullTextHtml : (content?.contentHtml ?? "");
+
+  return (
+    <section className={clsx("@container flex h-full min-w-0 flex-col bg-surface", className)} aria-label={item.title}>
+      <header className="flex items-center gap-1 border-b border-hairline px-3 py-2">
+        {/* Back to the list where the list isn't beside it. */}
+        {onBack && <IconButton icon={ICONS.back} label={t("reader.back")} onClick={onBack} className="lg:hidden" />}
+        <span className="flex-1" />
+        <IconButton
+          icon={ICONS.favorite}
+          label={item.isStarred ? t("news.unstar") : t("news.star")}
+          aria-pressed={item.isStarred}
+          className={clsx(item.isStarred && "text-pink-ink")}
+          onClick={() => void actions.toggleStar(item)}
+        />
+        <IconButton
+          icon={ICONS.unread}
+          label={item.isRead ? t("news.markUnread") : t("news.markRead")}
+          onClick={() => void actions.setRead(item, !item.isRead)}
+        />
+        {item.link && (
+          <IconButton
+            icon={ICONS.openExternal}
+            label={t("news.openInBrowser")}
+            onClick={() => window.open(item.link!, "_blank", "noopener,noreferrer")}
+          />
+        )}
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {isFeed ? (
+          <article className="mx-auto flex max-w-[720px] flex-col gap-4 px-5 pt-5 pb-10">
+            <header className="flex flex-col gap-1.5">
+              <p className="text-meta font-semibold text-pink-ink">{source ? sourceName(source) : ""}</p>
+              <h1 className="text-title leading-tight font-extrabold tracking-[-0.01em] text-balance">
+                {item.title || t("news.untitled")}
+              </h1>
+              <p className="text-meta text-muted">
+                {[item.author, formatLongDate(itemDate(item), i18n.language)].filter(Boolean).join(" · ")}
+              </p>
+            </header>
+            {item.hasFullText && (
+              <Segmented
+                label={t("news.show")}
+                value={fullText ? "full" : "feed"}
+                onChange={(value) => setFullFor(value === "full" ? item.id : null)}
+                options={[
+                  { value: "feed", label: t("news.feedText") },
+                  { value: "full", label: t("news.fullText") },
+                ]}
+                className="self-start"
+              />
+            )}
+            {isError ? (
+              <p className="text-body text-muted">{t("news.contentFailed")}</p>
+            ) : content ? (
+              html ? (
+                <FeedFrame html={html} title={item.title} />
+              ) : (
+                <p className="text-reading">{item.summary}</p>
+              )
+            ) : (
+              <p className="text-meta text-muted">{t("news.loading")}</p>
+            )}
+            {item.link && (
+              <Button
+                icon={ICONS.openExternal}
+                className="self-start"
+                onClick={() => window.open(item.link!, "_blank", "noopener,noreferrer")}
+              >
+                {t("news.openInBrowser")}
+              </Button>
+            )}
+          </article>
+        ) : (
+          <NewsletterMail emailId={item.emailId!} />
+        )}
+      </div>
+    </section>
+  );
+}

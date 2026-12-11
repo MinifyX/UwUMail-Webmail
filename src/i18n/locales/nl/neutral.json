@@ -16,7 +16,8 @@
       "mail": "Mail",
       "calendar": "Agenda",
       "contacts": "Contacten",
-      "shipments": "Pakketten"
+      "shipments": "Pakketten",
+      "news": "Nieuws"
     },
     "scheduled": "Gepland",
     "searchAll": "Zoeken in alle postvakken",
@@ -382,7 +383,8 @@
     "showHiddenFolders": "Verborgen mappen tonen",
     "showHiddenFoldersDesc": "Verborgen mappen worden gedimd in de zijbalk getoond.",
     "mailboxes": "Mailboxen",
-    "mailboxesDesc": "De volgorde van je mailboxen in de zijbalk."
+    "mailboxesDesc": "De volgorde van je mailboxen in de zijbalk.",
+    "news": "Nieuws"
   },
   "theme": {
     "system": "Systeem",
@@ -2648,5 +2650,132 @@
       "look": "Bekijken"
     },
     "command": "AI-goedkeuringen"
+  },
+  "news": {
+    "title": "Nieuws",
+    "add": "Bron toevoegen",
+    "addButton": "Toevoegen",
+    "menu": "Nieuwsmenu",
+    "view": {
+      "all": "Alles",
+      "unread": "Ongelezen",
+      "starred": "Bewaard"
+    },
+    "collections": "Verzamelingen",
+    "sources": "Bronnen",
+    "collection": {
+      "new": "Nieuwe verzameling",
+      "none": "Verzamelingen brengen bronnen en trefwoorden samen in één weergave.",
+      "edit": "Verzameling bewerken",
+      "delete": "Verzameling verwijderen",
+      "nameMissing": "Geef de verzameling een naam.",
+      "any": "Bevat een van deze woorden",
+      "all": "Bevat al deze woorden",
+      "exclude": "Bevat geen van deze woorden",
+      "wordsHint": "Scheid woorden met komma's. Hoofdletters tellen niet.",
+      "searchIn": "Zoeken in",
+      "inTitleAndContent": "Titel en tekst",
+      "inTitle": "Alleen titel",
+      "sources": "Bronnen",
+      "allSources": "Alle bronnen",
+      "notify": "Melding bij nieuwe artikelen",
+      "preview_one": "{{count}} van de {{of}} nieuwste artikelen past",
+      "preview_other": "{{count}} van de {{of}} nieuwste artikelen passen"
+    },
+    "markAllRead": "Alles als gelezen markeren",
+    "actionsFor": "Acties voor {{name}}",
+    "source": {
+      "failing": "Ophalen mislukt",
+      "settings": "Broninstellingen",
+      "removeTitle": "{{name}} verwijderen?",
+      "remove": "Bron verwijderen",
+      "removeBody": "De artikelen van deze bron verdwijnen uit Nieuws, ook bewaarde.",
+      "removeMailBody": "Nieuwe mail van deze afzender komt weer in het postvak in. De mail in de map Nieuwsbrief blijft waar hij is.",
+      "error_one": "Laatste fout: {{error}} ({{count}} keer achter elkaar)",
+      "error_other": "Laatste fout: {{error}} ({{count}} keer achter elkaar)",
+      "lastFetch": "Laatst opgehaald: {{date}}",
+      "notify": "Melding bij nieuwe artikelen",
+      "notifyDesc": "Hooguit één melding per keer ophalen.",
+      "fullText": "Hele artikel laden",
+      "fullTextDesc": "De server laadt elke artikelpagina en toont de tekst zonder advertenties en menu's."
+    },
+    "openSite": "Website openen",
+    "search": "Zoeken in Nieuws",
+    "loadFailed": "De artikelen konden niet worden geladen.",
+    "loading": "Laden …",
+    "items": "Artikelen",
+    "more": "Meer laden",
+    "noMatches": "Niets gevonden",
+    "empty": {
+      "title": "Nog geen bronnen",
+      "body": "Voeg het adres van een blog of nieuwssite toe. UwUMail vindt de feed zelf."
+    },
+    "allRead": "Alles gelezen",
+    "noStarred": "Nog niets bewaard",
+    "noItems": "Hier zijn nog geen artikelen",
+    "starred": "Bewaard",
+    "untitled": "Zonder titel",
+    "toast": {
+      "allRead_one": "{{count}} artikel als gelezen gemarkeerd",
+      "allRead_other": "{{count}} artikelen als gelezen gemarkeerd",
+      "removed": "Bron verwijderd",
+      "added": "Bron toegevoegd. De eerste artikelen komen eraan.",
+      "newsletter": "Nieuwe mail van deze afzender verschijnt vanaf nu in Nieuws."
+    },
+    "undo": "Ongedaan maken",
+    "error": {
+      "exists": "Deze bron heb je al.",
+      "notFound": "Op dit adres is geen feed gevonden.",
+      "quota": "Je hebt het maximale aantal bronnen of verzamelingen bereikt.",
+      "connection": "De server is nu niet bereikbaar.",
+      "generic": "Dat is niet gelukt. Probeer het zo nog eens."
+    },
+    "mailGone": "Deze mail bestaat niet meer.",
+    "pick": {
+      "title": "Kies een artikel",
+      "body": "Met j en k ga je door de lijst."
+    },
+    "star": "Bewaren",
+    "unstar": "Niet meer bewaren",
+    "markRead": "Als gelezen markeren",
+    "markUnread": "Als ongelezen markeren",
+    "openInBrowser": "In browser openen",
+    "show": "Tonen",
+    "feedText": "Uit de feed",
+    "fullText": "Hele artikel",
+    "contentFailed": "Het artikel kon niet worden geladen.",
+    "url": "Adres",
+    "urlHint": "Een feed, een website of alleen de naam van de site.",
+    "urlMissing": "Voer een adres in.",
+    "pickFeed": "Deze site heeft meerdere feeds. Welke wil je?",
+    "folder": "Map (optioneel)",
+    "folderHint": "Groepeert bronnen in de zijbalk.",
+    "name": "Naam",
+    "matcher": {
+      "listId": "Lijst {{value}}",
+      "sender": "Afzender {{value}}",
+      "domain": "Alles van {{value}}"
+    },
+    "fromMail": {
+      "action": "Als nieuwsbron toevoegen",
+      "title": "Als nieuwsbron toevoegen",
+      "body": "Nieuwe mail die hierbij past komt in de map Nieuwsbrief en verschijnt in Nieuws in plaats van in het postvak in.",
+      "taken": "Is al een bron",
+      "hint": "Spam blijft spam en wordt nooit nieuws."
+    },
+    "opml": {
+      "imported_one": "{{count}} bron geïmporteerd, {{skipped}} overgeslagen",
+      "imported_other": "{{count}} bronnen geïmporteerd, {{skipped}} overgeslagen"
+    },
+    "settings": {
+      "retention": "Artikelen bewaren",
+      "retentionDesc": "De server verwijdert oudere artikelen. Bewaarde blijven altijd, nieuwsbriefmail ook.",
+      "days_one": "{{count}} dag",
+      "days_other": "{{count}} dagen",
+      "opml": "OPML",
+      "opmlDesc": "Bronnen uit een andere feedlezer overnemen of veiligstellen.",
+      "import": "Importeren",
+      "export": "Exporteren"
+    }
   }
 }

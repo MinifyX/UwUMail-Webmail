@@ -1121,6 +1121,124 @@ export interface ShipmentPatch {
   unmergeIds?: string[];
 }
 
+// ---------------------------------------------------------------------------------------------
+// News (UwUMail Server's `urn:uwumail:jmap:news`, see the server's docs/news.md). The server
+// fetches the feeds; the webmail only shows them. Newsletters are items with the mail behind them.
+
+/** What the server allows; null from `newsSupport()` while the admin has News off. */
+export interface NewsSupport {
+  maxSources: number;
+  maxCollections: number;
+  retentionDays: number[];
+  defaultRetentionDays: number;
+}
+
+/** What a newsletter source takes: a list (`List-Id`), a sender address or a whole domain. */
+export interface NewsMatcher {
+  type: "listId" | "sender" | "domain";
+  value: string;
+}
+
+export interface NewsSource {
+  id: string;
+  kind: "feed" | "mail";
+  matcher: NewsMatcher | null;
+  url: string | null;
+  /** The person's own name; null shows `feedTitle`. */
+  title: string | null;
+  feedTitle: string | null;
+  siteUrl: string | null;
+  iconUrl: string | null;
+  notify: boolean;
+  fullText: boolean;
+  position: number;
+  folder: string | null;
+  lastFetchAt: string | null;
+  lastError: string | null;
+  failures: number;
+}
+
+export interface NewsRules {
+  any: string[];
+  all: string[];
+  exclude: string[];
+  searchIn: "title" | "titleAndContent";
+}
+
+export interface NewsCollection {
+  id: string;
+  name: string;
+  /** Null: every source. */
+  sourceIds: string[] | null;
+  rules: NewsRules;
+  notify: boolean;
+  position: number;
+}
+
+export interface NewsItem {
+  id: string;
+  sourceId: string;
+  /** A newsletter: the mail to show instead of `contentHtml`. */
+  emailId: string | null;
+  title: string;
+  link: string | null;
+  author: string | null;
+  publishedAt: string | null;
+  receivedAt: string;
+  summary: string;
+  imageUrl: string | null;
+  hasFullText: boolean;
+  isRead: boolean;
+  isStarred: boolean;
+}
+
+/** The item's HTML, cleaned by the server; asked for only when it is opened. */
+export interface NewsContent {
+  contentHtml: string;
+  fullTextHtml: string | null;
+}
+
+export interface NewsFilter {
+  sourceId?: string;
+  collectionId?: string;
+  isUnread?: boolean;
+  isStarred?: boolean;
+  text?: string;
+}
+
+/** A feed the server found at an address. */
+export interface NewsFeedChoice {
+  url: string;
+  title: string | null;
+  siteUrl: string | null;
+}
+
+export type NewsSourceInput =
+  | { kind: "feed"; url: string; title?: string | null; folder?: string | null }
+  | { kind: "mail"; matcher: NewsMatcher; title?: string | null };
+
+export interface NewsSourcePatch {
+  title?: string | null;
+  notify?: boolean;
+  fullText?: boolean;
+  folder?: string | null;
+}
+
+export type NewsCollectionInput = Omit<NewsCollection, "id" | "position">;
+
+/** How the add went: the new source, or several feeds to choose from. */
+export type NewsAddOutcome = { id: string } | { feeds: NewsFeedChoice[] };
+
+export interface NewsMatcherSuggestion extends NewsMatcher {
+  /** The person's source with this matcher already. */
+  sourceId: string | null;
+}
+
+export interface NewsImportResult {
+  created: number;
+  skipped: number;
+}
+
 /** What the server lets the account make masked addresses on. */
 export interface MaskedOptions {
   /**
@@ -1254,6 +1372,8 @@ export type BackendEvent =
   | { type: "masked:changed" }
   /** Parcels changed: a shipping mail arrived, a client wrote a status, or they were edited here. */
   | { type: "shipments:changed" }
+  /** News changed: new items, marks or sources, here or elsewhere. */
+  | { type: "news:changed" }
   /** The own profile picture or its settings changed, here or elsewhere. */
   | { type: "profile:changed" }
   /** The AI assistant's providers, settings or labels changed, here or on another device. */

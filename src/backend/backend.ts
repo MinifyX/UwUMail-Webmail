@@ -62,6 +62,18 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
+  NewsAddOutcome,
+  NewsCollection,
+  NewsCollectionInput,
+  NewsContent,
+  NewsFilter,
+  NewsImportResult,
+  NewsItem,
+  NewsMatcherSuggestion,
+  NewsSource,
+  NewsSourceInput,
+  NewsSourcePatch,
+  NewsSupport,
   MaskedOptions,
   MailtoDraft,
   Message,
@@ -435,6 +447,32 @@ export interface Backend {
   refreshShipment(id: string): Promise<ShipmentNotRefreshed | null>;
   /** The id the reader opens just the mail `emailId` by, e.g. from a parcel. */
   mailThreadId(emailId: string): string;
+
+  /** What the server allows for News (`urn:uwumail:jmap:news`); null while the admin has it off. */
+  newsSupport(): Promise<NewsSupport | null>;
+  /** The person's sources, feeds and newsletters, in their order. */
+  newsSources(): Promise<NewsSource[]>;
+  newsCollections(): Promise<NewsCollection[]>;
+  /** A page of items, newest first; `total` when the server counts them. */
+  newsItems(filter: NewsFilter, position: number): Promise<{ items: NewsItem[]; total: number | null }>;
+  /** The item's cleaned HTML, and the article's main content when the source fetches it. */
+  newsContent(id: string): Promise<NewsContent>;
+  /** Read and starred; a newsletter's read is its mail's `$seen`. */
+  setNewsItems(ids: string[], patch: { isRead?: boolean; isStarred?: boolean }): Promise<void>;
+  /** Marks what is unread in the scope (none: everything) read; returns those ids, for undo. */
+  markAllNewsRead(scope: { sourceId?: string; collectionId?: string }): Promise<string[]>;
+  /** A feed by its address, a page or a host; several feeds there come back to choose from. */
+  addNewsSource(input: NewsSourceInput): Promise<NewsAddOutcome>;
+  updateNewsSource(id: string, patch: NewsSourcePatch): Promise<void>;
+  /** Unsubscribes; the items go with their marks. A newsletter's mails stay. */
+  removeNewsSource(id: string): Promise<void>;
+  /** Creates (`id` null) or changes a collection; returns its id. */
+  saveNewsCollection(id: string | null, input: NewsCollectionInput): Promise<string>;
+  removeNewsCollection(id: string): Promise<void>;
+  /** The newsletter rules a mail offers, the narrowest first. */
+  suggestNewsSources(emailId: string): Promise<NewsMatcherSuggestion[]>;
+  importNewsOpml(file: Blob): Promise<NewsImportResult>;
+  exportNewsOpml(): Promise<Blob>;
 
   /** Whether the person may search their own mail in the server's backups; false hides it. */
   backupsAvailable(): Promise<boolean>;

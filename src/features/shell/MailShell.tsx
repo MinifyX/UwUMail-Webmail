@@ -20,6 +20,9 @@ import { EntrySheet } from "../contacts/EntrySheet";
 import { ContactsShell } from "../contacts/ContactsShell";
 import { ShipmentsView } from "../shipments/ShipmentsView";
 import { useShipmentsAvailable } from "../shipments/useShipments";
+import { NewsShell } from "../news/NewsShell";
+import { NewsDialogs } from "../news/NewsDialogs";
+import { useNewsAvailable } from "../news/useNews";
 import { DeleteContactQuestion } from "../contacts/DeleteContactQuestion";
 import { useContactsAvailable } from "../contacts/useContactsData";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
@@ -124,6 +127,11 @@ export function MailShell() {
     if (section === "shipments" && shipmentsAvailable === false)
       useUi.getState().setView({ kind: "unified", role: "inbox" });
   }, [section, shipmentsAvailable]);
+  const { data: newsAvailable } = useNewsAvailable();
+  // News switched off by the admin while it is open: back to the inbox.
+  useEffect(() => {
+    if (section === "news" && newsAvailable === false) useUi.getState().setView({ kind: "unified", role: "inbox" });
+  }, [section, newsAvailable]);
   const { data: assistOptions } = useAssistOptions();
   const { data: mcpOptions } = useMcpOptions();
   // "Not for AI" is a label too, also where the server has no label assistant.
@@ -203,6 +211,8 @@ export function MailShell() {
               <ContactsShell />
             ) : section === "shipments" && shipmentsAvailable ? (
               <ShipmentsView />
+            ) : section === "news" && newsAvailable ? (
+              <NewsShell />
             ) : (
               <MobileShell />
             )}
@@ -221,6 +231,8 @@ export function MailShell() {
                 <ContactsShell />
               ) : section === "shipments" && shipmentsAvailable ? (
                 <ShipmentsView />
+              ) : section === "news" && newsAvailable ? (
+                <NewsShell />
               ) : (
                 <div
                   ref={shellRef}
@@ -289,6 +301,7 @@ export function MailShell() {
           <LabelSuggestDialog />
         </>
       )}
+      {newsAvailable && <NewsDialogs />}
       <ContactEditor />
       <EntrySheet />
       <DeleteContactQuestion />

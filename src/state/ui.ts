@@ -68,13 +68,14 @@ export type SettingsSection =
   | "masked"
   | "labels"
   | "assistant"
+  | "news"
   | "templates"
   | "security"
   | "accounts"
   | "about";
 
 /** The parts of the app the switch at the top of the sidebar leads to. */
-export type AppSection = "mail" | "calendar" | "contacts" | "shipments";
+export type AppSection = "mail" | "calendar" | "contacts" | "shipments" | "news";
 
 interface UiState {
   section: AppSection;

@@ -160,6 +160,30 @@ choice made on one device holds on all of them.
   and reminders can go into a calendar of their own choice, where they show
   read-only and open the contact.
 
+## News
+
+- **Feeds.** When the admin has News on, RSS, Atom and JSON feeds get their own
+  area beside the mail. The server fetches them, once per feed for everyone; the
+  webmail only shows them. Add a feed by its address, a web page or just a site's
+  name; when a page names several feeds, the webmail asks which one. Sources can
+  sit in folders (OPML folders come along), notify, and fetch each article's page
+  for the whole text.
+- **Reading.** All, Unread, Starred, collections and each source in the sidebar;
+  the list loads page by page and searches the full text. Articles open in a
+  frame that runs nothing and loads pictures only through the server's picture
+  proxy; links open in a new tab without a referrer. Keys as in the mail: j/k,
+  m (read), s (star), o (open in the browser), / (search). "Mark all as read"
+  has an undo.
+- **Collections.** Saved views over sources and words (one of, all of, none of;
+  in titles or titles and text). The editor shows which of the newest articles
+  the rules would take while typing.
+- **Newsletters.** "Add as News source" in a mail's "…" makes its list, sender or
+  domain a source: new mail from it goes to the Newsletter folder and shows in
+  News, opened as the mail itself with its picture protection and unsubscribe.
+  Read in News is read in the mail.
+- **Settings.** How long articles are kept (starred ones always stay), and the
+  sources as OPML in and out.
+
 ## Appointments in mail
 
 "Prime Day deals vom 6. – 9. Okt", "am Freitag, 17.10. um 19:30 Uhr", "tomorrow

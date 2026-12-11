@@ -16,7 +16,8 @@
       "mail": "Mail",
       "calendar": "Kalender",
       "contacts": "Kontakte",
-      "shipments": "Pakete"
+      "shipments": "Pakete",
+      "news": "News"
     },
     "scheduled": "Geplant",
     "searchAll": "In allen Postfächern suchen",
@@ -382,7 +383,8 @@
     "showHiddenFolders": "Ausgeblendete Ordner zeigen",
     "showHiddenFoldersDesc": "Ausgeblendete Ordner erscheinen abgeblendet in der Seitenleiste.",
     "mailboxes": "Postfächer",
-    "mailboxesDesc": "Die Reihenfolge deiner Postfächer in der Seitenleiste."
+    "mailboxesDesc": "Die Reihenfolge deiner Postfächer in der Seitenleiste.",
+    "news": "News"
   },
   "theme": {
     "system": "System",
@@ -2648,5 +2650,132 @@
       "look": "Ansehen"
     },
     "command": "KI-Freigaben"
+  },
+  "news": {
+    "title": "News",
+    "add": "Quelle hinzufügen",
+    "addButton": "Hinzufügen",
+    "menu": "News-Menü",
+    "view": {
+      "all": "Alle",
+      "unread": "Ungelesen",
+      "starred": "Gemerkt"
+    },
+    "collections": "Sammlungen",
+    "sources": "Quellen",
+    "collection": {
+      "new": "Neue Sammlung",
+      "none": "Sammlungen fassen Quellen und Stichwörter zu einer Ansicht zusammen.",
+      "edit": "Sammlung bearbeiten",
+      "delete": "Sammlung löschen",
+      "nameMissing": "Gib der Sammlung einen Namen.",
+      "any": "Enthält eines dieser Wörter",
+      "all": "Enthält alle diese Wörter",
+      "exclude": "Enthält keines dieser Wörter",
+      "wordsHint": "Mehrere Wörter mit Komma trennen. Groß- und Kleinschreibung zählt nicht.",
+      "searchIn": "Suchen in",
+      "inTitleAndContent": "Titel und Text",
+      "inTitle": "Nur Titel",
+      "sources": "Quellen",
+      "allSources": "Alle Quellen",
+      "notify": "Mitteilung bei neuen Artikeln",
+      "preview_one": "{{count}} von {{of}} neuesten Artikeln passt",
+      "preview_other": "{{count}} von {{of}} neuesten Artikeln passen"
+    },
+    "markAllRead": "Alle als gelesen markieren",
+    "actionsFor": "Aktionen für {{name}}",
+    "source": {
+      "failing": "Abruf schlägt fehl",
+      "settings": "Einstellungen der Quelle",
+      "removeTitle": "{{name}} entfernen?",
+      "remove": "Quelle entfernen",
+      "removeBody": "Die Artikel dieser Quelle verschwinden aus News, auch gemerkte.",
+      "removeMailBody": "Neue Mails dieses Absenders landen wieder im Posteingang. Die Mails im Ordner Newsletter bleiben, wo sie sind.",
+      "error_one": "Letzter Fehler: {{error}} ({{count}} Mal hintereinander)",
+      "error_other": "Letzter Fehler: {{error}} ({{count}} Mal hintereinander)",
+      "lastFetch": "Zuletzt abgerufen: {{date}}",
+      "notify": "Mitteilung bei neuen Artikeln",
+      "notifyDesc": "Höchstens eine Mitteilung pro Abruf.",
+      "fullText": "Ganzen Artikel laden",
+      "fullTextDesc": "Der Server lädt jede Artikelseite und zeigt den Text ohne Werbung und Menüs."
+    },
+    "openSite": "Website öffnen",
+    "search": "In News suchen",
+    "loadFailed": "Die Artikel konnten nicht geladen werden.",
+    "loading": "Lädt …",
+    "items": "Artikel",
+    "more": "Mehr laden",
+    "noMatches": "Nichts gefunden",
+    "empty": {
+      "title": "Noch keine Quellen",
+      "body": "Füge die Adresse eines Blogs oder einer Nachrichtenseite hinzu. UwUMail findet den Feed selbst."
+    },
+    "allRead": "Alles gelesen",
+    "noStarred": "Noch nichts gemerkt",
+    "noItems": "Hier gibt es noch keine Artikel",
+    "starred": "Gemerkt",
+    "untitled": "Ohne Titel",
+    "toast": {
+      "allRead_one": "{{count}} Artikel als gelesen markiert",
+      "allRead_other": "{{count}} Artikel als gelesen markiert",
+      "removed": "Quelle entfernt",
+      "added": "Quelle hinzugefügt. Die ersten Artikel kommen gleich.",
+      "newsletter": "Neue Mails dieses Absenders erscheinen ab jetzt in News."
+    },
+    "undo": "Rückgängig",
+    "error": {
+      "exists": "Diese Quelle hast du schon.",
+      "notFound": "Unter dieser Adresse wurde kein Feed gefunden.",
+      "quota": "Du hast die Höchstzahl an Quellen oder Sammlungen erreicht.",
+      "connection": "Der Server ist gerade nicht erreichbar.",
+      "generic": "Das hat nicht geklappt. Versuch es gleich noch einmal."
+    },
+    "mailGone": "Diese Mail gibt es nicht mehr.",
+    "pick": {
+      "title": "Wähle einen Artikel",
+      "body": "Mit j und k springst du durch die Liste."
+    },
+    "star": "Merken",
+    "unstar": "Nicht mehr merken",
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "openInBrowser": "Im Browser öffnen",
+    "show": "Anzeigen",
+    "feedText": "Aus dem Feed",
+    "fullText": "Ganzer Artikel",
+    "contentFailed": "Der Artikel konnte nicht geladen werden.",
+    "url": "Adresse",
+    "urlHint": "Feed, Website oder nur der Name der Seite.",
+    "urlMissing": "Gib eine Adresse ein.",
+    "pickFeed": "Diese Seite hat mehrere Feeds. Welchen möchtest du?",
+    "folder": "Ordner (optional)",
+    "folderHint": "Gruppiert Quellen in der Seitenleiste.",
+    "name": "Name",
+    "matcher": {
+      "listId": "Liste {{value}}",
+      "sender": "Absender {{value}}",
+      "domain": "Alles von {{value}}"
+    },
+    "fromMail": {
+      "action": "Als News-Quelle",
+      "title": "Als News-Quelle",
+      "body": "Neue Mails, die hierzu passen, landen im Ordner Newsletter und erscheinen in News statt im Posteingang.",
+      "taken": "Ist schon eine Quelle",
+      "hint": "Spam bleibt Spam und wird nie zu News."
+    },
+    "opml": {
+      "imported_one": "{{count}} Quelle importiert, {{skipped}} übersprungen",
+      "imported_other": "{{count}} Quellen importiert, {{skipped}} übersprungen"
+    },
+    "settings": {
+      "retention": "Artikel aufbewahren",
+      "retentionDesc": "Ältere Artikel löscht der Server. Gemerkte bleiben immer, Newsletter-Mails auch.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "opml": "OPML",
+      "opmlDesc": "Quellen aus einem anderen Feedreader übernehmen oder sichern.",
+      "import": "Importieren",
+      "export": "Exportieren"
+    }
   }
 }
