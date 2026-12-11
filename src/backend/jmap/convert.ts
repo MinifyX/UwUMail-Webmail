@@ -2,6 +2,7 @@
 
 import { cleanFilename } from "@/lib/filename";
 import type { JmapRights } from "./sharing";
+import { brandAddress } from "./brand";
 import { aiDraftOf } from "./mcp";
 import { toVerificationCode } from "./verification";
 import type {
@@ -215,12 +216,14 @@ export function toMessage(
   const keywords = ownKeywords(email.keywords);
   const verification = toVerificationCode(email);
   const aiDraft = email.keywords.$draft === true ? aiDraftOf(email) : undefined;
+  const from = toAddress(email.from?.[0] ?? undefined);
+  const pictureAddress = brandAddress(from, toAddresses(email.replyTo));
   return {
     id: email.id,
     threadId: email.threadId,
     accountId,
     folderId: mainMailbox(email, folders),
-    from: toAddress(email.from?.[0] ?? undefined),
+    from,
     to: toAddresses(email.to),
     cc: toAddresses(email.cc),
     bcc: toAddresses(email.bcc),
@@ -237,6 +240,7 @@ export function toMessage(
     ...(keywords.length > 0 ? { keywords } : {}),
     ...(verification ? { verification } : {}),
     ...(aiDraft ? { aiDraft } : {}),
+    ...(pictureAddress ? { pictureAddress } : {}),
   };
 }
 
@@ -246,6 +250,7 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
   const newest = sorted[sorted.length - 1];
   const participants: Address[] = [];
   const seen = new Set<string>();
+  const pictureAddresses: Record<string, string> = {};
   const keywords = [...new Set(sorted.flatMap((email) => ownKeywords(email.keywords)))].sort();
   for (const email of sorted) {
     const address = toAddress(email.from?.[0] ?? undefined);
@@ -253,6 +258,8 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
     if (address.email && !seen.has(key)) {
       seen.add(key);
       participants.push(address);
+      const picture = brandAddress(address, toAddresses(email.replyTo));
+      if (picture) pictureAddresses[key] = picture;
     }
   }
   return {
@@ -268,5 +275,6 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
     hasAttachments: sorted.some((email) => email.hasAttachment === true),
     hasDraft: sorted.some((email) => email.keywords.$draft === true),
     ...(keywords.length > 0 ? { keywords } : {}),
+    ...(Object.keys(pictureAddresses).length > 0 ? { pictureAddresses } : {}),
   };
 }

@@ -257,7 +257,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
         onClick={message.flags.draft ? () => void openDraftMessage(message.id) : onExpand}
         className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 text-left hover:bg-elevated"
       >
-        <Avatar address={message.from} size="sm" />
+        <Avatar address={message.from} pictureAddress={message.pictureAddress} size="sm" />
         <span className={clsx("w-36 shrink-0 truncate text-body", message.flags.seen ? "font-semibold" : "font-bold")}>
           {message.flags.draft ? <span className="text-danger">{t("reader.draft")}</span> : displayName(message.from)}
         </span>
@@ -274,7 +274,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
   return (
     <article className="flex animate-fade flex-col gap-4 rounded-2xl border border-hairline bg-surface p-5">
       <header className="flex items-start gap-3">
-        <Avatar address={message.from} />
+        <Avatar address={message.from} pictureAddress={message.pictureAddress} />
         <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1">
           <div className="min-w-[min(100%,12rem)] flex-1">
             <p className="flex flex-wrap items-baseline gap-x-2">

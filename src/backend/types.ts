@@ -174,6 +174,8 @@ export interface ThreadSummary {
    * the AI assistant sets; left out where the backend doesn't know them.
    */
   keywords?: string[];
+  /** Lowercase sender address → the shop address whose picture stands for it (shop mail sent through a service). */
+  pictureAddresses?: Record<string, string>;
 }
 
 export interface ThreadPage {
@@ -243,6 +245,8 @@ export interface Message {
   unsubscribe?: Unsubscribe;
   /** Its own keywords (lower case, without the `$` system ones), e.g. AI assistant labels. */
   keywords?: string[];
+  /** For shop mail sent through a service (Shopify, Sendcloud, …): the shop address whose picture stands for the sender. */
+  pictureAddress?: string;
   /** The sign-in code or link the server found in it (`Email.verification`), expired ones too. */
   verification?: VerificationCode;
   /** A draft an AI assistant wrote (keyword `$aiDraft`): which connection, as the server names it. */

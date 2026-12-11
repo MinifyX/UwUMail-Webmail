@@ -8,6 +8,7 @@
  * message HTML, and building the MIME of a message that is being sent.
  */
 
+import { MAIL_PROVIDERS } from "./brand";
 import { deviceTimeZone } from "@/lib/calendarDates";
 import { newestFirst } from "@/lib/maskedAddresses";
 import { textToHtml } from "@/lib/format";
@@ -359,6 +360,8 @@ const LIST_PROPERTIES = [
   "receivedAt",
   "preview",
   "hasAttachment",
+  // For shop mail sent through a service: the shop's own address (see brand.ts).
+  "replyTo",
 ];
 
 const MESSAGE_PROPERTIES = [
@@ -366,7 +369,6 @@ const MESSAGE_PROPERTIES = [
   "blobId",
   "cc",
   "bcc",
-  "replyTo",
   "messageId",
   "inReplyTo",
   "references",
@@ -381,30 +383,6 @@ const MESSAGE_PROPERTIES = [
 
 /** Added by the server's webmail extension: the cleaned body. */
 const SAFE_PROPERTIES = ["uwuSafeHtml", "uwuHasRemoteContent"];
-
-/** Mail providers never get a logo lookup, see the app's sender pictures. */
-const MAIL_PROVIDERS = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "outlook.com",
-  "hotmail.com",
-  "live.com",
-  "msn.com",
-  "yahoo.com",
-  "gmx.de",
-  "gmx.net",
-  "web.de",
-  "t-online.de",
-  "freenet.de",
-  "posteo.de",
-  "mailbox.org",
-  "icloud.com",
-  "me.com",
-  "proton.me",
-  "protonmail.com",
-  "aol.com",
-  "zoho.com",
-]);
 
 /** Ids per `Email/query` page when every match is wanted. */
 const QUERY_PAGE = 500;
