@@ -14,7 +14,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
+    "lint": "eslint . && uwu-lint",
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -52,5 +52,19 @@
     "typescript-eslint": "^8.70.0",
     "vite": "^8.3.3",
     "vitest": "^5.1.0"
+  },
+  "uwuLint": {
+    "ignore": [
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "src/backend/demo-*.ts",
+      "src/features/mail/MessageBody.tsx",
+      "src/features/mail/darkMode.ts",
+      "src/features/mail/remotePictures.ts",
+      "src/features/calendar/format.ts",
+      "src/features/assist/labels.ts",
+      "src/features/news/NewsReader.tsx",
+      "src/lib/pictures.ts"
+    ]
   }
 }
