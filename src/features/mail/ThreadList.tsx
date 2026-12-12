@@ -353,11 +353,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
           </div>
         ) : (
           (MORE_FILTERS.includes(filter) || chipLabels.length > 0) && (
-            <div
-              className="uwu-scroller -mx-1 gap-2 px-1 pb-1"
-              role="toolbar"
-              aria-label={t("list.filterMenu")}
-            >
+            <div className="uwu-scroller -mx-1 gap-2 px-1 pb-1" role="toolbar" aria-label={t("list.filterMenu")}>
               {MORE_FILTERS.includes(filter) && (
                 <Pill active onClick={() => setFilter("all")} title={t("list.clearFilter")}>
                   {t(`filter.${filter}`)}
