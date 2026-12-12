@@ -17,7 +17,8 @@
       "calendar": "Agenda",
       "contacts": "Contacten",
       "shipments": "Pakketten",
-      "news": "Nieuws"
+      "news": "Nieuws",
+      "receipts": "Bonnen"
     },
     "scheduled": "Gepland",
     "searchAll": "Zoeken in alle postvakken",
@@ -351,8 +352,8 @@
     "assistant": "AI-assistent",
     "detectEvents": "Afspraken in mails herkennen",
     "detectEventsDesc": "Datums zoals „vr 17 okt. om 19:30” of „6–9 okt.” worden onderstreept en voor je agenda aangeboden, ook uit de tekst in afbeeldingen. Dat gebeurt met vaste regels, zonder AI; de AI-assistent leest een mail alleen als je daarom vraagt.",
-    "shipments": "Pakketherkenning",
-    "shipmentsDesc": "Vindt pakketten in verzendmails en toont ze onder „Pakketten” en als melding boven de mail. Dat gebeurt op de server.",
+    "shipments": "Pakketten & bonnen",
+    "shipmentsDesc": "Vindt pakketten in verzendmails en betalingen, facturen en terugbetalingen in betaalmails. Toont ze onder „Pakketten” en „Bonnen” en als melding boven de mail. Dat gebeurt op de server.",
     "shipmentsOffTitle": "Pakketherkenning uitschakelen?",
     "shipmentsOffBody": "De gevonden pakketten worden op de server verwijderd, ook voor andere apps zoals Home Assistant. Je mails blijven zoals ze zijn.",
     "shipmentsOff": "Uitschakelen en verwijderen",
@@ -2784,5 +2785,93 @@
       "import": "Importeren",
       "export": "Exporteren"
     }
+  },
+  "receipts": {
+    "labels": {
+      "paidTo": "{amount} aan {payee}",
+      "refundFrom": "{amount} terug van {payee}",
+      "invoiceTo": "{amount} aan {payee}",
+      "via": "betaald met {method}",
+      "refund": "Terugbetaling",
+      "invoice": "Factuur",
+      "business": "Zakelijk",
+      "transaction": "Transactie-ID {id}",
+      "copyTransaction": "Transactie-ID kopiëren",
+      "toShipment": "Naar pakket",
+      "invoicePdf": "Factuur (pdf)",
+      "rowPaid": "Betaald {amount}",
+      "rowRefund": "Terugbetaald {amount}",
+      "rowInvoice": "Factuur {amount}",
+      "total": "Totaal {amount}",
+      "purgeOn": "Wordt definitief verwijderd op {date}",
+      "deleteTitle": "Zakelijke bon verwijderen?",
+      "deleteWarning": "Zakelijke bon – de Duitse wet (GoBD) vraagt om die tot 10 jaar te bewaren.",
+      "deleteAnyway": "Toch verwijderen",
+      "deleteConfirmLead": "De bon blijft {days} dagen in de prullenbak en wordt daarna definitief verwijderd.",
+      "deleteSecured": "Ik heb deze bon ergens anders bewaard",
+      "deleteFinal": "Naar de prullenbak ({days} dagen)",
+      "cancel": "Annuleren"
+    },
+    "export": "Exporteren",
+    "trash": "Prullenbak",
+    "back": "Terug naar de bonnen",
+    "filter": {
+      "label": "Filter",
+      "year": "Jaar",
+      "month": "Maand",
+      "allMonths": "Alle maanden",
+      "business": "Alleen zakelijk",
+      "search": "Bonnen doorzoeken",
+      "searchHint": "Ontvanger, nummer of betaalwijze"
+    },
+    "empty": {
+      "title": "Nog geen bonnen",
+      "body": "Betalingen, facturen en terugbetalingen uit je mail verschijnen hier vanzelf.",
+      "filtered": "Geen bonnen voor deze selectie.",
+      "trash": "De prullenbak is leeg."
+    },
+    "trashHint": "Verwijderde zakelijke bonnen blijven hier {{days}} dagen. Daarna verwijdert de server ze definitief.",
+    "restore": "Terugzetten",
+    "actions": "Acties voor de bon van {{payee}}",
+    "toMail": "Naar mail",
+    "delete": "Verwijderen",
+    "deleteTitle": "Bon verwijderen?",
+    "deleteBody": "De bon van {{payee}} wordt verwijderd. De mail blijft zoals hij is.",
+    "remember": "Deze verkoper onthouden",
+    "rememberHint": "Nieuwe bonnen van {{payee}} zijn dan vanzelf zakelijk.",
+    "otherTotals": "Andere valuta: {{list}}",
+    "shipmentList": "Bonnen",
+    "toast": {
+      "remembered": "Bonnen van {{payee}} zijn vanaf nu zakelijk",
+      "forgotten": "{{payee}} wordt niet meer onthouden",
+      "restored": "Bon teruggezet",
+      "trashed": "In de prullenbak tot {{date}}",
+      "deleted": "Bon verwijderd",
+      "exported": "Export gedownload"
+    },
+    "error": {
+      "forbidden": "Deze bon ligt al in de prullenbak. De server verwijdert hem daar vanzelf als de termijn voorbij is.",
+      "notFound": "Deze bon bestaat niet meer.",
+      "tooLarge": "Te veel bonnen voor één bestand. Kies een kortere periode."
+    },
+    "exportDialog": {
+      "title": "Bonnen exporteren",
+      "span": "Periode",
+      "month": "Maand",
+      "year": "Jaar",
+      "free": "Vrij",
+      "from": "Van",
+      "to": "Tot en met",
+      "invalid": "„Tot en met” ligt vóór „Van”.",
+      "format": "Formaat",
+      "csv": "CSV (tabel)",
+      "zip": "ZIP (tabel en pdf's)",
+      "business": "Alleen zakelijke bonnen",
+      "button": "Exporteren"
+    },
+    "copied": "Transactie-ID gekopieerd",
+    "markBusiness": "Als zakelijk markeren",
+    "unmarkBusiness": "Niet meer zakelijk",
+    "forget": "Deze verkoper vergeten"
   }
 }

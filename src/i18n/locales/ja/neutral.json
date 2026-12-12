@@ -17,7 +17,8 @@
       "calendar": "カレンダー",
       "contacts": "連絡先",
       "shipments": "荷物",
-      "news": "ニュース"
+      "news": "ニュース",
+      "receipts": "領収書"
     },
     "scheduled": "予約済み",
     "searchAll": "すべてのメールボックスを検索",
@@ -342,8 +343,8 @@
     "assistant": "AI アシスタント",
     "detectEvents": "メール内の予定を見つける",
     "detectEventsDesc": "「10月17日(金) 19:30」や「10月6日〜9日」のような日時に下線を引き、カレンダーへの追加を提案します。画像内の文字も対象です。AI は使わず、決まったルールで判定します。AI アシスタントがメールを読むのは、あなたが頼んだときだけです。",
-    "shipments": "荷物の検出",
-    "shipmentsDesc": "発送メールから荷物を見つけ、「荷物」とメールの上の表示に出します。これはサーバー上で行われます。",
+    "shipments": "荷物と領収書",
+    "shipmentsDesc": "発送メールから荷物を、支払いメールから支払い・請求書・返金を見つけます。「荷物」「領収書」とメールの上の表示に出します。これはサーバー上で行われます。",
     "shipmentsOffTitle": "荷物の検出をオフにしますか？",
     "shipmentsOffBody": "見つかった荷物はサーバーから削除されます（Home Assistant など他のアプリでも）。メールはそのまま残ります。",
     "shipmentsOff": "オフにして削除",
@@ -2691,5 +2692,93 @@
       "import": "読み込む",
       "export": "書き出す"
     }
+  },
+  "receipts": {
+    "labels": {
+      "paidTo": "{payee} に {amount}",
+      "refundFrom": "{payee} から {amount} 返金",
+      "invoiceTo": "{payee} に {amount}",
+      "via": "{method} で支払い",
+      "refund": "返金",
+      "invoice": "請求書",
+      "business": "仕事用",
+      "transaction": "取引 ID {id}",
+      "copyTransaction": "取引 ID をコピー",
+      "toShipment": "荷物へ",
+      "invoicePdf": "請求書 (PDF)",
+      "rowPaid": "支払い {amount}",
+      "rowRefund": "返金 {amount}",
+      "rowInvoice": "請求書 {amount}",
+      "total": "合計 {amount}",
+      "purgeOn": "{date} に完全に削除",
+      "deleteTitle": "仕事用の領収書を削除しますか？",
+      "deleteWarning": "仕事用の領収書 – ドイツの法律 (GoBD) では最長 10 年の保管が求められます。",
+      "deleteAnyway": "それでも削除",
+      "deleteConfirmLead": "領収書は {days} 日間ごみ箱に残り、その後完全に削除されます。",
+      "deleteSecured": "この領収書は別の場所に保存しました",
+      "deleteFinal": "ごみ箱へ移動 ({days} 日)",
+      "cancel": "キャンセル"
+    },
+    "export": "書き出す",
+    "trash": "ごみ箱",
+    "back": "領収書に戻る",
+    "filter": {
+      "label": "絞り込み",
+      "year": "年",
+      "month": "月",
+      "allMonths": "すべての月",
+      "business": "仕事用のみ",
+      "search": "領収書を検索",
+      "searchHint": "支払先、番号、支払い方法"
+    },
+    "empty": {
+      "title": "まだ領収書はありません",
+      "body": "メールの支払い・請求書・返金はここに自動で表示されます。",
+      "filtered": "この条件の領収書はありません。",
+      "trash": "ごみ箱は空です。"
+    },
+    "trashHint": "削除した仕事用の領収書はここに {{days}} 日間残ります。その後サーバーが完全に削除します。",
+    "restore": "元に戻す",
+    "actions": "{{payee}} の領収書の操作",
+    "toMail": "メールへ",
+    "delete": "削除",
+    "deleteTitle": "領収書を削除しますか？",
+    "deleteBody": "{{payee}} の領収書を削除します。メールはそのまま残ります。",
+    "remember": "この販売者を記憶",
+    "rememberHint": "{{payee}} からの新しい領収書は自動で仕事用になります。",
+    "otherTotals": "その他の通貨: {{list}}",
+    "shipmentList": "領収書",
+    "toast": {
+      "remembered": "{{payee}} の領収書はこれから仕事用になります",
+      "forgotten": "{{payee}} の記憶をやめました",
+      "restored": "領収書を元に戻しました",
+      "trashed": "{{date}} までごみ箱にあります",
+      "deleted": "領収書を削除しました",
+      "exported": "書き出しをダウンロードしました"
+    },
+    "error": {
+      "forbidden": "この領収書はすでにごみ箱にあります。期限が来るとサーバーが自動で削除します。",
+      "notFound": "この領収書はもうありません。",
+      "tooLarge": "1 つのファイルには領収書が多すぎます。期間を短くしてください。"
+    },
+    "exportDialog": {
+      "title": "領収書を書き出す",
+      "span": "期間",
+      "month": "月",
+      "year": "年",
+      "free": "自由",
+      "from": "開始",
+      "to": "終了",
+      "invalid": "終了日が開始日より前です。",
+      "format": "形式",
+      "csv": "CSV (表)",
+      "zip": "ZIP (表と PDF)",
+      "business": "仕事用の領収書のみ",
+      "button": "書き出す"
+    },
+    "copied": "取引 ID をコピーしました",
+    "markBusiness": "仕事用にする",
+    "unmarkBusiness": "仕事用から外す",
+    "forget": "この販売者の記憶をやめる"
   }
 }

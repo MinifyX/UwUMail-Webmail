@@ -17,7 +17,8 @@
       "calendar": "Kalender",
       "contacts": "Kontakte",
       "shipments": "Pakete",
-      "news": "News"
+      "news": "News",
+      "receipts": "Belege"
     },
     "scheduled": "Geplant",
     "searchAll": "In allen Postfächern suchen",
@@ -351,8 +352,8 @@
     "assistant": "KI-Assistent",
     "detectEvents": "Termine in Mails erkennen",
     "detectEventsDesc": "Angaben wie „Fr., 17.10. um 19:30 Uhr“ oder „6.–9. Okt.“ werden unterstrichen und für deinen Kalender angeboten, auch aus dem Text in Bildern. Das passiert nach festen Regeln, ohne KI; der KI-Assistent liest eine Mail nur, wenn du ihn darum bittest.",
-    "shipments": "Paketerkennung",
-    "shipmentsDesc": "Findet Sendungen in Versandmails und zeigt sie unter „Pakete“ und als Hinweis über der Mail. Das passiert auf dem Server.",
+    "shipments": "Pakete & Belege",
+    "shipmentsDesc": "Findet Sendungen in Versandmails und Zahlungen, Rechnungen und Erstattungen in Zahlungsmails. Zeigt sie unter „Pakete“ und „Belege“ und als Hinweis über der Mail. Das passiert auf dem Server.",
     "shipmentsOffTitle": "Paketerkennung ausschalten?",
     "shipmentsOffBody": "Die gefundenen Pakete werden auf dem Server gelöscht, auch für andere Apps wie Home Assistant. Deine Mails bleiben, wie sie sind.",
     "shipmentsOff": "Ausschalten und löschen",
@@ -2784,5 +2785,93 @@
       "import": "Importieren",
       "export": "Exportieren"
     }
+  },
+  "receipts": {
+    "labels": {
+      "paidTo": "{amount} an {payee}",
+      "refundFrom": "{amount} zurück von {payee}",
+      "invoiceTo": "{amount} an {payee}",
+      "via": "bezahlt per {method}",
+      "refund": "Erstattung",
+      "invoice": "Rechnung",
+      "business": "Geschäftlich",
+      "transaction": "Transaktions-ID {id}",
+      "copyTransaction": "Transaktions-ID kopieren",
+      "toShipment": "Zum Paket",
+      "invoicePdf": "Rechnung (PDF)",
+      "rowPaid": "Bezahlt {amount}",
+      "rowRefund": "Erstattet {amount}",
+      "rowInvoice": "Rechnung {amount}",
+      "total": "Summe {amount}",
+      "purgeOn": "Wird endgültig gelöscht am {date}",
+      "deleteTitle": "Geschäftlichen Beleg löschen?",
+      "deleteWarning": "Geschäftlicher Beleg – nach GoBD bis zu 10 Jahre aufbewahren.",
+      "deleteAnyway": "Trotzdem löschen",
+      "deleteConfirmLead": "Der Beleg bleibt {days} Tage im Papierkorb und wird danach endgültig gelöscht.",
+      "deleteSecured": "Ich habe den Beleg anderweitig gesichert",
+      "deleteFinal": "Endgültig in den Papierkorb ({days} Tage)",
+      "cancel": "Abbrechen"
+    },
+    "export": "Exportieren",
+    "trash": "Papierkorb",
+    "back": "Zurück zu den Belegen",
+    "filter": {
+      "label": "Filter",
+      "year": "Jahr",
+      "month": "Monat",
+      "allMonths": "Alle Monate",
+      "business": "Nur geschäftlich",
+      "search": "Belege durchsuchen",
+      "searchHint": "Empfänger, Nummer oder Zahlungsart"
+    },
+    "empty": {
+      "title": "Noch keine Belege",
+      "body": "Zahlungen, Rechnungen und Erstattungen aus deinen Mails erscheinen hier von selbst.",
+      "filtered": "Keine Belege für diese Auswahl.",
+      "trash": "Der Papierkorb ist leer."
+    },
+    "trashHint": "Gelöschte geschäftliche Belege bleiben {{days}} Tage hier. Danach löscht der Server sie endgültig.",
+    "restore": "Wiederherstellen",
+    "actions": "Aktionen für den Beleg von {{payee}}",
+    "toMail": "Zur Mail",
+    "delete": "Löschen",
+    "deleteTitle": "Beleg löschen?",
+    "deleteBody": "Der Beleg von {{payee}} wird gelöscht. Die Mail bleibt, wie sie ist.",
+    "remember": "Für diesen Händler merken",
+    "rememberHint": "Neue Belege von {{payee}} sind dann von selbst geschäftlich.",
+    "otherTotals": "Weitere Währungen: {{list}}",
+    "shipmentList": "Belege",
+    "toast": {
+      "remembered": "Belege von {{payee}} sind ab jetzt geschäftlich",
+      "forgotten": "{{payee}} wird nicht mehr gemerkt",
+      "restored": "Beleg wiederhergestellt",
+      "trashed": "Im Papierkorb bis {{date}}",
+      "deleted": "Beleg gelöscht",
+      "exported": "Export heruntergeladen"
+    },
+    "error": {
+      "forbidden": "Der Beleg liegt schon im Papierkorb. Der Server löscht ihn dort nach Ablauf der Frist von selbst.",
+      "notFound": "Den Beleg gibt es nicht mehr.",
+      "tooLarge": "Zu viele Belege für eine Datei. Wähle einen kürzeren Zeitraum."
+    },
+    "exportDialog": {
+      "title": "Belege exportieren",
+      "span": "Zeitraum",
+      "month": "Monat",
+      "year": "Jahr",
+      "free": "Frei",
+      "from": "Von",
+      "to": "Bis",
+      "invalid": "„Bis“ liegt vor „Von“.",
+      "format": "Format",
+      "csv": "CSV (Tabelle)",
+      "zip": "ZIP (Tabelle und PDFs)",
+      "business": "Nur geschäftliche Belege",
+      "button": "Exportieren"
+    },
+    "copied": "Transaktions-ID kopiert",
+    "markBusiness": "Als geschäftlich markieren",
+    "unmarkBusiness": "Nicht mehr geschäftlich",
+    "forget": "Händler nicht mehr merken"
   }
 }

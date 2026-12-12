@@ -17,7 +17,8 @@
       "calendar": "日历",
       "contacts": "联系人",
       "shipments": "包裹",
-      "news": "新闻"
+      "news": "新闻",
+      "receipts": "票据"
     },
     "scheduled": "定时发送",
     "searchAll": "搜索所有邮箱",
@@ -342,8 +343,8 @@
     "assistant": "AI 助手",
     "detectEvents": "识别邮件中的日程",
     "detectEventsDesc": "像“10月17日周五 19:30”或“10月6日至9日”这样的日期会加下划线，并建议添加到日历，图片中的文字也包括在内。这是按固定规则完成的，不使用 AI；只有你要求时，AI 助手才会读取邮件。",
-    "shipments": "包裹识别",
-    "shipmentsDesc": "从发货邮件中识别包裹，显示在“包裹”中，并在邮件上方提示。这在服务器上完成。",
+    "shipments": "包裹和票据",
+    "shipmentsDesc": "从发货邮件中识别包裹，从付款邮件中识别付款、发票和退款。显示在“包裹”和“票据”中，并在邮件上方提示。这在服务器上完成。",
     "shipmentsOffTitle": "关闭包裹识别？",
     "shipmentsOffBody": "已找到的包裹会从服务器删除，其他应用（如 Home Assistant）中也会删除。你的邮件保持不变。",
     "shipmentsOff": "关闭并删除",
@@ -2691,5 +2692,93 @@
       "import": "导入",
       "export": "导出"
     }
+  },
+  "receipts": {
+    "labels": {
+      "paidTo": "{amount} 付给 {payee}",
+      "refundFrom": "{payee} 退回 {amount}",
+      "invoiceTo": "{amount} 付给 {payee}",
+      "via": "通过 {method} 支付",
+      "refund": "退款",
+      "invoice": "发票",
+      "business": "公务",
+      "transaction": "交易 ID {id}",
+      "copyTransaction": "复制交易 ID",
+      "toShipment": "查看包裹",
+      "invoicePdf": "发票 (PDF)",
+      "rowPaid": "已付 {amount}",
+      "rowRefund": "已退 {amount}",
+      "rowInvoice": "发票 {amount}",
+      "total": "合计 {amount}",
+      "purgeOn": "将于 {date} 永久删除",
+      "deleteTitle": "删除公务票据？",
+      "deleteWarning": "公务票据 – 德国法律 (GoBD) 要求最长保存 10 年。",
+      "deleteAnyway": "仍然删除",
+      "deleteConfirmLead": "票据会在回收站保留 {days} 天，之后永久删除。",
+      "deleteSecured": "我已在别处保存了这张票据",
+      "deleteFinal": "移到回收站（{days} 天）",
+      "cancel": "取消"
+    },
+    "export": "导出",
+    "trash": "回收站",
+    "back": "返回票据",
+    "filter": {
+      "label": "筛选",
+      "year": "年份",
+      "month": "月份",
+      "allMonths": "所有月份",
+      "business": "仅公务",
+      "search": "搜索票据",
+      "searchHint": "收款方、编号或支付方式"
+    },
+    "empty": {
+      "title": "还没有票据",
+      "body": "邮件中的付款、发票和退款会自动显示在这里。",
+      "filtered": "此筛选下没有票据。",
+      "trash": "回收站是空的。"
+    },
+    "trashHint": "已删除的公务票据会在这里保留 {{days}} 天，之后由服务器永久删除。",
+    "restore": "恢复",
+    "actions": "{{payee}} 票据的操作",
+    "toMail": "查看邮件",
+    "delete": "删除",
+    "deleteTitle": "删除票据？",
+    "deleteBody": "将删除 {{payee}} 的票据。邮件保持不变。",
+    "remember": "记住此商家",
+    "rememberHint": "之后来自 {{payee}} 的新票据会自动标为公务。",
+    "otherTotals": "其他货币：{{list}}",
+    "shipmentList": "票据",
+    "toast": {
+      "remembered": "今后 {{payee}} 的票据都标为公务",
+      "forgotten": "不再记住 {{payee}}",
+      "restored": "票据已恢复",
+      "trashed": "在回收站中保留至 {{date}}",
+      "deleted": "票据已删除",
+      "exported": "导出已下载"
+    },
+    "error": {
+      "forbidden": "这张票据已在回收站中。期限到后服务器会自动删除。",
+      "notFound": "这张票据已不存在。",
+      "tooLarge": "一个文件中的票据太多。请选择更短的时间段。"
+    },
+    "exportDialog": {
+      "title": "导出票据",
+      "span": "时间段",
+      "month": "月份",
+      "year": "年份",
+      "free": "自定义",
+      "from": "从",
+      "to": "到",
+      "invalid": "结束日期早于开始日期。",
+      "format": "格式",
+      "csv": "CSV（表格）",
+      "zip": "ZIP（表格和 PDF）",
+      "business": "仅公务票据",
+      "button": "导出"
+    },
+    "copied": "已复制交易 ID",
+    "markBusiness": "标为公务",
+    "unmarkBusiness": "取消公务",
+    "forget": "不再记住此商家"
   }
 }
