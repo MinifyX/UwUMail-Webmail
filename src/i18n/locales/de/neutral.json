@@ -278,7 +278,7 @@
     "trustedSendersInactive": "Wirkt erst mit „Jedes Mal fragen“. Gerade lädt {{brand}} alle Bilder.",
     "untrustSender": "{{sender}} entfernen",
     "version": "Version {{version}}",
-    "license": "Freie Software unter der GNU GPL v3.0.",
+    "license": "Freie Software unter der GNU AGPL v3.0.",
     "source": "Quellcode",
     "shortcuts": "Tastenkürzel",
     "mailAppearance": "Mails im Dunkelmodus",

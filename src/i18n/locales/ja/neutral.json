@@ -271,7 +271,7 @@
     "trustedSendersInactive": "「毎回確認する」の場合のみ適用されます。現在、{{brand}} はすべての画像を読み込みます。",
     "untrustSender": "{{sender}} を削除",
     "version": "バージョン {{version}}",
-    "license": "GNU GPL v3.0 のもとで提供される自由ソフトウェアです。",
+    "license": "GNU AGPL v3.0 のもとで提供される自由ソフトウェアです。",
     "source": "ソースコード",
     "shortcuts": "キーボードショートカット",
     "mailAppearance": "ダークモードでのメール",

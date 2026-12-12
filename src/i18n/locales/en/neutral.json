@@ -278,7 +278,7 @@
     "trustedSendersInactive": "Only applies with “Ask every time”. Right now {{brand}} loads all images.",
     "untrustSender": "Remove {{sender}}",
     "version": "Version {{version}}",
-    "license": "Free software under the GNU GPL v3.0.",
+    "license": "Free software under the GNU AGPL v3.0.",
     "source": "Source code",
     "shortcuts": "Keyboard shortcuts",
     "mailAppearance": "Mail in dark mode",

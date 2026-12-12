@@ -278,7 +278,7 @@
     "trustedSendersInactive": "Geldt alleen bij “Elke keer vragen”. Op dit moment laadt {{brand}} alle afbeeldingen.",
     "untrustSender": "{{sender}} verwijderen",
     "version": "Versie {{version}}",
-    "license": "Vrije software onder de GNU GPL v3.0.",
+    "license": "Vrije software onder de GNU AGPL v3.0.",
     "source": "Broncode",
     "shortcuts": "Sneltoetsen",
     "mailAppearance": "Mail in donkere modus",

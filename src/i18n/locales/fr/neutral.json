@@ -285,7 +285,7 @@
     "trustedSendersInactive": "S'applique uniquement avec « Toujours demander ». Pour l'instant, {{brand}} charge toutes les images.",
     "untrustSender": "Retirer {{sender}}",
     "version": "Version {{version}}",
-    "license": "Logiciel libre sous licence GNU GPL v3.0.",
+    "license": "Logiciel libre sous licence GNU AGPL v3.0.",
     "source": "Code source",
     "shortcuts": "Raccourcis clavier",
     "mailAppearance": "E-mails en mode sombre",
