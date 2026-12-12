@@ -1437,6 +1437,10 @@ export class DemoBackend implements Backend {
     return this.newsStore.query(filter, position);
   }
 
+  async newsCount(filter: NewsFilter) {
+    return this.newsStore.query(filter, 0).total;
+  }
+
   async newsContent(id: string) {
     await wait(60);
     return this.newsStore.content(id);

@@ -5,6 +5,7 @@ import { backend } from "@/backend/backend";
 import type { ContactRecord } from "@/backend/types";
 import { useT } from "@/i18n";
 import { useIsPhone } from "@/lib/device";
+import { offerDownload } from "@/lib/download";
 import { HistoryTab } from "./HistoryTab";
 import { OverviewTab } from "./OverviewTab";
 import { PlanTab } from "./PlanTab";
@@ -35,16 +36,6 @@ export function PrmDetail({
   const prm = contact.prm!;
   const vcard = backend().contactVcardUrl(contact);
 
-  const exportVcard = (url: string) => {
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "";
-    link.rel = "noopener";
-    document.body.append(link);
-    link.click();
-    link.remove();
-  };
-
   return (
     <section
       className={clsx("flex min-h-0 flex-col overflow-hidden bg-surface", className)}
@@ -74,7 +65,9 @@ export function PrmDetail({
           )}
           items={[
             { label: t("contacts.edit"), icon: ICONS.edit, onSelect: () => openEditor({ contact }) },
-            ...(vcard ? [{ label: t("prm.exportVcard"), icon: ICONS.export, onSelect: () => exportVcard(vcard) }] : []),
+            ...(vcard
+              ? [{ label: t("prm.exportVcard"), icon: ICONS.export, onSelect: () => offerDownload(vcard, "") }]
+              : []),
             {
               label: prm.archived ? t("prm.unarchive") : t("prm.archiveIt"),
               icon: ICONS.archive,

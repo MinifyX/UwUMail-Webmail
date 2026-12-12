@@ -10,7 +10,6 @@ import {
   shipmentsSupport,
   shipmentUpdate,
   toShipment,
-  webUrl,
 } from "./shipments";
 
 function session(top: boolean, account: boolean, capability: unknown = {}) {
@@ -120,12 +119,6 @@ describe("JMAP shipments", () => {
       ignoredSendersOf({ list: [{ id: "1", sender: "news@shop.example" }, { id: 2, sender: "x" }, null] }),
     ).toEqual([{ id: "1", sender: "news@shop.example" }]);
     expect(ignoredSendersOf({})).toEqual([]);
-  });
-
-  it("keeps only web links", () => {
-    expect(webUrl("https://track.example/1")).toBe("https://track.example/1");
-    expect(webUrl("data:text/html,hi")).toBeNull();
-    expect(webUrl("not a url")).toBeNull();
   });
 
   it("builds the calls", () => {

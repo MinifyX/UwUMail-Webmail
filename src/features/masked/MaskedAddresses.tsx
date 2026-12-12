@@ -11,13 +11,13 @@ import {
   MASKED_LIMITS,
   maskedInput,
   maskedProblems,
-  openableUrl,
   siteLabel,
   visibleMasked,
   type MaskedField,
   type MaskedFilter,
   type MaskedForm,
 } from "@/lib/maskedAddresses";
+import { webUrl } from "@/lib/links";
 import { queryKeys } from "@/lib/queries";
 import { openLinkNow } from "@/state/links";
 import { toast } from "@/state/toasts";
@@ -468,7 +468,7 @@ function MaskedRow({
   const deleted = item.state === "deleted";
   const on = item.state === "enabled" || item.state === "pending";
   const site = siteLabel(item.forDomain);
-  const link = openableUrl(item.url);
+  const link = webUrl(item.url);
   const about = [item.description, site].filter(Boolean).join(" · ");
 
   return (

@@ -3,6 +3,9 @@
 # don't belong here: there the platform itself is the sender and keeps its own logo.
 # The same list is in UwUMail-Client (crates/uwumail-core/src/sending-services.txt) and
 # UwUMail-Webmail (src/backend/jmap/sending-services.txt): change both.
+# General mail services (SendGrid, Mailgun, Amazon SES, Brevo, Mailchimp ...) stay out: anyone can
+# send through them with any name and Reply-To, and the webmail can't see whether that brand signed
+# the mail (DKIM), so a phisher would get the real brand's logo.
 
 # Shop systems
 bigcommerce.com
@@ -27,33 +30,3 @@ sendcloud.sc
 sevensenders.com
 shipcloud.io
 
-# Mail services
-activecampaign.com
-amazonses.com
-brevo.com
-ccsend.com
-cleverreach.com
-createsend.com
-crsend.com
-getresponse.com
-hubspotemail.net
-klaviyo.com
-klaviyomail.com
-mailchimp.com
-mailchimpapp.net
-mailerlite.com
-mailgun.net
-mailgun.org
-mailjet.com
-mandrillapp.com
-mcdlv.net
-mcsv.net
-mlsend.com
-mtasv.net
-omnisend.com
-postmarkapp.com
-rapidmail.de
-rsgsv.net
-sendgrid.net
-sendinblue.com
-sparkpostmail.com

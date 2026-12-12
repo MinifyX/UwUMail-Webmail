@@ -6,7 +6,6 @@ import {
   maskedInput,
   maskedProblems,
   newestFirst,
-  openableUrl,
   siteLabel,
   siteOrigin,
   visibleMasked,
@@ -76,13 +75,6 @@ describe("the site", () => {
   it("is shown without its scheme", () => {
     expect(siteLabel("https://shop.example.com")).toBe("shop.example.com");
     expect(siteLabel("My bakery")).toBe("My bakery");
-  });
-
-  it("opens only web links", () => {
-    expect(openableUrl("https://shop.example.com/me")).toBe("https://shop.example.com/me");
-    expect(openableUrl("javascript:alert(1)")).toBeNull();
-    expect(openableUrl("not a link")).toBeNull();
-    expect(openableUrl(null)).toBeNull();
   });
 });
 

@@ -11,6 +11,17 @@ import { unwrapSafeLink } from "./safeLinks";
 const DOMAIN = /^(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?::\d+)?(?:[/?#]\S*)?$/i;
 const EMAIL = /^(?:mailto:)?([^\s@<>]+@((?:[a-z0-9-]+\.)+[a-z]{2,}))$/i;
 
+/** `value` as an http(s) address that may be opened; null for anything else (other schemes, no text). */
+export function webUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function isOpenableLink(href: string): boolean {
   return /^(https?:|mailto:)/i.test(href.trim());
 }

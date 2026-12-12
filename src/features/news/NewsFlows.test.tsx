@@ -24,6 +24,7 @@ const fake = {
   newsSources: vi.fn(async () => store.listSources()),
   newsCollections: vi.fn(async () => store.listCollections()),
   newsItems: vi.fn(async (filter: NewsFilter, position: number) => store.query(filter, position)),
+  newsCount: vi.fn(async (filter: NewsFilter) => store.query(filter, 0).total),
   newsContent: vi.fn(async (id: string) => store.content(id)),
   setNewsItems: vi.fn(async (ids: string[], patch: { isRead?: boolean }) => store.set(ids, patch)),
   markAllNewsRead: vi.fn(async (scope: { sourceId?: string }) => store.markAllRead(scope)),

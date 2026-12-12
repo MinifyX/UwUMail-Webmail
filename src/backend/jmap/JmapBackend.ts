@@ -11,6 +11,7 @@
 import { MAIL_PROVIDERS } from "./brand";
 import { deviceTimeZone } from "@/lib/calendarDates";
 import { newestFirst } from "@/lib/maskedAddresses";
+import { offerDownload } from "@/lib/download";
 import { textToHtml } from "@/lib/format";
 import { cleanSignatureHtml } from "@/lib/signatures";
 import type { DomainSignatureChange, DomainSignatureOverview, SignatureText } from "@/lib/domainSignatures";
@@ -2928,6 +2929,10 @@ export class JmapBackend implements Backend {
     return (await this.news()).items(filter, position);
   }
 
+  async newsCount(filter: NewsFilter) {
+    return (await this.news()).count(filter);
+  }
+
   async newsContent(id: string): Promise<NewsContent> {
     return (await this.news()).content(id);
   }
@@ -3690,16 +3695,6 @@ export class JmapBackend implements Backend {
       }
     };
   }
-}
-
-function offerDownload(url: string, filename: string): void {
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.rel = "noopener";
-  document.body.append(link);
-  link.click();
-  link.remove();
 }
 
 /** Frees a picture's object URL; a `data:` one holds nothing to free (see pictureSource). */

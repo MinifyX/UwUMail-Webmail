@@ -455,6 +455,8 @@ export interface Backend {
   newsCollections(): Promise<NewsCollection[]>;
   /** A page of items, newest first; `total` when the server counts them. */
   newsItems(filter: NewsFilter, position: number): Promise<{ items: NewsItem[]; total: number | null }>;
+  /** How many items match `filter`; null when the server doesn't count. */
+  newsCount(filter: NewsFilter): Promise<number | null>;
   /** The item's cleaned HTML, and the article's main content when the source fetches it. */
   newsContent(id: string): Promise<NewsContent>;
   /** Read and starred; a newsletter's read is its mail's `$seen`. */

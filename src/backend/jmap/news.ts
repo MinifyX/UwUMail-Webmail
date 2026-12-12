@@ -4,6 +4,7 @@
  * docs/news.md.
  */
 
+import { webUrl } from "@/lib/links";
 import { BackendError } from "../backend";
 import { call, CORE, downloadBlob, one, onOwnOrigin, responseOf, uploadBlob, type JmapSession } from "./client";
 import type {
@@ -65,17 +66,6 @@ const numberOr = (value: unknown, fallback: number): number =>
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 
-/** Only web links open from an item; anything else the feed says is dropped. */
-export function webLink(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 /** A picture through the server's proxy (relative to the server), kept on our own origin; others are dropped. */
 export function proxied(value: unknown): string | null {
   if (typeof value !== "string" || value === "") return null;
@@ -113,10 +103,10 @@ export function toNewsSource(value: unknown): NewsSource | null {
     id: value.id,
     kind: value.kind === "mail" ? "mail" : "feed",
     matcher: matcherOf(value.matcher),
-    url: webLink(value.url),
+    url: webUrl(value.url),
     title: textOrNull(value.title),
     feedTitle: textOrNull(value.feedTitle),
-    siteUrl: webLink(value.siteUrl),
+    siteUrl: webUrl(value.siteUrl),
     iconUrl: proxied(value.iconUrl),
     notify: value.notify === true,
     fullText: value.fullText === true,
@@ -157,7 +147,7 @@ export function toNewsItem(value: unknown): NewsItem | null {
     sourceId: value.sourceId,
     emailId: textOrNull(value.emailId),
     title: typeof value.title === "string" ? value.title : "",
-    link: webLink(value.link),
+    link: webUrl(value.link),
     author: textOrNull(value.author),
     publishedAt: textOrNull(value.publishedAt),
     receivedAt: textOrNull(value.receivedAt) ?? new Date(0).toISOString(),
@@ -171,8 +161,8 @@ export function toNewsItem(value: unknown): NewsItem | null {
 
 function choicesOf(value: unknown): NewsFeedChoice[] {
   return (Array.isArray(value) ? value : []).flatMap((feed) => {
-    const url = isObject(feed) ? webLink(feed.url) : null;
-    return url && isObject(feed) ? [{ url, title: textOrNull(feed.title), siteUrl: webLink(feed.siteUrl) }] : [];
+    const url = isObject(feed) ? webUrl(feed.url) : null;
+    return url && isObject(feed) ? [{ url, title: textOrNull(feed.title), siteUrl: webUrl(feed.siteUrl) }] : [];
   });
 }
 
@@ -271,6 +261,22 @@ export class NewsApi {
     // In the query's order: the get answers in any.
     const items = ids.map((id) => byId.get(id)).filter((item): item is NewsItem => item !== undefined);
     return { items, total: typeof total === "number" ? total : null };
+  }
+
+  /** How many items match, without loading any of them. */
+  async count(filter: NewsFilter): Promise<number | null> {
+    const body = await call(
+      [
+        [
+          "NewsItem/query",
+          { accountId: this.accountId(), filter: newsQueryFilter(filter), limit: 0, calculateTotal: true },
+          "q",
+        ],
+      ],
+      USING,
+    );
+    const { total } = responseOf<{ total?: number }>(body, "q");
+    return typeof total === "number" ? total : null;
   }
 
   async content(id: string): Promise<NewsContent> {

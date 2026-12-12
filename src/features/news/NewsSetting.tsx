@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import { NEWS_RETENTION_SETTING } from "@/backend/jmap/news";
 import { useT } from "@/i18n";
+import { offerDownload } from "@/lib/download";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { Row } from "../settings/Row";
@@ -51,11 +52,9 @@ export function NewsSetting() {
     setBusy("export");
     try {
       const blob = await backend().exportNewsOpml();
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "uwumail-news.opml";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      const url = URL.createObjectURL(blob);
+      offerDownload(url, "uwumail-news.opml");
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       toast(newsErrorText(error), "error");
     } finally {

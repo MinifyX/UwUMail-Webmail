@@ -14,7 +14,8 @@ export function usePendingApprovals() {
   return useQuery({
     queryKey: queryKeys.pendingApprovals,
     queryFn: () => backend().pendingApprovals(),
-    enabled: Boolean(options),
+    // With AI access off nothing can be pending.
+    enabled: options?.enabled === true,
     // A StateChange of McpApproval reloads it; once a minute catches approvals that ran out.
     refetchInterval: 60_000,
   });
