@@ -397,13 +397,6 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     document.execCommand(command);
   };
 
-  const formats = [
-    { command: "bold", icon: ICONS.bold, label: t("compose.bold") },
-    { command: "italic", icon: ICONS.italic, label: t("compose.italic") },
-    { command: "insertUnorderedList", icon: ICONS.bulletList, label: t("compose.list") },
-    { command: "createLink", icon: ICONS.link, label: t("compose.link") },
-  ] as const;
-
   /** Puts a template in at the cursor (in place of the "/" that opened the menu); the subject only when empty. */
   const insertTemplate = (template: MailTemplate, fromSlash: boolean) => {
     const node = editor.current;
@@ -687,7 +680,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
       {senders.length > 1 && (
         <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-          <label htmlFor="compose-from" className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted">
+          <label
+            htmlFor="compose-from"
+            className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted"
+          >
             {t("compose.from")}
           </label>
           {account && <AccountDot color={account.color} />}
@@ -765,7 +761,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </p>
       )}
       <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-        <label htmlFor="compose-subject" className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted">
+        <label
+          htmlFor="compose-subject"
+          className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted"
+        >
           {t("compose.subject")}
         </label>
         <input
@@ -959,7 +958,12 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         {phone ? (
           <Menu
             side="above"
-            items={formats.map(({ command, icon, label }) => ({ icon, label, onSelect: () => format(command) }))}
+            items={[
+              { icon: ICONS.bold, label: t("compose.bold"), onSelect: () => format("bold") },
+              { icon: ICONS.italic, label: t("compose.italic"), onSelect: () => format("italic") },
+              { icon: ICONS.bulletList, label: t("compose.list"), onSelect: () => format("insertUnorderedList") },
+              { icon: ICONS.link, label: t("compose.link"), onSelect: () => format("createLink") },
+            ]}
             trigger={(menu) => (
               <IconButton
                 icon={ICONS.bold}
@@ -974,16 +978,36 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             )}
           />
         ) : (
-          formats.map(({ command, icon, label }) => (
+          <>
             <IconButton
-              key={command}
-              icon={icon}
+              icon={ICONS.bold}
               size="sm"
-              label={label}
+              label={t("compose.bold")}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => format(command)}
+              onClick={() => format("bold")}
             />
-          ))
+            <IconButton
+              icon={ICONS.italic}
+              size="sm"
+              label={t("compose.italic")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format("italic")}
+            />
+            <IconButton
+              icon={ICONS.bulletList}
+              size="sm"
+              label={t("compose.list")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format("insertUnorderedList")}
+            />
+            <IconButton
+              icon={ICONS.link}
+              size="sm"
+              label={t("compose.link")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format("createLink")}
+            />
+          </>
         )}
         <IconButton
           icon={ICONS.attachment}
