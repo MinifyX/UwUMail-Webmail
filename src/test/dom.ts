@@ -1,5 +1,5 @@
 /**
- * What jsdom leaves out and the components need: modal dialogs and media queries (a wide
+ * What jsdom leaves out and the components need: modal dialogs, scrollIntoView and media queries (a wide
  * screen). Import it at the top of a test that renders them.
  */
 if (typeof window !== "undefined" && !window.matchMedia) {
@@ -24,5 +24,7 @@ if (typeof HTMLDialogElement !== "undefined") {
     this.removeAttribute("open");
   };
 }
+
+if (typeof Element !== "undefined") Element.prototype.scrollIntoView ??= () => {};
 
 export {};

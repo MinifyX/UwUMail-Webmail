@@ -53,9 +53,9 @@ export function PushSettings() {
         label={t("push.label")}
         description={t("push.description")}
       />
-      {!possible && <p className="text-meta text-warning">{t("push.problem.unsupported")}</p>}
+      {!possible && <p className="text-meta text-warning-ink">{t("push.problem.unsupported")}</p>}
       {problem && (
-        <p role="alert" className="text-meta text-danger">
+        <p role="alert" className="text-meta text-danger-ink">
           {problem}
         </p>
       )}

@@ -380,7 +380,15 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   };
 
   const format = (command: "bold" | "italic" | "insertUnorderedList" | "createLink") => {
+    const selection = window.getSelection();
+    const inside = !!editor.current?.contains(selection?.anchorNode ?? null);
     editor.current?.focus();
+    // From the phone's format menu the menu had the focus: back to where the cursor was.
+    const range = liveRange(lastRange.current);
+    if (!inside && range && selection) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
     if (command === "createLink") {
       const url = window.prompt(t("compose.linkPrompt"), "https://");
       if (url && isSafeLinkTarget(url)) document.execCommand("createLink", false, url.trim());
@@ -561,8 +569,8 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   if (minimized && phone) {
     const names = [...draft.to, ...draft.cc, ...draft.bcc].map((a) => a.name || a.email).join(", ");
     return (
-      <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex animate-slide-up items-center gap-2 rounded-card bg-toast py-1.5 pr-1.5 pl-4 text-toast-ink shadow-float">
-        <Icon icon={ICONS.compose} className="shrink-0 text-toast-accent" />
+      <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex animate-slide-up items-center gap-2 rounded-card bg-window-bar py-1.5 pr-1.5 pl-4 text-window-bar-ink shadow-float">
+        <Icon icon={ICONS.compose} className="shrink-0 text-window-bar-accent" />
         <button type="button" onClick={() => setMinimized(false)} className="min-w-0 flex-1 py-1 text-left">
           <span className="block truncate text-body font-bold">
             {names ? t("mobile.draft.to", { names }) : title}
@@ -588,9 +596,9 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       <button
         type="button"
         onClick={() => setMinimized(false)}
-        className="fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-toast px-4 text-left text-body font-semibold text-toast-ink shadow-float"
+        className="fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-window-bar px-4 text-left text-body font-semibold text-window-bar-ink shadow-float"
       >
-        <Icon icon={ICONS.send} className="text-toast-accent" />
+        <Icon icon={ICONS.send} className="text-window-bar-accent" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
         <Icon icon={ICONS.expand} className="rotate-180" />
       </button>
@@ -613,7 +621,8 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         if (event.key === "Escape") setMinimized(true);
       }}
       className={clsx(
-        "fixed z-40 flex animate-slide-up flex-col overflow-hidden bg-surface",
+        // clip, not hidden: focusing a covered button must not scroll the whole composer sideways.
+        "fixed z-40 flex animate-slide-up flex-col overflow-clip bg-surface",
         phone
           ? "inset-0"
           : large
@@ -622,7 +631,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
     >
       <header
-        className={clsx("flex items-center gap-1 bg-toast pr-2 text-toast-ink", phone ? "py-1.5 pl-1.5" : "py-2 pl-5")}
+        className={clsx(
+          "flex items-center gap-1 bg-window-bar pr-2 text-window-bar-ink",
+          phone ? "py-1.5 pl-1.5" : "py-2 pl-5",
+        )}
       >
         {phone && (
           <button
@@ -671,7 +683,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
       {senders.length > 1 && (
         <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-          <label htmlFor="compose-from" className="w-12 shrink-0 text-meta font-semibold text-muted">
+          <label
+            htmlFor="compose-from"
+            className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted"
+          >
             {t("compose.from")}
           </label>
           {account && <AccountDot color={account.color} />}
@@ -749,7 +764,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </p>
       )}
       <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-        <label htmlFor="compose-subject" className="w-12 shrink-0 text-meta font-semibold text-muted">
+        <label
+          htmlFor="compose-subject"
+          className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted"
+        >
           {t("compose.subject")}
         </label>
         <input
@@ -833,7 +851,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             body.current = event.currentTarget.innerHTML;
             setEdits((count) => count + 1);
           }}
-          className="min-h-full px-5 py-4 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-faint empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-pink-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
+          className="min-h-full px-5 py-4 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-muted empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-pink-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
         />
       </div>
 
@@ -877,12 +895,12 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
 
       {error && (
-        <p role="alert" className="mx-4 mb-2 rounded-xl bg-danger-tint px-3 py-2 text-meta font-medium text-danger">
+        <p role="alert" className="mx-4 mb-2 rounded-xl bg-danger-tint px-3 py-2 text-meta font-medium text-danger-ink">
           {error}
         </p>
       )}
 
-      <footer className="flex items-center gap-1 border-t border-hairline px-3 py-2.5">
+      <footer className="@container flex min-w-0 items-center gap-1 border-t border-hairline px-3 py-2.5">
         <Button
           variant="primary"
           icon={ICONS.send}
@@ -940,34 +958,60 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           />
         </div>
         <span className="mx-1.5 h-5 w-px bg-line" aria-hidden />
-        <IconButton
-          icon={ICONS.bold}
-          size="sm"
-          label={t("compose.bold")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("bold")}
-        />
-        <IconButton
-          icon={ICONS.italic}
-          size="sm"
-          label={t("compose.italic")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("italic")}
-        />
-        <IconButton
-          icon={ICONS.bulletList}
-          size="sm"
-          label={t("compose.list")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("insertUnorderedList")}
-        />
-        <IconButton
-          icon={ICONS.link}
-          size="sm"
-          label={t("compose.link")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("createLink")}
-        />
+        {phone ? (
+          <Menu
+            side="above"
+            items={[
+              { icon: ICONS.bold, label: t("compose.bold"), onSelect: () => format("bold") },
+              { icon: ICONS.italic, label: t("compose.italic"), onSelect: () => format("italic") },
+              { icon: ICONS.bulletList, label: t("compose.list"), onSelect: () => format("insertUnorderedList") },
+              { icon: ICONS.link, label: t("compose.link"), onSelect: () => format("createLink") },
+            ]}
+            trigger={(menu) => (
+              <IconButton
+                icon={ICONS.bold}
+                size="sm"
+                label={t("compose.format")}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={menu.toggle}
+                aria-haspopup={menu["aria-haspopup"]}
+                aria-expanded={menu["aria-expanded"]}
+                aria-controls={menu["aria-controls"]}
+              />
+            )}
+          />
+        ) : (
+          <>
+            <IconButton
+              icon={ICONS.bold}
+              size="sm"
+              label={t("compose.bold")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format("bold")}
+            />
+            <IconButton
+              icon={ICONS.italic}
+              size="sm"
+              label={t("compose.italic")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format("italic")}
+            />
+            <IconButton
+              icon={ICONS.bulletList}
+              size="sm"
+              label={t("compose.list")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format("insertUnorderedList")}
+            />
+            <IconButton
+              icon={ICONS.link}
+              size="sm"
+              label={t("compose.link")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format("createLink")}
+            />
+          </>
+        )}
         <IconButton
           icon={ICONS.attachment}
           size="sm"
@@ -1073,16 +1117,22 @@ function DraftStatus({ state }: { state: SaveState }) {
         : t("compose.draftSaved", {
             time: new Date(state.at).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" }),
           });
+  // A narrow footer shows just the icon; the text stays for screen readers and as a tooltip.
   return (
     <span
       role="status"
+      title={text}
       className={clsx(
         "mr-1 flex min-w-0 items-center gap-1 text-caption",
-        state.kind === "local" ? "font-semibold text-danger" : "text-muted",
+        state.kind === "local" ? "font-semibold text-danger-ink" : "text-muted",
       )}
     >
-      {state.kind === "saved" && <Icon icon={ICONS.done} size="xs" className="shrink-0" />}
-      <span className="truncate">{text}</span>
+      <Icon
+        icon={state.kind === "saved" ? ICONS.done : state.kind === "local" ? ICONS.warning : ICONS.pending}
+        size="xs"
+        className="shrink-0"
+      />
+      <span className="sr-only truncate @[44rem]:not-sr-only">{text}</span>
     </span>
   );
 }

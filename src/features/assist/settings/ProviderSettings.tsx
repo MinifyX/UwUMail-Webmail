@@ -215,7 +215,7 @@ function OwnProvider({
             <span className="text-body font-bold break-words">{provider.name}</span>
             <span className="rounded-full bg-canvas px-2 py-px text-badge font-semibold text-muted">{kind.label}</span>
             {provider.experimental && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warning-tint px-2 py-px text-badge font-semibold text-warning">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warning-tint px-2 py-px text-badge font-semibold text-warning-ink">
                 <Icon icon={ICONS.experimental} size="xs" />
                 {t("assist.providers.experimental")}
               </span>
@@ -224,7 +224,10 @@ function OwnProvider({
           <Models provider={provider} />
           <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-muted">
             <span
-              className={clsx("inline-flex items-center gap-1", provider.connected ? "text-success" : "text-warning")}
+              className={clsx(
+                "inline-flex items-center gap-1",
+                provider.connected ? "text-success-ink" : "text-warning-ink",
+              )}
             >
               {provider.connected ? <Icon icon={ICONS.success} size="xs" /> : <Icon icon={ICONS.maybe} size="xs" />}
               {status}
@@ -256,7 +259,7 @@ function OwnProvider({
         </div>
       </div>
       {confirmDelete ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger-ink">
           <span className="min-w-0 flex-1">{t("assist.providers.confirmDelete")}</span>
           <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(false)}>
             {t("common.cancel")}
@@ -471,7 +474,7 @@ function ProviderEditor({
                 type="checkbox"
                 checked={form.removeKey}
                 onChange={(event) => change({ removeKey: event.target.checked, apiKey: "" })}
-                className="size-3.5 accent-pink"
+                className="size-3.5"
               />
               {t("assist.providers.removeKey")}
             </label>
@@ -534,7 +537,7 @@ function ProviderEditor({
         </div>
       )}
       {failure !== null && Object.keys(fromServer).length === 0 && (
-        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">
+        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger-ink">
           {assistErrorText(failure)}
           {assistErrorDetail(failure) && (
             <span className="block text-caption opacity-80">{assistErrorDetail(failure)}</span>
@@ -660,7 +663,7 @@ function ChatgptSignIn({ provider, onClose }: { provider: AssistProvider; onClos
         </>
       )}
       {(state === "expired" || state === "failed") && (
-        <p className="text-danger">
+        <p className="text-danger-ink">
           {state === "expired" ? t("assist.chatgpt.expired") : t("assist.chatgpt.failed")}
           {problem && <span className="block text-caption opacity-80">{problem}</span>}
         </p>

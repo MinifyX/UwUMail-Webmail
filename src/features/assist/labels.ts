@@ -118,12 +118,12 @@ export function labelPatch(label: AssistLabel, input: AssistLabelInput): Partial
   return patch;
 }
 
-/** A chip's colours from the label's: a light tint with the colour as text, the plain look without. */
+/** A chip's colours from the label's: a light tint with the colour as text (half ink, so every colour keeps 4.5:1 in both themes), the plain look without. */
 export function chipStyle(color: string | null): CSSProperties | undefined {
   if (!color) return undefined;
   return {
     backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`,
-    color: `color-mix(in srgb, ${color} 72%, var(--color-ink))`,
+    color: `color-mix(in srgb, ${color} 50%, var(--color-ink))`,
     borderColor: `color-mix(in srgb, ${color} 35%, transparent)`,
   };
 }

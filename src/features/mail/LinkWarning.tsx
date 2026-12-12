@@ -45,7 +45,7 @@ export function LinkAddress({ href, compact = false }: { href: string; compact?:
     return (
       <span className={clsx("flex min-w-0 overflow-hidden whitespace-nowrap", EXACT)}>
         <span className="shrink-0 text-muted">{parts.scheme}</span>
-        {parts.userinfo && <span className="min-w-0 truncate text-danger line-through">{parts.userinfo}</span>}
+        {parts.userinfo && <span className="min-w-0 truncate text-danger-ink line-through">{parts.userinfo}</span>}
         <span className="min-w-0 truncate">{parts.subdomain}</span>
         <span className="shrink-0 font-extrabold">{parts.domain}</span>
         <span className="shrink-0 text-muted">{parts.port}</span>
@@ -56,7 +56,7 @@ export function LinkAddress({ href, compact = false }: { href: string; compact?:
   const host = (
     <span className={clsx("break-all", EXACT)}>
       <span className="text-muted">{parts.scheme}</span>
-      {parts.userinfo && <span className="text-danger line-through">{parts.userinfo}</span>}
+      {parts.userinfo && <span className="text-danger-ink line-through">{parts.userinfo}</span>}
       <span>{parts.subdomain}</span>
       <span className="font-extrabold">{parts.domain}</span>
       <span className="text-muted">{parts.port}</span>
@@ -83,12 +83,12 @@ export function LinkFacts({ check }: { check: LinkCheck }) {
     <>
       {check.misleading && (
         <div className="w-full rounded-2xl bg-danger-tint px-4 py-3 text-left text-meta">
-          <p className="mb-1.5 font-bold text-danger">{t("link.warningBody")}</p>
+          <p className="mb-1.5 font-bold text-danger-ink">{t("link.warningBody")}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             <dt className="text-muted">{t("link.shown")}</dt>
             <dd className="font-semibold break-all">{visibleText(check.misleading.shown)}</dd>
             <dt className="text-muted">{t("link.actual")}</dt>
-            <dd className={clsx("font-extrabold break-all text-danger", EXACT)}>
+            <dd className={clsx("font-extrabold break-all text-danger-ink", EXACT)}>
               {visibleText(check.misleading.actual)}
             </dd>
           </dl>
@@ -98,7 +98,7 @@ export function LinkFacts({ check }: { check: LinkCheck }) {
         <p
           className={clsx(
             "flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-meta",
-            check.lookalike ? "bg-danger-tint text-danger" : "bg-canvas text-muted",
+            check.lookalike ? "bg-danger-tint text-danger-ink" : "bg-canvas text-muted",
           )}
         >
           {check.lookalike && <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />}
@@ -171,7 +171,7 @@ function Note({
     <p
       className={clsx(
         "flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-meta",
-        tone === "danger" ? "bg-danger-tint text-danger" : "bg-warning-tint text-warning",
+        tone === "danger" ? "bg-danger-tint text-danger-ink" : "bg-warning-tint text-warning-ink",
       )}
     >
       <Icon icon={Glyph} className="mt-0.5 shrink-0" />
@@ -276,7 +276,7 @@ function LinkQuestion({ check, onDone }: { check: LinkCheck; onDone: () => void 
             type="checkbox"
             checked={remember}
             onChange={(event) => setRemember(event.currentTarget.checked)}
-            className="size-4 shrink-0 accent-pink-solid"
+            className="size-4 shrink-0"
           />
           <span className="min-w-0 break-words">{t("link.remember", { domain: check.rememberable })}</span>
         </label>

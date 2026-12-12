@@ -1,5 +1,5 @@
 import { NyuScene } from "@/components/nyu/scenes";
-import { Button, EmptyState, Icon, IconButton, ICONS } from "@uwusuite/design";
+import { Button, EmptyState, Icon, IconButton, ICONS, Menu, type MenuItem } from "@uwusuite/design";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -129,6 +129,49 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
   const folder = folders.find((f) => f.id === latest.folderId);
   const code = codeForMessages(all, data.thread.id, codes);
   const snoozed = someSnoozed(all, folders);
+  const secondary: (MenuItem & { id: string; icon: LucideIcon; label: string })[] = [
+    // Snoozed mail waits in the account's own Snoozed folder.
+    ...(rights.remove && !rights.shared
+      ? [
+          {
+            id: "snooze",
+            icon: ICONS.reminder,
+            label: t("snooze.action"),
+            onSelect: () => requestSnooze(all, () => selectThread(null)),
+          },
+        ]
+      : []),
+    ...(snoozed
+      ? [
+          {
+            id: "unsnooze",
+            icon: ICONS.inbox,
+            label: t("snooze.unsnooze"),
+            onSelect: () => void unsnooze(all, [data.thread.id]).then(() => selectThread(null)),
+          },
+        ]
+      : []),
+    ...(rights.spam
+      ? [
+          {
+            id: "spam",
+            icon: inJunk ? ICONS.notSpam : ICONS.spam,
+            label: inJunk ? t("reader.notSpam") : t("reader.spam"),
+            onSelect: () => void actions.spam(ids, !inJunk).then(() => selectThread(null)),
+          },
+        ]
+      : []),
+    ...(rights.markSeen
+      ? [
+          {
+            id: "unread",
+            icon: ICONS.unread,
+            label: t("reader.markUnread"),
+            onSelect: () => void actions.setFlags([latest.id], { seen: false }).then(() => selectThread(null)),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <section
@@ -136,7 +179,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
       className={clsx("@container flex h-full min-w-0 flex-col bg-surface", className)}
       aria-label={data.thread.subject}
     >
-      <header className="flex items-center gap-1 border-b border-hairline bg-surface px-3 py-2">
+      <header className="flex min-w-0 items-center gap-1 border-b border-hairline bg-surface px-3 py-2">
         {variant === "simple" && (
           <IconButton
             icon={ICONS.back}
@@ -183,28 +226,6 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             onClick={() => requestMove(all, () => selectThread(null))}
           />
         )}
-        {/* Snoozed mail waits in the account's own Snoozed folder. */}
-        {rights.remove && !rights.shared && (
-          <IconButton
-            icon={ICONS.reminder}
-            label={t("snooze.action")}
-            onClick={() => requestSnooze(all, () => selectThread(null))}
-          />
-        )}
-        {snoozed && (
-          <IconButton
-            icon={ICONS.inbox}
-            label={t("snooze.unsnooze")}
-            onClick={() => void unsnooze(all, [data.thread.id]).then(() => selectThread(null))}
-          />
-        )}
-        {rights.spam && (
-          <IconButton
-            icon={inJunk ? ICONS.notSpam : ICONS.spam}
-            label={inJunk ? t("reader.notSpam") : t("reader.spam")}
-            onClick={() => void actions.spam(ids, !inJunk).then(() => selectThread(null))}
-          />
-        )}
         {rights.flag && (
           <IconButton
             icon={ICONS.favorite}
@@ -213,19 +234,32 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             onClick={() => void actions.setFlags(flagged ? ids : [latest.id], { flagged: !flagged })}
           />
         )}
-        {rights.markSeen && (
+        {secondary.map((item) => (
           <IconButton
-            icon={ICONS.unread}
-            label={t("reader.markUnread")}
-            onClick={() => void actions.setFlags([latest.id], { seen: false }).then(() => selectThread(null))}
+            key={item.id}
+            icon={item.icon}
+            label={item.label}
+            onClick={item.onSelect}
+            className="@max-[880px]:hidden"
           />
-        )}
+        ))}
         <ThreadAssistButton
           threadId={latest.threadId}
           messages={all}
           own={!rights.shared}
           mine={new Set(accounts.map((account) => account.email.toLowerCase()))}
         />
+        {/* Narrow readers keep the rarer actions behind "More", so the toolbar never overflows. */}
+        {secondary.length > 0 && (
+          <Menu
+            align="end"
+            className="@min-[880px]:hidden"
+            items={secondary}
+            trigger={({ toggle, ...aria }) => (
+              <IconButton icon={ICONS.more} label={t("mobile.more")} onClick={toggle} {...aria} />
+            )}
+          />
+        )}
         {rights.shared && !rights.flag && (
           <span className="ml-2 truncate text-caption font-semibold text-muted">{t("sharing.readOnly")}</span>
         )}
@@ -295,14 +329,14 @@ function ReplyButton({
       title={label}
       aria-label={label}
       className={clsx(
-        "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-2.5 text-meta font-semibold transition-colors @[640px]:px-3.5",
+        "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-2.5 text-meta font-semibold transition-colors @[720px]:px-3.5",
         primary
           ? "bg-pink-tint text-pink-ink hover:bg-pink-tint-strong"
           : "border border-line bg-surface text-ink hover:bg-elevated",
       )}
     >
       <Icon icon={Glyph} className="shrink-0" />
-      <span className="hidden @[640px]:inline">{label}</span>
+      <span className="hidden @[720px]:inline">{label}</span>
     </button>
   );
 }

@@ -154,6 +154,7 @@
     "minimize": "最小化",
     "expand": "展开",
     "close": "关闭",
+    "format": "格式",
     "bold": "粗体",
     "italic": "斜体",
     "link": "链接",
@@ -270,7 +271,7 @@
     "trustedSendersInactive": "仅在“每次询问”时生效。目前 {{brand}} 会加载所有图片。",
     "untrustSender": "移除 {{sender}}",
     "version": "版本 {{version}}",
-    "license": "基于 GNU GPL v3.0 的自由软件。",
+    "license": "基于 GNU AGPL v3.0 的自由软件。",
     "source": "源代码",
     "shortcuts": "键盘快捷键",
     "mailAppearance": "深色模式下的邮件",
@@ -650,7 +651,6 @@
       "trash": "清空废纸篓",
       "junk": "清空垃圾邮件"
     },
-    "emptyShort": "清空",
     "emptyTitle": {
       "trash": "要清空废纸篓吗？",
       "junk": "要清空垃圾邮件文件夹吗？"

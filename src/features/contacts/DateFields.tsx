@@ -127,7 +127,7 @@ export function DayField({
         )}
       </div>
       {invalid ? (
-        <p role="alert" className="text-meta text-danger">
+        <p role="alert" className="text-meta text-danger-ink">
           {t("contacts.noSuchDay")}
         </p>
       ) : (
@@ -215,7 +215,7 @@ export function RemindersField({
               type="checkbox"
               checked={has(reminder)}
               onChange={(event) => toggle(reminder, event.target.checked)}
-              className="size-4 accent-pink"
+              className="size-4"
             />
             {reminderLabel(reminder, t)}
           </label>

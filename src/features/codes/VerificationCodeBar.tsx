@@ -75,7 +75,7 @@ function CodeChip({ code, now, copied, onCopy }: ChipProps) {
       )}
       aria-label={t(`codes.purpose.${code.purpose}`) + " · " + code.sender}
     >
-      <Shield className={clsx("size-4 shrink-0", heuristic ? "text-warning" : "text-pink-ink")} aria-hidden />
+      <Shield className={clsx("size-4 shrink-0", heuristic ? "text-warning-ink" : "text-pink-ink")} aria-hidden />
       {code.kind === "otp" && code.code ? (
         <span className="font-mono text-reading font-bold tracking-[0.04em] tabular-nums">{formatCode(code.code)}</span>
       ) : (
@@ -122,7 +122,7 @@ export function VerificationCodeBar({ codes }: { codes: VerificationCode[] }) {
   if (active.length === 0) return null;
   return (
     <section aria-label={t("codes.bar")} className="px-3">
-      <ul className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-0.5 pt-0.5 pb-2.5">
+      <ul className="uwu-scroller gap-2 px-0.5 pt-0.5 pb-2.5">
         {active.map((code) => (
           <CodeChip key={code.id} code={code} now={now} copied={copied === code.id} onCopy={() => copy(code)} />
         ))}

@@ -195,7 +195,7 @@ function DomainEditor({ overview, domain }: { overview: DomainSignatureOverview;
         </Note>
       )}
       {identities.length > 0 && (
-        <details className="rounded-2xl border border-hairline px-3 py-1.5" open={exceptions > 0}>
+        <details className="uwu-disclosure rounded-2xl border border-hairline px-3 py-1.5" open={exceptions > 0}>
           <summary className="cursor-pointer py-1 text-body font-semibold">
             {t("settings.signatureExceptions", { count: exceptions })}
           </summary>

@@ -62,7 +62,10 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
       <Icon icon={Glyph} className={clsx("size-[18px] shrink-0", active ? "text-pink" : "text-muted")} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {count !== undefined && count > 0 && (
-        <Badge count={count} className={clsx(menu && menuAt === null && "pointer-fine:group-hover:invisible")} />
+        <Badge
+          count={count}
+          className={clsx(menu && (menuAt === null ? "pointer-fine:group-hover:invisible" : "pointer-fine:invisible"))}
+        />
       )}
     </button>
   );
@@ -351,7 +354,10 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
             />
           )}
           {count > 0 && (
-            <Badge count={count} className={clsx(menuAt === null && "pointer-fine:group-hover:invisible")} />
+            <Badge
+              count={count}
+              className={clsx(menuAt === null ? "pointer-fine:group-hover:invisible" : "pointer-fine:invisible")}
+            />
           )}
         </button>
         <MoreButton
@@ -498,10 +504,10 @@ function AccountSection({
             <Icon icon={ICONS.loading} size="xs" className="animate-spin text-pink" aria-label={statusLabel} />
           )}
           {status.state === "offline" && (
-            <Icon icon={ICONS.offline} size="xs" className="text-warning" aria-label={statusLabel} />
+            <Icon icon={ICONS.offline} size="xs" className="text-warning-ink" aria-label={statusLabel} />
           )}
           {status.state === "error" && (
-            <Icon icon={ICONS.error} size="xs" className="text-danger" aria-label={statusLabel} />
+            <Icon icon={ICONS.error} size="xs" className="text-danger-ink" aria-label={statusLabel} />
           )}
           <Icon icon={ICONS.expand} className={clsx("size-3.5 transition-transform", !open && "-rotate-90")} />
         </button>

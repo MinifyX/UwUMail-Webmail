@@ -109,7 +109,7 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
           )}
           {working && text && <Caret />}
           {state.status === "error" && (
-            <div role="alert" className="mt-1 flex flex-wrap items-center gap-2 text-meta text-danger">
+            <div role="alert" className="mt-1 flex flex-wrap items-center gap-2 text-meta text-danger-ink">
               <span className="min-w-0 flex-1">
                 {assistErrorText(state.error)}
                 {assistErrorDetail(state.error) && (

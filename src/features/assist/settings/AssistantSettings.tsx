@@ -1,4 +1,4 @@
-import { Field, Icon, ICONS, Select, Toggle } from "@uwusuite/design";
+import { Field, Select, Toggle } from "@uwusuite/design";
 import { backend } from "@/backend/backend";
 import {
   ASSIST_FEATURES,
@@ -33,14 +33,9 @@ export function AssistantSettings() {
   const available = ASSIST_FEATURES.filter((feature) => options.features[feature]);
   return (
     <div className="flex flex-col gap-5 py-4">
-      <div className="flex gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-pink-tint text-pink">
-          <Icon icon={ICONS.ai} size="lg" />
-        </span>
-        <div>
-          <p className="text-body font-semibold">{t("assist.settings.title")}</p>
-          <p className="text-meta text-muted">{t("assist.settings.description")}</p>
-        </div>
+      <div>
+        <p className="text-body font-semibold">{t("assist.settings.title")}</p>
+        <p className="text-meta text-muted">{t("assist.settings.description")}</p>
       </div>
       {available.length === 0 && (
         <Note>

@@ -14,7 +14,7 @@ import { chipStyle } from "../assist/labels";
 import { useAssistLabels } from "../assist/useAssist";
 import { codeForThread, useVerificationCodes } from "../codes/codes";
 import { VerificationCodeBar } from "../codes/VerificationCodeBar";
-import { BackupSearchButton, backupsHere } from "../backups/BackupSearch";
+import { BackupSearchButton, BackupSearchDialog, backupsHere, useBackupsAvailable } from "../backups/BackupSearch";
 import { openDraftThread } from "../compose/openDraft";
 import { LabelDot, ThreadLabelMenu } from "../labels/LabelMenus";
 import { groupByLabel } from "../labels/logic";
@@ -76,6 +76,9 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   const toggleLabelFilter = useUi((s) => s.toggleLabelFilter);
   const [menu, setMenu] = useState<{ at: { x: number; y: number }; threadIds: string[] } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [backupsOpen, setBackupsOpen] = useState(false);
+  const { data: backupsAvailable } = useBackupsAvailable(backupsHere(info.folder));
+  const searchBackups = backupsHere(info.folder) && backupsAvailable === true;
   const checked = useUi((s) => s.checkedThreadIds);
   const setChecked = useUi((s) => s.setCheckedThreadIds);
   const selection = useSelectionActions();
@@ -189,22 +192,17 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
               className="-ml-1"
             />
           )}
-          <div className="min-w-0 flex-1">
+          <div className="min-w-24 flex-1">
             <h1 className="truncate text-title leading-tight font-extrabold tracking-[-0.01em]">{info.title}</h1>
             {info.subtitle && <p className="truncate text-caption text-muted">{info.subtitle}</p>}
           </div>
           {(info.isTrash || info.isJunk) && info.folder && threads.length > 0 && (
-            <Button
-              size="sm"
-              variant="ghost"
+            <IconButton
               icon={ICONS.delete}
-              title={t(`folders.empty.${info.isJunk ? "junk" : "trash"}`)}
+              label={t(`folders.empty.${info.isJunk ? "junk" : "trash"}`)}
               onClick={() => openFolderDialog({ kind: "empty", folder: info.folder! })}
-            >
-              {t("folders.emptyShort")}
-            </Button>
+            />
           )}
-          {backupsHere(info.folder) && <BackupSearchButton />}
           <Segmented
             label={t("list.filterMenu")}
             value={filter}
@@ -225,6 +223,20 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
                     {
                       label: <Checked on={grouped}>{t("labels.group.on")}</Checked>,
                       onSelect: () => updateSettings({ groupByLabel: !grouped }),
+                    },
+                  ]
+                : []),
+              // The empty trash offers it as a button; with mail in it, the header has no room for one.
+              ...(searchBackups && threads.length > 0
+                ? [
+                    {
+                      label: (
+                        <span className="flex items-center gap-2">
+                          <span className="size-4 shrink-0" aria-hidden />
+                          {t("backups.open")}
+                        </span>
+                      ),
+                      onSelect: () => setBackupsOpen(true),
                     },
                   ]
                 : []),
@@ -262,8 +274,9 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
             aria-label={t("list.selected", { count: checkedIds.length })}
           >
             <IconButton icon={ICONS.close} size="sm" label={t("list.clearSelection")} onClick={() => setChecked([])} />
-            <span className="min-w-0 flex-1 truncate px-1 text-meta font-bold">
-              {t("list.selected", { count: checkedIds.length })}
+            {/* Just the number: the actions need the room. The toolbar's label says it in words. */}
+            <span className="min-w-0 flex-1 truncate px-1 text-meta font-bold tabular-nums" aria-hidden>
+              {checkedIds.length}
             </span>
             {info.rights.archive && (
               <IconButton
@@ -340,11 +353,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
           </div>
         ) : (
           (MORE_FILTERS.includes(filter) || chipLabels.length > 0) && (
-            <div
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-              role="toolbar"
-              aria-label={t("list.filterMenu")}
-            >
+            <div className="uwu-scroller -mx-1 gap-2 px-1 pb-1" role="toolbar" aria-label={t("list.filterMenu")}>
               {MORE_FILTERS.includes(filter) && (
                 <Pill active onClick={() => setFilter("all")} title={t("list.clearFilter")}>
                   {t(`filter.${filter}`)}
@@ -434,6 +443,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
         threads={threads}
         onClose={() => setMenu(null)}
       />
+      {searchBackups && <BackupSearchDialog open={backupsOpen} onClose={() => setBackupsOpen(false)} />}
     </section>
   );
 }

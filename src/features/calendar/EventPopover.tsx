@@ -269,7 +269,7 @@ export function QuickCreate() {
             {target.name}
           </p>
         ) : (
-          <p className="text-meta text-danger">{t("calendar.noWritableCalendar")}</p>
+          <p className="text-meta text-danger-ink">{t("calendar.noWritableCalendar")}</p>
         )}
         <div className="flex justify-end gap-2">
           <Button

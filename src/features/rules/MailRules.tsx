@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton, ICONS, Select, Switch } from "@uwusuite/design";
+import { Button, Icon, IconButton, ICONS, Select, Switch, TextArea } from "@uwusuite/design";
 import clsx from "clsx";
 import { useEffect, useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
@@ -63,7 +63,7 @@ function AccountRules({ accountId }: { accountId: string }) {
   if (query.isError) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-meta text-danger">
+        <p className="text-meta text-danger-ink">
           {t("rules.loadFailed", { reason: query.error instanceof Error ? query.error.message : "" })}
         </p>
         <Button size="sm" onClick={() => void query.refetch()}>
@@ -142,7 +142,7 @@ function AccountRules({ accountId }: { accountId: string }) {
         exists &&
         !active && (
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-meta">
-            <Icon icon={ICONS.warning} className="shrink-0 text-warning" />
+            <Icon icon={ICONS.warning} className="shrink-0 text-warning-ink" />
             <span className="min-w-0 flex-1">{t("rules.inactive")}</span>
             <Button size="sm" busy={saving} onClick={() => void save(set)}>
               {t("rules.activate")}
@@ -266,7 +266,7 @@ function OtherScriptNote({ name, children }: { name: string; children?: ReactNod
   const { t } = useT();
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-meta">
-      <Icon icon={ICONS.warning} className="shrink-0 text-warning" />
+      <Icon icon={ICONS.warning} className="shrink-0 text-warning-ink" />
       <span className="min-w-0 flex-1">
         {name.trim() ? t("rules.otherActive", { name: name.trim() }) : t("rules.otherActiveUnnamed")}
       </span>
@@ -313,13 +313,13 @@ function ForeignScript({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-meta">
-        <Icon icon={ICONS.warning} className="mt-0.5 shrink-0 text-warning" />
+        <Icon icon={ICONS.warning} className="mt-0.5 shrink-0 text-warning-ink" />
         <div>
           <p className="font-semibold">{t("rules.foreignTitle")}</p>
           <p className="text-muted">{t("rules.foreignBody")}</p>
         </div>
       </div>
-      <textarea
+      <TextArea
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         spellCheck={false}
@@ -327,7 +327,7 @@ function ForeignScript({
         autoCorrect="off"
         aria-label={t("rules.scriptLabel")}
         rows={14}
-        className="w-full resize-y rounded-control border border-line bg-surface px-3.5 py-3 font-mono text-meta leading-relaxed text-ink focus:border-pink focus:shadow-focus focus:outline-none"
+        className="font-mono text-meta leading-relaxed"
       />
       <div className="flex flex-wrap gap-2">
         <Button variant="primary" busy={busy} disabled={draft === text} onClick={() => void onSaveText(draft)}>

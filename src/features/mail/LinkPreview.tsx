@@ -58,7 +58,7 @@ export function LinkStatus() {
       style={{ left: area.left + 8, bottom: area.bottom + 8, maxWidth: Math.max(area.width - 16, 160) }}
       className={
         "pointer-events-none fixed z-40 flex max-w-full min-w-0 flex-col gap-0.5 rounded-xl border px-3 py-1.5 text-caption shadow-float " +
-        (danger ? "border-danger/40 bg-danger-tint text-danger" : "border-hairline bg-elevated text-ink")
+        (danger ? "border-danger/40 bg-danger-tint text-danger-ink" : "border-hairline bg-elevated text-ink")
       }
     >
       <span className="flex min-w-0">

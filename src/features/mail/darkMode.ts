@@ -200,7 +200,21 @@ function hasBackgroundImage(style: CSSStyleDeclaration) {
   return style.backgroundImage !== "" && style.backgroundImage !== "none";
 }
 
+/** The width mails are measured at: the shares change with the window, the decision must not. */
+const MEASURE_WIDTH = 600;
+
 export function measure(root: HTMLElement): Measurements {
+  // Laid out at the reference width only while reading; nothing is painted in between.
+  const width = root.style.width;
+  root.style.width = `${MEASURE_WIDTH}px`;
+  try {
+    return measureNow(root);
+  } finally {
+    root.style.width = width;
+  }
+}
+
+function measureNow(root: HTMLElement): Measurements {
   const view = root.ownerDocument.defaultView!;
   const area = rectArea(root);
   let imageArea = 0;

@@ -1,7 +1,7 @@
 import { Button, Dialog, Icon, IconButton, ICONS, Segmented, Select, Toggle } from "@uwusuite/design";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import pkg from "../../../package.json";
 import { backend } from "@/backend/backend";
 import { PORTAL_URL } from "@/backend/server";
@@ -158,7 +158,7 @@ function TrustedSenders() {
   return (
     <Row label={t("settings.trustedSenders")} description={t("settings.trustedSendersDesc")}>
       {remoteImages === "always" && entries.length > 0 && (
-        <p className="text-meta text-warning">{t("settings.trustedSendersInactive")}</p>
+        <p className="text-meta text-warning-ink">{t("settings.trustedSendersInactive")}</p>
       )}
       {entries.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-meta text-muted">
@@ -350,6 +350,11 @@ export function SettingsDialog() {
   const formDirty = useUi((s) => s.settingsFormDirty);
   // What the question is standing in front of: closing the window, or the section to switch to.
   const [pending, setPending] = useState<"close" | SettingsSection | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  // On a phone the tabs are one sideways row: keep the picked one in sight.
+  useEffect(() => {
+    navRef.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [section]);
   // Rules only where the server runs them.
   const { data: rulesAccounts = [] } = useMailRulesAccounts();
   // Masked addresses only where the server makes them for the account.
@@ -390,8 +395,13 @@ export function SettingsDialog() {
   return (
     <>
       <Dialog open={section !== null} onClose={requestClose} title={t("settings.title")} width="lg">
-        <div className="flex min-h-[460px] flex-col gap-2 px-4 pb-5 sm:flex-row sm:gap-6 sm:px-6">
-          <nav className="flex shrink-0 gap-1 overflow-x-auto sm:w-48 sm:flex-col" aria-label={t("settings.title")}>
+        {/* One fixed height on larger screens: the dialog keeps its place, only the section scrolls. */}
+        <div className="flex min-h-[460px] flex-col gap-2 px-4 pb-5 sm:h-[min(620px,calc(100svh-140px))] sm:min-h-0 sm:flex-row sm:gap-6 sm:px-6">
+          <nav
+            ref={navRef}
+            className="uwu-scroller shrink-0 gap-1 sm:w-48 sm:flex-col sm:overflow-y-auto sm:[mask:none]"
+            aria-label={t("settings.title")}
+          >
             {sections.map(({ id, icon: Glyph }) => (
               <button
                 key={id}
@@ -408,7 +418,7 @@ export function SettingsDialog() {
               </button>
             ))}
           </nav>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 sm:-mx-1 sm:overflow-y-auto sm:px-1">
             {section === "appearance" && <Appearance />}
             {section === "mail" && <Reading />}
             {section === "compose" && <Writing />}

@@ -64,6 +64,8 @@ export function withSignature(html: string, signature: Signature | null, placeme
   block.setAttribute(SIGNATURE_ATTRIBUTE, signature.id);
   // Signatures come from the server's settings, which other clients write too: untrusted HTML.
   block.innerHTML = cleanSignatureHtml(signature.html);
+  // Above the quote, a blank line keeps the signature off its "On … wrote:" line; inside the block, so it goes with it.
+  if (placement === "beforeQuote") block.insertAdjacentHTML("beforeend", "<p><br></p>");
   if (current) {
     current.replaceWith(block);
   } else if (placement === "beforeQuote" && body.firstElementChild) {

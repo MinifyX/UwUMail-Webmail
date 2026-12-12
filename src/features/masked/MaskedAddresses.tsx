@@ -279,7 +279,7 @@ function CreateForm({
       )}
       {domains.length === 1 && <p className="text-meta text-muted">{t("masked.onDomain", { domain: domains[0] })}</p>}
       {error && (
-        <p role="alert" className="text-meta text-danger">
+        <p role="alert" className="text-meta text-danger-ink">
           {error}
         </p>
       )}
@@ -308,7 +308,7 @@ function MaskedList({ onDirty }: { onDirty: (dirty: boolean) => void }) {
   if (query.isError) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-meta text-danger">{t("masked.loadFailed", { reason: maskedErrorText(query.error) })}</p>
+        <p className="text-meta text-danger-ink">{t("masked.loadFailed", { reason: maskedErrorText(query.error) })}</p>
         <Button size="sm" onClick={() => void query.refetch()}>
           {t("common.retry")}
         </Button>
@@ -369,7 +369,7 @@ function MaskedList({ onDirty }: { onDirty: (dirty: boolean) => void }) {
             value,
             label: (
               <>
-                {t(`masked.filter.${value}`)} <span className="text-faint">{counts[value]}</span>
+                {t(`masked.filter.${value}`)} <span className="text-muted">{counts[value]}</span>
               </>
             ),
           }))}
@@ -493,7 +493,7 @@ function MaskedRow({
             {t("masked.createdAt", { date: date(item.createdAt) })} ·{" "}
             {item.lastMessageAt ? t("masked.lastMessage", { date: date(item.lastMessageAt) }) : t("masked.noMessage")}
           </span>
-          {item.state === "pending" && <span className="text-caption text-warning">{t("masked.pending")}</span>}
+          {item.state === "pending" && <span className="text-caption text-warning-ink">{t("masked.pending")}</span>}
         </div>
         <div className="-ml-2 flex shrink-0 flex-wrap items-center sm:ml-0 sm:justify-end">
           <CopyButton email={item.email} />

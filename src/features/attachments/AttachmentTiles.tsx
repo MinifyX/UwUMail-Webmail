@@ -74,14 +74,14 @@ function Tile({ attachment, onOpen }: { attachment: Attachment; onOpen: () => vo
       <span
         className={clsx(
           "grid size-8 shrink-0 place-items-center rounded-lg",
-          dangerous ? "bg-danger/15 text-danger" : "bg-pink-tint text-pink-ink",
+          dangerous ? "bg-danger/15 text-danger-ink" : "bg-pink-tint text-pink-ink",
         )}
       >
         <Icon icon={Glyph} />
       </span>
       <span className="min-w-0">
         <span className="block truncate text-meta font-semibold">{attachment.filename}</span>
-        <span className={clsx("block text-caption", dangerous ? "font-semibold text-danger" : "text-muted")}>
+        <span className={clsx("block text-caption", dangerous ? "font-semibold text-danger-ink" : "text-muted")}>
           {dangerous
             ? t("attachment.dangerTag")
             : packed

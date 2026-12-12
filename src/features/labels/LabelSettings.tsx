@@ -1,4 +1,15 @@
-import { Button, Field, Icon, IconButton, ICONS, Segmented, Select, TextInput, Toggle } from "@uwusuite/design";
+import {
+  Button,
+  Field,
+  Icon,
+  IconButton,
+  ICONS,
+  Segmented,
+  Select,
+  TextArea,
+  TextInput,
+  Toggle,
+} from "@uwusuite/design";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -70,14 +81,9 @@ export function LabelsSettingsPage() {
   if (!options) return null;
   return (
     <div className="flex flex-col gap-5 py-4">
-      <div className="flex gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-pink-tint text-pink">
-          <Icon icon={ICONS.labels} size="lg" />
-        </span>
-        <div>
-          <p className="text-body font-semibold">{t("labels.settings.title")}</p>
-          <p className="text-meta text-muted">{t("labels.settings.description")}</p>
-        </div>
+      <div>
+        <p className="text-body font-semibold">{t("labels.settings.title")}</p>
+        <p className="text-meta text-muted">{t("labels.settings.description")}</p>
       </div>
       <AutomaticSettings options={options} />
       <LabelSettings options={options} />
@@ -372,18 +378,50 @@ function LabelRow({
   const fixed = isNotForAI(label);
   return (
     <li className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface px-3.5 py-2.5">
-      <div className="flex items-start gap-3">
+      {/* Name and actions on one line; what the label means below, across the full width on phones. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
         <LabelDot color={label.color} className="mt-1 size-3" />
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-body font-bold break-words">{label.name}</span>
-            <code className="font-mono text-badge text-faint" title={t("assist.labels.keyword")}>
-              {label.keyword}
-            </code>
-            <span className="text-caption text-muted tabular-nums">
-              {t("labels.settings.mailCount", { count: label.totalEmails })}
-            </span>
-          </p>
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="text-body font-bold break-words">{label.name}</span>
+          <code className="font-mono text-badge text-muted" title={t("assist.labels.keyword")}>
+            {label.keyword}
+          </code>
+          <span className="text-caption text-muted tabular-nums">
+            {t("labels.settings.mailCount", { count: label.totalEmails })}
+          </span>
+        </p>
+        <div className="flex shrink-0 items-center gap-2">
+          {label.base && !fixed && (
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="hidden text-caption text-muted sm:inline">
+                {isAuto ? t("labels.base.autoOn") : t("labels.base.autoOff")}
+              </span>
+              <AutoSwitch
+                checked={isAuto}
+                label={t("labels.base.auto", { name: label.name })}
+                disabled={auto !== null}
+                onChange={switchAuto}
+              />
+            </div>
+          )}
+          {!fixed && (
+            <>
+              <IconButton
+                icon={ICONS.edit}
+                size="sm"
+                label={t("assist.labels.edit", { name: label.name })}
+                onClick={onEdit}
+              />
+              <IconButton
+                icon={ICONS.delete}
+                size="sm"
+                label={t("assist.labels.delete", { name: label.name })}
+                onClick={() => setConfirm(true)}
+              />
+            </>
+          )}
+        </div>
+        <div className="col-span-2 col-start-2 flex min-w-0 flex-col items-start gap-1 sm:col-span-1">
           {fixed ? (
             <p className="text-meta break-words text-muted">{t("labels.notForAI.description")}</p>
           ) : label.base ? (
@@ -426,40 +464,11 @@ function LabelRow({
               {label.description || <span className="italic">{t("assist.labels.noDescription")}</span>}
             </p>
           )}
-          {automation && <p className="text-caption text-faint">{automation}</p>}
+          {automation && <p className="text-caption text-muted">{automation}</p>}
         </div>
-        {label.base && !fixed && (
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden text-caption text-muted sm:inline">
-              {isAuto ? t("labels.base.autoOn") : t("labels.base.autoOff")}
-            </span>
-            <AutoSwitch
-              checked={isAuto}
-              label={t("labels.base.auto", { name: label.name })}
-              disabled={auto !== null}
-              onChange={switchAuto}
-            />
-          </div>
-        )}
-        {!fixed && (
-          <>
-            <IconButton
-              icon={ICONS.edit}
-              size="sm"
-              label={t("assist.labels.edit", { name: label.name })}
-              onClick={onEdit}
-            />
-            <IconButton
-              icon={ICONS.delete}
-              size="sm"
-              label={t("assist.labels.delete", { name: label.name })}
-              onClick={() => setConfirm(true)}
-            />
-          </>
-        )}
       </div>
       {confirm && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger-ink">
           <span className="min-w-0 flex-1">{t("assist.labels.confirmDelete", { name: label.name })}</span>
           <Button size="sm" variant="ghost" onClick={() => setConfirm(false)}>
             {t("common.cancel")}
@@ -625,13 +634,12 @@ export function LabelEditor({
           error={problemText("description")}
         >
           {(id) => (
-            <textarea
+            <TextArea
               id={id}
               rows={2}
               value={form.description}
               placeholder={t("assist.labels.descriptionPlaceholder")}
               onChange={(event) => change({ description: event.target.value })}
-              className="w-full resize-y rounded-control border border-line bg-surface px-3.5 py-2.5 text-body placeholder:text-faint focus:border-pink focus:shadow-focus focus:outline-none"
             />
           )}
         </Field>
@@ -725,7 +733,7 @@ export function LabelEditor({
       </fieldset>
 
       {failure && (
-        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">
+        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger-ink">
           {failure}
         </p>
       )}
@@ -747,7 +755,7 @@ export function OverlapWarning({ overlaps }: { overlaps: LabelOverlap[] }) {
   const lines = overlapLines(overlaps, t);
   if (lines.length === 0) return null;
   return (
-    <div role="status" className="flex gap-2 rounded-xl bg-warning-tint px-3 py-2 text-meta text-warning">
+    <div role="status" className="flex gap-2 rounded-xl bg-warning-tint px-3 py-2 text-meta text-warning-ink">
       <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t("labels.overlap.title")}</p>
@@ -856,7 +864,7 @@ function ConditionsEditor({
               />
             </div>
             {bad && (
-              <p role="alert" className="text-meta text-danger">
+              <p role="alert" className="text-meta text-danger-ink">
                 {t("labels.settings.conditionProblem", { max: MAX_CONDITION_LENGTH })}
               </p>
             )}
@@ -915,13 +923,13 @@ function LabelLog() {
                   </span>
                   <span className="text-caption font-semibold text-muted">{t(`labels.source.${entry.source}`)}</span>
                   {entry.undone && <span className="text-caption text-muted">{t("labels.log.undone")}</span>}
-                  <span className="ml-auto text-caption text-faint">
+                  <span className="ml-auto text-caption text-muted">
                     {formatLongDate(entry.createdAt, i18n.language)}
                   </span>
                 </p>
                 {entry.reason && <p className="text-meta break-words">{labelReasonText(entry, t, i18n.language)}</p>}
                 {entry.source === "ai" && entry.providerName && (
-                  <p className="text-badge text-faint">
+                  <p className="text-badge text-muted">
                     {providerLabel({ providerName: entry.providerName, model: entry.model })}
                   </p>
                 )}

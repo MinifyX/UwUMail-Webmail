@@ -58,7 +58,7 @@ function TextPreview({ file, kind }: { file: AttachmentContent; kind: "text" | "
   const { t } = useT();
   const state = useText(file.url);
   if (!state) return <p className="p-6 text-meta text-muted">{t("attachment.loading")}</p>;
-  if ("error" in state) return <p className="p-6 text-meta text-danger">{state.error}</p>;
+  if ("error" in state) return <p className="p-6 text-meta text-danger-ink">{state.error}</p>;
 
   if (kind === "csv") {
     const rows = parseCsv(state.text, CSV_ROWS);
@@ -116,7 +116,7 @@ function CalendarPreview({ file }: { file: AttachmentContent }) {
   const { t, i18n } = useT();
   const state = useText(file.url);
   if (!state) return <p className="p-6 text-meta text-muted">{t("attachment.loading")}</p>;
-  if ("error" in state) return <p className="p-6 text-meta text-danger">{state.error}</p>;
+  if ("error" in state) return <p className="p-6 text-meta text-danger-ink">{state.error}</p>;
   const events = parseIcs(state.text);
   const format = (value: { date: Date; allDay: boolean } | null) =>
     value
@@ -174,7 +174,7 @@ function ContactPreview({ file }: { file: AttachmentContent }) {
   const state = useText(file.url);
   const { data: contactsAvailable = false } = useContactsAvailable();
   if (!state) return <p className="p-6 text-meta text-muted">{t("attachment.loading")}</p>;
-  if ("error" in state) return <p className="p-6 text-meta text-danger">{state.error}</p>;
+  if ("error" in state) return <p className="p-6 text-meta text-danger-ink">{state.error}</p>;
   return (
     <div className="grid h-full content-start justify-items-center gap-4 overflow-auto p-6">
       {parseVcf(state.text).map((card, index) => (
@@ -259,7 +259,9 @@ function PdfPreview({ file }: { file: AttachmentContent }) {
 
   if (state?.url !== file.url) return <p className="p-6 text-meta text-muted">{t("attachment.loading")}</p>;
   if (state.error !== undefined)
-    return <p className="p-6 text-center text-meta text-danger">{t("attachment.failed", { reason: state.error })}</p>;
+    return (
+      <p className="p-6 text-center text-meta text-danger-ink">{t("attachment.failed", { reason: state.error })}</p>
+    );
   if (!state.pdf) return <p className="p-6 text-center text-meta text-muted">{t("attachment.notPdf")}</p>;
   return (
     <div className="flex h-full flex-col">

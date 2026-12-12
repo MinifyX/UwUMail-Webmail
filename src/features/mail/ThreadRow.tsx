@@ -176,7 +176,7 @@ export function ThreadRow({
             )}
           >
             {thread.hasDraft && (
-              <span className="mr-1.5 font-bold text-danger">
+              <span className="mr-1.5 font-bold text-danger-ink">
                 {t("reader.draft")}
                 {names && ","}
               </span>

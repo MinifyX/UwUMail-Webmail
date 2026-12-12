@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton, ICONS, Menu } from "@uwusuite/design";
+import { Button, Icon, IconButton, ICONS, Menu, TextArea } from "@uwusuite/design";
 import clsx from "clsx";
 import { useEffect, useId, useMemo, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
 import { NyuThinking } from "@/components/nyu/NyuThinking";
@@ -327,7 +327,7 @@ export function ComposeAssistPanel({
                 <label htmlFor={inputId} className="sr-only">
                   {t("assist.compose.instruction")}
                 </label>
-                <textarea
+                <TextArea
                   id={inputId}
                   autoFocus
                   rows={2}
@@ -351,7 +351,7 @@ export function ComposeAssistPanel({
                         : t("assist.compose.writePlaceholder")
                       : t("assist.compose.adjustPlaceholder")
                   }
-                  className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-body placeholder:text-faint focus:border-pink focus:shadow-focus focus:outline-none"
+                  className="resize-none"
                 />
               </>
             )}
@@ -362,7 +362,7 @@ export function ComposeAssistPanel({
                     type="checkbox"
                     checked={wantSubject}
                     onChange={(event) => setWantSubject(event.target.checked)}
-                    className="size-3.5 accent-pink"
+                    className="size-3.5"
                   />
                   {t("assist.compose.wantSubject")}
                 </label>
@@ -472,7 +472,7 @@ export function ComposeAssistPanel({
             </div>
           </div>
         )}
-        <p className="text-caption text-faint">{t("assist.compose.reviewNote")}</p>
+        <p className="text-caption text-muted">{t("assist.compose.reviewNote")}</p>
       </div>
     </section>
   );
@@ -484,7 +484,7 @@ function Note({ tone, children }: { tone: "warning" | "danger"; children: ReactN
       role={tone === "danger" ? "alert" : undefined}
       className={clsx(
         "rounded-xl px-3 py-2 text-meta font-medium",
-        tone === "danger" ? "bg-danger-tint text-danger" : "bg-warning-tint text-warning",
+        tone === "danger" ? "bg-danger-tint text-danger-ink" : "bg-warning-tint text-warning-ink",
       )}
     >
       {children}

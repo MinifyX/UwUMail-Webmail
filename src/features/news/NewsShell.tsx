@@ -117,7 +117,7 @@ function DesktopNews({ selected }: { selected: NewsItem | null }) {
   const selectedId = useNewsUi((s) => s.selectedId);
   return (
     <div className="relative flex min-h-0 flex-1 gap-3 pr-3 pb-3">
-      {room && <NewsSidebar className="min-h-0 w-[260px] shrink-0" />}
+      {room && <NewsSidebar className="min-h-0 w-[240px] shrink-0" />}
       <div className="flex min-w-0 flex-1 overflow-hidden rounded-card border border-hairline bg-surface">
         <NewsList
           header={<ListHeader onMenu={room ? undefined : () => setDrawerOpen(true)} />}
