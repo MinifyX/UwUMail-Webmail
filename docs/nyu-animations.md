@@ -54,24 +54,29 @@ components and `currentNyuLevel()` outside React.
 | `cameo.ts`                  | cameo store (zustand) and API: `playNyu(name, { key?, hat? })`, `playFirstNyu(choices)`, `finishNyu(id)`, the `CAMEOS` table (duration, shown when reduced, priority, cooldown) |
 | `occasions.ts`              | pure rules: `isLateNight`, `seasonalHat`, `isBirthdayToday`, `contactFor`, `photoCount`, `openCameos(mail, contacts, now)`                                                      |
 | `NyuStage.tsx`              | mount once near the root (`App`); lazy-loads `Cameos.tsx` and shows the current cameo                                                                                           |
-| `Cameos.tsx` + `cameos.css` | the cameo drawings and their keyframes (lazy chunk)                                                                                                                             |
-| `hats.tsx`                  | `NyuHat`: party hat, Santa hat, nightcap, in Nyu's own coordinates (pass as `front`)                                                                                            |
+| `Cameos.tsx` + `cameos.css` | cameo → painted pose and move, hats → pose (lazy chunk)                                                                                                                         |
 | `NyuThinking.tsx`           | `<NyuThinking size="md" \| "sm" fallback={…} />` for AI loading states                                                                                                          |
 | `scenes.tsx`                | the empty-state scenes, now with idle movement (`nyu-zzz`, `nyu-steam`, `nyu-sweep`, `nyu-wonder`) and the nightcap on the inbox-zero scene late at night                       |
 
 ### Cameos
 
-| Name       | Picture                                                              | Duration | Reduced | Priority | Cooldown                |
-| ---------- | -------------------------------------------------------------------- | -------- | ------- | -------- | ----------------------- |
-| `peek`     | Nyu pops up holding a letter, eyes read left to right (seasonal hat) | 1.3 s    | hidden  | 0        | 12 s                    |
-| `photos`   | sparkly-eyed Nyu with a camera, flash, a polaroid slides out         | 1.5 s    | hidden  | 1        | 1 min                   |
-| `night`    | Nyu in a nightcap sways under the moon, zzz                          | 1.8 s    | still   | 1        | 45 min                  |
-| `friend`   | happy Nyu squishes, hearts float up                                  | 1.6 s    | still   | 1        | 5 min per sender        |
-| `sent`     | letter winds up and flies off along a dashed trail, Nyu waves        | 1.8 s    | still   | 2        | –                       |
-| `archived` | letter drops into a box, flaps close, heart stamp, Nyu hops          | 1.5 s    | still   | 2        | –                       |
-| `trashed`  | bin lid opens, letter drops in, Nyu waves goodbye                    | 1.5 s    | still   | 2        | –                       |
-| `deleted`  | bin lid slams with a puff, sad Nyu                                   | 1.7 s    | still   | 2        | –                       |
-| `birthday` | cheering Nyu in a party hat, confetti burst                          | 2 s      | still   | 3        | once per sender and day |
+Each cameo is one painted pose from the Nyu repo (`@uwusuite/design` 2.2) moved as a whole
+(`rise`, `hop`, `sway`); without animation it is the still pose.
+
+| Name       | Pose (move)                                                                      | Duration | Reduced | Priority | Cooldown                |
+| ---------- | -------------------------------------------------------------------------------- | -------- | ------- | -------- | ----------------------- |
+| `peek`     | `brief`, Nyu holds a letter (rise); Santa hat in December, party hat at New Year | 1.3 s    | hidden  | 0        | 12 s                    |
+| `photos`   | `kamera`, Nyu with an instant camera (rise)                                      | 1.5 s    | hidden  | 1        | 1 min                   |
+| `night`    | `nacht`, Nyu in a nightcap yawns under the moon (sway)                           | 1.8 s    | still   | 1        | 45 min                  |
+| `friend`   | `freund`, Nyu hugs a letter, hearts around (hop)                                 | 1.6 s    | still   | 1        | 5 min per sender        |
+| `sent`     | `verschickt`, the letter flies off as a paper plane, Nyu waves (hop)             | 1.8 s    | still   | 2        | –                       |
+| `archived` | `box`, Nyu with the box (hop)                                                    | 1.5 s    | still   | 2        | –                       |
+| `trashed`  | `papierkorb`, the letter drops into the bin (rise)                               | 1.5 s    | still   | 2        | –                       |
+| `deleted`  | `papierkorb` as well (rise)                                                      | 1.7 s    | still   | 2        | –                       |
+| `birthday` | `party`, Nyu in a party hat cheers in the confetti (hop)                         | 2 s      | still   | 3        | once per sender and day |
+
+A hat replaces the cameo's pose and keeps its move: `santa` shows `weihnacht`, `party` shows
+`party` (`Cameos.tsx`, `HATS`).
 
 A cameo is ignored while one of higher priority is still on, while its key is cooling down,
 or while the tab is hidden. Each one's resting pose (no animation) is the key picture, which is
