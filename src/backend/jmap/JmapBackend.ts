@@ -89,6 +89,13 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
+  Receipt,
+  ReceiptDocument,
+  ReceiptExportFile,
+  ReceiptExportInput,
+  ReceiptFilter,
+  ReceiptPatch,
+  ReceiptsSupport,
   NewsAddOutcome,
   NewsCollection,
   NewsCollectionInput,
@@ -291,6 +298,18 @@ import {
   refreshOutcome,
   toShipment,
 } from "./shipments";
+import {
+  exportedBlob,
+  RECEIPTS,
+  receiptCalls,
+  receiptDestroyCalls,
+  receiptExportArgs,
+  receiptSetError,
+  receiptsSupport,
+  receiptUpdate,
+  toReceipt,
+  trashedUntil,
+} from "./receipts";
 import { NewsApi, newsSupport } from "./news";
 import {
   BACKUPS,
@@ -618,6 +637,7 @@ export class JmapBackend implements Backend {
       if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
       if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
       if (changed.Shipment) this.emit({ type: "shipments:changed" });
+      if (changed.Receipt) this.emit({ type: "receipts:changed" });
       if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
       if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
         this.emit({ type: "assist:changed" });
@@ -2901,6 +2921,72 @@ export class JmapBackend implements Backend {
     // What the carrier said may have changed the parcel; the push may come later or not at all.
     this.emit({ type: "shipments:changed" });
     return refreshOutcome(response, id);
+  }
+
+  async receiptsSupport(): Promise<ReceiptsSupport> {
+    await this.start();
+    return receiptsSupport(jmapSession());
+  }
+
+  private receiptsOn() {
+    if (!receiptsSupport(jmapSession()).enabled)
+      throw new BackendError("not_supported", "This server doesn't keep receipts.");
+  }
+
+  async receipts(filter: ReceiptFilter): Promise<Receipt[]> {
+    await this.start();
+    if (!receiptsSupport(jmapSession()).enabled) return [];
+    const body = await call(receiptCalls(this.accountId, filter), [CORE, RECEIPTS]);
+    const { ids } = responseOf<{ ids: string[] }>(body, "q");
+    const byId = new Map(
+      responseOf<GetResponse<unknown>>(body, "g")
+        .list.map(toReceipt)
+        .filter((item): item is Receipt => item !== null)
+        .map((item) => [item.id, item]),
+    );
+    return ids.map((id) => byId.get(id)).filter((item): item is Receipt => item !== undefined);
+  }
+
+  async updateReceipt(id: string, patch: ReceiptPatch): Promise<void> {
+    await this.start();
+    this.receiptsOn();
+    const response = await one<SetResponse>("Receipt/set", { update: { [id]: receiptUpdate(patch) } }, [
+      CORE,
+      RECEIPTS,
+    ]);
+    const problem = response.notUpdated?.[id];
+    if (problem) throw receiptSetError(problem);
+    this.emit({ type: "receipts:changed" });
+  }
+
+  async deleteReceipt(id: string): Promise<string | null> {
+    await this.start();
+    this.receiptsOn();
+    const body = await call(receiptDestroyCalls(this.accountId, id), [CORE, RECEIPTS]);
+    const problem = responseOf<SetResponse>(body, "d").notDestroyed?.[id];
+    if (problem) throw receiptSetError(problem);
+    this.emit({ type: "receipts:changed" });
+    return trashedUntil(responseOf<{ list?: unknown }>(body, "g"), id);
+  }
+
+  receiptDocumentUrl(document: ReceiptDocument): string {
+    return downloadPath(document.blobId, document.name, undefined, document.type);
+  }
+
+  async exportReceipts(input: ReceiptExportInput): Promise<ReceiptExportFile> {
+    await this.start();
+    this.receiptsOn();
+    let response: unknown;
+    try {
+      response = await one<unknown>("Receipt/export", receiptExportArgs(input), [CORE, RECEIPTS]);
+    } catch (error) {
+      if (error instanceof JmapMethodError && error.type === "requestTooLarge") {
+        throw new BackendError("invalid_input", error.description ?? "Too many receipts for one file.");
+      }
+      throw error;
+    }
+    const blob = exportedBlob(response, input.format);
+    return { url: downloadPath(blob.blobId, blob.name, undefined, blob.type), name: blob.name };
   }
 
   mailThreadId(emailId: string): string {

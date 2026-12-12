@@ -62,6 +62,13 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
+  Receipt,
+  ReceiptDocument,
+  ReceiptExportFile,
+  ReceiptExportInput,
+  ReceiptFilter,
+  ReceiptPatch,
+  ReceiptsSupport,
   NewsAddOutcome,
   NewsCollection,
   NewsCollectionInput,
@@ -445,6 +452,24 @@ export interface Backend {
   removeIgnoredSenders(ids: string[]): Promise<void>;
   /** Asks the carrier about it now (`Shipment/refresh`); null when asked, else why not. */
   refreshShipment(id: string): Promise<ShipmentNotRefreshed | null>;
+  /**
+   * Whether the server keeps receipts (`urn:uwumail:jmap:receipts`) for this account; it comes and
+   * goes with the parcel switch. Without `enabled` everything about receipts is hidden.
+   */
+  receiptsSupport(): Promise<ReceiptsSupport>;
+  /** The receipts the filter names, newest first (trashed ones only with `trashed: true`). */
+  receipts(filter: ReceiptFilter): Promise<Receipt[]>;
+  /** Marks it business, remembers its payee, links a parcel or takes it back from the trash. */
+  updateReceipt(id: string, patch: ReceiptPatch): Promise<void>;
+  /**
+   * Deletes it: gone at once, or (business) into the trash; returns until when it waits there,
+   * null when it is gone. Throws `forbidden` for one already in the trash.
+   */
+  deleteReceipt(id: string): Promise<string | null>;
+  /** Where the browser downloads a receipt's PDF. */
+  receiptDocumentUrl(document: ReceiptDocument): string;
+  /** Makes the CSV or ZIP on the server and says where to download it. */
+  exportReceipts(input: ReceiptExportInput): Promise<ReceiptExportFile>;
   /** The id the reader opens just the mail `emailId` by, e.g. from a parcel. */
   mailThreadId(emailId: string): string;
 

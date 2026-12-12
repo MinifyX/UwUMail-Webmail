@@ -7,6 +7,7 @@
 import { webUrl } from "@/lib/links";
 import { BackendError } from "../backend";
 import type { JmapSession } from "./client";
+import { toShipmentReceipts } from "./receipts";
 import type {
   IgnoredSender,
   Shipment,
@@ -154,6 +155,7 @@ export function toShipment(value: unknown): Shipment | null {
     merged: Array.isArray(value.merged)
       ? value.merged.map(mergedOf).filter((item): item is ShipmentMerged => item !== null)
       : null,
+    receipts: toShipmentReceipts(value.receipts),
   };
 }
 
