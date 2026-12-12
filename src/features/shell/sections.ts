@@ -3,6 +3,7 @@ import type { AppSection } from "@/state/ui";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
 import { useContactsAvailable } from "../contacts/useContactsData";
 import { useShipmentsAvailable } from "../shipments/useShipments";
+import { useReceiptsAvailable } from "../receipts/useReceipts";
 import { useNewsAvailable } from "../news/useNews";
 
 export const SECTIONS: { id: AppSection; icon: typeof ICONS.mail }[] = [
@@ -10,6 +11,7 @@ export const SECTIONS: { id: AppSection; icon: typeof ICONS.mail }[] = [
   { id: "calendar", icon: ICONS.calendar },
   { id: "contacts", icon: ICONS.contacts },
   { id: "shipments", icon: ICONS.parcel },
+  { id: "receipts", icon: ICONS.receipt },
   { id: "news", icon: ICONS.feed },
 ];
 
@@ -18,7 +20,8 @@ export function useAvailableSections(): AppSection[] {
   const { data: calendar = false } = useCalendarsAvailable();
   const { data: contacts = false } = useContactsAvailable();
   const { data: shipments = false } = useShipmentsAvailable();
+  const { data: receipts = false } = useReceiptsAvailable();
   const { data: news = false } = useNewsAvailable();
-  const offered: Record<AppSection, boolean> = { mail: true, calendar, contacts, shipments, news };
+  const offered: Record<AppSection, boolean> = { mail: true, calendar, contacts, shipments, receipts, news };
   return SECTIONS.map((s) => s.id).filter((id) => offered[id]);
 }

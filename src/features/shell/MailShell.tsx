@@ -19,6 +19,8 @@ import { ContactEditor } from "../contacts/ContactEditor";
 import { EntrySheet } from "../contacts/EntrySheet";
 import { ContactsShell } from "../contacts/ContactsShell";
 import { ShipmentsView } from "../shipments/ShipmentsView";
+import { ReceiptsView } from "../receipts/ReceiptsView";
+import { useReceiptsAvailable } from "../receipts/useReceipts";
 import { useShipmentsAvailable } from "../shipments/useShipments";
 import { NewsShell } from "../news/NewsShell";
 import { NewsDialogs } from "../news/NewsDialogs";
@@ -133,6 +135,12 @@ export function MailShell() {
     if (section === "shipments" && shipmentsAvailable === false)
       useUi.getState().setView({ kind: "unified", role: "inbox" });
   }, [section, shipmentsAvailable]);
+  const { data: receiptsAvailable } = useReceiptsAvailable();
+  // Receipts switched off (they come and go with parcels) while they are open: back to the inbox.
+  useEffect(() => {
+    if (section === "receipts" && receiptsAvailable === false)
+      useUi.getState().setView({ kind: "unified", role: "inbox" });
+  }, [section, receiptsAvailable]);
   const { data: newsAvailable } = useNewsAvailable();
   // News switched off by the admin while it is open: back to the inbox.
   useEffect(() => {
@@ -217,6 +225,8 @@ export function MailShell() {
               <ContactsShell />
             ) : section === "shipments" && shipmentsAvailable ? (
               <ShipmentsView />
+            ) : section === "receipts" && receiptsAvailable ? (
+              <ReceiptsView />
             ) : section === "news" && newsAvailable ? (
               <NewsShell />
             ) : (
@@ -237,6 +247,8 @@ export function MailShell() {
                 <ContactsShell />
               ) : section === "shipments" && shipmentsAvailable ? (
                 <ShipmentsView />
+              ) : section === "receipts" && receiptsAvailable ? (
+                <ReceiptsView />
               ) : section === "news" && newsAvailable ? (
                 <NewsShell />
               ) : (

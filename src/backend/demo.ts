@@ -10,6 +10,7 @@ import { DemoApprovals } from "./demo-approvals";
 import { DemoAssist } from "./demo-assist";
 import { sampleBackupMails, searchDemoBackups } from "./demo-backups";
 import { DemoMasked } from "./demo-masked";
+import { DEMO_GRACE_DAYS, DemoReceipts } from "./demo-receipts";
 import { DEMO_LOOKUP_CARRIERS, DemoShipments } from "./demo-shipments";
 import { DemoNews } from "./demo-news";
 import { DemoSignatures } from "./demo-signatures";
@@ -74,6 +75,10 @@ import type {
   MaskedAddressPatch,
   ShipmentInput,
   ShipmentPatch,
+  ReceiptDocument,
+  ReceiptExportInput,
+  ReceiptFilter,
+  ReceiptPatch,
   NewsCollectionInput,
   NewsFilter,
   NewsSourceInput,
@@ -1376,6 +1381,16 @@ export class DemoBackend implements Backend {
 
   private parcels = this.newParcels();
 
+  private receiptStore = new DemoReceipts(
+    lang(),
+    this.messages.find((m) => m.from.email === "orders@pixelparts.example" && m.subject.includes("📦"))?.id ?? null,
+    () => {
+      this.emit({ type: "receipts:changed" });
+      // The parcels list their receipts.
+      this.emit({ type: "shipments:changed" });
+    },
+  );
+
   /** Like the server: the account's switch in its settings, on unless it says "off". */
   private parcelsOn() {
     return this.userSettings.values.shipments !== "off";
@@ -1388,6 +1403,7 @@ export class DemoBackend implements Backend {
 
   async setShipmentsEnabled(on: boolean) {
     // Off deletes what was found; back on, the mails are read again.
+    // Receipts stay: business receipts must not vanish by a setting.
     if (on && !this.parcelsOn()) this.parcels = this.newParcels();
     await this.saveUserSettings({ shipments: on ? "on" : "off" });
     this.emit({ type: "accounts:changed" });
@@ -1395,7 +1411,8 @@ export class DemoBackend implements Backend {
 
   async shipments(hidden = false) {
     await wait(120);
-    return this.parcelsOn() ? this.parcels.list(hidden) : [];
+    if (!this.parcelsOn()) return [];
+    return this.parcels.list(hidden).map((s) => ({ ...s, receipts: this.receiptStore.forShipment(s.id) }));
   }
 
   async createShipment(input: ShipmentInput) {
@@ -1406,6 +1423,39 @@ export class DemoBackend implements Backend {
   async updateShipment(id: string, patch: ShipmentPatch) {
     await wait(100);
     this.parcels.update(id, patch);
+  }
+
+  async receiptsSupport() {
+    return {
+      enabled: this.parcelsOn(),
+      graceDays: DEMO_GRACE_DAYS,
+      retentionYears: 10,
+      exportFormats: ["csv" as const, "zip" as const],
+    };
+  }
+
+  async receipts(filter: ReceiptFilter) {
+    await wait(120);
+    return { receipts: this.parcelsOn() ? this.receiptStore.list(filter) : [], complete: true };
+  }
+
+  async updateReceipt(id: string, patch: ReceiptPatch) {
+    await wait(100);
+    this.receiptStore.update(id, patch);
+  }
+
+  async deleteReceipt(id: string) {
+    await wait(150);
+    return this.receiptStore.destroy(id);
+  }
+
+  receiptDocumentUrl(document: ReceiptDocument) {
+    return this.receiptStore.documentUrl(document);
+  }
+
+  async exportReceipts(input: ReceiptExportInput) {
+    await wait(500);
+    return this.receiptStore.export(input);
   }
 
   mailThreadId(emailId: string) {

@@ -48,6 +48,9 @@ export const queryKeys = {
   // Under `shipments`, so the same invalidation reloads it.
   hiddenShipments: ["shipments", "hidden"] as const,
   ignoredSenders: ["shipments", "ignoredSenders"] as const,
+  receiptsAvailable: ["receiptsAvailable"] as const,
+  // Every list and the card above a mail under `receipts`, so one invalidation reloads them all.
+  receipts: ["receipts"] as const,
   newsSupport: ["newsSupport"] as const,
   // Everything else of News under `news`, so one invalidation reloads it all.
   news: ["news"] as const,
@@ -569,6 +572,8 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: ["sendPolicy"] });
           // And whether parcels are on: the admin or the account may have switched them off.
           void client.invalidateQueries({ queryKey: queryKeys.shipmentsAvailable });
+          // Receipts come and go with parcels.
+          void client.invalidateQueries({ queryKey: queryKeys.receiptsAvailable });
           // And whether the admin has News on.
           void client.invalidateQueries({ queryKey: queryKeys.newsSupport });
           // And whether AI assistants are allowed, which approving needs.
@@ -610,6 +615,9 @@ export function useBackendEvents() {
           break;
         case "shipments:changed":
           void client.invalidateQueries({ queryKey: queryKeys.shipments });
+          break;
+        case "receipts:changed":
+          void client.invalidateQueries({ queryKey: queryKeys.receipts });
           break;
         case "news:changed":
           void client.invalidateQueries({ queryKey: queryKeys.news });
