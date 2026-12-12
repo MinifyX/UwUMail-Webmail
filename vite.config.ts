@@ -89,6 +89,9 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "jsdom",
       include: ["src/**/*.test.{ts,tsx}"],
+      // Worker threads start faster than the default child processes; each file still gets
+      // its own fresh environment.
+      pool: "threads",
     },
   };
 });
