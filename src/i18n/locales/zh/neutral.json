@@ -2720,6 +2720,8 @@
       "cancel": "取消"
     },
     "export": "导出",
+    "loadFailed": "无法加载收据。",
+    "incomplete": "并非所有收据都已加载。请缩小时间范围，月度合计才会准确。",
     "trash": "回收站",
     "back": "返回票据",
     "filter": {

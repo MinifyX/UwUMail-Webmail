@@ -62,8 +62,8 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
-  Receipt,
   ReceiptDocument,
+  ReceiptList,
   ReceiptExportFile,
   ReceiptExportInput,
   ReceiptFilter,
@@ -458,7 +458,7 @@ export interface Backend {
    */
   receiptsSupport(): Promise<ReceiptsSupport>;
   /** The receipts the filter names, newest first (trashed ones only with `trashed: true`). */
-  receipts(filter: ReceiptFilter): Promise<Receipt[]>;
+  receipts(filter: ReceiptFilter): Promise<ReceiptList>;
   /** Marks it business, remembers its payee, links a parcel or takes it back from the trash. */
   updateReceipt(id: string, patch: ReceiptPatch): Promise<void>;
   /**

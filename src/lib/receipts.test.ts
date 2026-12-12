@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Receipt } from "@/backend/types";
-import { groupByMonth, receiptData, spanBetween, spanOf } from "./receipts";
+import { canRemember, groupByMonth, localDay, receiptData, spanBetween, spanOf } from "./receipts";
 
 const receipt = (id: string, date: string, amount: number, patch: Partial<Receipt> = {}): Receipt => ({
   id,
@@ -75,5 +75,18 @@ describe("spans", () => {
     expect(spanBetween("2026-12-31", "2026-12-31")).toEqual({ after: "2026-12-31", before: "2027-01-01" });
     expect(spanBetween("2026-03-01", "2026-02-01")).toBeNull();
     expect(spanBetween("", "2026-02-01")).toBeNull();
+  });
+});
+
+describe("localDay and canRemember", () => {
+  it("takes the local calendar day, not UTC's", () => {
+    expect(localDay(new Date(2026, 11, 31, 23, 30))).toBe("2026-12-31");
+    expect(localDay(new Date(2027, 0, 1, 0, 30))).toBe("2027-01-01");
+  });
+
+  it("remembers a merchant only when the receipt names one", () => {
+    expect(canRemember(receipt("a", "2026-12-01", 100, { payee: "" }))).toBe(false);
+    expect(canRemember(receipt("a", "2026-12-01", 100, { payee: "", payeeAddress: "shop@example.com" }))).toBe(true);
+    expect(canRemember(receipt("a", "2026-12-01", 100))).toBe(true);
   });
 });

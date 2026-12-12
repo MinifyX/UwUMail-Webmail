@@ -2,7 +2,7 @@ import { ReceiptCard } from "@uwusuite/design";
 import { useId } from "react";
 import { backend } from "@/backend/backend";
 import { useT } from "@/i18n";
-import { invoiceOf, receiptData } from "@/lib/receipts";
+import { canRemember, invoiceOf, receiptData } from "@/lib/receipts";
 import { toast } from "@/state/toasts";
 import { showShipment } from "../shipments/useShipments";
 import { useMailReceipt, useReceiptActions, useReceiptLabels, useReceiptsAvailable } from "./useReceipts";
@@ -32,21 +32,23 @@ export function ReceiptMailCard({ emailId }: { emailId: string }) {
         onShowShipment={shipmentId ? () => showShipment(shipmentId) : undefined}
         invoiceHref={pdf ? backend().receiptDocumentUrl(pdf) : undefined}
       />
-      <label className="flex items-start gap-2 px-1 text-meta">
-        <input
-          type="checkbox"
-          className="mt-0.5 size-4 shrink-0"
-          checked={receipt.merchantRemembered}
-          aria-describedby={hintId}
-          onChange={(event) => void actions.remember(receipt, event.target.checked)}
-        />
-        <span>
-          {t("receipts.remember")}{" "}
-          <span id={hintId} className="text-muted">
-            {t("receipts.rememberHint", { payee: receipt.payee })}
+      {canRemember(receipt) && (
+        <label className="flex items-start gap-2 px-1 text-meta">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0"
+            checked={receipt.merchantRemembered}
+            aria-describedby={hintId}
+            onChange={(event) => void actions.remember(receipt, event.target.checked)}
+          />
+          <span>
+            {t("receipts.remember")}{" "}
+            <span id={hintId} className="text-muted">
+              {t("receipts.rememberHint", { payee: receipt.payee })}
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      )}
     </div>
   );
 }

@@ -2892,6 +2892,8 @@
       "cancel": "Annuler"
     },
     "export": "Exporter",
+    "loadFailed": "Les justificatifs n'ont pas pu être chargés.",
+    "incomplete": "Tous les justificatifs ne sont pas chargés. Réduisez la période pour que les totaux mensuels soient justes.",
     "trash": "Corbeille",
     "back": "Retour aux justificatifs",
     "filter": {

@@ -2813,6 +2813,8 @@
       "cancel": "Cancel"
     },
     "export": "Export",
+    "loadFailed": "The receipts couldn't be loaded.",
+    "incomplete": "Not all receipts are loaded. Narrow the period so the monthly totals are right.",
     "trash": "Trash",
     "back": "Back to receipts",
     "filter": {

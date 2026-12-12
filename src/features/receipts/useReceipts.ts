@@ -32,8 +32,8 @@ export function useReceipts(filter: ReceiptFilter) {
 
 /** The receipt of one mail, for the card above it; null when the mail makes none. */
 export function useMailReceipt(emailId: string) {
-  const { data: receipts = [], ...rest } = useReceipts({ emailId });
-  return { ...rest, data: receipts[0] ?? null };
+  const { data, ...rest } = useReceipts({ emailId });
+  return { ...rest, data: data?.receipts[0] ?? null };
 }
 
 /** What went wrong, in the reader's language. */

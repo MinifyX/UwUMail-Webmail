@@ -91,6 +91,7 @@ import type {
   ShipmentsSupport,
   Receipt,
   ReceiptDocument,
+  ReceiptList,
   ReceiptExportFile,
   ReceiptExportInput,
   ReceiptFilter,
@@ -305,6 +306,7 @@ import {
   receiptDestroyCalls,
   receiptExportArgs,
   receiptSetError,
+  pagedReceipts,
   receiptsSupport,
   receiptUpdate,
   toReceipt,
@@ -2933,18 +2935,24 @@ export class JmapBackend implements Backend {
       throw new BackendError("not_supported", "This server doesn't keep receipts.");
   }
 
-  async receipts(filter: ReceiptFilter): Promise<Receipt[]> {
+  async receipts(filter: ReceiptFilter): Promise<ReceiptList> {
     await this.start();
-    if (!receiptsSupport(jmapSession()).enabled) return [];
-    const body = await call(receiptCalls(this.accountId, filter), [CORE, RECEIPTS]);
-    const { ids } = responseOf<{ ids: string[] }>(body, "q");
-    const byId = new Map(
-      responseOf<GetResponse<unknown>>(body, "g")
-        .list.map(toReceipt)
-        .filter((item): item is Receipt => item !== null)
-        .map((item) => [item.id, item]),
-    );
-    return ids.map((id) => byId.get(id)).filter((item): item is Receipt => item !== undefined);
+    if (!receiptsSupport(jmapSession()).enabled) return { receipts: [], complete: true };
+    return pagedReceipts(async (position) => {
+      const body = await call(receiptCalls(this.accountId, filter, position), [CORE, RECEIPTS]);
+      const { ids, total } = responseOf<{ ids: string[]; total?: number }>(body, "q");
+      const byId = new Map(
+        responseOf<GetResponse<unknown>>(body, "g")
+          .list.map(toReceipt)
+          .filter((item): item is Receipt => item !== null)
+          .map((item) => [item.id, item]),
+      );
+      return {
+        receipts: ids.map((id) => byId.get(id)).filter((item): item is Receipt => item !== undefined),
+        asked: ids.length,
+        total,
+      };
+    });
   }
 
   async updateReceipt(id: string, patch: ReceiptPatch): Promise<void> {

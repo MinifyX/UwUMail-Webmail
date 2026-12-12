@@ -2813,6 +2813,8 @@
       "cancel": "Annuleren"
     },
     "export": "Exporteren",
+    "loadFailed": "De bonnen konden niet worden geladen.",
+    "incomplete": "Niet alle bonnen zijn geladen. Beperk de periode, dan kloppen de maandtotalen.",
     "trash": "Prullenbak",
     "back": "Terug naar de bonnen",
     "filter": {

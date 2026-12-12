@@ -1159,11 +1159,18 @@ export type ReceiptKind = "payment" | "invoice" | "refund";
 
 /** A PDF of a receipt's mails, kept with the receipt even when the mail is deleted. */
 export interface ReceiptDocument {
-  emailId: string;
+  /** Null once the mail is deleted. */
+  emailId: string | null;
   blobId: string;
   name: string;
   type: string;
   size: number;
+}
+
+/** The receipts of a filter; `complete` is false when the list stopped before the last one. */
+export interface ReceiptList {
+  receipts: Receipt[];
+  complete: boolean;
 }
 
 export interface Receipt {

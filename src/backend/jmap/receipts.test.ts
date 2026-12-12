@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BackendError } from "../backend";
 import {
   exportedBlob,
@@ -8,11 +8,13 @@ import {
   receiptExportArgs,
   receiptSetError,
   receiptsSupport,
+  pagedReceipts,
   receiptUpdate,
   toReceipt,
   toShipmentReceipts,
   trashedUntil,
 } from "./receipts";
+import type { Receipt } from "../types";
 import { toShipment } from "./shipments";
 
 function session(top: boolean, account: boolean, capability: unknown = {}) {
@@ -89,7 +91,9 @@ describe("JMAP receipts", () => {
         accountId: "a1",
         filter: { after: "2026-01-01", before: "2027-01-01", business: true },
         sort: [{ property: "date", isAscending: false }],
-        limit: 1000,
+        position: 0,
+        limit: 500,
+        calculateTotal: true,
       },
       "q",
     ]);
@@ -146,5 +150,42 @@ describe("JMAP receipts", () => {
     });
     expect(exportedBlob({ blobId: "B9" }, "csv")).toMatchObject({ name: "belege.csv", type: "text/csv" });
     expect(() => exportedBlob({}, "csv")).toThrow(BackendError);
+  });
+
+  it("keeps a missing mail of a document as null", () => {
+    const base = { id: "r1", date: "2026-12-12", documents: [{ blobId: "b1", emailId: null }] };
+    expect(toReceipt(base)?.documents[0]?.emailId).toBeNull();
+    expect(toReceipt({ ...base, documents: [{ blobId: "b1", emailId: "e1" }] })?.documents[0]?.emailId).toBe("e1");
+  });
+
+  describe("paging", () => {
+    const one = (id: string) => toReceipt({ id, date: "2026-12-12" }) as Receipt;
+    const pages = (total: number) =>
+      vi.fn(async (position: number) => {
+        const asked = Math.min(500, total - position);
+        return { receipts: Array.from({ length: asked }, (_, i) => one(`r${position + i}`)), asked, total };
+      });
+
+    it("goes on until the total is reached", async () => {
+      const page = pages(1200);
+      const list = await pagedReceipts(page);
+      expect(page.mock.calls.map(([position]) => position)).toEqual([0, 500, 1000]);
+      expect(list.complete).toBe(true);
+      expect(list.receipts).toHaveLength(1200);
+    });
+
+    it("stops after ten pages and says the list is incomplete", async () => {
+      const page = pages(6000);
+      const list = await pagedReceipts(page);
+      expect(page).toHaveBeenCalledTimes(10);
+      expect(list).toMatchObject({ complete: false });
+      expect(list.receipts).toHaveLength(5000);
+    });
+
+    it("is done with one page when the server sends no total", async () => {
+      const page = vi.fn(async () => ({ receipts: [one("r1")], asked: 1 }));
+      expect((await pagedReceipts(page)).complete).toBe(true);
+      expect(page).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -24,7 +24,7 @@ import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { offerDownload } from "@/lib/download";
 import { useIsPhone } from "@/lib/device";
-import { groupByMonth, invoiceOf, receiptData, spanOf } from "@/lib/receipts";
+import { canRemember, groupByMonth, invoiceOf, receiptData, spanOf } from "@/lib/receipts";
 import { useUi } from "@/state/ui";
 import { showShipment } from "../shipments/useShipments";
 import { DeleteReceipt } from "./DeleteReceipt";
@@ -93,12 +93,12 @@ function List() {
   const [business, setBusiness] = useState(false);
   const [text, setText] = useState("");
   const query = useDeferredValue(text.trim());
-  const { data: receipts, isLoading } = useReceipts({
+  const { data, isLoading, isError, refetch } = useReceipts({
     ...spanOf(year, month || undefined),
     ...(business && { business: true }),
     ...(query && { text: query }),
   });
-  const months = groupByMonth(receipts ?? []);
+  const months = groupByMonth(data?.receipts ?? []);
   const filtered = month !== 0 || business || query !== "" || year !== new Date().getFullYear();
 
   return (
@@ -139,8 +139,15 @@ function List() {
         </Pill>
       </div>
 
+      {data && !data.complete && (
+        <Hint tone="warning" role="status">
+          {t("receipts.incomplete")}
+        </Hint>
+      )}
       {isLoading ? (
         <Spinner className="self-center" />
+      ) : isError ? (
+        <LoadFailed onRetry={() => void refetch()} />
       ) : months.length === 0 ? (
         filtered ? (
           <p className="py-8 text-center text-meta text-muted">{t("receipts.empty.filtered")}</p>
@@ -200,6 +207,18 @@ function List() {
   );
 }
 
+function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useT();
+  return (
+    <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
+      <p className="text-meta text-muted">{t("receipts.loadFailed")}</p>
+      <Button size="sm" onClick={onRetry}>
+        {t("common.retry")}
+      </Button>
+    </div>
+  );
+}
+
 function RowMenu({ receipt }: { receipt: Receipt }) {
   const { t } = useT();
   const labels = useReceiptLabels();
@@ -214,11 +233,15 @@ function RowMenu({ receipt }: { receipt: Receipt }) {
       icon: ICONS.work,
       onSelect: () => void actions.setBusiness(receipt.id, !receipt.business),
     },
-    {
-      label: receipt.merchantRemembered ? t("receipts.forget") : t("receipts.remember"),
-      icon: ICONS.pin,
-      onSelect: () => void actions.remember(receipt, !receipt.merchantRemembered),
-    },
+    ...(canRemember(receipt)
+      ? [
+          {
+            label: receipt.merchantRemembered ? t("receipts.forget") : t("receipts.remember"),
+            icon: ICONS.pin,
+            onSelect: () => void actions.remember(receipt, !receipt.merchantRemembered),
+          },
+        ]
+      : []),
     ...(pdf
       ? [
           {
@@ -260,7 +283,8 @@ function Trash() {
   const { t, i18n } = useT();
   const labels = useReceiptLabels();
   const { data: support } = useReceiptsSupport();
-  const { data: receipts, isLoading } = useReceipts({ trashed: true });
+  const { data, isLoading, isError, refetch } = useReceipts({ trashed: true });
+  const receipts = data?.receipts;
   const actions = useReceiptActions();
   const [busy, setBusy] = useState<string | null>(null);
   const hintId = useId();
@@ -276,6 +300,8 @@ function Trash() {
       </Hint>
       {isLoading ? (
         <Spinner className="self-center" />
+      ) : isError ? (
+        <LoadFailed onRetry={() => void refetch()} />
       ) : !receipts?.length ? (
         <p className="py-8 text-center text-meta text-muted">{t("receipts.empty.trash")}</p>
       ) : (

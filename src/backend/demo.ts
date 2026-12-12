@@ -1436,7 +1436,7 @@ export class DemoBackend implements Backend {
 
   async receipts(filter: ReceiptFilter) {
     await wait(120);
-    return this.parcelsOn() ? this.receiptStore.list(filter) : [];
+    return { receipts: this.parcelsOn() ? this.receiptStore.list(filter) : [], complete: true };
   }
 
   async updateReceipt(id: string, patch: ReceiptPatch) {

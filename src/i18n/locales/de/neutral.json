@@ -2813,6 +2813,8 @@
       "cancel": "Abbrechen"
     },
     "export": "Exportieren",
+    "loadFailed": "Die Belege konnten nicht geladen werden.",
+    "incomplete": "Nicht alle Belege geladen. Grenze den Zeitraum ein, damit Monatssummen stimmen.",
     "trash": "Papierkorb",
     "back": "Zurück zu den Belegen",
     "filter": {

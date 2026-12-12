@@ -18,6 +18,13 @@ export function receiptData(receipt: Receipt | (ShipmentReceipt & { payee?: stri
 }
 
 /** The PDF "Rechnung (PDF)" opens: the first one. */
+/** The server refuses to remember a merchant when the receipt names neither payee nor address. */
+export const canRemember = (receipt: Receipt) => receipt.payee !== "" || receipt.payeeAddress !== null;
+
+/** `YYYY-MM-DD` of the reader's own calendar day, not UTC's. */
+export const localDay = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
 export const invoiceOf = (receipt: Receipt) => receipt.documents.find((d) => d.type === "application/pdf") ?? null;
 
 export interface MonthTotal {

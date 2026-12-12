@@ -13,6 +13,7 @@ import type {
   ReceiptExportInput,
   ReceiptFilter,
   ReceiptKind,
+  ReceiptList,
   ReceiptPatch,
   ReceiptsSupport,
   ShipmentReceipt,
@@ -20,8 +21,10 @@ import type {
 
 export const RECEIPTS = "urn:uwumail:jmap:receipts";
 
-/** Receipts one list shows at most: a year of a busy account. */
-export const RECEIPTS_LIMIT = 1000;
+/** Receipts one `Receipt/query` returns at most (the server's cap). */
+export const RECEIPTS_LIMIT = 500;
+/** Pages one list loads at most; beyond it the view says not all receipts are loaded. */
+export const RECEIPTS_MAX_PAGES = 10;
 
 const KINDS: readonly ReceiptKind[] = ["payment", "invoice", "refund"];
 const FORMATS: readonly ReceiptExportFormat[] = ["csv", "zip"];
@@ -59,7 +62,7 @@ export function receiptsSupport(
 function documentOf(value: unknown): ReceiptDocument | null {
   if (!isObject(value) || typeof value.blobId !== "string" || value.blobId === "") return null;
   return {
-    emailId: text(value.emailId),
+    emailId: textOrNull(value.emailId),
     blobId: value.blobId,
     name: text(value.name) || "beleg.pdf",
     type: text(value.type) || "application/pdf",
@@ -137,7 +140,7 @@ export function receiptFilter(filter: ReceiptFilter): Json {
 }
 
 /** The calls for a list: query (newest first) and get in the same go. */
-export function receiptCalls(accountId: string, filter: ReceiptFilter): [string, Json, string][] {
+export function receiptCalls(accountId: string, filter: ReceiptFilter, position = 0): [string, Json, string][] {
   return [
     [
       "Receipt/query",
@@ -145,12 +148,34 @@ export function receiptCalls(accountId: string, filter: ReceiptFilter): [string,
         accountId,
         filter: receiptFilter(filter),
         sort: [{ property: "date", isAscending: false }],
+        position,
         limit: RECEIPTS_LIMIT,
+        calculateTotal: true,
       },
       "q",
     ],
     ["Receipt/get", { accountId, "#ids": { resultOf: "q", name: "Receipt/query", path: "/ids" } }, "g"],
   ];
+}
+
+/**
+ * Loads pages (`position` = ids skipped) until `total` is reached, at most RECEIPTS_MAX_PAGES;
+ * `complete` is false when that cap stopped it. `asked` counts ids of the page, even unreadable ones.
+ */
+export async function pagedReceipts(
+  page: (position: number) => Promise<{ receipts: Receipt[]; asked: number; total?: number }>,
+): Promise<ReceiptList> {
+  const receipts: Receipt[] = [];
+  let position = 0;
+  for (let n = 0; n < RECEIPTS_MAX_PAGES; n++) {
+    const got = await page(position);
+    receipts.push(...got.receipts);
+    position += got.asked;
+    if (got.asked === 0 || typeof got.total !== "number" || position >= got.total) {
+      return { receipts, complete: true };
+    }
+  }
+  return { receipts, complete: false };
 }
 
 /** The update, with only what the patch names. */

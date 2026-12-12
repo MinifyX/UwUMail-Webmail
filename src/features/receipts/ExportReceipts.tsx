@@ -4,7 +4,7 @@ import { backend, BackendError } from "@/backend/backend";
 import type { ReceiptExportFormat } from "@/backend/types";
 import { useT } from "@/i18n";
 import { offerDownload } from "@/lib/download";
-import { spanBetween, spanOf, type Span } from "@/lib/receipts";
+import { localDay, spanBetween, spanOf, type Span } from "@/lib/receipts";
 import { toast } from "@/state/toasts";
 import { receiptErrorText, useReceiptsSupport } from "./useReceipts";
 
@@ -37,7 +37,7 @@ export function ExportReceipts({ onClose }: { onClose: () => void }) {
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [from, setFrom] = useState(`${now.getFullYear()}-01-01`);
-  const [to, setTo] = useState(now.toISOString().slice(0, 10));
+  const [to, setTo] = useState(localDay(now));
   const formats = support?.exportFormats.length ? support.exportFormats : (["csv"] as ReceiptExportFormat[]);
   const [format, setFormat] = useState<ReceiptExportFormat>(formats[0]!);
   const [business, setBusiness] = useState(true);
