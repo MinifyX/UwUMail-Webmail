@@ -2174,6 +2174,7 @@
       "signed": "Origine signée (Verification-Info, DKIM vérifié). Remplissage auto possible sur {{origin}}.",
       "signedNoAutofill": "Signé (Verification-Info), mais l'expéditeur n'est pas vérifié (DMARC) : jamais inséré automatiquement.",
       "heuristic": "Lu dans le texte. Origine non confirmée, donc pas d’insertion automatique.",
+      "guessedSigned": "Lu dans le texte, expéditeur vérifié par DKIM. Insertion automatique possible sur {{origin}}.",
       "link": "Origine signée. Tu ouvres les liens toi-même.",
       "expired": "Ce code a expiré."
     }

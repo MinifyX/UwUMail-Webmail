@@ -64,7 +64,8 @@ interface ChipProps {
 
 function CodeChip({ code, now, copied, onCopy }: ChipProps) {
   const { t } = useTranslation();
-  const heuristic = code.source === "heuristic";
+  // A guess from mail the sender's own DKIM signature vouches for counts as confirmed (autofill).
+  const heuristic = code.source === "heuristic" && !code.autofill;
   const low = secondsLeft(code.expiresAt, now) < 60;
   const Shield = heuristic ? ICONS.warning : ICONS.securityCheck;
   return (
@@ -152,7 +153,7 @@ export function CodeHint({ code }: { code: VerificationCode }) {
   const now = useNow();
   const [copied, copy] = useCopyCode();
   const expired = !isActive(code, now);
-  const heuristic = code.source === "heuristic";
+  const heuristic = code.source === "heuristic" && !code.autofill;
   const tone = expired ? "info" : heuristic ? "warning" : "success";
   const time = remaining(code.expiresAt, now);
   const Glyph = expired ? ICONS.securityCheck : heuristic ? ICONS.warning : ICONS.securityCheck;
@@ -164,11 +165,13 @@ export function CodeHint({ code }: { code: VerificationCode }) {
     ? t("codes.hint.expired")
     : heuristic
       ? t("codes.hint.heuristic")
-      : code.kind === "link"
-        ? t("codes.hint.link")
-        : code.autofill
-          ? t("codes.hint.signed", { origin: code.origin })
-          : t("codes.hint.signedNoAutofill");
+      : code.source === "heuristic" && code.kind === "otp"
+        ? t("codes.hint.guessedSigned", { origin: code.origin })
+        : code.kind === "link"
+          ? t("codes.hint.link")
+          : code.autofill
+            ? t("codes.hint.signed", { origin: code.origin })
+            : t("codes.hint.signedNoAutofill");
   return (
     <div
       role="note"

@@ -2106,6 +2106,7 @@
       "signed": "Signed origin (Verification-Info, DKIM checked). Autofill on {{origin}} is possible.",
       "signedNoAutofill": "Signed (Verification-Info), but the sender isn't verified (DMARC): never filled in automatically.",
       "heuristic": "Read from the text. The origin isn't confirmed, so it's never filled in automatically.",
+      "guessedSigned": "Read from the text, sender verified by DKIM. Autofill on {{origin}} is possible.",
       "link": "Signed origin. You open links yourself.",
       "expired": "This code has expired."
     }
