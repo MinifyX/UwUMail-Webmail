@@ -2088,6 +2088,7 @@
     "open": "Openen",
     "openOn": "Link openen – {{host}}",
     "foreignHint": "Het doeldomein {{host}} wijkt af van de afzender. Open de link alleen als je hem net hebt aangevraagd.",
+    "foreignTag": "Ander domein",
     "copy": "Code kopiëren",
     "copied": "Code {{code}} gekopieerd",
     "copyFailed": "De code kon niet worden gekopieerd.",

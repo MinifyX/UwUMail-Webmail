@@ -2156,6 +2156,7 @@
     "open": "Ouvrir",
     "openOn": "Ouvrir le lien – {{host}}",
     "foreignHint": "Le domaine cible {{host}} diffère de l’expéditeur. N’ouvre le lien que si tu viens de le demander.",
+    "foreignTag": "Autre domaine",
     "copy": "Copier le code",
     "copied": "Code {{code}} copié",
     "copyFailed": "Impossible de copier le code.",

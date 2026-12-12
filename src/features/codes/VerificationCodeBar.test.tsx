@@ -109,6 +109,7 @@ describe("verification codes", () => {
     });
     render(<VerificationCodeBar codes={[link]} />);
     expect(screen.getByRole("button", { name: "Link öffnen – platform.target.example" })).toBeTruthy();
+    expect(screen.getByText("Andere Domain")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Code kopieren" })).toBeNull();
     cleanup();
     render(<CodeHint code={link} />);

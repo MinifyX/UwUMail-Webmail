@@ -2088,6 +2088,7 @@
     "open": "Open",
     "openOn": "Open link – {{host}}",
     "foreignHint": "The target domain {{host}} differs from the sender. Only open the link if you just asked for it.",
+    "foreignTag": "Other domain",
     "copy": "Copy code",
     "copied": "Code {{code}} copied",
     "copyFailed": "The code couldn't be copied.",

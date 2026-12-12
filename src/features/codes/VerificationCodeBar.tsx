@@ -49,13 +49,25 @@ function OpenLinkButton({ code }: { code: VerificationCode }) {
   const { t } = useTranslation();
   const url = openableUrl(code);
   if (!url) return null;
-  const host = new URL(url).hostname;
+  const full = new URL(url).hostname;
+  // The end of the host (its registrable domain) must stay in sight, not the start (ML-7).
+  const host = full.length > 40 ? `…${full.slice(-39)}` : full;
   const button = (
     <Button size="sm" icon={ICONS.openExternal} onClick={() => openCodeLink(code)}>
       {t("codes.openOn", { host })}
     </Button>
   );
-  return code.foreign ? <Tooltip content={t("codes.foreignHint", { host })}>{button}</Tooltip> : button;
+  if (!code.foreign) return button;
+  return (
+    <>
+      <Tooltip content={t("codes.foreignHint", { host: full })}>
+        <span className="inline-flex h-[22px] items-center rounded-full bg-warning-tint px-2 text-caption font-semibold whitespace-nowrap text-warning-ink">
+          {t("codes.foreignTag")}
+        </span>
+      </Tooltip>
+      {button}
+    </>
+  );
 }
 
 function NoAutofillTag() {
