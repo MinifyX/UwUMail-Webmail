@@ -291,8 +291,8 @@ export function useAttachment(attachmentId: string | null) {
  * The query key of an address's picture: one per address, whatever its case, and one per kind of
  * lookup (everything, or only what the server has itself).
  */
-export function senderPictureKey(email: string, local: boolean) {
-  return ["senderPicture", email.trim().toLowerCase(), local ? "local" : "all"] as const;
+export function senderPictureKey(email: string, local: boolean, message?: string) {
+  return ["senderPicture", email.trim().toLowerCase(), local ? "local" : "all", message ?? ""] as const;
 }
 
 /** How often pictures changed this session; after a change the server is asked past the browser's cache. */
@@ -309,13 +309,18 @@ export function refreshSenderPictures(client: QueryClient) {
  * Asked once per address per session, however many avatars show it. With "sender pictures"
  * off, only what the server has itself: contacts' photos and people of the same server.
  */
-export function useSenderPicture(email: string) {
+export function useSenderPicture(email: string, message?: string) {
   const everywhere = useSettings((s) => s.senderPictures);
   const address = email.trim().toLowerCase();
   const at = address.lastIndexOf("@");
   const { data } = useQuery({
-    queryKey: senderPictureKey(address, !everywhere),
-    queryFn: () => backend().getSenderPicture(address, { local: !everywhere, fresh: pictureRound > 0 }),
+    queryKey: senderPictureKey(address, !everywhere, message),
+    queryFn: () =>
+      backend().getSenderPicture(address, {
+        local: !everywhere,
+        fresh: pictureRound > 0,
+        ...(message ? { message } : {}),
+      }),
     enabled: at > 0 && at < address.length - 1,
     staleTime: Infinity,
     gcTime: 60 * 60 * 1000,

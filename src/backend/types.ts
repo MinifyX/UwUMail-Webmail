@@ -176,6 +176,8 @@ export interface ThreadSummary {
   keywords?: string[];
   /** Lowercase sender address → the shop address whose picture stands for it (shop mail sent through a service). */
   pictureAddresses?: Record<string, string>;
+  /** Lowercase sender address → the id of its newest mail here, whose authentication decides its logo. */
+  pictureMessages?: Record<string, string>;
   /** Lowercase sender addresses whose mail here the server wrote itself (UwUMail notices): shown with the UwUMail icon. */
   systemSenders?: string[];
 }
@@ -432,6 +434,12 @@ export interface SenderPictureLookup {
   local?: boolean;
   /** Ask the server again instead of taking the browser's copy, after pictures changed. */
   fresh?: boolean;
+  /**
+   * The mail the sender is shown for: a company's logo then only as far as that mail authenticated
+   * (BIMI with DMARC, the website icon with an aligned DKIM signature), see the server's
+   * docs/sender-logos.md. Without it, as for the composer, the address alone.
+   */
+  message?: string;
 }
 
 export interface AttachmentContent {

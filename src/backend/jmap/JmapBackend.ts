@@ -3580,7 +3580,7 @@ export class JmapBackend implements Backend {
    */
   async getSenderPicture(email: string, lookup: SenderPictureLookup = {}): Promise<SenderPicture | null> {
     await this.start();
-    const path = senderPicturePath(email, { local: lookup.local });
+    const path = senderPicturePath(email, { local: lookup.local, message: lookup.message });
     if (!path) return null;
     return this.pictureSlots(async () => {
       try {

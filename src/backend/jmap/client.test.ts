@@ -56,6 +56,10 @@ describe("remote pictures through the server", () => {
     expect(senderPicturePath("news@shop.example", { logo: true })).toBe(
       "/jmap/picture/a7?email=news%40shop.example&source=logo",
     );
+    // For one mail: its authentication decides the company logo.
+    expect(senderPicturePath("news@shop.example", { message: "e42" })).toBe(
+      "/jmap/picture/a7?email=news%40shop.example&message=e42",
+    );
   });
 
   it("appends lookup options to any template", () => {
