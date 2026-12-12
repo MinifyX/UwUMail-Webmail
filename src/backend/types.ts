@@ -176,6 +176,8 @@ export interface ThreadSummary {
   keywords?: string[];
   /** Lowercase sender address → the shop address whose picture stands for it (shop mail sent through a service). */
   pictureAddresses?: Record<string, string>;
+  /** Lowercase sender addresses whose mail here the server wrote itself (UwUMail notices): shown with the UwUMail icon. */
+  systemSenders?: string[];
 }
 
 export interface ThreadPage {
@@ -247,6 +249,8 @@ export interface Message {
   keywords?: string[];
   /** For shop mail sent through a service (Shopify, Sendcloud, …): the shop address whose picture stands for the sender. */
   pictureAddress?: string;
+  /** The server wrote it itself (a UwUMail security notice or alert): shown with the UwUMail icon. */
+  systemNotice?: boolean;
   /** The sign-in code or link the server found in it (`Email.verification`), expired ones too. */
   verification?: VerificationCode;
   /** A draft an AI assistant wrote (keyword `$aiDraft`): which connection, as the server names it. */

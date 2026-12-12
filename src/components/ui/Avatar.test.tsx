@@ -70,6 +70,20 @@ describe("sender pictures", () => {
     expect(fake.getSenderPicture).toHaveBeenCalledWith("mina@example.org", { local: true, fresh: false });
   });
 
+  it("shows the UwUMail icon for the server's own notice, and asks for no sender picture", () => {
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Avatar address={{ name: "UwUMail", email: "postmaster@example.org" }} system />
+        <Avatar address={{ name: "UwUMail", email: "postmaster@example.org" }} />
+      </QueryClientProvider>,
+    );
+    const [icon, sender] = [...container.children];
+    expect(icon!.getAttribute("src")).toMatch(/uwumail-app-icon\.svg$/);
+    expect(icon!.getAttribute("aria-hidden")).toBe("true");
+    expect(sender!.querySelector("img[src$='uwumail-app-icon.svg']")).toBeNull();
+    expect(fake.getSenderPicture).toHaveBeenCalledTimes(1);
+  });
+
   it("asks the server again, past the browser's copy, once pictures changed", async () => {
     const client = new QueryClient();
     renderAvatars(client, ["mina@example.org"]);

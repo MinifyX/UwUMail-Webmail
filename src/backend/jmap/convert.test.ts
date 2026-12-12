@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Folder } from "../types";
-import { toMessage, toUnsubscribe, type JmapEmail } from "./convert";
+import { toMessage, toThreadSummary, toUnsubscribe, type JmapEmail } from "./convert";
 
 const sent: Folder = {
   id: "mb-sent",
@@ -33,6 +33,32 @@ describe("toMessage", () => {
     expect(message.bcc).toEqual([{ email: "noah@example.net" }]);
     expect(message.replyTo).toEqual([{ email: "antwort@uwumail.test" }]);
     expect(message.cc).toEqual([]);
+  });
+});
+
+describe("the server's own notices", () => {
+  const notice = (id: string, uwuSystemNotice?: boolean): JmapEmail => ({
+    id,
+    threadId: "t1",
+    mailboxIds: {},
+    keywords: {},
+    from: [{ name: "UwUMail", email: "Postmaster@Example.org" }],
+    subject: "Neues App-Passwort",
+    receivedAt: `2026-12-12T14:3${id.length}:00Z`,
+    ...(uwuSystemNotice === undefined ? {} : { uwuSystemNotice }),
+  });
+
+  it("only takes the server's word, never the sender name or postmaster@", () => {
+    expect(toMessage(notice("e1", true), "acc", new Map()).systemNotice).toBe(true);
+    expect(toMessage(notice("e1", false), "acc", new Map()).systemNotice).toBeUndefined();
+    // Not asked of the server (no UwUMail server): the same name and address, no icon.
+    expect(toMessage(notice("e1"), "acc", new Map()).systemNotice).toBeUndefined();
+    expect(toThreadSummary("t1", [notice("e1", true)], "acc").systemSenders).toEqual(["postmaster@example.org"]);
+    expect(toThreadSummary("t1", [notice("e1")], "acc").systemSenders).toBeUndefined();
+  });
+
+  it("does not lend the icon to a look-alike in the same conversation", () => {
+    expect(toThreadSummary("t1", [notice("e1", true), notice("e22", false)], "acc").systemSenders).toBeUndefined();
   });
 });
 
