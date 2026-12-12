@@ -1,10 +1,9 @@
-import { Dialog, Icon, ICONS } from "@uwusuite/design";
+import { Dialog, Icon, ICONS, type MenuItem } from "@uwusuite/design";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useEffect, useId, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import type { AssistLabel, ThreadSummary } from "@/backend/types";
-import { ContextMenu } from "@/components/ui/ContextMenu";
 import { useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
@@ -33,25 +32,16 @@ function PresenceMark({ presence }: { presence: LabelPresence }) {
 }
 
 /**
- * The right-click menu of list rows: every label to put on or take off the conversations
- * (all ticked ones when the row is ticked), and the picker for more.
+ * The labels section of the list rows' right-click menu: every label to put on or take off the
+ * conversations (all ticked ones when the row is ticked), and the picker for more.
  */
-export function ThreadLabelMenu({
-  at,
-  threadIds,
-  threads,
-  onClose,
-}: {
-  at: { x: number; y: number } | null;
-  threadIds: string[];
-  threads: ThreadSummary[];
-  onClose: () => void;
-}) {
+export function useThreadLabelItems(threadIds: string[], threads: ThreadSummary[]): MenuItem[] {
   const { t } = useT();
   const { data: labels = [] } = useAssistLabels();
   const { set } = useLabelActions();
+  if (labels.length === 0) return [];
   const targets = threads.filter((thread) => threadIds.includes(thread.id));
-  const items = [
+  return [
     ...labels.map((label) => {
       const presence = labelPresence(targets, label.keyword);
       return {
@@ -80,7 +70,6 @@ export function ThreadLabelMenu({
       onSelect: () => useUi.getState().openLabelPicker(threadIds),
     },
   ];
-  return <ContextMenu at={at} items={items} onClose={onClose} label={t("labels.quick.title")} />;
 }
 
 /**
