@@ -4,6 +4,7 @@
  * status back. See the server's docs/jmap-shipments.md.
  */
 
+import { webUrl } from "@/lib/links";
 import { BackendError } from "../backend";
 import type { JmapSession } from "./client";
 import type {
@@ -82,17 +83,6 @@ const text = (value: unknown): string => (typeof value === "string" ? value : ""
 const textOrNull = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 const oneOf = <T extends string>(list: readonly T[], value: unknown): T | null =>
   list.includes(value as T) ? (value as T) : null;
-
-/** Only web links open from a card; anything else the server passes on is dropped. */
-export function webUrl(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 function eventOf(value: unknown): ShipmentEvent | null {
   if (!isObject(value) || typeof value.at !== "string") return null;

@@ -73,17 +73,6 @@ export function siteLabel(forDomain: string): string {
   return forDomain.replace(/^https?:\/\//i, "").replace(/\/$/, "");
 }
 
-/** A link that may be opened from the list: http(s) only. */
-export function openableUrl(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
-  } catch {
-    return null;
-  }
-}
-
 export type MaskedField = "description" | "forDomain" | "url" | "emailPrefix";
 
 /** Why a field doesn't work: too long, a character the server refuses, or (the prefix) the wrong letters. */

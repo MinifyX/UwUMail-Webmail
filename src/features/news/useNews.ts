@@ -50,10 +50,10 @@ export function useUnreadNewsCount() {
   const { data: available = false } = useNewsAvailable();
   const { data } = useQuery({
     queryKey: [...queryKeys.news, "items", { isUnread: true }, "count"],
-    queryFn: () => backend().newsItems({ isUnread: true }, 0),
+    queryFn: () => backend().newsCount({ isUnread: true }),
     enabled: available,
   });
-  return data?.total ?? null;
+  return data ?? null;
 }
 
 export function useNewsContent(id: string | null) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkLink, claimedHost, isOpenableLink, misleadingLink, targetHost } from "./links";
+import { checkLink, claimedHost, isOpenableLink, misleadingLink, targetHost, webUrl } from "./links";
 
 describe("links", () => {
   it("opens only web and mail links", () => {
@@ -7,6 +7,14 @@ describe("links", () => {
     expect(isOpenableLink("mailto:leni@example.com")).toBe(true);
     expect(isOpenableLink("javascript:alert(1)")).toBe(false);
     expect(isOpenableLink("file:///C:/Windows/System32/calc.exe")).toBe(false);
+  });
+
+  it("keeps only web addresses", () => {
+    expect(webUrl("https://track.example/1")).toBe("https://track.example/1");
+    expect(webUrl("data:text/html,hi")).toBeNull();
+    expect(webUrl("javascript:alert(1)")).toBeNull();
+    expect(webUrl("not a url")).toBeNull();
+    expect(webUrl(null)).toBeNull();
   });
 
   it("reads the real and the claimed host", () => {
