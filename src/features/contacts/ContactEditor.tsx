@@ -60,6 +60,7 @@ function EditorDialog({ request, onClose }: { request: ContactEditorRequest | nu
   const actions = useContactActions();
   const { data: prmSupport } = usePrmSupport();
   const senderPictures = useSettings((s) => s.senderPictures);
+  const formId = useId();
   if (!request || !form)
     return (
       <Dialog open={false} onClose={onClose}>
@@ -99,8 +100,32 @@ function EditorDialog({ request, onClose }: { request: ContactEditorRequest | nu
         onClose={requestClose}
         title={contact ? t("contacts.editContact") : t("contacts.newContact")}
         width="md"
+        footer={
+          <>
+            {contact && (
+              <Button
+                variant="danger"
+                icon={ICONS.delete}
+                onClick={() => {
+                  onClose();
+                  useContactsUi.getState().askDelete(contact);
+                }}
+              >
+                {t("contacts.delete")}
+              </Button>
+            )}
+            <span className="flex-1" />
+            <Button variant="ghost" onClick={requestClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" form={formId} variant="primary" busy={busy} disabled={!bookId}>
+              {t("common.save")}
+            </Button>
+          </>
+        }
       >
         <form
+          id={formId}
           className="flex flex-col gap-4 px-6 pt-2 pb-6"
           onSubmit={(event) => {
             event.preventDefault();
@@ -324,38 +349,15 @@ function EditorDialog({ request, onClose }: { request: ContactEditorRequest | nu
 
           <Field label={t("contacts.note")}>
             {(id) => (
-              <textarea
+              <TextArea
                 id={id}
                 value={form.note}
                 rows={3}
                 maxLength={10000}
                 onChange={(event) => setForm({ note: event.target.value })}
-                className="w-full resize-y rounded-control border border-line bg-surface px-3.5 py-2.5 text-body text-ink placeholder:text-faint focus:border-pink focus:shadow-focus focus:outline-none"
               />
             )}
           </Field>
-
-          <div className="flex flex-wrap items-center gap-2 border-t border-hairline pt-4">
-            {contact && (
-              <Button
-                variant="danger"
-                icon={ICONS.delete}
-                onClick={() => {
-                  onClose();
-                  useContactsUi.getState().askDelete(contact);
-                }}
-              >
-                {t("contacts.delete")}
-              </Button>
-            )}
-            <span className="flex-1" />
-            <Button variant="ghost" onClick={requestClose}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" variant="primary" busy={busy} disabled={!bookId}>
-              {t("common.save")}
-            </Button>
-          </div>
         </form>
       </Dialog>
       <ConfirmDiscardDialog
