@@ -1,11 +1,11 @@
-import { Badge, Icon, IconButton, ICONS } from "@uwusuite/design";
+import { Badge, Icon, IconButton, ICONS, useDropTarget } from "@uwusuite/design";
 import clsx from "clsx";
 import { useState } from "react";
 import type { AssistLabel, MailboxView } from "@/backend/types";
 import { useT } from "@/i18n";
 import { useUi } from "@/state/ui";
 import { useAssistLabels } from "../assist/useAssist";
-import { draggedThreadIds, THREAD_DRAG_TYPE } from "../mail/selection";
+import type { ThreadDrag } from "../mail/selection";
 import { sameView } from "../mail/view";
 import { LabelDot } from "./LabelMenus";
 import { useLabelActions } from "./useLabels";
@@ -55,10 +55,21 @@ function LabelItem({ label }: { label: AssistLabel }) {
   const view = useUi((s) => s.view);
   const setView = useUi((s) => s.setView);
   const { set } = useLabelActions();
-  const [dropping, setDropping] = useState(false);
   const target: MailboxView = { kind: "label", keyword: label.keyword };
   const active = sameView(view, target);
-  const accepts = (event: React.DragEvent) => event.dataTransfer.types.includes(THREAD_DRAG_TYPE);
+  // The label goes on, the mail stays where it is.
+  const drop = useDropTarget<ThreadDrag, HTMLButtonElement>({
+    accepts: () => true,
+    onDrop: (drag) => {
+      useUi.getState().setCheckedThreadIds([]);
+      void set(
+        drag.threads.map((thread) => thread.id),
+        label,
+        true,
+      );
+    },
+    dropEffect: "copy",
+  });
   return (
     <li>
       <button
@@ -69,29 +80,10 @@ function LabelItem({ label }: { label: AssistLabel }) {
         aria-label={
           label.unreadEmails > 0 ? t("labels.nav.unread", { name: label.name, count: label.unreadEmails }) : label.name
         }
-        onDragOver={(event) => {
-          if (!accepts(event)) return;
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "copy";
-          setDropping(true);
-        }}
-        onDragLeave={() => setDropping(false)}
-        onDrop={(event) => {
-          setDropping(false);
-          if (!accepts(event)) return;
-          event.preventDefault();
-          const threadIds = draggedThreadIds(event.dataTransfer.getData(THREAD_DRAG_TYPE));
-          if (threadIds.length === 0) return;
-          useUi.getState().setCheckedThreadIds([]);
-          void set(threadIds, label, true);
-        }}
+        {...drop.props}
         className={clsx(
           "group flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-body transition-colors",
-          dropping
-            ? "bg-pink-tint-strong text-pink-ink ring-2 ring-pink"
-            : active
-              ? "bg-pink-tint font-semibold text-pink-ink"
-              : "text-ink/85 hover:bg-pink-tint/50",
+          active ? "bg-pink-tint font-semibold text-pink-ink" : "text-ink/85 hover:bg-pink-tint/50",
         )}
       >
         <span className="grid size-[18px] shrink-0 place-items-center" aria-hidden>

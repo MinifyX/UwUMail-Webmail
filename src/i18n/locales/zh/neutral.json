@@ -207,7 +207,7 @@
     "draftOpenFailed": "无法打开草稿。{{reason}}",
     "draftGone": "此会话中已没有草稿。",
     "open": "打开",
-    "moved": "已移至“{{folder}}”",
+    "movedCount_other": "已将 {{count}} 封邮件移至“{{folder}}”",
     "markedSpam": "已标为垃圾邮件",
     "markedNotSpam": "已移回收件箱",
     "moveUndone": "已撤销",

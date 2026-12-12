@@ -207,7 +207,7 @@
     "draftOpenFailed": "下書きを開けませんでした。{{reason}}",
     "draftGone": "このスレッドには下書きが残っていません。",
     "open": "開く",
-    "moved": "「{{folder}}」に移動しました",
+    "movedCount_other": "{{count}} 件のメールを「{{folder}}」に移動しました",
     "markedSpam": "迷惑メールとしてマークしました",
     "markedNotSpam": "受信トレイに戻しました",
     "moveUndone": "元に戻しました",

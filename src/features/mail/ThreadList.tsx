@@ -1,5 +1,16 @@
 import { NyuScene } from "@/components/nyu/scenes";
-import { Button, EmptyState, Icon, IconButton, ICONS, Menu, type MenuEntry, Pill, Segmented } from "@uwusuite/design";
+import {
+  Button,
+  EmptyState,
+  Icon,
+  IconButton,
+  ICONS,
+  Menu,
+  type MenuEntry,
+  Pill,
+  Segmented,
+  useFlip,
+} from "@uwusuite/design";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -92,7 +103,16 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   const codeFor = (thread: ThreadSummary) => codeForThread(codes, thread.id);
 
   const query = useListThreads(view, filter, search);
-  const loaded = flattenThreads(query.data?.pages);
+  const hidden = useUi((s) => s.hiddenThreadIds);
+  const everything = flattenThreads(query.data?.pages);
+  // Mail dropped on a folder leaves at once; the server's answer follows.
+  const loaded = hidden.length > 0 ? everything.filter((thread) => !hidden.includes(thread.id)) : everything;
+  useEffect(() => {
+    if (hidden.length === 0) return;
+    const there = new Set(everything.map((thread) => thread.id));
+    const gone = hidden.filter((id) => !there.has(id));
+    if (gone.length > 0) useUi.getState().showThreads(gone);
+  });
   // In sections per label the list reads (and the keyboard walks) in the sections' order.
   const sections = grouped && labels.length > 0 ? groupByLabel(loaded, labels) : null;
   const threads = sections ? sections.flatMap((section) => section.threads) : loaded;
@@ -102,6 +122,8 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   }, [ids, setVisibleThreadIds]);
 
   const listRef = useRef<HTMLDivElement>(null);
+  // Rows close the gap a move left, instead of jumping.
+  useFlip(listRef, ids);
   // Keeps the row the keyboard moved to in sight.
   const focusRow = cursor ?? selectedThreadId;
   useEffect(() => {
@@ -110,6 +132,8 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   }, [focusRow]);
 
   const showAccount = shown.length > 1 && view.kind === "unified";
+  const dragSource =
+    view.kind === "folder" ? { folderId: view.folderId } : view.kind === "unified" ? { role: view.role } : {};
   const checkedThreads = threads.filter((thread) => checked.includes(thread.id));
   // Actions reach only what the list shows: a checked mail a search hid stays untouched.
   const checkedIds = checkedThreads.map((thread) => thread.id);
@@ -184,7 +208,13 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
       showAccount={showAccount}
       actions={threadActions}
       checked={checked.includes(thread.id)}
-      dragIds={checked.includes(thread.id) ? checkedIds : [thread.id]}
+      drag={{
+        threads: (checked.includes(thread.id) ? checkedThreads : [thread]).map((item) => ({
+          id: item.id,
+          accountId: item.accountIds[0] ?? "",
+        })),
+        from: dragSource,
+      }}
       inTrash={info.isTrash}
       inJunk={info.isJunk}
       snoozedUntil={snoozedRows?.get(thread.id)}
