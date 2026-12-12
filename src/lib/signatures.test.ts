@@ -33,7 +33,7 @@ describe("signatures", () => {
     const reply = "<p><br></p><p>Am Montag schrieb Leni:</p><blockquote>Hi</blockquote>";
     const signed = withSignature(reply, all[1]!, "beforeQuote");
     expect(signed).toBe(
-      '<p><br></p><div data-uwu-signature="kurz"><p>Liebe Grüße, <b>kurz</b></p></div><p>Am Montag schrieb Leni:</p><blockquote>Hi</blockquote>',
+      '<p><br></p><div data-uwu-signature="kurz"><p>Liebe Grüße, <b>kurz</b></p><p><br></p></div><p>Am Montag schrieb Leni:</p><blockquote>Hi</blockquote>',
     );
     const swapped = withSignature(signed, all[2]!, "beforeQuote");
     expect(swapped).toContain('data-uwu-signature="studio"');
