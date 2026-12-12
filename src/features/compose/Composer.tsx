@@ -569,8 +569,8 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   if (minimized && phone) {
     const names = [...draft.to, ...draft.cc, ...draft.bcc].map((a) => a.name || a.email).join(", ");
     return (
-      <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex animate-slide-up items-center gap-2 rounded-card bg-toast py-1.5 pr-1.5 pl-4 text-toast-ink shadow-float">
-        <Icon icon={ICONS.compose} className="shrink-0 text-toast-accent" />
+      <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex animate-slide-up items-center gap-2 rounded-card bg-window-bar py-1.5 pr-1.5 pl-4 text-window-bar-ink shadow-float">
+        <Icon icon={ICONS.compose} className="shrink-0 text-window-bar-accent" />
         <button type="button" onClick={() => setMinimized(false)} className="min-w-0 flex-1 py-1 text-left">
           <span className="block truncate text-body font-bold">
             {names ? t("mobile.draft.to", { names }) : title}
@@ -596,9 +596,9 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       <button
         type="button"
         onClick={() => setMinimized(false)}
-        className="fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-toast px-4 text-left text-body font-semibold text-toast-ink shadow-float"
+        className="fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-window-bar px-4 text-left text-body font-semibold text-window-bar-ink shadow-float"
       >
-        <Icon icon={ICONS.send} className="text-toast-accent" />
+        <Icon icon={ICONS.send} className="text-window-bar-accent" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
         <Icon icon={ICONS.expand} className="rotate-180" />
       </button>
@@ -631,7 +631,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
     >
       <header
-        className={clsx("flex items-center gap-1 bg-toast pr-2 text-toast-ink", phone ? "py-1.5 pl-1.5" : "py-2 pl-5")}
+        className={clsx("flex items-center gap-1 bg-window-bar pr-2 text-window-bar-ink", phone ? "py-1.5 pl-1.5" : "py-2 pl-5")}
       >
         {phone && (
           <button
