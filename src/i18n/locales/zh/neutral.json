@@ -651,7 +651,6 @@
       "trash": "清空废纸篓",
       "junk": "清空垃圾邮件"
     },
-    "emptyShort": "清空",
     "emptyTitle": {
       "trash": "要清空废纸篓吗？",
       "junk": "要清空垃圾邮件文件夹吗？"

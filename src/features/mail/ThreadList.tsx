@@ -14,7 +14,7 @@ import { chipStyle } from "../assist/labels";
 import { useAssistLabels } from "../assist/useAssist";
 import { codeForThread, useVerificationCodes } from "../codes/codes";
 import { VerificationCodeBar } from "../codes/VerificationCodeBar";
-import { BackupSearchButton, backupsHere } from "../backups/BackupSearch";
+import { BackupSearchButton, BackupSearchDialog, backupsHere, useBackupsAvailable } from "../backups/BackupSearch";
 import { openDraftThread } from "../compose/openDraft";
 import { LabelDot, ThreadLabelMenu } from "../labels/LabelMenus";
 import { groupByLabel } from "../labels/logic";
@@ -76,6 +76,9 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   const toggleLabelFilter = useUi((s) => s.toggleLabelFilter);
   const [menu, setMenu] = useState<{ at: { x: number; y: number }; threadIds: string[] } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [backupsOpen, setBackupsOpen] = useState(false);
+  const { data: backupsAvailable } = useBackupsAvailable(backupsHere(info.folder));
+  const searchBackups = backupsHere(info.folder) && backupsAvailable === true;
   const checked = useUi((s) => s.checkedThreadIds);
   const setChecked = useUi((s) => s.setCheckedThreadIds);
   const selection = useSelectionActions();
@@ -194,17 +197,12 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
             {info.subtitle && <p className="truncate text-caption text-muted">{info.subtitle}</p>}
           </div>
           {(info.isTrash || info.isJunk) && info.folder && threads.length > 0 && (
-            <Button
-              size="sm"
-              variant="ghost"
+            <IconButton
               icon={ICONS.delete}
-              title={t(`folders.empty.${info.isJunk ? "junk" : "trash"}`)}
+              label={t(`folders.empty.${info.isJunk ? "junk" : "trash"}`)}
               onClick={() => openFolderDialog({ kind: "empty", folder: info.folder! })}
-            >
-              {t("folders.emptyShort")}
-            </Button>
+            />
           )}
-          {backupsHere(info.folder) && <BackupSearchButton icon />}
           <Segmented
             label={t("list.filterMenu")}
             value={filter}
@@ -225,6 +223,20 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
                     {
                       label: <Checked on={grouped}>{t("labels.group.on")}</Checked>,
                       onSelect: () => updateSettings({ groupByLabel: !grouped }),
+                    },
+                  ]
+                : []),
+              // The empty trash offers it as a button; with mail in it, the header has no room for one.
+              ...(searchBackups && threads.length > 0
+                ? [
+                    {
+                      label: (
+                        <span className="flex items-center gap-2">
+                          <span className="size-4 shrink-0" aria-hidden />
+                          {t("backups.open")}
+                        </span>
+                      ),
+                      onSelect: () => setBackupsOpen(true),
                     },
                   ]
                 : []),
@@ -435,6 +447,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
         threads={threads}
         onClose={() => setMenu(null)}
       />
+      {searchBackups && <BackupSearchDialog open={backupsOpen} onClose={() => setBackupsOpen(false)} />}
     </section>
   );
 }

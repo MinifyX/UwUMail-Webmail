@@ -664,7 +664,6 @@
       "trash": "Empty trash",
       "junk": "Empty junk"
     },
-    "emptyShort": "Empty",
     "emptyTitle": {
       "trash": "Empty the trash?",
       "junk": "Empty the junk folder?"

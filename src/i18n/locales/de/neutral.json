@@ -664,7 +664,6 @@
       "trash": "Papierkorb leeren",
       "junk": "Spam leeren"
     },
-    "emptyShort": "Leeren",
     "emptyTitle": {
       "trash": "Papierkorb leeren?",
       "junk": "Spam-Ordner leeren?"

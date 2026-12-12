@@ -8,8 +8,8 @@ import { formatAddress, formatFullDate, formatSize } from "@/lib/format";
 import { errorText, queryKeys } from "@/lib/queries";
 
 /** Whether the server lets the person search their own mail in its backups. */
-export function useBackupsAvailable() {
-  return useQuery({ queryKey: queryKeys.backupsAvailable, queryFn: () => backend().backupsAvailable() });
+export function useBackupsAvailable(enabled = true) {
+  return useQuery({ queryKey: queryKeys.backupsAvailable, queryFn: () => backend().backupsAvailable(), enabled });
 }
 
 /** Only in the own account's trash, where people look for deleted mail. */
@@ -35,10 +35,18 @@ export function BackupSearchButton({ icon = false }: { icon?: boolean }) {
           {t("backups.open")}
         </Button>
       )}
-      <Dialog open={open} onClose={() => setOpen(false)} title={t("backups.title")} width="lg">
-        {open && <BackupSearch />}
-      </Dialog>
+      <BackupSearchDialog open={open} onClose={() => setOpen(false)} />
     </>
+  );
+}
+
+/** The search in its dialog, for menus that open it themselves. */
+export function BackupSearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useT();
+  return (
+    <Dialog open={open} onClose={onClose} title={t("backups.title")} width="lg">
+      {open && <BackupSearch />}
+    </Dialog>
   );
 }
 
