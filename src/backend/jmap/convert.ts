@@ -254,6 +254,7 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
   const participants: Address[] = [];
   const seen = new Set<string>();
   const pictureAddresses: Record<string, string> = {};
+  const pictureMessages: Record<string, string> = {};
   // A sender counts as the server only when every one of its mails here is the server's own notice.
   const notices = new Map<string, boolean>();
   const keywords = [...new Set(sorted.flatMap((email) => ownKeywords(email.keywords)))].sort();
@@ -261,6 +262,8 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
     const address = toAddress(email.from?.[0] ?? undefined);
     const key = address.email.toLowerCase();
     notices.set(key, (notices.get(key) ?? true) && email.uwuSystemNotice === true);
+    // Oldest first, so the newest mail of each sender stays.
+    if (address.email) pictureMessages[key] = email.id;
     if (address.email && !seen.has(key)) {
       seen.add(key);
       participants.push(address);
@@ -282,6 +285,7 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
     hasDraft: sorted.some((email) => email.keywords.$draft === true),
     ...(keywords.length > 0 ? { keywords } : {}),
     ...(Object.keys(pictureAddresses).length > 0 ? { pictureAddresses } : {}),
+    ...(Object.keys(pictureMessages).length > 0 ? { pictureMessages } : {}),
     ...([...notices.values()].some(Boolean)
       ? { systemSenders: [...notices].filter(([, notice]) => notice).map(([key]) => key) }
       : {}),

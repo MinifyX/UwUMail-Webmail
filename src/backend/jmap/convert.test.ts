@@ -57,6 +57,14 @@ describe("the server's own notices", () => {
     expect(toThreadSummary("t1", [notice("e1")], "acc").systemSenders).toBeUndefined();
   });
 
+  it("remembers each sender's newest mail for its logo", () => {
+    const other = { ...notice("e333"), from: [{ name: "Shop", email: "news@shop.example" }] };
+    expect(toThreadSummary("t1", [notice("e1"), other, notice("e22")], "acc").pictureMessages).toEqual({
+      "postmaster@example.org": "e22",
+      "news@shop.example": "e333",
+    });
+  });
+
   it("does not lend the icon to a look-alike in the same conversation", () => {
     expect(toThreadSummary("t1", [notice("e1", true), notice("e22", false)], "acc").systemSenders).toBeUndefined();
   });

@@ -20,6 +20,8 @@ interface AvatarProps {
   className?: string;
   /** Whose picture to show instead of the address's own, e.g. a shop's for its mail sent through a service. */
   pictureAddress?: string;
+  /** The mail the sender is shown for: its authentication decides whether a company logo may show. */
+  messageId?: string;
   /** The server wrote the mail itself (`uwuSystemNotice`): the UwUMail icon, never the sender's picture. */
   system?: boolean;
 }
@@ -45,8 +47,8 @@ export function Avatar({ system, ...props }: AvatarProps) {
   );
 }
 
-function SenderAvatar({ address, size = "md", className, pictureAddress }: Omit<AvatarProps, "system">) {
-  const picture = useSenderPicture(pictureAddress ?? address.email);
+function SenderAvatar({ address, size = "md", className, pictureAddress, messageId }: Omit<AvatarProps, "system">) {
+  const picture = useSenderPicture(pictureAddress ?? address.email, messageId);
   const [loaded, setLoaded] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   // A picture that didn't load with CORS gets one more try without, it just can't be looked at then.

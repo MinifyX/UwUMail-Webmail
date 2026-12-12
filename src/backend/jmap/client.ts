@@ -304,11 +304,17 @@ export interface PictureLookup {
   logo?: boolean;
   /** Nothing that needs a request to another server (`local=1`). */
   local?: boolean;
+  /** The mail the sender is shown for (`message=`): a company's logo only as far as it authenticated. */
+  message?: string;
 }
 
 /** The filled-in picture address with the lookup's options appended. */
 export function withPictureOptions(path: string, lookup: PictureLookup = {}): string {
-  const extra = [...(lookup.logo ? ["source=logo"] : []), ...(lookup.local ? ["local=1"] : [])];
+  const extra = [
+    ...(lookup.logo ? ["source=logo"] : []),
+    ...(lookup.local ? ["local=1"] : []),
+    ...(lookup.message ? [`message=${encodeURIComponent(lookup.message)}`] : []),
+  ];
   if (extra.length === 0) return path;
   return `${path}${path.includes("?") ? "&" : "?"}${extra.join("&")}`;
 }
