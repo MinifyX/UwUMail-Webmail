@@ -354,7 +354,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
         ) : (
           (MORE_FILTERS.includes(filter) || chipLabels.length > 0) && (
             <div
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+              className="uwu-scroller -mx-1 gap-2 px-1 pb-1"
               role="toolbar"
               aria-label={t("list.filterMenu")}
             >

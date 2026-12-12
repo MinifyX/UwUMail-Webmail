@@ -88,7 +88,7 @@ export function PrmDetail({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 sm:px-8">
         <PrmHeader contact={contact} />
         <div className="mx-auto flex max-w-[640px] flex-col gap-4">
-          <div className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4">
+          <div className="-mx-4 px-4">
             <Tabs
               label={t("prm.tabs")}
               idPrefix={tabsId}

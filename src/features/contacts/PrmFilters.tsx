@@ -19,7 +19,7 @@ export function PrmFilters() {
 
   return (
     <div
-      className="-mx-4 flex [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-4 pb-0.5"
+      className="uwu-scroller -mx-4 items-center gap-1.5 px-4 pb-0.5"
       role="group"
       aria-label={t("prm.filters")}
     >
