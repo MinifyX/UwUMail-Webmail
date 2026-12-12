@@ -120,7 +120,7 @@ function AddSource({ onClose }: { onClose: () => void }) {
                 <input
                   type="radio"
                   name="feed"
-                  className="mt-1 accent-pink"
+                  className="mt-1"
                   checked={choice === feed.url}
                   onChange={() => setChoice(feed.url)}
                 />
@@ -417,7 +417,6 @@ function CollectionForm({ collection, onClose }: { collection: NewsCollection | 
           <label className="flex items-center gap-2 text-body">
             <input
               type="checkbox"
-              className="accent-pink"
               checked={picked === null}
               onChange={(e) => setPicked(e.target.checked ? null : [])}
             />
@@ -430,7 +429,6 @@ function CollectionForm({ collection, onClose }: { collection: NewsCollection | 
                   <label className="flex items-center gap-2 text-body">
                     <input
                       type="checkbox"
-                      className="accent-pink"
                       checked={picked.includes(source.id)}
                       onChange={(e) =>
                         setPicked(e.target.checked ? [...picked, source.id] : picked.filter((p) => p !== source.id))
@@ -535,7 +533,7 @@ function FromMail({ emailId, onClose }: { emailId: string; onClose: () => void }
                 <input
                   type="radio"
                   name="matcher"
-                  className="mt-1 accent-pink"
+                  className="mt-1"
                   disabled={!!m.sourceId}
                   checked={choice?.type === m.type && choice.value === m.value}
                   onChange={() => setPicked(m)}

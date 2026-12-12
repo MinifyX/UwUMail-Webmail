@@ -395,7 +395,7 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
       {!!shipment.merged?.length && <MergedList shipment={shipment} />}
 
       {shipment.events.length > 0 && (
-        <details className="group text-meta">
+        <details className="uwu-disclosure group text-meta">
           <summary className="cursor-pointer rounded-control font-semibold text-muted hover:text-ink">
             {t("shipments.history", { n: shipment.events.length })}
           </summary>
@@ -604,7 +604,7 @@ function NotAParcel({ shipment, onClose }: { shipment: Shipment; onClose: () => 
               type="checkbox"
               checked={senders}
               onChange={(event) => setSenders(event.target.checked)}
-              className="mt-1 size-4 shrink-0 accent-pink"
+              className="mt-1 size-4 shrink-0"
             />
             <label htmlFor={checkId} className="text-reading">
               {t("shipments.ignoreSenders")}

@@ -273,7 +273,7 @@ function Hit({
           checked={checked}
           disabled={mail.inMailbox}
           onChange={(event) => onCheck(event.target.checked)}
-          className="mt-1 size-4 shrink-0 accent-pink disabled:opacity-40"
+          className="mt-1 size-4 shrink-0 disabled:opacity-40"
           aria-label={t("backups.choose", { subject })}
         />
         <div className="min-w-0 flex-1">
