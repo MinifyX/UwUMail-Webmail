@@ -25,7 +25,7 @@ export function LinkSettings() {
       </div>
       <Row label={t("settings.linkDomains")} description={t("settings.linkDomainsDesc")}>
         {!linkConfirm && domains.length > 0 && (
-          <p className="text-meta text-warning">{t("settings.linkDomainsInactive")}</p>
+          <p className="text-meta text-warning-ink">{t("settings.linkDomainsInactive")}</p>
         )}
         {domains.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-meta text-muted">

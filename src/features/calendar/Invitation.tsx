@@ -153,7 +153,7 @@ export function MailInvitationCard({ message }: { message: Message }) {
       ) : found.kind === "reply" ? (
         <p className="text-meta">{t(`invitation.reply.status.${found.status}`, { name: found.attendee })}</p>
       ) : found.cancelled ? (
-        <p className="text-meta font-semibold text-danger">{t("invitation.cancelled")}</p>
+        <p className="text-meta font-semibold text-danger-ink">{t("invitation.cancelled")}</p>
       ) : found.method === "cancel" ? (
         // Single dates cancelled: the event itself goes on, and the mail is no reason to answer it.
         <p className="text-caption text-muted">{t(invitationStatusKey(found.status))}</p>
@@ -180,7 +180,7 @@ function Unverified({ found, sender }: { found: MailScheduling; sender: string }
   // This line tells who wrote the mail from who may; direction marks and invisible characters in
   // either would let one read as the other, so they are shown, not obeyed (security-audit W-34).
   return (
-    <div role="note" className="flex gap-2.5 rounded-xl bg-warning-tint px-3 py-2.5 text-meta text-warning">
+    <div role="note" className="flex gap-2.5 rounded-xl bg-warning-tint px-3 py-2.5 text-meta text-warning-ink">
       <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="font-semibold">{text}</p>

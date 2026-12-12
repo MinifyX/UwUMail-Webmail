@@ -308,7 +308,7 @@ function Preview({ id, mailId, locale }: { id: string; mailId: string; locale: s
       {content.isPending ? (
         <p className="text-meta text-muted">{t("backups.reading")}</p>
       ) : content.isError ? (
-        <p className="text-meta text-danger">{errorText(content.error)}</p>
+        <p className="text-meta text-danger-ink">{errorText(content.error)}</p>
       ) : !content.data ? (
         <p className="text-meta text-muted">{t("backups.outcome.notFound")}</p>
       ) : (

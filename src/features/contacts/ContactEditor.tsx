@@ -197,7 +197,7 @@ function EditorDialog({ request, onClose }: { request: ContactEditorRequest | nu
             />
           )}
           {tried && nameless && (
-            <p role="alert" className="-mt-2 text-meta text-danger">
+            <p role="alert" className="-mt-2 text-meta text-danger-ink">
               {t("contacts.problem.name")}
             </p>
           )}

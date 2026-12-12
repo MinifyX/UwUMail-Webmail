@@ -301,7 +301,7 @@ function SourceForm({
         <Button
           variant="ghost"
           icon={ICONS.delete}
-          className="self-start text-danger"
+          className="self-start text-danger-ink"
           onClick={() => setRemoving(true)}
         >
           {t("news.source.remove")}

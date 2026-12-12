@@ -230,7 +230,6 @@ function Progress({ shipment }: { shipment: Shipment }) {
                 // On phones the status tag above already names the step; the bars alone fit.
                 "text-caption hyphens-auto max-sm:sr-only",
                 current ? "font-semibold text-ink" : "text-muted",
-                index > step && "sm:text-faint",
               )}
             >
               {current && (shipment.status === "readyForPickup" || failed)

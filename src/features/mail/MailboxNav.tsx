@@ -504,10 +504,10 @@ function AccountSection({
             <Icon icon={ICONS.loading} size="xs" className="animate-spin text-pink" aria-label={statusLabel} />
           )}
           {status.state === "offline" && (
-            <Icon icon={ICONS.offline} size="xs" className="text-warning" aria-label={statusLabel} />
+            <Icon icon={ICONS.offline} size="xs" className="text-warning-ink" aria-label={statusLabel} />
           )}
           {status.state === "error" && (
-            <Icon icon={ICONS.error} size="xs" className="text-danger" aria-label={statusLabel} />
+            <Icon icon={ICONS.error} size="xs" className="text-danger-ink" aria-label={statusLabel} />
           )}
           <Icon icon={ICONS.expand} className={clsx("size-3.5 transition-transform", !open && "-rotate-90")} />
         </button>

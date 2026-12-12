@@ -75,7 +75,7 @@ function CodeChip({ code, now, copied, onCopy }: ChipProps) {
       )}
       aria-label={t(`codes.purpose.${code.purpose}`) + " · " + code.sender}
     >
-      <Shield className={clsx("size-4 shrink-0", heuristic ? "text-warning" : "text-pink-ink")} aria-hidden />
+      <Shield className={clsx("size-4 shrink-0", heuristic ? "text-warning-ink" : "text-pink-ink")} aria-hidden />
       {code.kind === "otp" && code.code ? (
         <span className="font-mono text-reading font-bold tracking-[0.04em] tabular-nums">{formatCode(code.code)}</span>
       ) : (

@@ -152,7 +152,7 @@ export function TemplatesMenu({
                   const first = matches[0];
                   if (first) select(() => onPick(first[1]));
                 }}
-                className="mx-1 mb-1 h-8 rounded-lg border border-line bg-surface px-2.5 text-meta placeholder:text-faint focus:border-pink focus:outline-none"
+                className="mx-1 mb-1 h-8 rounded-lg border border-line bg-surface px-2.5 text-meta placeholder:text-muted focus:border-pink focus:outline-none"
               />
               {matches.map(([key, template]) => (
                 <button

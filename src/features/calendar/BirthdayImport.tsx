@@ -199,7 +199,7 @@ function ImportBody({ onClose }: { onClose: () => void }) {
   };
 
   if (scan.isPending) return <p className="px-6 pt-2 pb-6 text-body text-muted">{t("calendar.birthdays.scanning")}</p>;
-  if (scan.isError) return <p className="px-6 pt-2 pb-6 text-body text-danger">{t("calendar.birthdays.failed")}</p>;
+  if (scan.isError) return <p className="px-6 pt-2 pb-6 text-body text-danger-ink">{t("calendar.birthdays.failed")}</p>;
   if (candidates.length === 0) {
     return <p className="px-6 pt-2 pb-6 text-body text-muted">{t("calendar.birthdays.none")}</p>;
   }
@@ -279,7 +279,7 @@ function ImportBody({ onClose }: { onClose: () => void }) {
 
       <div className="flex flex-col gap-3 border-t border-hairline pt-4">
         {deleting > 0 && (
-          <p role="note" className="flex gap-2 text-meta font-semibold text-danger">
+          <p role="note" className="flex gap-2 text-meta font-semibold text-danger-ink">
             <Icon icon={ICONS.delete} className="mt-0.5 shrink-0" />
             {t("calendar.birthdays.deleteWarning", { count: deleting })}
           </p>
@@ -303,7 +303,7 @@ function ImportBody({ onClose }: { onClose: () => void }) {
 function EventFate({ candidate }: { candidate: BirthdayCandidate }) {
   const { t } = useT();
   return candidate.mayDeleteEvent ? (
-    <span className="mt-1 flex items-center gap-1.5 text-caption font-semibold text-danger">
+    <span className="mt-1 flex items-center gap-1.5 text-caption font-semibold text-danger-ink">
       <Icon icon={ICONS.delete} size="xs" className="shrink-0" />
       {t("calendar.birthdays.willDelete")}
     </span>

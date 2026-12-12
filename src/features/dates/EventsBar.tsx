@@ -34,7 +34,7 @@ function Doubts({ event, locale }: { event: DetectedEvent; locale: string }) {
   const swapped = event.ambiguous ? swappedDay(event, locale) : null;
   if (!swapped && !event.weekdayMismatch) return null;
   return (
-    <span className="flex items-start gap-1 text-caption text-warning">
+    <span className="flex items-start gap-1 text-caption text-warning-ink">
       <Icon icon={ICONS.warning} size="xs" className="mt-0.5 shrink-0" />
       <span>
         {swapped ? t("dates.ambiguous", { other: swapped }) : null}
@@ -120,7 +120,7 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
         <p
           role="status"
           aria-busy={outcome === "searching"}
-          className={clsx("min-w-0 flex-1", outcome === "failed" ? "text-danger" : "text-muted")}
+          className={clsx("min-w-0 flex-1", outcome === "failed" ? "text-danger-ink" : "text-muted")}
         >
           {outcome === "searching"
             ? t("dates.finding")

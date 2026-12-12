@@ -173,7 +173,7 @@ function ShareForm({ sharedWith, onShare, kind }: Pick<ShareDialogProps, "shared
             {isPending ? (
               <p className="px-1 text-meta text-muted">{t("sharing.loadingPeople")}</p>
             ) : isError ? (
-              <p className="px-1 text-meta text-danger">{t("sharing.peopleFailed")}</p>
+              <p className="px-1 text-meta text-danger-ink">{t("sharing.peopleFailed")}</p>
             ) : candidates.length === 0 ? (
               <p className="px-1 text-meta text-muted">{t("sharing.noPeople")}</p>
             ) : (

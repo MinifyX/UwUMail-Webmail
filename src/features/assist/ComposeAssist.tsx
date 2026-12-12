@@ -472,7 +472,7 @@ export function ComposeAssistPanel({
             </div>
           </div>
         )}
-        <p className="text-caption text-faint">{t("assist.compose.reviewNote")}</p>
+        <p className="text-caption text-muted">{t("assist.compose.reviewNote")}</p>
       </div>
     </section>
   );
@@ -484,7 +484,7 @@ function Note({ tone, children }: { tone: "warning" | "danger"; children: ReactN
       role={tone === "danger" ? "alert" : undefined}
       className={clsx(
         "rounded-xl px-3 py-2 text-meta font-medium",
-        tone === "danger" ? "bg-danger-tint text-danger" : "bg-warning-tint text-warning",
+        tone === "danger" ? "bg-danger-tint text-danger-ink" : "bg-warning-tint text-warning-ink",
       )}
     >
       {children}

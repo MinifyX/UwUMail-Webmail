@@ -13,15 +13,15 @@ import { authTone, certainty, percent, scoreShare, useAssistReader, type SignalT
 import { assistErrorDetail, assistErrorText, isAbort, providerLabel } from "./useAssist";
 
 const VERDICT_LOOK: Record<AssistVerdict, { icon: LucideIcon; className: string; bar: string }> = {
-  legitimate: { icon: ICONS.notSpam, className: "bg-success-tint text-success", bar: "bg-success" },
-  suspicious: { icon: ICONS.spamCheck, className: "bg-warning-tint text-warning", bar: "bg-warning" },
-  spam: { icon: ICONS.spam, className: "bg-danger-tint text-danger", bar: "bg-danger" },
+  legitimate: { icon: ICONS.notSpam, className: "bg-success-tint text-success-ink", bar: "bg-success" },
+  suspicious: { icon: ICONS.spamCheck, className: "bg-warning-tint text-warning-ink", bar: "bg-warning" },
+  spam: { icon: ICONS.spam, className: "bg-danger-tint text-danger-ink", bar: "bg-danger" },
   phishing: { icon: ICONS.spam, className: "bg-danger text-white", bar: "bg-danger" },
 };
 
 const TONE_LOOK: Record<SignalTone, { icon: LucideIcon; className: string }> = {
-  good: { icon: ICONS.success, className: "text-success" },
-  bad: { icon: ICONS.error, className: "text-danger" },
+  good: { icon: ICONS.success, className: "text-success-ink" },
+  bad: { icon: ICONS.error, className: "text-danger-ink" },
   neutral: { icon: ICONS.help, className: "text-muted" },
 };
 
@@ -105,7 +105,7 @@ export function SpamCheckCard({ message, inJunk }: SpamCheckCardProps) {
         </div>
       )}
       {!state.working && state.error !== null && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-meta text-danger">
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-meta text-danger-ink">
           <span className="min-w-0 flex-1">
             {assistErrorText(state.error)}
             {assistErrorDetail(state.error) && (
@@ -250,7 +250,11 @@ function Facts({ facts, language }: { facts: AssistSpamFacts; language: string }
         <span
           className={clsx(
             "rounded-full px-2 py-px text-badge font-bold tracking-normal normal-case",
-            bad ? "bg-danger-tint text-danger" : good ? "bg-success-tint text-success" : "bg-warning-tint text-warning",
+            bad
+              ? "bg-danger-tint text-danger-ink"
+              : good
+                ? "bg-success-tint text-success-ink"
+                : "bg-warning-tint text-warning-ink",
           )}
         >
           {t(`assist.spam.band.${facts.band}`)} · {t("assist.spam.factsScore", { score: points.format(facts.score) })}
@@ -317,7 +321,7 @@ function Signals({ result, language }: { result: AssistSpamCheck; language: stri
             <span className="text-muted">{t("assist.spam.scoreNone")}</span>
           ) : (
             <>
-              <span className={clsx("font-semibold", over && "text-danger")}>
+              <span className={clsx("font-semibold", over && "text-danger-ink")}>
                 {result.signals.spamThreshold === null
                   ? t("assist.spam.scoreOnly", { score: points.format(result.signals.spamScore) })
                   : t("assist.spam.scoreOf", {

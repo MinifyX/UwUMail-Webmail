@@ -383,7 +383,7 @@ function LabelRow({
         <LabelDot color={label.color} className="mt-1 size-3" />
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <span className="text-body font-bold break-words">{label.name}</span>
-          <code className="font-mono text-badge text-faint" title={t("assist.labels.keyword")}>
+          <code className="font-mono text-badge text-muted" title={t("assist.labels.keyword")}>
             {label.keyword}
           </code>
           <span className="text-caption text-muted tabular-nums">
@@ -464,11 +464,11 @@ function LabelRow({
               {label.description || <span className="italic">{t("assist.labels.noDescription")}</span>}
             </p>
           )}
-          {automation && <p className="text-caption text-faint">{automation}</p>}
+          {automation && <p className="text-caption text-muted">{automation}</p>}
         </div>
       </div>
       {confirm && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger-ink">
           <span className="min-w-0 flex-1">{t("assist.labels.confirmDelete", { name: label.name })}</span>
           <Button size="sm" variant="ghost" onClick={() => setConfirm(false)}>
             {t("common.cancel")}
@@ -733,7 +733,7 @@ export function LabelEditor({
       </fieldset>
 
       {failure && (
-        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">
+        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger-ink">
           {failure}
         </p>
       )}
@@ -755,7 +755,7 @@ export function OverlapWarning({ overlaps }: { overlaps: LabelOverlap[] }) {
   const lines = overlapLines(overlaps, t);
   if (lines.length === 0) return null;
   return (
-    <div role="status" className="flex gap-2 rounded-xl bg-warning-tint px-3 py-2 text-meta text-warning">
+    <div role="status" className="flex gap-2 rounded-xl bg-warning-tint px-3 py-2 text-meta text-warning-ink">
       <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t("labels.overlap.title")}</p>
@@ -864,7 +864,7 @@ function ConditionsEditor({
               />
             </div>
             {bad && (
-              <p role="alert" className="text-meta text-danger">
+              <p role="alert" className="text-meta text-danger-ink">
                 {t("labels.settings.conditionProblem", { max: MAX_CONDITION_LENGTH })}
               </p>
             )}
@@ -923,13 +923,13 @@ function LabelLog() {
                   </span>
                   <span className="text-caption font-semibold text-muted">{t(`labels.source.${entry.source}`)}</span>
                   {entry.undone && <span className="text-caption text-muted">{t("labels.log.undone")}</span>}
-                  <span className="ml-auto text-caption text-faint">
+                  <span className="ml-auto text-caption text-muted">
                     {formatLongDate(entry.createdAt, i18n.language)}
                   </span>
                 </p>
                 {entry.reason && <p className="text-meta break-words">{labelReasonText(entry, t, i18n.language)}</p>}
                 {entry.source === "ai" && entry.providerName && (
-                  <p className="text-badge text-faint">
+                  <p className="text-badge text-muted">
                     {providerLabel({ providerName: entry.providerName, model: entry.model })}
                   </p>
                 )}

@@ -89,7 +89,7 @@ function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentVie
       </header>
 
       {dangerous && (
-        <div role="note" className="border-b border-danger/30 bg-danger-tint px-5 py-3 text-danger">
+        <div role="note" className="border-b border-danger/30 bg-danger-tint px-5 py-3 text-danger-ink">
           <p className="flex items-center gap-2 text-body font-bold">
             <Icon icon={ICONS.warning} size="lg" className="shrink-0" />
             {t("attachment.dangerTitle")}
@@ -114,7 +114,7 @@ function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentVie
         ) : isPending ? (
           <p className="grid h-full place-items-center text-meta text-muted">{t("attachment.loading")}</p>
         ) : error || !file ? (
-          <p className="grid h-full place-items-center px-6 text-center text-meta text-danger">
+          <p className="grid h-full place-items-center px-6 text-center text-meta text-danger-ink">
             {t("attachment.failed", { reason: error instanceof Error ? error.message : "" })}
           </p>
         ) : (

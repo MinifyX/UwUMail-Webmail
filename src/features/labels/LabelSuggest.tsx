@@ -54,7 +54,7 @@ export function SuggestBody({ emailId, onClose }: { emailId: string; onClose: ()
     const detail = assistErrorDetail(query.error);
     return (
       <div className="flex flex-col gap-3 px-6 pt-2 pb-6">
-        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger">
+        <p role="alert" className="rounded-xl bg-danger-tint px-3 py-2 text-meta text-danger-ink">
           {assistErrorText(query.error)}
         </p>
         {detail && <p className="text-caption break-words text-muted">{detail}</p>}
@@ -191,14 +191,16 @@ function VerdictRow({
           <span
             className={clsx(
               "rounded-full px-2 text-badge leading-[18px] font-bold",
-              verdict.fits ? "bg-success-tint text-success" : "bg-canvas text-muted",
+              verdict.fits ? "bg-success-tint text-success-ink" : "bg-canvas text-muted",
             )}
           >
             {verdict.fits ? t("labels.suggest.fits") : t("labels.suggest.fitsNot")}
           </span>
           {verdict.isSet && <span className="text-caption text-muted">{t("labels.suggest.isSet")}</span>}
           {change && (
-            <span className={clsx("text-caption font-semibold", change === "add" ? "text-pink-ink" : "text-danger")}>
+            <span
+              className={clsx("text-caption font-semibold", change === "add" ? "text-pink-ink" : "text-danger-ink")}
+            >
               {change === "add" ? t("labels.suggest.willAdd") : t("labels.suggest.willRemove")}
             </span>
           )}
@@ -256,7 +258,7 @@ function NewLabelCard({
         </span>
         <span className="flex-1" />
         {state === "done" || taken ? (
-          <span className="flex items-center gap-1 text-caption font-semibold text-success">
+          <span className="flex items-center gap-1 text-caption font-semibold text-success-ink">
             <Icon icon={ICONS.done} size="xs" />
             {state === "done" ? t("labels.suggest.createdShort") : t("labels.suggest.exists")}
           </span>

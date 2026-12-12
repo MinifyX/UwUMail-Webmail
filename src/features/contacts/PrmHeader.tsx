@@ -125,7 +125,7 @@ function StayInTouch({ contact, today, locale }: { contact: ContactRecord; today
         )}
       </div>
       {due && overdue !== null && (
-        <p className={overdue >= 0 ? "text-meta font-semibold text-danger" : "text-meta text-muted"}>
+        <p className={overdue >= 0 ? "text-meta font-semibold text-danger-ink" : "text-meta text-muted"}>
           {overdue >= 0 ? t("prm.dueSince", { count: overdue }) : t("prm.dueOn", { date: formatDayKey(due, locale) })}
         </p>
       )}

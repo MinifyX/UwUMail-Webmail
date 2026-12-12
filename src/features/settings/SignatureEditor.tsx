@@ -180,7 +180,7 @@ export function SignatureEditor({
           onDrop={(event) => {
             if (!draggingInside.current) insertDroppedHtml(event, cleanSignatureHtml);
           }}
-          className="min-h-28 px-3 py-2 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-faint empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_img]:inline-block [&_img]:max-w-full [&_p]:min-h-[1.4em]"
+          className="min-h-28 px-3 py-2 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-muted empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_img]:inline-block [&_img]:max-w-full [&_p]:min-h-[1.4em]"
         />
       </div>
       {!simple && (

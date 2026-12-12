@@ -127,7 +127,7 @@ export function DayField({
         )}
       </div>
       {invalid ? (
-        <p role="alert" className="text-meta text-danger">
+        <p role="alert" className="text-meta text-danger-ink">
           {t("contacts.noSuchDay")}
         </p>
       ) : (

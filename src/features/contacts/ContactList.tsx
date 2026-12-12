@@ -173,7 +173,7 @@ export function ContactList({ className, header }: { className?: string; header?
                           {contact.displayName || t("contacts.nameless")}
                         </span>
                         {overdue !== null ? (
-                          <span className="truncate text-meta font-semibold text-danger">
+                          <span className="truncate text-meta font-semibold text-danger-ink">
                             {t("prm.dueSince", { count: overdue })}
                           </span>
                         ) : (

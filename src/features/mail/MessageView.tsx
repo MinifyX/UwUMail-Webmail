@@ -259,7 +259,11 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       >
         <Avatar address={message.from} pictureAddress={message.pictureAddress} size="sm" />
         <span className={clsx("w-36 shrink-0 truncate text-body", message.flags.seen ? "font-semibold" : "font-bold")}>
-          {message.flags.draft ? <span className="text-danger">{t("reader.draft")}</span> : displayName(message.from)}
+          {message.flags.draft ? (
+            <span className="text-danger-ink">{t("reader.draft")}</span>
+          ) : (
+            displayName(message.from)
+          )}
         </span>
         <span className="min-w-0 flex-1 truncate text-meta text-muted">{message.snippet}</span>
         {message.flags.draft && message.aiDraft && <AiDraftNote draft={message.aiDraft} />}
@@ -310,7 +314,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
           <div className="ml-auto flex shrink-0 items-center gap-3">
             {message.flags.draft && (
               <>
-                <span className="rounded-full bg-danger-tint px-2 py-0.5 text-caption font-bold text-danger">
+                <span className="rounded-full bg-danger-tint px-2 py-0.5 text-caption font-bold text-danger-ink">
                   {t("reader.draft")}
                 </span>
                 {message.aiDraft && <AiDraftNote draft={message.aiDraft} />}

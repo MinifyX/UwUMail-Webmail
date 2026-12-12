@@ -78,7 +78,7 @@ function ApprovalList() {
     <div className="flex flex-col gap-3 px-6 pt-1 pb-6">
       <p className="text-meta text-muted">{t("approvals.intro")}</p>
       {isPending && <p className="text-meta text-muted">{t("status.loading")}</p>}
-      {isError && <p className="text-meta text-danger">{t("approvals.loadFailed")}</p>}
+      {isError && <p className="text-meta text-danger-ink">{t("approvals.loadFailed")}</p>}
       {!isPending && !isError && list.length === 0 && <p className="text-meta text-muted">{t("approvals.empty")}</p>}
       {list.length > 0 && (
         <ul className="flex flex-col gap-1.5">
@@ -261,7 +261,7 @@ function Part({ label, children }: { label: string; children: ReactNode }) {
 function Warning({ children }: { children: ReactNode }) {
   const { t } = useT();
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-hairline bg-canvas px-3 py-2 text-meta text-danger">
+    <div className="flex flex-col gap-1 rounded-xl border border-hairline bg-canvas px-3 py-2 text-meta text-danger-ink">
       <p className="font-semibold">{children}</p>
       <p>{t("approvals.onlyReject")}</p>
     </div>

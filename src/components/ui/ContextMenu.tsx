@@ -99,7 +99,7 @@ export function ContextMenu({ at, items, onClose, label }: ContextMenuProps) {
           }}
           className={clsx(
             "rounded-xl px-3 py-2 text-left text-meta font-medium break-words hover:bg-pink-tint/60 focus:bg-pink-tint/60 focus:outline-none",
-            item.danger && "text-danger",
+            item.danger && "text-danger-ink",
           )}
         >
           {item.label}

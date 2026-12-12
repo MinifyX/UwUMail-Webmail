@@ -631,7 +631,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
     >
       <header
-        className={clsx("flex items-center gap-1 bg-window-bar pr-2 text-window-bar-ink", phone ? "py-1.5 pl-1.5" : "py-2 pl-5")}
+        className={clsx(
+          "flex items-center gap-1 bg-window-bar pr-2 text-window-bar-ink",
+          phone ? "py-1.5 pl-1.5" : "py-2 pl-5",
+        )}
       >
         {phone && (
           <button
@@ -848,7 +851,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             body.current = event.currentTarget.innerHTML;
             setEdits((count) => count + 1);
           }}
-          className="min-h-full px-5 py-4 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-faint empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-pink-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
+          className="min-h-full px-5 py-4 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-muted empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-pink-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
         />
       </div>
 
@@ -892,7 +895,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
 
       {error && (
-        <p role="alert" className="mx-4 mb-2 rounded-xl bg-danger-tint px-3 py-2 text-meta font-medium text-danger">
+        <p role="alert" className="mx-4 mb-2 rounded-xl bg-danger-tint px-3 py-2 text-meta font-medium text-danger-ink">
           {error}
         </p>
       )}
@@ -1121,7 +1124,7 @@ function DraftStatus({ state }: { state: SaveState }) {
       title={text}
       className={clsx(
         "mr-1 flex min-w-0 items-center gap-1 text-caption",
-        state.kind === "local" ? "font-semibold text-danger" : "text-muted",
+        state.kind === "local" ? "font-semibold text-danger-ink" : "text-muted",
       )}
     >
       <Icon

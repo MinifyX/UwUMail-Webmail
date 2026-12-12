@@ -193,7 +193,7 @@ export function RuleEditor({ accountId, rule, isNew, busy, onSave, onCancel, onD
                 />
               </div>
               {empty && (
-                <p role="alert" className="text-meta text-danger">
+                <p role="alert" className="text-meta text-danger-ink">
                   {t("rules.problem.emptyValue")}
                 </p>
               )}
@@ -229,12 +229,12 @@ export function RuleEditor({ accountId, rule, isNew, busy, onSave, onCancel, onD
           />
         ))}
         {has((p) => p.kind === "noActions") && (
-          <p role="alert" className="text-meta text-danger">
+          <p role="alert" className="text-meta text-danger-ink">
             {t("rules.problem.noActions")}
           </p>
         )}
         {has((p) => p.kind === "tooManyForwards" || p.kind === "tooManyFolders") && (
-          <p role="alert" className="text-meta text-danger">
+          <p role="alert" className="text-meta text-danger-ink">
             {t("rules.problem.tooMany")}
           </p>
         )}
@@ -366,7 +366,7 @@ function ActionRow({
         </div>
       )}
       {problem && (
-        <p role="alert" className={clsx("text-meta text-danger")}>
+        <p role="alert" className={clsx("text-meta text-danger-ink")}>
           {problem.kind === "badAddress"
             ? t("rules.problem.badAddress")
             : problem.kind === "noLabel"

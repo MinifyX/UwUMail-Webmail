@@ -158,7 +158,7 @@ function TrustedSenders() {
   return (
     <Row label={t("settings.trustedSenders")} description={t("settings.trustedSendersDesc")}>
       {remoteImages === "always" && entries.length > 0 && (
-        <p className="text-meta text-warning">{t("settings.trustedSendersInactive")}</p>
+        <p className="text-meta text-warning-ink">{t("settings.trustedSendersInactive")}</p>
       )}
       {entries.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-meta text-muted">

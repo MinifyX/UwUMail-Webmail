@@ -37,7 +37,7 @@ export function Note({ tone = "info", children }: { tone?: "info" | "warning"; c
     <div
       className={clsx(
         "flex gap-2 rounded-2xl px-3.5 py-2.5 text-meta",
-        tone === "warning" ? "bg-warning-tint text-warning" : "bg-canvas text-muted",
+        tone === "warning" ? "bg-warning-tint text-warning-ink" : "bg-canvas text-muted",
       )}
     >
       <Icon icon={Glyph} className="mt-0.5 shrink-0" />

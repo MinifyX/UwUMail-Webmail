@@ -385,7 +385,7 @@ function EditorDialog({ request, onClose }: { request: EditorRequest | null; onC
                     )}
                   </div>
                   {shown.some((problem) => problem !== "end") && (
-                    <p role="alert" className="text-meta text-danger">
+                    <p role="alert" className="text-meta text-danger-ink">
                       {t("calendar.problem.repeat")}
                     </p>
                   )}

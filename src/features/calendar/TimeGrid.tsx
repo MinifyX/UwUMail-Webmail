@@ -347,12 +347,12 @@ export function TimeGrid({ days, occurrences, calendars }: TimeGridProps) {
                       >
                         <span className="truncate font-semibold">{occurrence.title || t("calendar.untitled")}</span>
                         {height >= 34 && (
-                          <span className="truncate text-muted">
+                          <span className="truncate text-ink/80">
                             {formatTime(occurrence.start)} – {formatTime(occurrence.end)}
                           </span>
                         )}
                         {height >= 52 && occurrence.location && (
-                          <span className="truncate text-muted">{occurrence.location}</span>
+                          <span className="truncate text-ink/80">{occurrence.location}</span>
                         )}
                         {canDrag && !piece.continuesAfter && (
                           <span

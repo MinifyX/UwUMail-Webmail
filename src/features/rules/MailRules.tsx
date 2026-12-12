@@ -63,7 +63,7 @@ function AccountRules({ accountId }: { accountId: string }) {
   if (query.isError) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-meta text-danger">
+        <p className="text-meta text-danger-ink">
           {t("rules.loadFailed", { reason: query.error instanceof Error ? query.error.message : "" })}
         </p>
         <Button size="sm" onClick={() => void query.refetch()}>
@@ -142,7 +142,7 @@ function AccountRules({ accountId }: { accountId: string }) {
         exists &&
         !active && (
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-meta">
-            <Icon icon={ICONS.warning} className="shrink-0 text-warning" />
+            <Icon icon={ICONS.warning} className="shrink-0 text-warning-ink" />
             <span className="min-w-0 flex-1">{t("rules.inactive")}</span>
             <Button size="sm" busy={saving} onClick={() => void save(set)}>
               {t("rules.activate")}
@@ -266,7 +266,7 @@ function OtherScriptNote({ name, children }: { name: string; children?: ReactNod
   const { t } = useT();
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-meta">
-      <Icon icon={ICONS.warning} className="shrink-0 text-warning" />
+      <Icon icon={ICONS.warning} className="shrink-0 text-warning-ink" />
       <span className="min-w-0 flex-1">
         {name.trim() ? t("rules.otherActive", { name: name.trim() }) : t("rules.otherActiveUnnamed")}
       </span>
@@ -313,7 +313,7 @@ function ForeignScript({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-meta">
-        <Icon icon={ICONS.warning} className="mt-0.5 shrink-0 text-warning" />
+        <Icon icon={ICONS.warning} className="mt-0.5 shrink-0 text-warning-ink" />
         <div>
           <p className="font-semibold">{t("rules.foreignTitle")}</p>
           <p className="text-muted">{t("rules.foreignBody")}</p>
