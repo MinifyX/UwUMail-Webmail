@@ -189,7 +189,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
               className="-ml-1"
             />
           )}
-          <div className="min-w-0 flex-1">
+          <div className="min-w-24 flex-1">
             <h1 className="truncate text-title leading-tight font-extrabold tracking-[-0.01em]">{info.title}</h1>
             {info.subtitle && <p className="truncate text-caption text-muted">{info.subtitle}</p>}
           </div>
@@ -204,7 +204,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
               {t("folders.emptyShort")}
             </Button>
           )}
-          {backupsHere(info.folder) && <BackupSearchButton />}
+          {backupsHere(info.folder) && <BackupSearchButton icon />}
           <Segmented
             label={t("list.filterMenu")}
             value={filter}
@@ -262,8 +262,9 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
             aria-label={t("list.selected", { count: checkedIds.length })}
           >
             <IconButton icon={ICONS.close} size="sm" label={t("list.clearSelection")} onClick={() => setChecked([])} />
-            <span className="min-w-0 flex-1 truncate px-1 text-meta font-bold">
-              {t("list.selected", { count: checkedIds.length })}
+            {/* Just the number: the actions need the room. The toolbar's label says it in words. */}
+            <span className="min-w-0 flex-1 truncate px-1 text-meta font-bold tabular-nums" aria-hidden>
+              {checkedIds.length}
             </span>
             {info.rights.archive && (
               <IconButton
