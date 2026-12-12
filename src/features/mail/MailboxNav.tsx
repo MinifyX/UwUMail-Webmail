@@ -62,7 +62,10 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
       <Icon icon={Glyph} className={clsx("size-[18px] shrink-0", active ? "text-pink" : "text-muted")} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {count !== undefined && count > 0 && (
-        <Badge count={count} className={clsx(menu && menuAt === null && "pointer-fine:group-hover:invisible")} />
+        <Badge
+          count={count}
+          className={clsx(menu && (menuAt === null ? "pointer-fine:group-hover:invisible" : "pointer-fine:invisible"))}
+        />
       )}
     </button>
   );
@@ -351,7 +354,10 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
             />
           )}
           {count > 0 && (
-            <Badge count={count} className={clsx(menuAt === null && "pointer-fine:group-hover:invisible")} />
+            <Badge
+              count={count}
+              className={clsx(menuAt === null ? "pointer-fine:group-hover:invisible" : "pointer-fine:invisible")}
+            />
           )}
         </button>
         <MoreButton
