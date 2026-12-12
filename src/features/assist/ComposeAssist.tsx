@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton, ICONS, Menu } from "@uwusuite/design";
+import { Button, Icon, IconButton, ICONS, Menu, TextArea } from "@uwusuite/design";
 import clsx from "clsx";
 import { useEffect, useId, useMemo, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
 import { NyuThinking } from "@/components/nyu/NyuThinking";
@@ -327,7 +327,7 @@ export function ComposeAssistPanel({
                 <label htmlFor={inputId} className="sr-only">
                   {t("assist.compose.instruction")}
                 </label>
-                <textarea
+                <TextArea
                   id={inputId}
                   autoFocus
                   rows={2}
@@ -351,7 +351,7 @@ export function ComposeAssistPanel({
                         : t("assist.compose.writePlaceholder")
                       : t("assist.compose.adjustPlaceholder")
                   }
-                  className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-body placeholder:text-faint focus:border-pink focus:shadow-focus focus:outline-none"
+                  className="resize-none"
                 />
               </>
             )}

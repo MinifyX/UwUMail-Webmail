@@ -1,4 +1,15 @@
-import { Button, Field, Icon, IconButton, ICONS, Segmented, Select, TextInput, Toggle } from "@uwusuite/design";
+import {
+  Button,
+  Field,
+  Icon,
+  IconButton,
+  ICONS,
+  Segmented,
+  Select,
+  TextArea,
+  TextInput,
+  Toggle,
+} from "@uwusuite/design";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -625,13 +636,12 @@ export function LabelEditor({
           error={problemText("description")}
         >
           {(id) => (
-            <textarea
+            <TextArea
               id={id}
               rows={2}
               value={form.description}
               placeholder={t("assist.labels.descriptionPlaceholder")}
               onChange={(event) => change({ description: event.target.value })}
-              className="w-full resize-y rounded-control border border-line bg-surface px-3.5 py-2.5 text-body placeholder:text-faint focus:border-pink focus:shadow-focus focus:outline-none"
             />
           )}
         </Field>

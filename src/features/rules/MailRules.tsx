@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton, ICONS, Select, Switch } from "@uwusuite/design";
+import { Button, Icon, IconButton, ICONS, Select, Switch, TextArea } from "@uwusuite/design";
 import clsx from "clsx";
 import { useEffect, useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
@@ -319,7 +319,7 @@ function ForeignScript({
           <p className="text-muted">{t("rules.foreignBody")}</p>
         </div>
       </div>
-      <textarea
+      <TextArea
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         spellCheck={false}
@@ -327,7 +327,7 @@ function ForeignScript({
         autoCorrect="off"
         aria-label={t("rules.scriptLabel")}
         rows={14}
-        className="w-full resize-y rounded-control border border-line bg-surface px-3.5 py-3 font-mono text-meta leading-relaxed text-ink focus:border-pink focus:shadow-focus focus:outline-none"
+        className="font-mono text-meta leading-relaxed"
       />
       <div className="flex flex-wrap gap-2">
         <Button variant="primary" busy={busy} disabled={draft === text} onClick={() => void onSaveText(draft)}>
