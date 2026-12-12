@@ -194,7 +194,7 @@ export function TimeGrid({ days, occurrences, calendars }: TimeGridProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 [scrollbar-gutter:stable] overflow-y-hidden border-b border-hairline">
-        <div className="w-16 shrink-0" />
+        <div className="w-[4.5rem] shrink-0" />
         {days.map((day) => (
           <button
             key={day}
@@ -222,7 +222,7 @@ export function TimeGrid({ days, occurrences, calendars }: TimeGridProps) {
       </div>
 
       <div className="flex shrink-0 [scrollbar-gutter:stable] overflow-y-hidden border-b border-hairline">
-        <div className="flex w-16 shrink-0 items-start justify-end pt-1 pr-2 text-badge font-semibold text-muted">
+        <div className="w-[4.5rem] shrink-0 pt-1 pr-2 text-right text-badge leading-tight font-semibold break-words text-muted">
           {t("calendar.allDayShort")}
         </div>
         <div
@@ -275,7 +275,7 @@ export function TimeGrid({ days, occurrences, calendars }: TimeGridProps) {
 
       <div ref={scroller} className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain">
         <div className="relative flex" style={{ height: 24 * HOUR }}>
-          <div className="relative w-16 shrink-0" aria-hidden>
+          <div className="relative w-[4.5rem] shrink-0" aria-hidden>
             {Array.from({ length: 23 }, (_, index) => index + 1).map((hour) => (
               <span
                 key={hour}

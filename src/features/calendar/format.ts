@@ -35,15 +35,19 @@ function format(wall: WallTime | DateKey, options: Intl.DateTimeFormatOptions): 
   return new Intl.DateTimeFormat(calendarLocale(), { ...options, timeZone: "UTC" }).format(new Date(wallMs(wall)));
 }
 
+function twelveHours(): boolean {
+  return new Intl.DateTimeFormat(calendarLocale(), { hour: "numeric" }).resolvedOptions().hour12 ?? false;
+}
+
+/** "07:00" or "7:00 AM": with two digits like the hour lines, where the locale counts 24 hours. */
 export function formatTime(wall: WallTime): string {
-  return format(wall, { hour: "numeric", minute: "2-digit" });
+  return format(wall, { hour: twelveHours() ? "numeric" : "2-digit", minute: "2-digit" });
 }
 
 /** "14:00" or "2 PM" for the hour lines, whichever the locale writes. */
 export function formatHour(hour: number): string {
   const wall = `2000-01-01T${String(hour).padStart(2, "0")}:00:00`;
-  const twelveHours = new Intl.DateTimeFormat(calendarLocale(), { hour: "numeric" }).resolvedOptions().hour12;
-  return format(wall, twelveHours ? { hour: "numeric" } : { hour: "2-digit", minute: "2-digit" });
+  return format(wall, twelveHours() ? { hour: "numeric" } : { hour: "2-digit", minute: "2-digit" });
 }
 
 export function formatWeekdayShort(date: DateKey): string {
