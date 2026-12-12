@@ -240,7 +240,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             icon={item.icon}
             label={item.label}
             onClick={item.onSelect}
-            className="hidden @[880px]:inline-flex"
+            className="@max-[880px]:hidden"
           />
         ))}
         <ThreadAssistButton
@@ -253,7 +253,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
         {secondary.length > 0 && (
           <Menu
             align="end"
-            className="@[880px]:hidden"
+            className="@min-[880px]:hidden"
             items={secondary}
             trigger={({ toggle, ...aria }) => (
               <IconButton icon={ICONS.more} label={t("mobile.more")} onClick={toggle} {...aria} />
