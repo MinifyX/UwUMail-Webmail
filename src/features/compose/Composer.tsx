@@ -380,7 +380,15 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   };
 
   const format = (command: "bold" | "italic" | "insertUnorderedList" | "createLink") => {
+    const selection = window.getSelection();
+    const inside = !!editor.current?.contains(selection?.anchorNode ?? null);
     editor.current?.focus();
+    // From the phone's format menu the menu had the focus: back to where the cursor was.
+    const range = liveRange(lastRange.current);
+    if (!inside && range && selection) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
     if (command === "createLink") {
       const url = window.prompt(t("compose.linkPrompt"), "https://");
       if (url && isSafeLinkTarget(url)) document.execCommand("createLink", false, url.trim());
@@ -388,6 +396,13 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     }
     document.execCommand(command);
   };
+
+  const formats = [
+    { command: "bold", icon: ICONS.bold, label: t("compose.bold") },
+    { command: "italic", icon: ICONS.italic, label: t("compose.italic") },
+    { command: "insertUnorderedList", icon: ICONS.bulletList, label: t("compose.list") },
+    { command: "createLink", icon: ICONS.link, label: t("compose.link") },
+  ] as const;
 
   /** Puts a template in at the cursor (in place of the "/" that opened the menu); the subject only when empty. */
   const insertTemplate = (template: MailTemplate, fromSlash: boolean) => {
@@ -613,7 +628,8 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         if (event.key === "Escape") setMinimized(true);
       }}
       className={clsx(
-        "fixed z-40 flex animate-slide-up flex-col overflow-hidden bg-surface",
+        // clip, not hidden: focusing a covered button must not scroll the whole composer sideways.
+        "fixed z-40 flex animate-slide-up flex-col overflow-clip bg-surface",
         phone
           ? "inset-0"
           : large
@@ -671,7 +687,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
       {senders.length > 1 && (
         <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-          <label htmlFor="compose-from" className="w-12 shrink-0 text-meta font-semibold text-muted">
+          <label htmlFor="compose-from" className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted">
             {t("compose.from")}
           </label>
           {account && <AccountDot color={account.color} />}
@@ -749,7 +765,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </p>
       )}
       <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-        <label htmlFor="compose-subject" className="w-12 shrink-0 text-meta font-semibold text-muted">
+        <label htmlFor="compose-subject" className="min-w-16 shrink-0 text-meta font-semibold whitespace-nowrap text-muted">
           {t("compose.subject")}
         </label>
         <input
@@ -882,7 +898,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </p>
       )}
 
-      <footer className="flex items-center gap-1 border-t border-hairline px-3 py-2.5">
+      <footer className="@container flex min-w-0 items-center gap-1 border-t border-hairline px-3 py-2.5">
         <Button
           variant="primary"
           icon={ICONS.send}
@@ -940,34 +956,35 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           />
         </div>
         <span className="mx-1.5 h-5 w-px bg-line" aria-hidden />
-        <IconButton
-          icon={ICONS.bold}
-          size="sm"
-          label={t("compose.bold")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("bold")}
-        />
-        <IconButton
-          icon={ICONS.italic}
-          size="sm"
-          label={t("compose.italic")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("italic")}
-        />
-        <IconButton
-          icon={ICONS.bulletList}
-          size="sm"
-          label={t("compose.list")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("insertUnorderedList")}
-        />
-        <IconButton
-          icon={ICONS.link}
-          size="sm"
-          label={t("compose.link")}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("createLink")}
-        />
+        {phone ? (
+          <Menu
+            side="above"
+            items={formats.map(({ command, icon, label }) => ({ icon, label, onSelect: () => format(command) }))}
+            trigger={(menu) => (
+              <IconButton
+                icon={ICONS.bold}
+                size="sm"
+                label={t("compose.format")}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={menu.toggle}
+                aria-haspopup={menu["aria-haspopup"]}
+                aria-expanded={menu["aria-expanded"]}
+                aria-controls={menu["aria-controls"]}
+              />
+            )}
+          />
+        ) : (
+          formats.map(({ command, icon, label }) => (
+            <IconButton
+              key={command}
+              icon={icon}
+              size="sm"
+              label={label}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => format(command)}
+            />
+          ))
+        )}
         <IconButton
           icon={ICONS.attachment}
           size="sm"
@@ -1073,16 +1090,22 @@ function DraftStatus({ state }: { state: SaveState }) {
         : t("compose.draftSaved", {
             time: new Date(state.at).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" }),
           });
+  // A narrow footer shows just the icon; the text stays for screen readers and as a tooltip.
   return (
     <span
       role="status"
+      title={text}
       className={clsx(
         "mr-1 flex min-w-0 items-center gap-1 text-caption",
         state.kind === "local" ? "font-semibold text-danger" : "text-muted",
       )}
     >
-      {state.kind === "saved" && <Icon icon={ICONS.done} size="xs" className="shrink-0" />}
-      <span className="truncate">{text}</span>
+      <Icon
+        icon={state.kind === "saved" ? ICONS.done : state.kind === "local" ? ICONS.warning : ICONS.pending}
+        size="xs"
+        className="shrink-0"
+      />
+      <span className="sr-only truncate @[44rem]:not-sr-only">{text}</span>
     </span>
   );
 }
