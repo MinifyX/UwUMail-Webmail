@@ -83,7 +83,7 @@ function LabelItem({ label }: { label: AssistLabel }) {
         {...drop.props}
         className={clsx(
           "group flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-body transition-colors",
-          active ? "bg-pink-tint font-semibold text-pink-ink" : "text-ink/85 hover:bg-pink-tint/50",
+          active ? "bg-accent-tint font-semibold text-accent-ink" : "text-ink/85 hover:bg-accent-tint/50",
         )}
       >
         <span className="grid size-[18px] shrink-0 place-items-center" aria-hidden>

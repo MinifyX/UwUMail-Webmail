@@ -729,7 +729,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           <button
             type="button"
             onClick={() => setShowCc(true)}
-            className="absolute top-2.5 right-4 rounded-full px-2 py-1 text-caption font-semibold text-muted hover:bg-pink-tint hover:text-pink-ink"
+            className="absolute top-2.5 right-4 rounded-full px-2 py-1 text-caption font-semibold text-muted hover:bg-accent-tint hover:text-accent-ink"
           >
             {t("compose.showCcBcc")}
           </button>
@@ -851,7 +851,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             body.current = event.currentTarget.innerHTML;
             setEdits((count) => count + 1);
           }}
-          className="min-h-full px-5 py-4 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-muted empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-pink-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
+          className="min-h-full px-5 py-4 text-body leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-muted empty:before:content-[attr(data-placeholder)] [&_a]:text-accent-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-accent-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
         />
       </div>
 
@@ -885,7 +885,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
                   changed();
                   setAttachments(attachments.filter((_, i) => i !== index));
                 }}
-                className="grid size-6 place-items-center rounded-full hover:bg-pink-tint"
+                className="grid size-6 place-items-center rounded-full hover:bg-accent-tint"
               >
                 <Icon icon={ICONS.close} size="xs" />
               </button>

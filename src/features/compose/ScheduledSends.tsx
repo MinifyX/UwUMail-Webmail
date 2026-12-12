@@ -26,7 +26,7 @@ export function ScheduledNavItem() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-body text-ink/85 transition-colors hover:bg-pink-tint/50"
+        className="group flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-body text-ink/85 transition-colors hover:bg-accent-tint/50"
       >
         <Icon icon={ICONS.sendLater} size="md" className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1 truncate">{t("nav.scheduled")}</span>
@@ -74,7 +74,7 @@ function ScheduledList({ sends, onEdit }: { sends: ScheduledSend[]; onEdit: () =
               <p className="truncate text-meta text-muted">
                 {t("scheduled.to", { names: entry.to.map(displayName).join(", ") })}
               </p>
-              <p className="mt-1 flex items-center gap-1.5 text-meta font-semibold text-pink-ink">
+              <p className="mt-1 flex items-center gap-1.5 text-meta font-semibold text-accent-ink">
                 <Icon icon={ICONS.time} size="xs" />
                 {new Date(entry.sendAt).toLocaleString(i18n.language, { dateStyle: "full", timeStyle: "short" })}
               </p>

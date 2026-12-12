@@ -67,8 +67,8 @@ export function InvitationAnswer({
               "inline-flex items-center gap-1.5 rounded-full border font-semibold transition-colors disabled:opacity-55",
               compact ? "h-8 px-3 text-meta" : "h-9 px-3.5 text-meta",
               chosen
-                ? "border-pink-solid bg-pink-solid text-on-pink"
-                : "border-line bg-surface text-ink hover:bg-pink-tint/60",
+                ? "border-accent-solid bg-accent-solid text-on-accent"
+                : "border-line bg-surface text-ink hover:bg-accent-tint/60",
             )}
           >
             <Icon icon={Glyph} size="xs" />
@@ -140,7 +140,7 @@ export function MailInvitationCard({ message }: { message: Message }) {
         {person ? (
           <Avatar address={person} size="sm" />
         ) : (
-          <Icon icon={ICONS.invitation} size="lg" className="mt-0.5 shrink-0 text-pink" />
+          <Icon icon={ICONS.invitation} size="lg" className="mt-0.5 shrink-0 text-accent" />
         )}
         <div className="min-w-0">
           <p className="text-caption font-bold tracking-wide text-muted uppercase">{heading}</p>

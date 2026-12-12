@@ -48,7 +48,7 @@ function SendLaterForm({ maxDelay, onClose, onPick }: Omit<SendLaterDialogProps,
             <button
               type="button"
               onClick={() => onPick(at.toISOString())}
-              className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-body hover:bg-pink-tint/60"
+              className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-body hover:bg-accent-tint/60"
             >
               <Icon icon={ICONS.time} className="shrink-0 text-muted" />
               <span className="min-w-0 flex-1 truncate font-semibold">{t(`compose.later.${preset}`)}</span>

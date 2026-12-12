@@ -72,7 +72,7 @@ export function CalendarList() {
           return (
             <li
               key={calendar.id}
-              className="group relative flex h-9 items-center gap-2.5 rounded-xl pr-1 pl-3 hover:bg-pink-tint/50"
+              className="group relative flex h-9 items-center gap-2.5 rounded-xl pr-1 pl-3 hover:bg-accent-tint/50"
               onContextMenu={(event) => {
                 event.preventDefault();
                 setMenu({ calendar, at: { x: event.clientX, y: event.clientY } });

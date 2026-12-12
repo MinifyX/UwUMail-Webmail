@@ -102,12 +102,12 @@ function CodeChip({ code, now, copied, onCopy }: ChipProps) {
       )}
       aria-label={t(`codes.purpose.${code.purpose}`) + " · " + code.sender}
     >
-      <Shield className={clsx("size-4 shrink-0", heuristic ? "text-warning-ink" : "text-pink-ink")} aria-hidden />
+      <Shield className={clsx("size-4 shrink-0", heuristic ? "text-warning-ink" : "text-accent-ink")} aria-hidden />
       {code.kind === "otp" && code.code ? (
         <span className="font-mono text-reading font-bold tracking-[0.04em] tabular-nums">{formatCode(code.code)}</span>
       ) : (
         <span className="flex items-center gap-1.5 text-body font-semibold">
-          <Icon icon={ICONS.link} className="text-pink-ink" />
+          <Icon icon={ICONS.link} className="text-accent-ink" />
           {t("codes.link")}
         </span>
       )}
@@ -163,7 +163,7 @@ export function RowCodeChip({ code, selected }: { code: VerificationCode; select
     <span
       className={clsx(
         "inline-flex shrink-0 items-center rounded-md px-1.5 font-mono text-caption font-bold tabular-nums",
-        selected ? "bg-surface text-pink-ink" : "bg-pink-tint text-pink-ink",
+        selected ? "bg-surface text-accent-ink" : "bg-accent-tint text-accent-ink",
       )}
     >
       {code.kind === "otp" && code.code ? formatCode(code.code) : t("codes.link")}

@@ -53,13 +53,13 @@ export function AgendaView({ days, occurrences, calendars }: AgendaViewProps) {
             aria-label={t("calendar.openDay", { date: formatDayLong(day) })}
             className="flex w-12 shrink-0 flex-col items-center pt-1"
           >
-            <span className={clsx("text-caption font-bold uppercase", day === today ? "text-pink-ink" : "text-muted")}>
+            <span className={clsx("text-caption font-bold uppercase", day === today ? "text-accent-ink" : "text-muted")}>
               {formatWeekdayShort(day)}
             </span>
             <span
               className={clsx(
                 "grid size-9 place-items-center rounded-full text-section font-extrabold",
-                day === today && "bg-pink-solid text-on-pink",
+                day === today && "bg-accent-solid text-on-accent",
               )}
             >
               {Number(day.slice(8))}

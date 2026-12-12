@@ -276,7 +276,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             )}
             <ListLabelChips keywords={data.thread.keywords} />
             {code && (
-              <span className="inline-flex h-6 items-center rounded-full bg-pink-tint px-2.5 text-caption font-bold text-pink-ink">
+              <span className="inline-flex h-6 items-center rounded-full bg-accent-tint px-2.5 text-caption font-bold text-accent-ink">
                 {t("codes.tag")}
               </span>
             )}
@@ -290,7 +290,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             <button
               type="button"
               onClick={() => expand(ids)}
-              className="self-start rounded-full bg-pink-tint px-3 py-1 text-meta font-semibold text-pink-ink hover:bg-pink-tint-strong"
+              className="self-start rounded-full bg-accent-tint px-3 py-1 text-meta font-semibold text-accent-ink hover:bg-accent-tint-strong"
             >
               {t("reader.earlier", { count: hiddenCount })}
             </button>
@@ -331,7 +331,7 @@ function ReplyButton({
       className={clsx(
         "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-2.5 text-meta font-semibold transition-colors @[720px]:px-3.5",
         primary
-          ? "bg-pink-tint text-pink-ink hover:bg-pink-tint-strong"
+          ? "bg-accent-tint text-accent-ink hover:bg-accent-tint-strong"
           : "border border-line bg-surface text-ink hover:bg-elevated",
       )}
     >

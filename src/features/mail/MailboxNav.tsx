@@ -57,10 +57,10 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
       aria-current={active ? "page" : undefined}
       className={clsx(
         "group flex h-9 w-full min-w-0 items-center gap-3 rounded-xl px-3 text-left text-body transition-colors",
-        active ? "bg-pink-tint font-semibold text-pink-ink" : "text-ink/85 hover:bg-pink-tint/50",
+        active ? "bg-accent-tint font-semibold text-accent-ink" : "text-ink/85 hover:bg-accent-tint/50",
       )}
     >
-      <Icon icon={Glyph} className={clsx("size-[18px] shrink-0", active ? "text-pink" : "text-muted")} />
+      <Icon icon={Glyph} className={clsx("size-[18px] shrink-0", active ? "text-accent" : "text-muted")} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {count !== undefined && count > 0 && (
         <Badge
@@ -111,7 +111,7 @@ function MoreButton({
         onToggle({ x: rect.right - 200, y: rect.bottom + 4 });
       }}
       className={clsx(
-        "grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-pink-tint-strong hover:text-ink focus-visible:opacity-100",
+        "grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-accent-tint-strong hover:text-ink focus-visible:opacity-100",
         inline ? "pointer-coarse:opacity-100" : "absolute top-1/2 right-1.5 -translate-y-1/2 pointer-coarse:hidden",
         open ? "opacity-100" : "opacity-0 group-hover:opacity-100",
       )}
@@ -124,7 +124,7 @@ function MoreButton({
 const INDENT = 16;
 
 function NavGlyph({ icon: Glyph, active }: { icon: LucideIcon; active: boolean }) {
-  return <Icon icon={Glyph} className={clsx("size-[18px] shrink-0", active ? "text-pink" : "text-muted")} />;
+  return <Icon icon={Glyph} className={clsx("size-[18px] shrink-0", active ? "text-accent" : "text-muted")} />;
 }
 
 /**
@@ -313,7 +313,7 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
         }}
         className={clsx(
           "group relative flex h-9 items-center rounded-xl transition-colors",
-          active ? "bg-pink-tint font-semibold text-pink-ink" : "text-ink/85 hover:bg-pink-tint/50",
+          active ? "bg-accent-tint font-semibold text-accent-ink" : "text-ink/85 hover:bg-accent-tint/50",
         )}
         style={{ paddingLeft: 6 + depth * INDENT }}
       >
@@ -323,7 +323,7 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
             onClick={() => toggleFolder(folder.id)}
             aria-label={t("nav.toggleFolder", { name: label })}
             title={t("nav.toggleFolder", { name: label })}
-            className="grid size-5 shrink-0 place-items-center rounded-md text-muted hover:bg-pink-tint-strong hover:text-ink"
+            className="grid size-5 shrink-0 place-items-center rounded-md text-muted hover:bg-accent-tint-strong hover:text-ink"
           >
             {collapsed ? <Icon icon={ICONS.next} size="xs" /> : <Icon icon={ICONS.expand} size="xs" />}
           </button>
@@ -486,7 +486,7 @@ function AccountSection({
   return (
     <section className="flex flex-col gap-0.5">
       <div
-        className={clsx("group relative flex items-center rounded-lg", reorder.dropping && "ring-2 ring-pink")}
+        className={clsx("group relative flex items-center rounded-lg", reorder.dropping && "ring-2 ring-accent")}
         onContextMenu={(event) => {
           event.preventDefault();
           setMenuAt({ x: event.clientX, y: event.clientY });
@@ -504,7 +504,7 @@ function AccountSection({
           <AccountDot color={account.color} />
           <span className="min-w-0 flex-1 truncate text-left tracking-normal normal-case">{account.email}</span>
           {status.state === "syncing" && (
-            <Icon icon={ICONS.loading} size="xs" className="animate-spin text-pink" aria-label={statusLabel} />
+            <Icon icon={ICONS.loading} size="xs" className="animate-spin text-accent" aria-label={statusLabel} />
           )}
           {status.state === "offline" && (
             <Icon icon={ICONS.offline} size="xs" className="text-warning-ink" aria-label={statusLabel} />
@@ -564,7 +564,7 @@ function SharedSection({
   return (
     <section className="flex flex-col gap-0.5">
       <div
-        className={clsx("group relative flex items-center rounded-lg", reorder.dropping && "ring-2 ring-pink")}
+        className={clsx("group relative flex items-center rounded-lg", reorder.dropping && "ring-2 ring-accent")}
         onContextMenu={(event) => {
           if (menuItems.length === 0) return;
           event.preventDefault();

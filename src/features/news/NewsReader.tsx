@@ -187,7 +187,7 @@ export function NewsReader({
           icon={ICONS.favorite}
           label={item.isStarred ? t("news.unstar") : t("news.star")}
           aria-pressed={item.isStarred}
-          className={clsx(item.isStarred && "text-pink-ink")}
+          className={clsx(item.isStarred && "text-accent-ink")}
           onClick={() => void actions.toggleStar(item)}
         />
         <IconButton
@@ -207,7 +207,7 @@ export function NewsReader({
         {isFeed ? (
           <article className="mx-auto flex max-w-[720px] flex-col gap-4 px-5 pt-5 pb-10">
             <header className="flex flex-col gap-1.5">
-              <p className="text-meta font-semibold text-pink-ink">{source ? sourceName(source) : ""}</p>
+              <p className="text-meta font-semibold text-accent-ink">{source ? sourceName(source) : ""}</p>
               <h1 className="text-title leading-tight font-extrabold tracking-[-0.01em] text-balance">
                 {item.title || t("news.untitled")}
               </h1>

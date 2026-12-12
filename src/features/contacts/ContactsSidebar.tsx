@@ -80,7 +80,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
         key={id ?? "all"}
         className={clsx(
           "group relative flex h-9 items-center gap-2 rounded-xl pr-1 pl-3",
-          bookId === id ? "bg-pink-tint text-pink-ink" : "hover:bg-pink-tint/50",
+          bookId === id ? "bg-accent-tint text-accent-ink" : "hover:bg-accent-tint/50",
         )}
         onContextMenu={
           book

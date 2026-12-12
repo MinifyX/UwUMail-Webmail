@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { applyUiFont } from "./lib/fonts";
+import { applyStoredAppearance } from "./lib/theme";
 import { useSettings } from "./state/settings";
 
 const queryClient = new QueryClient({
@@ -17,7 +18,8 @@ const queryClient = new QueryClient({
   },
 });
 
-// The chosen font before the first paint.
+// Theme, motion, accent and the chosen font before the first paint.
+applyStoredAppearance();
 applyUiFont(useSettings.getState().font);
 useSettings.subscribe((state, previous) => {
   if (state.font !== previous.font) applyUiFont(state.font);

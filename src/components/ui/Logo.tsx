@@ -36,7 +36,7 @@ export function LogoSymbol({ className, title, mood, hop = 0, mascot: override }
       <Icon
         icon={ICONS.mail}
         key={hop}
-        className={clsx("text-pink", hop > 0 && "nyu-logo-hop", className)}
+        className={clsx("text-accent", hop > 0 && "nyu-logo-hop", className)}
         role={title ? "img" : undefined}
         aria-label={title}
         aria-hidden={!title}
@@ -64,7 +64,7 @@ export function Wordmark({ className, hop }: { className?: string; hop?: number 
       <LogoSymbol className="h-[1.3em] w-auto max-w-[3em] shrink-0" hop={hop} />
       {name === DEFAULT_BRAND.name ? (
         <span>
-          <span className="text-pink">UwU</span>Mail
+          <span className="text-brand-pink-solid">UwU</span>Mail
         </span>
       ) : (
         <span className="truncate">{name}</span>

@@ -72,8 +72,8 @@ export function EventPopover() {
           </div>
         </div>
         {birthday && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-pink-tint/40 px-3 py-2.5">
-            <BirthdayMark occurrence={occurrence} className="size-5 text-pink-ink" />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-accent-tint/40 px-3 py-2.5">
+            <BirthdayMark occurrence={occurrence} className="size-5 text-accent-ink" />
             <span className="min-w-0 flex-1 text-body font-semibold">
               {birthday.age === null
                 ? birthday.name

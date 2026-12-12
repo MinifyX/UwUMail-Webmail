@@ -89,7 +89,7 @@ function NewMasked({ options, onDirty }: { options: MaskedOptions; onDirty: (dir
 
   if (made) {
     return (
-      <div role="status" className="flex flex-col gap-2 rounded-2xl bg-pink-tint/50 px-4 py-3">
+      <div role="status" className="flex flex-col gap-2 rounded-2xl bg-accent-tint/50 px-4 py-3">
         <p className="text-meta font-semibold">{t("masked.created")}</p>
         <div className="flex min-w-0 items-center gap-2">
           <span className="selectable min-w-0 text-reading font-bold break-all">{made.email}</span>
@@ -392,7 +392,7 @@ function MaskedList({ onDirty }: { onDirty: (dirty: boolean) => void }) {
             }}
             placeholder={t("masked.search")}
             aria-label={t("masked.search")}
-            className="h-10 w-full rounded-full border border-transparent bg-canvas pr-10 pl-10 text-body placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-full border border-transparent bg-canvas pr-10 pl-10 text-body placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {search && (
             <IconButton

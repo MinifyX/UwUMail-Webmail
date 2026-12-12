@@ -261,6 +261,7 @@
     "listDensity": "Mail list",
     "listDensityDesc": "Compact fits more mail on screen, with a small picture and two lines.",
     "theme": "Theme",
+    "accent": "Accent colour",
     "motion": "Animations",
     "motionDesc": "With System, {{brand}} follows the reduced motion setting of your operating system.",
     "nyuAnimations": "Nyu animations",

@@ -261,6 +261,7 @@
     "listDensity": "Mail-Liste",
     "listDensityDesc": "Kompakt zeigt mehr Mails auf einmal, mit kleinem Bild und zwei Zeilen.",
     "theme": "Design",
+    "accent": "Akzentfarbe",
     "motion": "Animationen",
     "motionDesc": "Mit „Wie System“ richtet sich {{brand}} nach der Einstellung für reduzierte Bewegung in deinem Betriebssystem.",
     "nyuAnimations": "Nyu-Animationen",

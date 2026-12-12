@@ -26,7 +26,7 @@ export function LabelDot({ color, className }: { color: string | null; className
 }
 
 function PresenceMark({ presence }: { presence: LabelPresence }) {
-  if (presence === "all") return <Icon icon={ICONS.done} size="xs" className="shrink-0 text-pink" />;
+  if (presence === "all") return <Icon icon={ICONS.done} size="xs" className="shrink-0 text-accent" />;
   if (presence === "some") return <Icon icon={ICONS.mixed} size="xs" className="shrink-0 text-muted" />;
   return <span className="size-3.5 shrink-0" aria-hidden />;
 }
@@ -179,7 +179,7 @@ function PickerBody({ threadIds }: { threadIds: string[] }) {
               choose(current);
             }
           }}
-          className="h-10 w-full rounded-full border border-line bg-canvas pr-3 pl-9 text-body placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none"
+          className="h-10 w-full rounded-full border border-line bg-canvas pr-3 pl-9 text-body placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none"
         />
       </div>
       <ul id={listId} role="listbox" aria-label={t("labels.quick.title")} className="flex flex-col gap-0.5">
@@ -196,7 +196,7 @@ function PickerBody({ threadIds }: { threadIds: string[] }) {
               onPointerMove={() => setActive(index)}
               className={clsx(
                 "flex h-9 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-body",
-                index === current && "bg-pink-tint/60",
+                index === current && "bg-accent-tint/60",
               )}
             >
               <PresenceMark presence={messages ? presence : "none"} />
@@ -213,8 +213,8 @@ function PickerBody({ threadIds }: { threadIds: string[] }) {
             onClick={() => choose(shown.length)}
             onPointerMove={() => setActive(shown.length)}
             className={clsx(
-              "flex h-9 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-body font-semibold text-pink-ink",
-              current === shown.length && "bg-pink-tint/60",
+              "flex h-9 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-body font-semibold text-accent-ink",
+              current === shown.length && "bg-accent-tint/60",
             )}
           >
             <Icon icon={ICONS.add} size="xs" className="shrink-0" />

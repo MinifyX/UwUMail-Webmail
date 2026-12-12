@@ -111,7 +111,7 @@ export function TemplatesMenu({
   };
 
   const item =
-    "flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-meta font-medium break-words hover:bg-pink-tint/60 focus:bg-pink-tint/60 focus:outline-none";
+    "flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-meta font-medium break-words hover:bg-accent-tint/60 focus:bg-accent-tint/60 focus:outline-none";
 
   return (
     <div ref={root} className="relative inline-flex">
@@ -152,7 +152,7 @@ export function TemplatesMenu({
                   const first = matches[0];
                   if (first) select(() => onPick(first[1]));
                 }}
-                className="mx-1 mb-1 h-8 rounded-lg border border-line bg-surface px-2.5 text-meta placeholder:text-muted focus:border-pink focus:outline-none"
+                className="mx-1 mb-1 h-8 rounded-lg border border-line bg-surface px-2.5 text-meta placeholder:text-muted focus:border-accent focus:outline-none"
               />
               {matches.map(([key, template]) => (
                 <button

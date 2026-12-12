@@ -70,7 +70,7 @@ function FolderChoices({ accountId, onPick }: { accountId: string; onPick: (fold
           }}
           placeholder={t("move.search")}
           aria-label={t("move.search")}
-          className="h-10 w-full rounded-full border border-transparent bg-canvas pr-4 pl-10 text-body placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-10 w-full rounded-full border border-transparent bg-canvas pr-4 pl-10 text-body placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       <ul className="flex max-h-[min(420px,60vh)] flex-col gap-0.5 overflow-y-auto">
@@ -84,7 +84,7 @@ function FolderChoices({ accountId, onPick }: { accountId: string; onPick: (fold
                 <button
                   type="button"
                   onClick={() => onPick(node.folder)}
-                  className="flex h-10 w-full items-center gap-2.5 rounded-xl pr-3 text-left text-body hover:bg-pink-tint/60 focus-visible:bg-pink-tint/60 focus-visible:outline-none"
+                  className="flex h-10 w-full items-center gap-2.5 rounded-xl pr-3 text-left text-body hover:bg-accent-tint/60 focus-visible:bg-accent-tint/60 focus-visible:outline-none"
                   style={{ paddingLeft: 12 + (query ? 0 : node.depth * 16) }}
                 >
                   <Icon icon={Glyph} className="shrink-0 text-muted" />

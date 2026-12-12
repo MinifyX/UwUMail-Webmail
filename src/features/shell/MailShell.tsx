@@ -200,7 +200,7 @@ export function MailShell() {
   return (
     <div className="flex h-full flex-col">
       {backend().kind === "demo" && (
-        <p className="shrink-0 bg-pink-tint py-1 text-center text-caption font-semibold text-pink-ink">
+        <p className="shrink-0 bg-accent-tint py-1 text-center text-caption font-semibold text-accent-ink">
           {t("status.demo")}
         </p>
       )}

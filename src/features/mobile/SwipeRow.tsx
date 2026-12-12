@@ -15,7 +15,7 @@ const LONG_PRESS_MS = 450;
 
 const LOOKS: Record<Exclude<SwipeAction, "none">, { icon: LucideIcon; className: string }> = {
   read: { icon: MailCheck, className: "bg-[var(--uwu-account-violet)]" },
-  archive: { icon: ICONS.archive, className: "bg-pink-solid" },
+  archive: { icon: ICONS.archive, className: "bg-accent-solid" },
   spam: { icon: ICONS.spam, className: "bg-[var(--uwu-account-coral)]" },
   trash: { icon: ICONS.delete, className: "bg-danger" },
   flag: { icon: ICONS.favorite, className: "bg-[var(--uwu-account-amber)]" },

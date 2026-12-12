@@ -65,7 +65,7 @@ function QuickAction({
       className={clsx(
         "inline-flex items-center justify-center rounded-full transition-colors",
         compact ? "size-6" : "size-[26px]",
-        active ? "text-pink" : "text-muted hover:bg-pink-tint hover:text-pink-ink",
+        active ? "text-accent" : "text-muted hover:bg-accent-tint hover:text-accent-ink",
       )}
     >
       <Icon icon={Glyph} className={clsx(compact ? "size-3.5" : "size-4", active && "fill-current")} />
@@ -127,8 +127,8 @@ export function ThreadRow({
       className={clsx(
         "group relative flex text-left transition-colors",
         compact ? "gap-2.5 rounded-xl py-2 pr-3 pl-1.5" : "gap-3 rounded-2xl py-3 pr-3 pl-1.5",
-        selected || checked ? "bg-pink-tint" : "hover:bg-pink-tint/45",
-        checked && "ring-1 ring-pink/40",
+        selected || checked ? "bg-accent-tint" : "hover:bg-accent-tint/45",
+        checked && "ring-1 ring-accent/40",
       )}
     >
       {/* The whole card opens the thread; the quick actions sit above this button. */}
@@ -150,7 +150,7 @@ export function ThreadRow({
           compact ? "pt-2.5" : variant === "pro" ? "pt-3.5" : "pt-4",
         )}
       >
-        {unread && <span aria-hidden className="size-2 rounded-full bg-pink" />}
+        {unread && <span aria-hidden className="size-2 rounded-full bg-accent" />}
       </span>
 
       <span className="pointer-events-none relative flex h-fit shrink-0">
@@ -160,7 +160,7 @@ export function ThreadRow({
           size={compact ? "sm" : variant === "pro" ? "list" : "md"}
         />
         {checked && (
-          <span className="absolute inset-0 grid place-items-center rounded-full bg-pink text-white">
+          <span className="absolute inset-0 grid place-items-center rounded-full bg-accent text-white">
             <Icon icon={ICONS.done} />
           </span>
         )}
@@ -194,12 +194,12 @@ export function ThreadRow({
           </span>
           <span className="flex shrink-0 items-center gap-1.5 self-center transition-opacity group-hover:opacity-0">
             {thread.hasAttachments && <Icon icon={ICONS.attachment} size="xs" className="text-muted" />}
-            {thread.flagged && <Icon icon={ICONS.favorite} size="xs" className="fill-pink text-pink" />}
-            {snoozedUntil && <Icon icon={ICONS.reminder} size="xs" className="text-pink-ink" />}
+            {thread.flagged && <Icon icon={ICONS.favorite} size="xs" className="fill-accent text-accent" />}
+            {snoozedUntil && <Icon icon={ICONS.reminder} size="xs" className="text-accent-ink" />}
             <span
               className={clsx(
                 "text-caption tabular-nums",
-                unread || snoozedUntil ? "font-bold text-pink-ink" : "font-medium text-muted",
+                unread || snoozedUntil ? "font-bold text-accent-ink" : "font-medium text-muted",
               )}
             >
               {date}

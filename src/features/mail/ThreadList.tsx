@@ -47,7 +47,7 @@ function Checked({ on, children }: { on: boolean; children: ReactNode }) {
   const { t } = useT();
   return (
     <span className="flex items-center gap-2">
-      <Icon icon={ICONS.done} className={clsx("size-4 shrink-0 text-pink", !on && "invisible")} />
+      <Icon icon={ICONS.done} className={clsx("size-4 shrink-0 text-accent", !on && "invisible")} />
       {children}
       {on && <span className="sr-only">, {t("list.chosen")}</span>}
     </span>
@@ -335,7 +335,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
 
         {checkedIds.length > 0 ? (
           <div
-            className="flex h-9 items-center gap-0.5 rounded-full bg-pink-tint pr-1 pl-1 text-pink-ink"
+            className="flex h-9 items-center gap-0.5 rounded-full bg-accent-tint pr-1 pl-1 text-accent-ink"
             role="toolbar"
             aria-label={t("list.selected", { count: checkedIds.length })}
           >
