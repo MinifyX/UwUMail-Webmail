@@ -106,7 +106,7 @@ export function MessageLabels({ message, canEdit }: MessageLabelsProps) {
               aria-controls={menu["aria-controls"]}
               title={t("assist.labels.add")}
               aria-label={t("assist.labels.add")}
-              className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-line px-2 text-caption font-semibold text-muted hover:border-pink hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
+              className="relative inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-line px-2 text-caption font-semibold text-muted hover:border-pink hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none phone:after:absolute phone:after:-inset-x-1 phone:after:-inset-y-2.5"
             >
               {on.length === 0 ? <Icon icon={ICONS.label} size="xs" /> : <Icon icon={ICONS.add} size="xs" />}
               {on.length === 0 && t("assist.labels.addShort")}

@@ -302,7 +302,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                 aria-label={showDetails ? t("reader.hideAddresses") : t("reader.showAddresses")}
                 title={showDetails ? t("reader.hideAddresses") : t("reader.showAddresses")}
                 onClick={toggleDetails}
-                className="grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-pink-tint hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
+                className="relative grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-pink-tint hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none phone:after:absolute phone:after:-inset-2.5"
               >
                 <Icon
                   icon={ICONS.expand}
@@ -452,7 +452,7 @@ function AddressDetails({ id, message }: { id: string; message: Message }) {
                   aria-label={t("reader.copyAddress", { email: address.email })}
                   title={t("reader.copyAddress", { email: address.email })}
                   onClick={() => copy(address.email)}
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-faint hover:bg-pink-tint hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
+                  className="relative grid size-6 shrink-0 place-items-center rounded-full text-faint hover:bg-pink-tint hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none phone:after:absolute phone:after:-inset-2.5"
                 >
                   <Icon icon={ICONS.copy} size="xs" />
                 </button>
