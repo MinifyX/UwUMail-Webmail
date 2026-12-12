@@ -1,5 +1,5 @@
 import { NyuScene } from "@/components/nyu/scenes";
-import { Button, EmptyState, Icon, IconButton, ICONS, Menu, Pill, Segmented } from "@uwusuite/design";
+import { Button, EmptyState, Icon, IconButton, ICONS, Menu, type MenuEntry, Pill, Segmented } from "@uwusuite/design";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -16,13 +16,15 @@ import { codeForThread, useVerificationCodes } from "../codes/codes";
 import { VerificationCodeBar } from "../codes/VerificationCodeBar";
 import { BackupSearchButton, BackupSearchDialog, backupsHere, useBackupsAvailable } from "../backups/BackupSearch";
 import { openDraftThread } from "../compose/openDraft";
-import { LabelDot, ThreadLabelMenu } from "../labels/LabelMenus";
+import { LabelDot, useThreadLabelItems } from "../labels/LabelMenus";
 import { groupByLabel } from "../labels/logic";
 import { useListThreads } from "../labels/useLabels";
 import { useSelectionActions } from "./selection";
 import { formatDayHeading, groupByDay } from "./dayGroups";
 import { useSnoozedRows } from "./snooze";
 import { ThreadRow } from "./ThreadRow";
+import { type ListCommandId, listCommands, menuOrder } from "./listCommands";
+import { ContextMenu } from "@/components/ui/ContextMenu";
 import { useViewInfo } from "./view";
 
 /** In the switch beside the title; the others sit in the menu. */
@@ -111,13 +113,48 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   const checkedThreads = threads.filter((thread) => checked.includes(thread.id));
   // Actions reach only what the list shows: a checked mail a search hid stays untouched.
   const checkedIds = checkedThreads.map((thread) => thread.id);
-  const anyUnread = checkedThreads.some((thread) => thread.unreadCount > 0);
-  const allFlagged = checkedThreads.length > 0 && checkedThreads.every((thread) => thread.flagged);
-  const runOnChecked = (action: (threadIds: string[]) => Promise<unknown>) => {
-    const ids = checkedIds;
-    setChecked([]);
-    void action(ids);
+  const where = { ...info, hasLabels: labels.length > 0 };
+  const commandsFor = (targets: ThreadSummary[]) => listCommands(targets, where, t);
+  /** Runs an action of the selection bar or the right-click menu; one on the ticked rows unticks them. */
+  const runCommand = (id: ListCommandId, threadIds: string[]) => {
+    const targets = threads.filter((thread) => threadIds.includes(thread.id));
+    if (id === "labels") return useUi.getState().openLabelPicker(threadIds);
+    if (threadIds.some((threadId) => checked.includes(threadId))) setChecked([]);
+    const run: Record<Exclude<ListCommandId, "labels">, () => Promise<unknown>> = {
+      reply: () => selection.answer(threadIds[0]!, "reply"),
+      replyAll: () => selection.answer(threadIds[0]!, "replyAll"),
+      forward: () => selection.answer(threadIds[0]!, "forward"),
+      archive: () => selection.archive(threadIds),
+      trash: () => selection.trash(threadIds),
+      read: () =>
+        selection.read(
+          threadIds,
+          targets.some((thread) => thread.unreadCount > 0),
+        ),
+      flag: () => selection.flag(threadIds, !targets.every((thread) => thread.flagged)),
+      move: () => selection.move(threadIds),
+      snooze: () => selection.snooze(threadIds),
+      unsnooze: () => selection.unsnooze(threadIds),
+      spam: () => selection.spam(threadIds, !info.isJunk),
+    };
+    void run[id]();
   };
+  const menuThreads = menu ? threads.filter((thread) => menu.threadIds.includes(thread.id)) : [];
+  const labelItems = useThreadLabelItems(menu?.threadIds ?? [], threads);
+  const menuCommands = menuOrder(commandsFor(menuThreads)).map((command) => ({
+    id: command.id,
+    icon: command.icon,
+    label: command.label,
+    danger: command.danger,
+    onSelect: () => runCommand(command.id, menu?.threadIds ?? []),
+  }));
+  const answers = menuCommands.filter((command) => ["reply", "replyAll", "forward"].includes(command.id));
+  const menuItems: MenuEntry[] = [
+    ...answers,
+    ...(answers.length > 0 && answers.length < menuCommands.length ? ["separator" as const] : []),
+    ...menuCommands.filter((command) => !answers.includes(command)),
+    ...(info.rights.flag && labelItems.length > 0 ? [{ heading: t("labels.quick.title") }, ...labelItems] : []),
+  ];
   const chipLabels = labels.filter((label) => view.kind !== "label" || label.keyword !== view.keyword);
   const empty =
     search || labelFilter.length > 0
@@ -129,7 +166,6 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
           : "other";
 
   const openRowMenu = (thread: ThreadSummary, event: React.MouseEvent) => {
-    if (labels.length === 0 || !info.rights.flag) return;
     event.preventDefault();
     setMenu({
       at: { x: event.clientX, y: event.clientY },
@@ -278,78 +314,17 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
             <span className="min-w-0 flex-1 truncate px-1 text-meta font-bold tabular-nums" aria-hidden>
               {checkedIds.length}
             </span>
-            {info.rights.archive && (
-              <IconButton
-                icon={ICONS.archive}
-                size="sm"
-                label={t("reader.archive")}
-                onClick={() => runOnChecked(selection.archive)}
-              />
-            )}
-            {info.rights.remove && (
-              <IconButton
-                icon={ICONS.delete}
-                size="sm"
-                label={info.isTrash ? t("reader.deleteForever") : t("reader.trash")}
-                onClick={() => runOnChecked(selection.trash)}
-              />
-            )}
-            {info.rights.markSeen && (
-              <IconButton
-                icon={ICONS.unread}
-                size="sm"
-                label={anyUnread ? t("list.markRead") : t("reader.markUnread")}
-                onClick={() => runOnChecked((ids) => selection.read(ids, anyUnread))}
-              />
-            )}
-            {info.rights.flag && (
-              <IconButton
-                icon={ICONS.favorite}
-                size="sm"
-                label={t("reader.flag")}
-                onClick={() => runOnChecked((ids) => selection.flag(ids, !allFlagged))}
-              />
-            )}
-            {info.rights.remove && (
-              <IconButton
-                icon={ICONS.move}
-                size="sm"
-                label={t("reader.move")}
-                onClick={() => runOnChecked(selection.move)}
-              />
-            )}
-            {!info.rights.shared && info.rights.remove && (
-              <IconButton
-                icon={ICONS.reminder}
-                size="sm"
-                label={t("snooze.action")}
-                onClick={() => runOnChecked(selection.snooze)}
-              />
-            )}
-            {info.isSnoozed && (
-              <IconButton
-                icon={ICONS.inbox}
-                size="sm"
-                label={t("snooze.unsnooze")}
-                onClick={() => runOnChecked(selection.unsnooze)}
-              />
-            )}
-            {info.rights.flag && labels.length > 0 && (
-              <IconButton
-                icon={ICONS.label}
-                size="sm"
-                label={t("labels.quick.button")}
-                onClick={() => useUi.getState().openLabelPicker(checkedIds)}
-              />
-            )}
-            {info.rights.spam && (
-              <IconButton
-                icon={info.isJunk ? ICONS.notSpam : ICONS.spam}
-                size="sm"
-                label={info.isJunk ? t("reader.notSpam") : t("reader.spam")}
-                onClick={() => runOnChecked((ids) => selection.spam(ids, !info.isJunk))}
-              />
-            )}
+            {commandsFor(checkedThreads)
+              .filter((command) => !["reply", "replyAll", "forward"].includes(command.id))
+              .map((command) => (
+                <IconButton
+                  key={command.id}
+                  icon={command.icon}
+                  size="sm"
+                  label={command.label}
+                  onClick={() => runCommand(command.id, checkedIds)}
+                />
+              ))}
           </div>
         ) : (
           (MORE_FILTERS.includes(filter) || chipLabels.length > 0) && (
@@ -437,11 +412,11 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
           </>
         )}
       </div>
-      <ThreadLabelMenu
+      <ContextMenu
         at={menu?.at ?? null}
-        threadIds={menu?.threadIds ?? []}
-        threads={threads}
+        items={menuItems}
         onClose={() => setMenu(null)}
+        label={menuThreads.length === 1 ? menuThreads[0]!.subject : t("list.selected", { count: menuThreads.length })}
       />
       {searchBackups && <BackupSearchDialog open={backupsOpen} onClose={() => setBackupsOpen(false)} />}
     </section>

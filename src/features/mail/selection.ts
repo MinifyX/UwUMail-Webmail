@@ -6,6 +6,7 @@ import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { moveBack, rememberUndo } from "@/state/undo";
 import { useUi } from "@/state/ui";
+import { replySource } from "../compose/draft";
 import { requestSnooze, useSnooze } from "./snooze";
 
 /** Drag data of mail list rows: the thread ids as JSON. */
@@ -80,5 +81,10 @@ export function useSelectionActions() {
     snooze: async (threadIds: string[], onSnoozed?: () => void) =>
       requestSnooze(await messagesOf(threadIds), onSnoozed),
     unsnooze: async (threadIds: string[]) => snoozing.unsnooze(await messagesOf(threadIds), threadIds),
+    /** Reply, reply all or forward, as from the reader: to the conversation's newest mail that is no draft. */
+    answer: async (threadId: string, mode: "reply" | "replyAll" | "forward") => {
+      const { messages } = await backend().getThread(threadId, conversations);
+      useUi.getState().openCompose({ mode, source: replySource(messages) });
+    },
   };
 }
