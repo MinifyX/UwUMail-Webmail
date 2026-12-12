@@ -2016,6 +2016,9 @@
     "tag": "验证码",
     "link": "登录链接",
     "open": "打开",
+    "openOn": "打开链接 – {{host}}",
+    "foreignHint": "目标域名 {{host}} 与发件人不同。仅在你刚刚请求时打开此链接。",
+    "foreignTag": "其他域名",
     "copy": "复制验证码",
     "copied": "已复制验证码 {{code}}",
     "copyFailed": "无法复制验证码。",
@@ -2037,6 +2040,7 @@
       "signedNoAutofill": "已签名（Verification-Info），但发件人未经验证（DMARC）：不会自动填入。",
       "heuristic": "从正文识别。来源未确认，因此不会自动填入。",
       "guessedSigned": "从正文识别，发件人已通过 DKIM 验证。可在 {{origin}} 上自动填充。",
+      "linkGuessed": "从正文识别，发件人已通过 DKIM 验证。链接需由你自己打开。",
       "link": "来源已签名。链接请自行打开。",
       "expired": "此验证码已过期。"
     }

@@ -53,8 +53,11 @@ export function safeUrl(url: string | undefined, origin: string): string | null 
  * The link a code's "Open" may follow: only from signed headers, never one read from the text,
  * and only where `safeUrl` lets it.
  */
-export function openableUrl(code: Pick<VerificationCode, "kind" | "url" | "origin" | "source">): string | null {
-  if (code.kind !== "link" || code.source !== "header") return null;
+export function openableUrl(
+  code: Pick<VerificationCode, "kind" | "url" | "origin" | "source" | "autofill">,
+): string | null {
+  // Declared by the sender, or guessed from mail its own DKIM signature vouches for (`autofill`).
+  if (code.kind !== "link" || (code.source !== "header" && !code.autofill)) return null;
   return safeUrl(code.url, code.origin);
 }
 

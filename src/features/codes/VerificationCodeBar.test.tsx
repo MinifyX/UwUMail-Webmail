@@ -92,9 +92,28 @@ describe("verification codes", () => {
     );
     expect(screen.getByText("Anmeldelink")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Code kopieren" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Öffnen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Link öffnen – forum.example.net" }));
     expect(open).toHaveBeenCalledWith("https://forum.example.net/login", "_blank", "noopener,noreferrer");
     open.mockRestore();
+  });
+
+  it("shows a guessed sign-in link to another domain with its host and a warning", () => {
+    const link = code({
+      kind: "link",
+      code: undefined,
+      url: "https://platform.target.example/magic-link#0123:abc",
+      origin: "target.example",
+      source: "heuristic",
+      autofill: true,
+      foreign: true,
+    });
+    render(<VerificationCodeBar codes={[link]} />);
+    expect(screen.getByRole("button", { name: "Link öffnen – platform.target.example" })).toBeTruthy();
+    expect(screen.getByText("Andere Domain")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Code kopieren" })).toBeNull();
+    cleanup();
+    render(<CodeHint code={link} />);
+    expect(screen.getByRole("note").textContent).toContain("weicht vom Absender ab");
   });
 
   it("asks first when links from mail need confirming", () => {
@@ -107,7 +126,7 @@ describe("verification codes", () => {
       origin: "forum.example.net",
     });
     render(<VerificationCodeBar codes={[link]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Öffnen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Link öffnen – forum.example.net" }));
     expect(open).not.toHaveBeenCalled();
     expect(useLinks.getState().pending?.href).toBe("https://forum.example.net/l");
     useLinks.setState({ pending: null });
@@ -119,13 +138,13 @@ describe("verification codes", () => {
     render(
       <VerificationCodeBar
         codes={[
-          code({ ...link, id: "h", url: "https://forum.example.net/l", source: "heuristic" }),
+          code({ ...link, id: "h", url: "https://forum.example.net/l", source: "heuristic", autofill: false }),
           code({ ...link, id: "o", url: "https://evil.example.com/l" }),
         ]}
       />,
     );
     expect(screen.getAllByText("Anmeldelink")).toHaveLength(2);
-    expect(screen.queryByRole("button", { name: "Öffnen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link öffnen – forum.example.net" })).toBeNull();
   });
 
   it("opens https links on the origin or its subdomains only", () => {
@@ -147,7 +166,9 @@ describe("verification codes", () => {
     }
     const signed = code({ kind: "link", url: "https://forum.example.net/l", origin: "forum.example.net" });
     expect(openableUrl(signed)).toBe("https://forum.example.net/l");
-    expect(openableUrl({ ...signed, source: "heuristic" })).toBeNull();
+    expect(openableUrl({ ...signed, source: "heuristic", autofill: false })).toBeNull();
+    // A guess from mail the sender signed itself (DKIM) opens like a declared link.
+    expect(openableUrl({ ...signed, source: "heuristic", autofill: true })).toBe("https://forum.example.net/l");
     expect(openableUrl({ ...signed, kind: "otp" })).toBeNull();
   });
 

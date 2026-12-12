@@ -79,6 +79,22 @@ describe("Email.verification", () => {
     expect(code).not.toHaveProperty("code");
   });
 
+  it("keeps the foreign mark of a link only", () => {
+    const link = {
+      kind: "link",
+      origin: "target.example",
+      code: null,
+      url: "https://platform.target.example/m",
+      purpose: "login",
+      expiresAt: LATER,
+      source: "heuristic",
+      autofill: true,
+      foreign: true,
+    };
+    expect(toVerificationCode(email(link))).toMatchObject({ foreign: true, autofill: true });
+    expect(toVerificationCode(email({ ...link, foreign: "yes" }))).not.toHaveProperty("foreign");
+  });
+
   it("falls to the careful side for what it doesn't know", () => {
     const code = toVerificationCode(email({ ...otp, purpose: "bake-cake", source: "rumour", autofill: "yes" }));
     expect(code).toMatchObject({ purpose: "other", source: "heuristic", autofill: false });

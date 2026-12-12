@@ -279,6 +279,8 @@ export interface VerificationCode {
   source: "header" | "heuristic";
   /** The browser extension or the apps may fill it in on `origin` by themselves (DMARC passed). */
   autofill: boolean;
+  /** A sign-in link that leads to another domain than the sender's (`origin` is the link's). */
+  foreign?: boolean;
   /** ISO 8601. */
   expiresAt: string;
 }
