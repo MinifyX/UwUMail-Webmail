@@ -1,6 +1,4 @@
 import { ICONS } from "@uwusuite/design";
-// shortcut: lucide's Package, the Design vocabulary has no parcel icon yet; swap once it has one.
-import { Package } from "lucide-react";
 import type { AppSection } from "@/state/ui";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
 import { useContactsAvailable } from "../contacts/useContactsData";
@@ -11,7 +9,7 @@ export const SECTIONS: { id: AppSection; icon: typeof ICONS.mail }[] = [
   { id: "mail", icon: ICONS.mail },
   { id: "calendar", icon: ICONS.calendar },
   { id: "contacts", icon: ICONS.contacts },
-  { id: "shipments", icon: Package },
+  { id: "shipments", icon: ICONS.parcel },
   { id: "news", icon: ICONS.feed },
 ];
 
