@@ -206,7 +206,9 @@ export function TimeGrid({ days, occurrences, calendars }: TimeGridProps) {
             aria-label={t("calendar.openDay", { date: formatDayLong(day) })}
             className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 hover:bg-accent-tint/40"
           >
-            <span className={clsx("text-caption font-bold uppercase", day === today ? "text-accent-ink" : "text-muted")}>
+            <span
+              className={clsx("text-caption font-bold uppercase", day === today ? "text-accent-ink" : "text-muted")}
+            >
               {formatWeekdayShort(day)}
             </span>
             <span

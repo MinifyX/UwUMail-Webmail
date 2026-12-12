@@ -101,7 +101,9 @@ export function RecipientInput({
               data-undeliverable={outside || undefined}
               className={clsx(
                 "inline-flex h-7 items-center gap-1.5 rounded-full pr-1 pl-1 text-meta font-medium",
-                outside ? "bg-danger-tint text-danger-ink ring-1 ring-danger ring-inset" : "bg-accent-tint text-accent-ink",
+                outside
+                  ? "bg-danger-tint text-danger-ink ring-1 ring-danger ring-inset"
+                  : "bg-accent-tint text-accent-ink",
               )}
             >
               {outside ? <Icon icon={ICONS.error} className="shrink-0" /> : <Avatar address={address} size="xs" />}

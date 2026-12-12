@@ -53,7 +53,9 @@ export function AgendaView({ days, occurrences, calendars }: AgendaViewProps) {
             aria-label={t("calendar.openDay", { date: formatDayLong(day) })}
             className="flex w-12 shrink-0 flex-col items-center pt-1"
           >
-            <span className={clsx("text-caption font-bold uppercase", day === today ? "text-accent-ink" : "text-muted")}>
+            <span
+              className={clsx("text-caption font-bold uppercase", day === today ? "text-accent-ink" : "text-muted")}
+            >
               {formatWeekdayShort(day)}
             </span>
             <span

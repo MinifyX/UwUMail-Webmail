@@ -422,7 +422,9 @@ function UnclearEntry({
                     onClick={() => onPlan({ action: "assign", contactId: choice.id, include: true })}
                     className={clsx(
                       "flex h-8 w-full items-center rounded-lg px-2.5 text-left text-meta",
-                      assigned === choice.id ? "bg-accent-tint font-semibold text-accent-ink" : "hover:bg-accent-tint/50",
+                      assigned === choice.id
+                        ? "bg-accent-tint font-semibold text-accent-ink"
+                        : "hover:bg-accent-tint/50",
                     )}
                   >
                     <span className="min-w-0 truncate">{choice.name}</span>

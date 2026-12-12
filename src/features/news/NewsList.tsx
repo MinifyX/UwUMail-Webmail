@@ -175,7 +175,12 @@ function Row({ item, source }: { item: NewsItem; source: string }) {
             {!item.isRead && <span className="size-2 shrink-0 rounded-full bg-accent" aria-label={t("list.unread")} />}
             <span className="min-w-0 flex-1 truncate">{source}</span>
             {item.isStarred && (
-              <Icon icon={ICONS.favorite} size="xs" className="shrink-0 text-accent-ink" aria-label={t("news.starred")} />
+              <Icon
+                icon={ICONS.favorite}
+                size="xs"
+                className="shrink-0 text-accent-ink"
+                aria-label={t("news.starred")}
+              />
             )}
             <time dateTime={itemDate(item)} className="shrink-0 tabular-nums">
               {date}
