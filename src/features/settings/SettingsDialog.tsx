@@ -390,8 +390,12 @@ export function SettingsDialog() {
   return (
     <>
       <Dialog open={section !== null} onClose={requestClose} title={t("settings.title")} width="lg">
-        <div className="flex min-h-[460px] flex-col gap-2 px-4 pb-5 sm:flex-row sm:gap-6 sm:px-6">
-          <nav className="flex shrink-0 gap-1 overflow-x-auto sm:w-48 sm:flex-col" aria-label={t("settings.title")}>
+        {/* One fixed height on larger screens: the dialog keeps its place, only the section scrolls. */}
+        <div className="flex min-h-[460px] flex-col gap-2 px-4 pb-5 sm:h-[min(620px,calc(100svh-140px))] sm:min-h-0 sm:flex-row sm:gap-6 sm:px-6">
+          <nav
+            className="flex shrink-0 gap-1 overflow-x-auto sm:w-48 sm:flex-col sm:overflow-y-auto"
+            aria-label={t("settings.title")}
+          >
             {sections.map(({ id, icon: Glyph }) => (
               <button
                 key={id}
@@ -408,7 +412,7 @@ export function SettingsDialog() {
               </button>
             ))}
           </nav>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 sm:-mx-1 sm:overflow-y-auto sm:px-1">
             {section === "appearance" && <Appearance />}
             {section === "mail" && <Reading />}
             {section === "compose" && <Writing />}
