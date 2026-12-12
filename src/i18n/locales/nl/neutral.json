@@ -2106,6 +2106,7 @@
       "signed": "Ondertekende herkomst (Verification-Info, DKIM gecontroleerd). Autofill op {{origin}} mogelijk.",
       "signedNoAutofill": "Ondertekend (Verification-Info), maar de afzender is niet bevestigd (DMARC): wordt nooit automatisch ingevuld.",
       "heuristic": "Uit de tekst gehaald. Herkomst niet bevestigd, dus geen automatisch invullen.",
+      "guessedSigned": "Uit de tekst gehaald, afzender bevestigd via DKIM. Automatisch invullen op {{origin}} kan.",
       "link": "Ondertekende herkomst. Links open je zelf.",
       "expired": "Deze code is verlopen."
     }

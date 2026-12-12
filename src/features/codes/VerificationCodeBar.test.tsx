@@ -190,6 +190,9 @@ describe("verification codes", () => {
     expect(screen.getByRole("note").textContent).toContain("Autofill auf login.bank.example möglich");
     rerender(<CodeHint code={code({ id: "c2", source: "heuristic", autofill: false })} />);
     expect(screen.getByRole("note").textContent).toContain("Herkunft nicht bestätigt");
+    // A guess from mail signed by the sender's own domain (DKIM) is an autofill code without warning.
+    rerender(<CodeHint code={code({ id: "c4", source: "heuristic", autofill: true })} />);
+    expect(screen.getByRole("note").textContent).toContain("Absender per DKIM bestätigt");
     rerender(<CodeHint code={code({ id: "c3", expiresAt: new Date(NOW - 1000).toISOString() })} />);
     expect(screen.getByRole("note").textContent).toBe("Dieser Code ist abgelaufen.");
   });
