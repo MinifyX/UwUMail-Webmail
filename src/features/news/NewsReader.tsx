@@ -11,7 +11,8 @@ import { itemDate, sourceName } from "@/lib/news";
 import { useAccounts, useThread } from "@/lib/queries";
 import { useResolvedTheme } from "@/lib/theme";
 import { MessageView } from "../mail/MessageView";
-import { sanitize } from "../mail/MessageBody";
+import { MAIL_FRAME_SANDBOX, sanitize } from "../mail/MessageBody";
+import { hideLinkStatus, keepFrameOnMail, watchLinks } from "../mail/linkEvents";
 import { useNewsActions, useNewsContent, useNewsSources } from "./useNews";
 
 /** `value` as an absolute address, relative ones against `base`; null when that isn't possible. */
@@ -27,7 +28,8 @@ function absolute(value: string, base: string | null): string | null {
  * The page a feed item is shown in: the server's cleaned HTML, cleaned once more, in a frame that
  * runs nothing and loads pictures only through the server's picture proxy, the way the mail reader
  * does. Relative addresses are resolved against the article's page (or dropped without one), and
- * nothing may load from the webmail's own origin. Links open in a new tab, without a referrer.
+ * nothing may load from the webmail's own origin. Links go through the mail reader's link question
+ * (watchLinks in FeedFrame) and open in a new tab, without a referrer.
  */
 export function feedDocument(
   html: string,
@@ -96,7 +98,12 @@ function FeedFrame({ html, title, link }: { html: string; title: string; link: s
     let observer: ResizeObserver | null = null;
     const onLoad = () => {
       measure();
-      const body = node.contentDocument?.body;
+      const doc = node.contentDocument;
+      if (doc) {
+        watchLinks(node, doc);
+        keepFrameOnMail(doc);
+      }
+      const body = doc?.body;
       if (body && "ResizeObserver" in window) {
         observer = new ResizeObserver(measure);
         observer.observe(body);
@@ -106,6 +113,7 @@ function FeedFrame({ html, title, link }: { html: string; title: string; link: s
     return () => {
       node.removeEventListener("load", onLoad);
       observer?.disconnect();
+      hideLinkStatus();
     };
   }, [srcDoc]);
   return (
@@ -114,8 +122,8 @@ function FeedFrame({ html, title, link }: { html: string; title: string; link: s
       key={srcDoc}
       title={title}
       srcDoc={srcDoc}
-      // Same origin for measuring only: scripts can't run (no allow-scripts, and the page's own policy).
-      sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      // As a mail: links ask first (watchLinks), the article itself runs nothing, see MAIL_FRAME_SANDBOX.
+      sandbox={MAIL_FRAME_SANDBOX}
       style={{ height }}
       className="block w-full border-0"
     />
