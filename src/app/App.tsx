@@ -47,7 +47,7 @@ function Message({
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-      <NyuScene name={scene} className="w-[220px]" />
+      <NyuScene name={scene} className="h-40 w-auto" />
       <h1 className="text-title font-bold text-ink">{title}</h1>
       <p className="text-ink-soft max-w-[420px] text-body">{children}</p>
       {action && <Button onClick={action.onClick}>{action.label}</Button>}
@@ -60,7 +60,7 @@ function BootScreen({ boot }: { boot: Exclude<Boot, { state: "ready" }> }) {
   if (boot.state === "loading") {
     return (
       <div className="flex h-full items-center justify-center">
-        <NyuScene name="offline" className="w-[160px] animate-pulse" />
+        <NyuScene name="startup" motion="bob" className="h-28 w-auto" />
         <span className="sr-only">{t("status.loading")}</span>
       </div>
     );

@@ -31,7 +31,7 @@ function BarButton({ icon: Glyph, label, onClick }: { icon: LucideIcon; label: s
     <button
       type="button"
       onClick={onClick}
-      className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-muted active:bg-pink-tint active:text-pink-ink"
+      className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-muted active:bg-accent-tint active:text-accent-ink"
     >
       <Icon icon={Glyph} size="lg" />
       <span className="max-w-full truncate text-badge font-semibold">{label}</span>
@@ -177,7 +177,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                     setMenuOpen(false);
                     requestMove(all, back);
                   }}
-                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-pink-tint"
+                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-accent-tint"
                 >
                   <Icon icon={ICONS.move} size="md" className="text-muted" />
                   {t("reader.move")}
@@ -190,7 +190,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                     setMenuOpen(false);
                     requestSnooze(all, back);
                   }}
-                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-pink-tint"
+                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-accent-tint"
                 >
                   <Icon icon={ICONS.reminder} size="md" className="text-muted" />
                   {t("snooze.action")}
@@ -203,7 +203,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                     setMenuOpen(false);
                     leaveAfter(unsnooze(all, [data.thread.id]));
                   }}
-                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-pink-tint"
+                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-accent-tint"
                 >
                   <Icon icon={ICONS.inbox} size="md" className="text-muted" />
                   {t("snooze.unsnooze")}
@@ -213,7 +213,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                 <button
                   type="button"
                   onClick={() => leaveAfter(actions.spam(ids, !inJunk))}
-                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-pink-tint"
+                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-accent-tint"
                 >
                   {inJunk ? (
                     <Icon icon={ICONS.notSpam} size="md" className="text-muted" />
@@ -227,7 +227,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                 <button
                   type="button"
                   onClick={() => leaveAfter(actions.setFlags([latest.id], { seen: false }))}
-                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-pink-tint"
+                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-body font-medium active:bg-accent-tint"
                 >
                   <Icon icon={ICONS.unread} size="md" className="text-muted" />
                   {t("reader.markUnread")}
@@ -255,7 +255,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
             <div className="flex flex-wrap items-center gap-1.5 px-1.5">
               <ListLabelChips keywords={data.thread.keywords} />
               {code && (
-                <span className="inline-flex h-6 items-center rounded-full bg-pink-tint px-2.5 text-caption font-bold text-pink-ink">
+                <span className="inline-flex h-6 items-center rounded-full bg-accent-tint px-2.5 text-caption font-bold text-accent-ink">
                   {t("codes.tag")}
                 </span>
               )}
@@ -270,7 +270,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
             <button
               type="button"
               onClick={() => expand(ids)}
-              className="self-start rounded-full bg-pink-tint px-3 py-1.5 text-meta font-semibold text-pink-ink"
+              className="self-start rounded-full bg-accent-tint px-3 py-1.5 text-meta font-semibold text-accent-ink"
             >
               {t("reader.earlier", { count: hiddenCount })}
             </button>

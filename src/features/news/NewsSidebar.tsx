@@ -29,7 +29,7 @@ export function NewsSidebar({ className, onNavigate }: { className?: string; onN
         onClick={() => pick(target)}
         className={clsx(
           "flex h-9 min-w-0 flex-1 items-center gap-3 rounded-xl pr-2 pl-3 text-left text-body",
-          same(view, target) ? "bg-pink-tint text-pink-ink" : "hover:bg-pink-tint/50",
+          same(view, target) ? "bg-accent-tint text-accent-ink" : "hover:bg-accent-tint/50",
         )}
       >
         {icon}

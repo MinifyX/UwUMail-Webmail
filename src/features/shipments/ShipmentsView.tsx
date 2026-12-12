@@ -79,7 +79,7 @@ function openMail(emailId: string) {
 }
 
 const TEXT_LINK =
-  "cursor-pointer text-pink-ink underline decoration-pink/40 underline-offset-2 hover:decoration-pink focus-visible:rounded-sm focus-visible:shadow-focus focus-visible:outline-none";
+  "cursor-pointer text-accent-ink underline decoration-accent/40 underline-offset-2 hover:decoration-accent focus-visible:rounded-sm focus-visible:shadow-focus focus-visible:outline-none";
 
 /** "Aus E-Mail" (opening it), "Vom Assistenten gelesen", "Beim Paketdienst abgefragt", "Von Home Assistant". */
 function Provenance({ event }: { event: ShipmentEvent }) {
@@ -101,7 +101,7 @@ function Provenance({ event }: { event: ShipmentEvent }) {
 
 /** A link out of the webmail, styled like a small button. */
 const LINK =
-  "inline-flex h-9 items-center gap-1.5 rounded-control border border-control px-3 text-meta font-semibold hover:bg-pink-tint/50 focus-visible:shadow-focus focus-visible:outline-hidden";
+  "inline-flex h-9 items-center gap-1.5 rounded-control border border-control px-3 text-meta font-semibold hover:bg-accent-tint/50 focus-visible:shadow-focus focus-visible:outline-hidden";
 
 const cardTitle = (shipment: Shipment, t: T) =>
   shipment.title ?? shipment.merchant ?? t(`shipments.carrier.${shipment.carrier}`);

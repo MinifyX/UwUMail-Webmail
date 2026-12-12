@@ -72,7 +72,7 @@ export function CalendarList() {
           return (
             <li
               key={calendar.id}
-              className="group relative flex h-9 items-center gap-2.5 rounded-xl pr-1 pl-3 hover:bg-pink-tint/50"
+              className="group relative flex h-9 items-center gap-2.5 rounded-xl pr-1 pl-3 hover:bg-accent-tint/50"
               onContextMenu={(event) => {
                 event.preventDefault();
                 setMenu({ calendar, at: { x: event.clientX, y: event.clientY } });
@@ -131,7 +131,6 @@ export function CalendarList() {
 
       <ContextMenu
         at={menu?.at ?? null}
-        label={menu ? t("calendar.calendarActions", { name: menu.calendar.name }) : undefined}
         onClose={() => setMenu(null)}
         items={
           menu
@@ -210,7 +209,7 @@ export function CalendarList() {
       <Dialog open={deleting !== null} onClose={() => setDeleting(null)} width="sm">
         {deleting && (
           <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6 text-center">
-            <NyuScene name="goodbye" className="w-36" />
+            <NyuScene name="goodbye" className="h-24 w-auto" />
             <h2 className="text-section font-extrabold text-balance">
               {deleting.sharedBy
                 ? t("sharing.leaveCalendarTitle", { name: deleting.name })

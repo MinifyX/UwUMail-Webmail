@@ -1,3 +1,4 @@
+import { applyAppearance, resolveAppearance } from "@uwusuite/design";
 import { useEffect, useSyncExternalStore } from "react";
 import { useSettings } from "@/state/settings";
 
@@ -29,12 +30,18 @@ export function useResolvedMotion(): "full" | "reduced" {
   return setting === "on" ? "full" : "reduced";
 }
 
-/** Mirrors the resolved theme and motion onto <html data-theme data-motion>, where the styles switch. */
+/** The stored appearance onto <html>, outside React: before the first paint (main.tsx). */
+export function applyStoredAppearance() {
+  const { theme, motion, accent } = useSettings.getState();
+  applyAppearance(resolveAppearance({ theme, motion, accent, contrast: "normal" }));
+}
+
+/** Mirrors the resolved theme, motion and accent onto <html data-theme data-motion data-accent>. */
 export function useApplyTheme() {
   const theme = useResolvedTheme();
   const motion = useResolvedMotion();
+  const accent = useSettings((s) => s.accent);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.motion = motion;
-  }, [theme, motion]);
+    applyAppearance({ theme, motion, accent, contrast: "normal" });
+  }, [theme, motion, accent]);
 }

@@ -114,7 +114,7 @@ function AutomaticSettings({ options }: { options: AssistOptions }) {
       )}
       {options.features.autoLabels && assist && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-canvas px-3.5 py-2.5">
-          <Icon icon={ICONS.ai} className="shrink-0 text-pink" />
+          <Icon icon={ICONS.ai} className="shrink-0 text-accent" />
           <p className="min-w-[min(100%,14rem)] flex-1 text-meta text-muted">
             {assist.autoLabels ? t("labels.settings.aiOn") : t("labels.settings.aiOff")}
           </p>
@@ -505,7 +505,7 @@ function AutoSwitch({
       onClick={() => onChange(!checked)}
       className={clsx(
         "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 focus-visible:shadow-focus focus-visible:outline-none disabled:opacity-70",
-        checked ? "bg-pink" : "bg-line",
+        checked ? "bg-accent" : "bg-line",
       )}
     >
       <span
@@ -603,10 +603,10 @@ export function LabelEditor({
     <form
       onSubmit={submit}
       noValidate
-      className="flex flex-col gap-3 rounded-2xl border border-pink/30 bg-pink-tint/20 px-4 py-3.5"
+      className="flex flex-col gap-3 rounded-2xl border border-accent/30 bg-accent-tint/20 px-4 py-3.5"
     >
       <p className="flex items-center gap-1.5 text-body font-bold">
-        <Icon icon={ICONS.labels} className="text-pink" />
+        <Icon icon={ICONS.labels} className="text-accent" />
         {label ? t("assist.labels.editTitle", { name: label.name }) : t("assist.labels.newTitle")}
       </p>
       <Field label={t("assist.labels.name")} error={problemText("name")}>

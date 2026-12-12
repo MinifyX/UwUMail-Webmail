@@ -53,7 +53,7 @@ function AccountMenu({ side = "above" }: { side?: "above" | "below" }) {
           onClick={toggle}
           aria-label={t("nav.account")}
           title={account?.email}
-          className={clsx(RAIL_BUTTON, open ? "bg-pink-tint" : "hover:bg-pink-tint/50")}
+          className={clsx(RAIL_BUTTON, open ? "bg-accent-tint" : "hover:bg-accent-tint/50")}
         >
           {account ? (
             <Avatar address={{ name: account.name, email: account.email }} size="sm" />
@@ -98,7 +98,7 @@ export function IconRail() {
           onClick={() => setSection(id)}
           className={clsx(
             RAIL_BUTTON,
-            section === id ? "bg-pink-tint text-pink-ink" : "text-muted hover:bg-pink-tint/50 hover:text-ink",
+            section === id ? "bg-accent-tint text-accent-ink" : "text-muted hover:bg-accent-tint/50 hover:text-ink",
           )}
         >
           <Icon icon={Glyph} size="lg" />
@@ -112,7 +112,7 @@ export function IconRail() {
         onClick={() => openSettings()}
         className={clsx(
           RAIL_BUTTON,
-          settingsOpen ? "bg-pink-tint text-pink-ink" : "text-muted hover:bg-pink-tint/50 hover:text-ink",
+          settingsOpen ? "bg-accent-tint text-accent-ink" : "text-muted hover:bg-accent-tint/50 hover:text-ink",
         )}
       >
         <Icon icon={ICONS.settings} size="lg" />
@@ -169,7 +169,7 @@ export function GlobalSearch({ className, autoFocus }: { className?: string; aut
         placeholder={t("nav.searchAll")}
         aria-label={t("nav.searchAll")}
         enterKeyHint="search"
-        className="h-10 w-full rounded-full border border-hairline bg-surface pr-22 pl-10 text-body placeholder:text-muted focus:border-pink focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-full border border-hairline bg-surface pr-22 pl-10 text-body placeholder:text-muted focus:border-accent focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
         {!draft && !focused && (
@@ -289,13 +289,13 @@ export function PhoneTabBar() {
           aria-current={active === id ? "page" : undefined}
           className={clsx(
             "flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-badge font-semibold transition-colors",
-            active === id ? "text-pink-ink" : "text-muted",
+            active === id ? "text-accent-ink" : "text-muted",
           )}
         >
           <span
             className={clsx(
               "grid h-7 w-12 place-items-center rounded-full transition-colors",
-              active === id && "bg-pink-tint",
+              active === id && "bg-accent-tint",
             )}
           >
             <Icon icon={Glyph} size="lg" />
@@ -347,7 +347,7 @@ export function MoreScreen() {
             <button
               type="button"
               onClick={row.run}
-              className="flex h-12 w-full items-center px-4 text-left text-reading hover:bg-pink-tint/50"
+              className="flex h-12 w-full items-center px-4 text-left text-reading hover:bg-accent-tint/50"
             >
               {row.label}
             </button>

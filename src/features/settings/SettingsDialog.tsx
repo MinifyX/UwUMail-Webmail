@@ -1,4 +1,4 @@
-import { Button, Dialog, Icon, IconButton, ICONS, Segmented, Select, Toggle } from "@uwusuite/design";
+import { AccentPicker, Button, Dialog, Icon, IconButton, ICONS, Segmented, Select, Toggle } from "@uwusuite/design";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -88,6 +88,13 @@ function Appearance() {
             { value: "light", label: t("theme.light") },
             { value: "dark", label: t("theme.dark") },
           ]}
+        />
+      </Row>
+      <Row label={t("settings.accent")}>
+        <AccentPicker
+          label={t("settings.accent")}
+          value={settings.accent}
+          onChange={(accent) => settings.update({ accent })}
         />
       </Row>
       <FontPicker />
@@ -316,13 +323,15 @@ function About() {
       <LogoSymbol className="h-20 w-auto max-w-[240px]" title={brand} />
       <div>
         <p className="text-title font-extrabold">
-          <span className="text-pink">UwU</span>Mail
+          <span className="text-brand-pink-solid">UwU</span>Mail
         </p>
         <p className="text-meta text-muted">{t("settings.version", { version: pkg.version })}</p>
       </div>
       <p className="max-w-[360px] text-meta text-muted">{t("settings.license")}</p>
       {backend().kind === "demo" && (
-        <p className="rounded-full bg-pink-tint px-3 py-1 text-meta font-semibold text-pink-ink">{t("status.demo")}</p>
+        <p className="rounded-full bg-accent-tint px-3 py-1 text-meta font-semibold text-accent-ink">
+          {t("status.demo")}
+        </p>
       )}
       <div className="flex flex-wrap justify-center gap-2">
         <Button icon={ICONS.adjust} onClick={() => window.location.assign(PORTAL_URL)}>
@@ -410,7 +419,9 @@ export function SettingsDialog() {
                 aria-current={section === id ? "page" : undefined}
                 className={clsx(
                   "flex h-10 shrink-0 items-center gap-3 rounded-xl px-3 text-left text-body font-semibold transition-colors",
-                  section === id ? "bg-pink-tint text-pink-ink" : "text-muted hover:bg-pink-tint/50 hover:text-ink",
+                  section === id
+                    ? "bg-accent-tint text-accent-ink"
+                    : "text-muted hover:bg-accent-tint/50 hover:text-ink",
                 )}
               >
                 <Icon icon={Glyph} size="md" />

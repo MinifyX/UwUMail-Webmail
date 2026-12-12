@@ -261,6 +261,7 @@
     "listDensity": "Maillijst",
     "listDensityDesc": "Compact past meer mail op het scherm, met een kleine afbeelding en twee regels.",
     "theme": "Thema",
+    "accent": "Accentkleur",
     "motion": "Animaties",
     "motionDesc": "Met Systeem volgt {{brand}} de instelling voor minder beweging van je besturingssysteem.",
     "nyuAnimations": "Nyu-animaties",

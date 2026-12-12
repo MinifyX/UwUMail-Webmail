@@ -129,7 +129,7 @@ function CalendarPreview({ file }: { file: AttachmentContent }) {
     <div className="grid h-full content-start justify-items-center gap-4 overflow-auto p-6">
       {events.map((event, index) => (
         <article key={index} className="selectable w-full max-w-[520px] rounded-2xl border border-line bg-surface p-6">
-          <p className="flex items-center gap-2 text-caption font-bold tracking-wide text-pink-ink uppercase">
+          <p className="flex items-center gap-2 text-caption font-bold tracking-wide text-accent-ink uppercase">
             <Icon icon={ICONS.calendar} />
             {event.method === "REQUEST" ? t("attachment.invitation") : t("attachment.event")}
           </p>
@@ -182,7 +182,7 @@ function ContactPreview({ file }: { file: AttachmentContent }) {
           key={index}
           className="selectable flex w-full max-w-[420px] flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-6 text-center"
         >
-          <span className="grid size-16 place-items-center rounded-full bg-pink-tint text-pink-ink">
+          <span className="grid size-16 place-items-center rounded-full bg-accent-tint text-accent-ink">
             <Icon icon={ICONS.contact} size="lg" />
           </span>
           <div>

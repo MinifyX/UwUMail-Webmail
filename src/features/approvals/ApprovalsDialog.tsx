@@ -172,7 +172,7 @@ function ApprovalDetail({ id }: { id: string }) {
     <Body>
       {back}
       <header className="flex items-start gap-3">
-        <Icon icon={KIND_ICONS[approval.kind] ?? ICONS.bot} className="mt-1 shrink-0 text-pink-ink" />
+        <Icon icon={KIND_ICONS[approval.kind] ?? ICONS.bot} className="mt-1 shrink-0 text-accent-ink" />
         <div className="min-w-0 flex-1">
           <p className="text-caption font-semibold text-muted">
             {t("approvals.asks", { name: approval.connectionName || t("approvals.anAssistant") })}

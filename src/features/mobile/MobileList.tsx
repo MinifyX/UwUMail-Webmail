@@ -1,7 +1,6 @@
 import { NyuScene } from "@/components/nyu/scenes";
 import { EmptyState, Icon, IconButton, ICONS, Pill } from "@uwusuite/design";
 import clsx from "clsx";
-import { MailCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ListFilter } from "@/backend/types";
 import type { SceneName } from "@/components/nyu/scenes";
@@ -121,13 +120,13 @@ export function MobileList() {
     <section className="flex h-full min-w-0 flex-col bg-surface" aria-label={info.title}>
       <header className="flex flex-col gap-2.5 px-3 pt-2 pb-2">
         {selecting ? (
-          <div className="flex h-12 items-center gap-1 rounded-2xl bg-pink-tint px-1 text-pink-ink">
+          <div className="flex h-12 items-center gap-1 rounded-2xl bg-accent-tint px-1 text-accent-ink">
             <IconButton icon={ICONS.close} label={t("mobile.selection.clear")} onClick={() => setSelected(new Set())} />
             <p className="min-w-0 flex-1 truncate text-reading font-bold">
               {t("mobile.selected", { count: selected.size })}
             </p>
             {info.rights.markSeen && (
-              <IconButton icon={MailCheck} label={t("mobile.swipe.read")} onClick={() => runOnSelection("read")} />
+              <IconButton icon={ICONS.notSpam} label={t("mobile.swipe.read")} onClick={() => runOnSelection("read")} />
             )}
             {info.rights.flag && (
               <IconButton icon={ICONS.favorite} label={t("reader.flag")} onClick={() => runOnSelection("flag")} />
@@ -196,7 +195,7 @@ export function MobileList() {
               placeholder={t("nav.searchAll")}
               aria-label={t("nav.searchAll")}
               enterKeyHint="search"
-              className="h-11 w-full rounded-full border border-transparent bg-canvas pr-[5.5rem] pl-10 text-reading placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-full border border-transparent bg-canvas pr-[5.5rem] pl-10 text-reading placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
               <SearchHelp onInsert={(term) => setDraftSearch(withSearchTerm(draftSearch, term))} />
@@ -283,7 +282,7 @@ export function MobileList() {
                           <span
                             aria-hidden
                             className={clsx(
-                              "pointer-events-none absolute grid animate-pop place-items-center rounded-full bg-pink-solid text-on-pink",
+                              "pointer-events-none absolute grid animate-pop place-items-center rounded-full bg-accent-solid text-on-accent",
                               density === "compact" ? "top-2 left-6 size-7" : "top-3 left-[26px] size-10",
                             )}
                           >

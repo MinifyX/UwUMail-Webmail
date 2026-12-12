@@ -21,7 +21,7 @@ function SourceBadge({ event }: { event: DetectedEvent }) {
   const ai = event.source === "ai" || event.refined;
   const Glyph = ai ? ICONS.ai : ICONS.image;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-pink-tint px-2 py-0.5 align-middle text-caption font-semibold text-pink-ink">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-tint px-2 py-0.5 align-middle text-caption font-semibold text-accent-ink">
       <Icon icon={Glyph} size="xs" />
       {ai ? t("dates.fromAssistant") : t("dates.fromPicture")}
     </span>
@@ -115,7 +115,7 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
       >
         <Icon
           icon={ICONS.ai}
-          className={clsx("size-4 shrink-0 text-pink", outcome === "searching" && "animate-pulse")}
+          className={clsx("size-4 shrink-0 text-accent", outcome === "searching" && "animate-pulse")}
         />
         <p
           role="status"
@@ -151,7 +151,7 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
       className="flex flex-col gap-2 rounded-2xl border border-hairline bg-canvas px-4 py-2.5 text-meta"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Icon icon={ICONS.addEvent} className="shrink-0 text-pink" />
+        <Icon icon={ICONS.addEvent} className="shrink-0 text-accent" />
         {single ? (
           <p className="flex min-w-[min(100%,14rem)] flex-1 flex-col gap-0.5">
             <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -170,7 +170,7 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
             aria-expanded={expanded}
             aria-controls={listId}
             onClick={() => setExpanded(!expanded)}
-            className="flex min-w-[min(100%,12rem)] flex-1 items-center gap-1.5 rounded-lg text-left font-bold hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
+            className="flex min-w-[min(100%,12rem)] flex-1 items-center gap-1.5 rounded-lg text-left font-bold hover:text-accent-ink focus-visible:shadow-focus focus-visible:outline-none"
           >
             {t("dates.found", { count: events.length })}
             <Icon icon={ICONS.expand} className={clsx("size-3.5 transition-transform", expanded && "rotate-180")} />
@@ -251,7 +251,7 @@ export function DatePopover({ event, anchor, onAdd, onClose }: DatePopoverProps)
     <Popover anchor={anchor} label={t("dates.popoverLabel", { title })} onClose={onClose}>
       <div className="relative flex flex-col gap-3 p-5">
         <div className="flex items-start gap-3 pr-8">
-          <Icon icon={ICONS.addEvent} size="lg" className="mt-0.5 shrink-0 text-pink" />
+          <Icon icon={ICONS.addEvent} size="lg" className="mt-0.5 shrink-0 text-accent" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="text-caption font-bold tracking-wide text-muted uppercase">{t("dates.popoverHeading")}</p>
             <p className="text-reading font-bold break-words">

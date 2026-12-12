@@ -91,10 +91,10 @@ function PaletteBody({
               onClick={() => run(command)}
               className={clsx(
                 "flex h-11 cursor-pointer items-center gap-3 rounded-xl px-3",
-                index === active && "bg-pink-tint",
+                index === active && "bg-accent-tint",
               )}
             >
-              <Icon icon={Glyph} className={clsx("size-[18px]", index === active ? "text-pink" : "text-muted")} />
+              <Icon icon={Glyph} className={clsx("size-[18px]", index === active ? "text-accent" : "text-muted")} />
               <span className="flex-1 text-body font-medium">{command.title}</span>
               {command.keys?.[0] && <KeyHint combo={command.keys[0]} />}
             </li>

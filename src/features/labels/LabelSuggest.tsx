@@ -130,7 +130,7 @@ function Verdicts({
       {result.newLabels.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="label-suggest-new">
           <h3 id="label-suggest-new" className="flex items-center gap-1.5 text-meta font-bold">
-            <Icon icon={ICONS.ai} className="text-pink" />
+            <Icon icon={ICONS.ai} className="text-accent" />
             {t("labels.suggest.newTitle")}
           </h3>
           {result.newLabels.map((suggestion) => (
@@ -175,7 +175,7 @@ function VerdictRow({
     <label
       className={clsx(
         "flex cursor-pointer gap-3 rounded-2xl border px-3.5 py-2.5",
-        checked ? "border-pink/40 bg-pink-tint/30" : "border-hairline",
+        checked ? "border-accent/40 bg-accent-tint/30" : "border-hairline",
       )}
     >
       <input
@@ -199,7 +199,7 @@ function VerdictRow({
           {verdict.isSet && <span className="text-caption text-muted">{t("labels.suggest.isSet")}</span>}
           {change && (
             <span
-              className={clsx("text-caption font-semibold", change === "add" ? "text-pink-ink" : "text-danger-ink")}
+              className={clsx("text-caption font-semibold", change === "add" ? "text-accent-ink" : "text-danger-ink")}
             >
               {change === "add" ? t("labels.suggest.willAdd") : t("labels.suggest.willRemove")}
             </span>
@@ -248,7 +248,7 @@ function NewLabelCard({
   };
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl bg-pink-tint/30 px-3.5 py-3">
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-accent-tint/30 px-3.5 py-3">
       <div className="flex flex-wrap items-center gap-2">
         <span
           style={chipStyle(color)}

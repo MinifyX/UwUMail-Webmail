@@ -160,5 +160,7 @@ function SignatureList({ perAddress }: { perAddress: boolean }) {
 }
 
 function Badge({ children }: { children: string }) {
-  return <span className="rounded-full bg-pink-tint px-2 py-0.5 text-caption font-bold text-pink-ink">{children}</span>;
+  return (
+    <span className="rounded-full bg-accent-tint px-2 py-0.5 text-caption font-bold text-accent-ink">{children}</span>
+  );
 }

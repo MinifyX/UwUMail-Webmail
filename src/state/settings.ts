@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { ACCENTS, type Accent } from "@uwusuite/design";
 import { persist } from "zustand/middleware";
 import { savePreferences, type Preferences } from "@/backend/server";
 import { isFontChoice, isSenderFonts, type FontChoice, type SenderFonts } from "@/lib/fonts";
@@ -72,6 +73,8 @@ export interface Settings {
   listDensity: ListDensity;
   tone: Tone;
   theme: ThemeSetting;
+  /** The accent colour of buttons, selection and focus; Nyu and the logo stay pink. */
+  accent: Accent;
   motion: MotionSetting;
   /** Capped at "reduced" while motion is reduced (setting or operating system). Follows the account as `nyu.animations`. */
   nyuAnimations: NyuAnimations;
@@ -166,6 +169,7 @@ export const DEFAULT_SETTINGS: Settings = {
   listDensity: "relaxed",
   tone: "playful",
   theme: "system",
+  accent: "pink",
   motion: "system",
   nyuAnimations: "on",
   language: "system",
@@ -326,6 +330,7 @@ export const useSettings = create<Settings & SettingsActions>()(
         if (!(NYU_ANIMATIONS as readonly unknown[]).includes(state.nyuAnimations)) {
           state.nyuAnimations = DEFAULT_SETTINGS.nyuAnimations;
         }
+        if (!(ACCENTS as readonly unknown[]).includes(state.accent)) state.accent = DEFAULT_SETTINGS.accent;
         if (!isFontChoice(state.font)) state.font = DEFAULT_SETTINGS.font;
         if (!isSenderFonts(state.senderFonts)) state.senderFonts = DEFAULT_SETTINGS.senderFonts;
         const isText = (value: unknown) => typeof value === "string";

@@ -114,7 +114,7 @@ function AddSource({ onClose }: { onClose: () => void }) {
                 key={feed.url}
                 className={clsx(
                   "flex cursor-pointer items-start gap-3 rounded-control border px-3 py-2",
-                  choice === feed.url ? "border-pink bg-pink-tint/40" : "border-hairline",
+                  choice === feed.url ? "border-accent bg-accent-tint/40" : "border-hairline",
                 )}
               >
                 <input
@@ -526,7 +526,7 @@ function FromMail({ emailId, onClose }: { emailId: string; onClose: () => void }
                   "flex items-start gap-3 rounded-control border px-3 py-2",
                   m.sourceId ? "cursor-default opacity-60" : "cursor-pointer",
                   choice?.type === m.type && choice.value === m.value
-                    ? "border-pink bg-pink-tint/40"
+                    ? "border-accent bg-accent-tint/40"
                     : "border-hairline",
                 )}
               >

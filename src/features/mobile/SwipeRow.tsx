@@ -1,6 +1,6 @@
 import { Icon, ICONS } from "@uwusuite/design";
 import clsx from "clsx";
-import { MailCheck, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { mobile } from "@/backend/mobile";
 import { LogoSymbol } from "@/components/ui/Logo";
@@ -14,8 +14,9 @@ export const EDGE_ZONE = 28;
 const LONG_PRESS_MS = 450;
 
 const LOOKS: Record<Exclude<SwipeAction, "none">, { icon: LucideIcon; className: string }> = {
-  read: { icon: MailCheck, className: "bg-[var(--uwu-account-violet)]" },
-  archive: { icon: ICONS.archive, className: "bg-pink-solid" },
+  // The envelope with a tick (lucide MailCheck), named for its other use.
+  read: { icon: ICONS.notSpam, className: "bg-[var(--uwu-account-violet)]" },
+  archive: { icon: ICONS.archive, className: "bg-accent-solid" },
   spam: { icon: ICONS.spam, className: "bg-[var(--uwu-account-coral)]" },
   trash: { icon: ICONS.delete, className: "bg-danger" },
   flag: { icon: ICONS.favorite, className: "bg-[var(--uwu-account-amber)]" },

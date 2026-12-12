@@ -370,7 +370,7 @@ function ProviderEditor({
     <form
       onSubmit={submit}
       noValidate
-      className="flex flex-col gap-3 rounded-2xl border border-pink/30 bg-pink-tint/20 px-4 py-3.5"
+      className="flex flex-col gap-3 rounded-2xl border border-accent/30 bg-accent-tint/20 px-4 py-3.5"
     >
       <p className="text-body font-bold">
         {provider ? t("assist.providers.editTitle", { name: provider.name }) : t("assist.providers.addTitle")}
@@ -462,7 +462,7 @@ function ProviderEditor({
             <button
               type="button"
               onClick={() => void openLinkNow(kind.keyUrl!)}
-              className="inline-flex items-center gap-1 rounded font-semibold text-pink-ink hover:underline focus-visible:shadow-focus focus-visible:outline-none"
+              className="inline-flex items-center gap-1 rounded font-semibold text-accent-ink hover:underline focus-visible:shadow-focus focus-visible:outline-none"
             >
               <Icon icon={ICONS.openExternal} size="xs" />
               {t("assist.providers.getKey", { provider: kind.label })}

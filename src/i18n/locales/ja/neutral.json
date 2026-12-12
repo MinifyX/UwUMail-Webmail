@@ -253,6 +253,7 @@
     "listDensity": "メール一覧",
     "listDensityDesc": "コンパクト表示では、小さな画像と 2 行で、より多くのメールを画面に表示します。",
     "theme": "テーマ",
+    "accent": "アクセントカラー",
     "motion": "アニメーション",
     "motionDesc": "「システム」を選ぶと、{{brand}} は OS の「視差効果を減らす」設定に従います。",
     "nyuAnimations": "Nyu のアニメーション",

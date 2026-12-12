@@ -80,7 +80,7 @@ export function NewsList({ header, className }: { header?: ReactNode; className?
             }}
             placeholder={t("news.search")}
             aria-label={t("news.search")}
-            className="h-10 w-full rounded-full border border-transparent bg-canvas pr-10 pl-10 text-body placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-full border border-transparent bg-canvas pr-10 pl-10 text-body placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {search && (
             <IconButton
@@ -167,15 +167,20 @@ function Row({ item, source }: { item: NewsItem; source: string }) {
         aria-current={selected ? "true" : undefined}
         className={clsx(
           "flex w-full gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
-          selected ? "bg-pink-tint" : "hover:bg-pink-tint/50",
+          selected ? "bg-accent-tint" : "hover:bg-accent-tint/50",
         )}
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-1.5 text-meta text-muted">
-            {!item.isRead && <span className="size-2 shrink-0 rounded-full bg-pink" aria-label={t("list.unread")} />}
+            {!item.isRead && <span className="size-2 shrink-0 rounded-full bg-accent" aria-label={t("list.unread")} />}
             <span className="min-w-0 flex-1 truncate">{source}</span>
             {item.isStarred && (
-              <Icon icon={ICONS.favorite} size="xs" className="shrink-0 text-pink-ink" aria-label={t("news.starred")} />
+              <Icon
+                icon={ICONS.favorite}
+                size="xs"
+                className="shrink-0 text-accent-ink"
+                aria-label={t("news.starred")}
+              />
             )}
             <time dateTime={itemDate(item)} className="shrink-0 tabular-nums">
               {date}

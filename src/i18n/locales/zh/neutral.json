@@ -253,6 +253,7 @@
     "listDensity": "邮件列表",
     "listDensityDesc": "紧凑模式可在屏幕上显示更多邮件，带小头像和两行文字。",
     "theme": "主题",
+    "accent": "强调色",
     "motion": "动画",
     "motionDesc": "选择“系统”时，{{brand}} 会遵循操作系统的“减少动态效果”设置。",
     "nyuAnimations": "Nyu 动画",

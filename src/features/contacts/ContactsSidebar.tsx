@@ -80,7 +80,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
         key={id ?? "all"}
         className={clsx(
           "group relative flex h-9 items-center gap-2 rounded-xl pr-1 pl-3",
-          bookId === id ? "bg-pink-tint text-pink-ink" : "hover:bg-pink-tint/50",
+          bookId === id ? "bg-accent-tint text-accent-ink" : "hover:bg-accent-tint/50",
         )}
         onContextMenu={
           book
@@ -137,7 +137,6 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
 
       <ContextMenu
         at={menu?.at ?? null}
-        label={menu ? t("contacts.bookActions", { name: menu.book.name }) : undefined}
         onClose={() => setMenu(null)}
         items={
           menu
@@ -184,7 +183,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
       <Dialog open={deleting !== null} onClose={() => setDeleting(null)} width="sm">
         {deleting && (
           <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6 text-center">
-            <NyuScene name="goodbye" className="w-36" />
+            <NyuScene name="goodbye" className="h-24 w-auto" />
             <h2 className="text-section font-extrabold text-balance">
               {t("contacts.deleteBookTitle", { name: deleting.name })}
             </h2>

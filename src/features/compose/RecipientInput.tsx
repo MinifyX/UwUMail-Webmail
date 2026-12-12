@@ -101,7 +101,9 @@ export function RecipientInput({
               data-undeliverable={outside || undefined}
               className={clsx(
                 "inline-flex h-7 items-center gap-1.5 rounded-full pr-1 pl-1 text-meta font-medium",
-                outside ? "bg-danger-tint text-danger-ink ring-1 ring-danger ring-inset" : "bg-pink-tint text-pink-ink",
+                outside
+                  ? "bg-danger-tint text-danger-ink ring-1 ring-danger ring-inset"
+                  : "bg-accent-tint text-accent-ink",
               )}
             >
               {outside ? <Icon icon={ICONS.error} className="shrink-0" /> : <Avatar address={address} size="xs" />}
@@ -113,7 +115,7 @@ export function RecipientInput({
                 onClick={() => onChange(value.filter((a) => a !== address))}
                 className={clsx(
                   "grid size-5 place-items-center rounded-full",
-                  outside ? "hover:bg-danger/15" : "hover:bg-pink-tint-strong",
+                  outside ? "hover:bg-danger/15" : "hover:bg-accent-tint-strong",
                 )}
               >
                 <Icon icon={ICONS.close} size="xs" />
@@ -173,7 +175,7 @@ export function RecipientInput({
                 }}
                 className={clsx(
                   "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2",
-                  index === active ? "bg-pink-tint" : "hover:bg-elevated",
+                  index === active ? "bg-accent-tint" : "hover:bg-elevated",
                 )}
               >
                 <Avatar address={contact} size="sm" />
