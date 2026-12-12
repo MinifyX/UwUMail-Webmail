@@ -44,6 +44,20 @@ export function openCodeLink(code: VerificationCode) {
   if (url) requestOpenLink(url, url);
 }
 
+/** "Link öffnen – platform.example": the target host is always in sight, a foreign one with a warning. */
+function OpenLinkButton({ code }: { code: VerificationCode }) {
+  const { t } = useTranslation();
+  const url = openableUrl(code);
+  if (!url) return null;
+  const host = new URL(url).hostname;
+  const button = (
+    <Button size="sm" icon={ICONS.openExternal} onClick={() => openCodeLink(code)}>
+      {t("codes.openOn", { host })}
+    </Button>
+  );
+  return code.foreign ? <Tooltip content={t("codes.foreignHint", { host })}>{button}</Tooltip> : button;
+}
+
 function NoAutofillTag() {
   const { t } = useTranslation();
   return (
@@ -93,9 +107,7 @@ function CodeChip({ code, now, copied, onCopy }: ChipProps) {
       </span>
       {code.kind === "otp" && !code.autofill && <NoAutofillTag />}
       {openableUrl(code) ? (
-        <Button size="sm" icon={ICONS.openExternal} onClick={() => openCodeLink(code)}>
-          {t("codes.open")}
-        </Button>
+        <OpenLinkButton code={code} />
       ) : (
         code.code && (
           <IconButton
@@ -167,11 +179,15 @@ export function CodeHint({ code }: { code: VerificationCode }) {
       ? t("codes.hint.heuristic")
       : code.source === "heuristic" && code.kind === "otp"
         ? t("codes.hint.guessedSigned", { origin: code.origin })
-        : code.kind === "link"
-          ? t("codes.hint.link")
-          : code.autofill
-            ? t("codes.hint.signed", { origin: code.origin })
-            : t("codes.hint.signedNoAutofill");
+        : code.kind === "link" && code.foreign
+          ? t("codes.foreignHint", { host: code.origin })
+          : code.source === "heuristic" && code.kind === "link"
+            ? t("codes.hint.linkGuessed")
+            : code.kind === "link"
+              ? t("codes.hint.link")
+              : code.autofill
+                ? t("codes.hint.signed", { origin: code.origin })
+                : t("codes.hint.signedNoAutofill");
   return (
     <div
       role="note"
@@ -189,9 +205,7 @@ export function CodeHint({ code }: { code: VerificationCode }) {
       </div>
       {!expired &&
         (openableUrl(code) ? (
-          <Button size="sm" icon={ICONS.openExternal} onClick={() => openCodeLink(code)}>
-            {t("codes.open")}
-          </Button>
+          <OpenLinkButton code={code} />
         ) : (
           code.code && (
             <IconButton

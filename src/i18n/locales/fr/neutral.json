@@ -2154,6 +2154,8 @@
     "tag": "Code",
     "link": "Lien de connexion",
     "open": "Ouvrir",
+    "openOn": "Ouvrir le lien – {{host}}",
+    "foreignHint": "Le domaine cible {{host}} diffère de l’expéditeur. N’ouvre le lien que si tu viens de le demander.",
     "copy": "Copier le code",
     "copied": "Code {{code}} copié",
     "copyFailed": "Impossible de copier le code.",
@@ -2175,6 +2177,7 @@
       "signedNoAutofill": "Signé (Verification-Info), mais l'expéditeur n'est pas vérifié (DMARC) : jamais inséré automatiquement.",
       "heuristic": "Lu dans le texte. Origine non confirmée, donc pas d’insertion automatique.",
       "guessedSigned": "Lu dans le texte, expéditeur vérifié par DKIM. Insertion automatique possible sur {{origin}}.",
+      "linkGuessed": "Lu dans le texte, expéditeur vérifié par DKIM. Tu ouvres les liens toi-même.",
       "link": "Origine signée. Tu ouvres les liens toi-même.",
       "expired": "Ce code a expiré."
     }

@@ -123,6 +123,7 @@ export function toVerificationCode(email: JmapCodeEmail, now = Date.now()): Veri
     purpose: PURPOSES.includes(value.purpose as CodePurpose) ? (value.purpose as CodePurpose) : "other",
     source: value.source === "header" ? "header" : "heuristic",
     autofill: value.autofill === true,
+    ...(kind === "link" && value.foreign === true ? { foreign: true } : {}),
     expiresAt: new Date(capExpiry(Date.parse(expiresAt), email.receivedAt, now)).toISOString(),
   };
 }

@@ -2086,6 +2086,8 @@
     "tag": "Code",
     "link": "Inloglink",
     "open": "Openen",
+    "openOn": "Link openen – {{host}}",
+    "foreignHint": "Het doeldomein {{host}} wijkt af van de afzender. Open de link alleen als je hem net hebt aangevraagd.",
     "copy": "Code kopiëren",
     "copied": "Code {{code}} gekopieerd",
     "copyFailed": "De code kon niet worden gekopieerd.",
@@ -2107,6 +2109,7 @@
       "signedNoAutofill": "Ondertekend (Verification-Info), maar de afzender is niet bevestigd (DMARC): wordt nooit automatisch ingevuld.",
       "heuristic": "Uit de tekst gehaald. Herkomst niet bevestigd, dus geen automatisch invullen.",
       "guessedSigned": "Uit de tekst gehaald, afzender bevestigd via DKIM. Automatisch invullen op {{origin}} kan.",
+      "linkGuessed": "Uit de tekst gehaald, afzender bevestigd via DKIM. Links open je zelf.",
       "link": "Ondertekende herkomst. Links open je zelf.",
       "expired": "Deze code is verlopen."
     }

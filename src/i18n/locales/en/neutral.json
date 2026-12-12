@@ -2086,6 +2086,8 @@
     "tag": "Code",
     "link": "Sign-in link",
     "open": "Open",
+    "openOn": "Open link – {{host}}",
+    "foreignHint": "The target domain {{host}} differs from the sender. Only open the link if you just asked for it.",
     "copy": "Copy code",
     "copied": "Code {{code}} copied",
     "copyFailed": "The code couldn't be copied.",
@@ -2107,6 +2109,7 @@
       "signedNoAutofill": "Signed (Verification-Info), but the sender isn't verified (DMARC): never filled in automatically.",
       "heuristic": "Read from the text. The origin isn't confirmed, so it's never filled in automatically.",
       "guessedSigned": "Read from the text, sender verified by DKIM. Autofill on {{origin}} is possible.",
+      "linkGuessed": "Read from the text, sender verified by DKIM. You open links yourself.",
       "link": "Signed origin. You open links yourself.",
       "expired": "This code has expired."
     }
