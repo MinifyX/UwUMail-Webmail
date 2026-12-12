@@ -43,6 +43,7 @@ import { openInCalendar } from "../dates/addToCalendar";
 import { DatePopover, EventsBar } from "../dates/EventsBar";
 import { useMailEvents } from "../dates/useMailEvents";
 import { ShipmentChip } from "../shipments/ShipmentChip";
+import { ReceiptMailCard } from "../receipts/ReceiptMailCard";
 import { useNewsAvailable } from "../news/useNews";
 import { useNewsUi } from "../news/state";
 import type { DetectedEvent } from "@/lib/dates";
@@ -365,6 +366,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       )}
 
       <ShipmentChip emailId={message.id} />
+      <ReceiptMailCard emailId={message.id} />
       <EventsBar messageId={message.id} found={found} onAdd={addToCalendar} />
       {!message.flags.draft && <TeamsMeetingBar message={message} />}
 

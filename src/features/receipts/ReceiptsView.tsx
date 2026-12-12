@@ -1,0 +1,316 @@
+import {
+  Button,
+  EmptyState,
+  Field,
+  formatAmount,
+  formatDay,
+  Hint,
+  IconButton,
+  ICONS,
+  Menu,
+  Pill,
+  ReceiptMonthHeader,
+  ReceiptPurgeBadge,
+  ReceiptRow,
+  Select,
+  Spinner,
+  TextInput,
+  type MenuEntry,
+} from "@uwusuite/design";
+import { useDeferredValue, useId, useState } from "react";
+import { backend } from "@/backend/backend";
+import type { Receipt } from "@/backend/types";
+import { NyuScene } from "@/components/nyu/scenes";
+import { useT } from "@/i18n";
+import { offerDownload } from "@/lib/download";
+import { useIsPhone } from "@/lib/device";
+import { groupByMonth, invoiceOf, receiptData, spanOf } from "@/lib/receipts";
+import { useUi } from "@/state/ui";
+import { showShipment } from "../shipments/useShipments";
+import { DeleteReceipt } from "./DeleteReceipt";
+import { ExportReceipts, MonthOptions, yearsBack } from "./ExportReceipts";
+import { useReceiptActions, useReceiptLabels, useReceipts, useReceiptsSupport } from "./useReceipts";
+
+function openMail(emailId: string) {
+  const ui = useUi.getState();
+  ui.setSection("mail");
+  ui.selectThread(backend().mailThreadId(emailId));
+}
+
+/** The receipts by month with their sums, filtered by year, month, business and text; and the trash. */
+export function ReceiptsView() {
+  const { t } = useT();
+  const phone = useIsPhone();
+  const [trash, setTrash] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const body = (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pt-4 pb-8 sm:px-6">
+      <header className="flex flex-wrap items-center gap-2">
+        {trash && <IconButton icon={ICONS.back} label={t("receipts.back")} onClick={() => setTrash(false)} />}
+        <h1 className="min-w-0 flex-1 truncate text-large leading-tight font-extrabold tracking-[-0.02em]">
+          {trash ? t("receipts.trash") : t("nav.section.receipts")}
+        </h1>
+        {!trash && (
+          <>
+            <Button icon={ICONS.delete} size="sm" variant="ghost" onClick={() => setTrash(true)}>
+              {t("receipts.trash")}
+            </Button>
+            <Button icon={ICONS.download} size="sm" onClick={() => setExporting(true)}>
+              {t("receipts.export")}
+            </Button>
+          </>
+        )}
+      </header>
+      {trash ? <Trash /> : <List />}
+      {exporting && <ExportReceipts onClose={() => setExporting(false)} />}
+    </div>
+  );
+
+  return phone ? (
+    <section aria-label={t("nav.section.receipts")} className="h-full overflow-y-auto bg-surface">
+      {body}
+    </section>
+  ) : (
+    <div className="flex min-h-0 flex-1 pr-3 pb-3">
+      <section
+        aria-label={t("nav.section.receipts")}
+        className="min-w-0 flex-1 overflow-y-auto rounded-card border border-hairline bg-surface"
+      >
+        {body}
+      </section>
+    </div>
+  );
+}
+
+function List() {
+  const { t, i18n } = useT();
+  const locale = i18n.language;
+  const labels = useReceiptLabels();
+  const { data: support } = useReceiptsSupport();
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [month, setMonth] = useState(0);
+  const [business, setBusiness] = useState(false);
+  const [text, setText] = useState("");
+  const query = useDeferredValue(text.trim());
+  const { data: receipts, isLoading } = useReceipts({
+    ...spanOf(year, month || undefined),
+    ...(business && { business: true }),
+    ...(query && { text: query }),
+  });
+  const months = groupByMonth(receipts ?? []);
+  const filtered = month !== 0 || business || query !== "" || year !== new Date().getFullYear();
+
+  return (
+    <>
+      <div role="group" aria-label={t("receipts.filter.label")} className="flex flex-wrap items-end gap-3">
+        <Field label={t("receipts.filter.year")} className="w-28">
+          {(id) => (
+            <Select id={id} value={year} onChange={(event) => setYear(Number(event.target.value))}>
+              {yearsBack(support?.retentionYears ?? 10).map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label={t("receipts.filter.month")} className="w-40">
+          {(id) => (
+            <Select id={id} value={month} onChange={(event) => setMonth(Number(event.target.value))}>
+              <option value={0}>{t("receipts.filter.allMonths")}</option>
+              <MonthOptions locale={locale} />
+            </Select>
+          )}
+        </Field>
+        <Field label={t("receipts.filter.search")} className="min-w-48 flex-1">
+          {(id) => (
+            <TextInput
+              id={id}
+              type="search"
+              value={text}
+              placeholder={t("receipts.filter.searchHint")}
+              onChange={(event) => setText(event.target.value)}
+            />
+          )}
+        </Field>
+        <Pill active={business} onClick={() => setBusiness((v) => !v)} className="h-9">
+          {t("receipts.filter.business")}
+        </Pill>
+      </div>
+
+      {isLoading ? (
+        <Spinner className="self-center" />
+      ) : months.length === 0 ? (
+        filtered ? (
+          <p className="py-8 text-center text-meta text-muted">{t("receipts.empty.filtered")}</p>
+        ) : (
+          <EmptyState
+            art={<NyuScene name="emptyFolder" />}
+            title={t("receipts.empty.title")}
+            body={t("receipts.empty.body")}
+          />
+        )
+      ) : (
+        months.map(({ month: key, totals, receipts: items }) => {
+          const [main, ...others] = totals;
+          return (
+            <section key={key} className="flex flex-col">
+              <ReceiptMonthHeader
+                month={key}
+                total={main!.total}
+                currency={main!.currency}
+                locale={locale}
+                labels={labels}
+                level={2}
+              />
+              {others.length > 0 && (
+                <p className="pt-1 text-right text-caption text-muted tabular-nums">
+                  {t("receipts.otherTotals", {
+                    list: others.map((o) => formatAmount(o.total, o.currency, locale, o.total < 0)).join(" · "),
+                  })}
+                </p>
+              )}
+              <ul className="flex flex-col divide-y divide-hairline">
+                {items.map((receipt) => (
+                  <li key={receipt.id} className="py-1">
+                    <ReceiptRow
+                      receipt={receiptData(receipt)}
+                      locale={locale}
+                      labels={labels}
+                      showPayee
+                      aside={
+                        // The row has no date of its own; the month is the heading, the day goes here.
+                        <span className="flex items-center gap-1">
+                          <time dateTime={receipt.date} className="text-caption text-muted tabular-nums">
+                            {formatDay(receipt.date, locale, { day: "numeric", month: "short" })}
+                          </time>
+                          <RowMenu receipt={receipt} />
+                        </span>
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })
+      )}
+    </>
+  );
+}
+
+function RowMenu({ receipt }: { receipt: Receipt }) {
+  const { t } = useT();
+  const labels = useReceiptLabels();
+  const actions = useReceiptActions();
+  const [deleting, setDeleting] = useState(false);
+  const pdf = invoiceOf(receipt);
+  const mail = receipt.emailIds.at(-1);
+  const shipmentId = receipt.shipmentId;
+  const items: MenuEntry[] = [
+    {
+      label: receipt.business ? t("receipts.unmarkBusiness") : t("receipts.markBusiness"),
+      icon: ICONS.work,
+      onSelect: () => void actions.setBusiness(receipt.id, !receipt.business),
+    },
+    {
+      label: receipt.merchantRemembered ? t("receipts.forget") : t("receipts.remember"),
+      icon: ICONS.pin,
+      onSelect: () => void actions.remember(receipt, !receipt.merchantRemembered),
+    },
+    ...(pdf
+      ? [
+          {
+            label: labels.invoicePdf,
+            icon: ICONS.file,
+            onSelect: () => offerDownload(backend().receiptDocumentUrl(pdf), pdf.name),
+          },
+        ]
+      : []),
+    ...(mail ? [{ label: t("receipts.toMail"), icon: ICONS.mail, onSelect: () => openMail(mail) }] : []),
+    ...(shipmentId ? [{ label: labels.toShipment, icon: ICONS.parcel, onSelect: () => showShipment(shipmentId) }] : []),
+    "separator",
+    { label: t("receipts.delete"), icon: ICONS.delete, danger: true, onSelect: () => setDeleting(true) },
+  ];
+  return (
+    <>
+      <Menu
+        align="end"
+        items={items}
+        trigger={(menu) => (
+          <IconButton
+            icon={ICONS.more}
+            size="sm"
+            label={t("receipts.actions", { payee: receipt.payee })}
+            onClick={menu.toggle}
+            aria-haspopup={menu["aria-haspopup"]}
+            aria-expanded={menu["aria-expanded"]}
+            aria-controls={menu["aria-controls"]}
+          />
+        )}
+      />
+      {deleting && <DeleteReceipt receipt={receipt} onClose={() => setDeleting(false)} />}
+    </>
+  );
+}
+
+/** Deleted business receipts, each with the day it goes for good and a way back. */
+function Trash() {
+  const { t, i18n } = useT();
+  const labels = useReceiptLabels();
+  const { data: support } = useReceiptsSupport();
+  const { data: receipts, isLoading } = useReceipts({ trashed: true });
+  const actions = useReceiptActions();
+  const [busy, setBusy] = useState<string | null>(null);
+  const hintId = useId();
+  const restore = async (id: string) => {
+    setBusy(id);
+    await actions.restore(id);
+    setBusy(null);
+  };
+  return (
+    <>
+      <Hint tone="info" id={hintId}>
+        {t("receipts.trashHint", { days: support?.graceDays ?? 30 })}
+      </Hint>
+      {isLoading ? (
+        <Spinner className="self-center" />
+      ) : !receipts?.length ? (
+        <p className="py-8 text-center text-meta text-muted">{t("receipts.empty.trash")}</p>
+      ) : (
+        <ul aria-describedby={hintId} className="flex flex-col divide-y divide-hairline">
+          {receipts.map((receipt) => (
+            <li key={receipt.id} className="flex flex-col gap-1.5 py-2">
+              <ReceiptRow
+                receipt={receiptData(receipt)}
+                locale={i18n.language}
+                labels={labels}
+                showPayee
+                aside={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={ICONS.undo}
+                    busy={busy === receipt.id}
+                    onClick={() => void restore(receipt.id)}
+                  >
+                    {t("receipts.restore")}
+                  </Button>
+                }
+              />
+              {receipt.purgeAfter && (
+                <ReceiptPurgeBadge
+                  purgeAfter={receipt.purgeAfter}
+                  locale={i18n.language}
+                  labels={labels}
+                  className="self-start"
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

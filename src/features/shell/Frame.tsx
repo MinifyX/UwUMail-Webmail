@@ -215,8 +215,8 @@ type PhoneTab = "inbox" | "folders" | AppSection | "more";
 
 function useActiveTab(): PhoneTab {
   return useUi((s) =>
-    // Parcels and News have no tab of their own; they open from "More".
-    s.moreOpen || s.section === "shipments" || s.section === "news"
+    // Parcels, receipts and News have no tab of their own; they open from "More".
+    s.moreOpen || s.section === "shipments" || s.section === "receipts" || s.section === "news"
       ? "more"
       : s.section !== "mail"
         ? s.section
@@ -316,6 +316,9 @@ export function MoreScreen() {
   const rows: { label: string; run: () => void }[] = [
     ...(sections.includes("shipments")
       ? [{ label: t("nav.section.shipments"), run: () => ui.setSection("shipments") }]
+      : []),
+    ...(sections.includes("receipts")
+      ? [{ label: t("nav.section.receipts"), run: () => ui.setSection("receipts") }]
       : []),
     ...(sections.includes("news") ? [{ label: t("nav.section.news"), run: () => ui.setSection("news") }] : []),
     { label: t("nav.settings"), run: () => ui.openSettings() },

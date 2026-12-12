@@ -33,6 +33,7 @@ import {
   stepOf,
 } from "@/lib/shipments";
 import { useUi } from "@/state/ui";
+import { ShipmentReceipts } from "../receipts/ShipmentReceipts";
 import {
   useHiddenShipments,
   useShipmentActions,
@@ -392,6 +393,7 @@ function ShipmentCard({ shipment }: { shipment: Shipment }) {
       )}
 
       {!!shipment.merged?.length && <MergedList shipment={shipment} />}
+      <ShipmentReceipts receipts={shipment.receipts} />
 
       {shipment.events.length > 0 && (
         <details className="uwu-disclosure group text-meta">
