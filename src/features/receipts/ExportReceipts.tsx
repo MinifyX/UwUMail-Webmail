@@ -97,6 +97,10 @@ export function ExportReceipts({ onClose }: { onClose: () => void }) {
       }
     >
       <form id={formId} className="flex flex-col gap-4 px-6 pt-1 pb-5" onSubmit={(event) => void submit(event)}>
+        {/* The group's name for the eye; Segmented names it for screen readers itself. */}
+        <p aria-hidden className="-mb-2.5 text-meta font-semibold">
+          {t("receipts.exportDialog.span")}
+        </p>
         <Segmented
           label={t("receipts.exportDialog.span")}
           value={kind}
@@ -148,13 +152,18 @@ export function ExportReceipts({ onClose }: { onClose: () => void }) {
           </div>
         )}
         {formats.length > 1 && (
-          <Segmented
-            label={t("receipts.exportDialog.format")}
-            value={format}
-            onChange={setFormat}
-            className="w-full"
-            options={formats.map((value) => ({ value, label: t(`receipts.exportDialog.${value}`) }))}
-          />
+          <>
+            <p aria-hidden className="-mb-2.5 text-meta font-semibold">
+              {t("receipts.exportDialog.format")}
+            </p>
+            <Segmented
+              label={t("receipts.exportDialog.format")}
+              value={format}
+              onChange={setFormat}
+              className="w-full"
+              options={formats.map((value) => ({ value, label: t(`receipts.exportDialog.${value}`) }))}
+            />
+          </>
         )}
         <label className="flex items-start gap-2.5 text-body">
           <input

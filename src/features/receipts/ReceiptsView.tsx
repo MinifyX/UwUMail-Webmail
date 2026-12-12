@@ -48,18 +48,18 @@ export function ReceiptsView() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pt-4 pb-8 sm:px-6">
       <header className="flex flex-wrap items-center gap-2">
         {trash && <IconButton icon={ICONS.back} label={t("receipts.back")} onClick={() => setTrash(false)} />}
-        <h1 className="min-w-0 flex-1 truncate text-large leading-tight font-extrabold tracking-[-0.02em]">
+        <h1 className="min-w-0 flex-1 basis-40 text-large leading-tight font-extrabold tracking-[-0.02em]">
           {trash ? t("receipts.trash") : t("nav.section.receipts")}
         </h1>
         {!trash && (
-          <>
+          <div className="flex gap-2">
             <Button icon={ICONS.delete} size="sm" variant="ghost" onClick={() => setTrash(true)}>
               {t("receipts.trash")}
             </Button>
             <Button icon={ICONS.download} size="sm" onClick={() => setExporting(true)}>
               {t("receipts.export")}
             </Button>
-          </>
+          </div>
         )}
       </header>
       {trash ? <Trash /> : <List />}
@@ -134,7 +134,7 @@ function List() {
             />
           )}
         </Field>
-        <Pill active={business} onClick={() => setBusiness((v) => !v)} className="h-9">
+        <Pill active={business} onClick={() => setBusiness((v) => !v)} className="h-11">
           {t("receipts.filter.business")}
         </Pill>
       </div>

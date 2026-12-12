@@ -1381,19 +1381,15 @@ export class DemoBackend implements Backend {
 
   private parcels = this.newParcels();
 
-  private newReceipts() {
-    return new DemoReceipts(
-      lang(),
-      this.messages.find((m) => m.from.email === "orders@pixelparts.example" && m.subject.includes("📦"))?.id ?? null,
-      () => {
-        this.emit({ type: "receipts:changed" });
-        // The parcels list their receipts.
-        this.emit({ type: "shipments:changed" });
-      },
-    );
-  }
-
-  private receiptStore = this.newReceipts();
+  private receiptStore = new DemoReceipts(
+    lang(),
+    this.messages.find((m) => m.from.email === "orders@pixelparts.example" && m.subject.includes("📦"))?.id ?? null,
+    () => {
+      this.emit({ type: "receipts:changed" });
+      // The parcels list their receipts.
+      this.emit({ type: "shipments:changed" });
+    },
+  );
 
   /** Like the server: the account's switch in its settings, on unless it says "off". */
   private parcelsOn() {
@@ -1407,10 +1403,8 @@ export class DemoBackend implements Backend {
 
   async setShipmentsEnabled(on: boolean) {
     // Off deletes what was found; back on, the mails are read again.
-    if (on && !this.parcelsOn()) {
-      this.parcels = this.newParcels();
-      this.receiptStore = this.newReceipts();
-    }
+    // Receipts stay: business receipts must not vanish by a setting.
+    if (on && !this.parcelsOn()) this.parcels = this.newParcels();
     await this.saveUserSettings({ shipments: on ? "on" : "off" });
     this.emit({ type: "accounts:changed" });
   }

@@ -353,9 +353,12 @@ export class DemoReceipts {
 
   /** The CSV as the server writes it. shortcut: the demo gives the CSV for ZIP too; it keeps no PDFs. */
   export(input: ReceiptExportInput): ReceiptExportFile {
+    // Oldest first, like the server's file.
     const rows = this.list({ after: input.after, before: input.before, ...(input.business && { business: true }) });
+    rows.reverse();
     const cell = (value: string | null) => {
-      const text = value ?? "";
+      // A leading = + - @ would be a formula in a spreadsheet.
+      const text = (value ?? "").replace(/^[=+\-@\t\r]/, "'$&");
       return /[;"\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
     };
     const kinds = { payment: "Zahlung", invoice: "Rechnung", refund: "Erstattung" };
@@ -363,7 +366,7 @@ export class DemoReceipts {
       "Datum;Art;Empfänger;Betrag;Währung;Zahlungsart;Transaktions-ID;Bestellnummer;Rechnungsnummer;Geschäftlich;Dateien;Betreff",
       ...rows.map((r) =>
         [
-          r.date,
+          r.date.split("-").reverse().join("."),
           kinds[r.kind],
           cell(r.payee),
           (r.amount / 100).toFixed(2).replace(".", ","),
@@ -378,11 +381,21 @@ export class DemoReceipts {
         ].join(";"),
       ),
     ];
-    const year = input.after.slice(0, 4);
-    const name = `belege-${year}.csv`;
+    const name = `${exportName(input.after, input.before)}.csv`;
     const blob = new Blob([`\uFEFF${lines.join("\r\n")}\r\n`], { type: "text/csv" });
     return { url: URL.createObjectURL(blob), name };
   }
+}
+
+/** `belege-2026` for a calendar year, `belege-2026-12` for a month, else the first and last day. */
+export function exportName(after: string, before: string): string {
+  const [y, m] = after.split("-").map(Number) as [number, number];
+  if (after.endsWith("-01-01") && before === `${y + 1}-01-01`) return `belege-${y}`;
+  const next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+  if (after.endsWith("-01") && before === next) return `belege-${after.slice(0, 7)}`;
+  const [by, bm, bd] = before.split("-").map(Number) as [number, number, number];
+  const last = new Date(Date.UTC(by, bm - 1, bd - 1)).toISOString().slice(0, 10);
+  return `belege-${after}_${last}`;
 }
 
 /** A one-page PDF with one line of text, so the demo's "Rechnung (PDF)" opens something real. */

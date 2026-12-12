@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DemoReceipts } from "./demo-receipts";
+import { DemoReceipts, exportName } from "./demo-receipts";
 
 describe("demo receipts", () => {
   it("deletes like the server: private at once, business into the trash, not twice", () => {
@@ -25,5 +25,11 @@ describe("demo receipts", () => {
     expect(store.forShipment("p1")).toEqual([
       { id: "r1", kind: "payment", amount: 4990, currency: "EUR", method: "PayPal balance", invoice: true },
     ]);
+  });
+
+  it("names the file like the server", () => {
+    expect(exportName("2026-01-01", "2027-01-01")).toBe("belege-2026");
+    expect(exportName("2026-12-01", "2027-01-01")).toBe("belege-2026-12");
+    expect(exportName("2026-02-03", "2026-03-01")).toBe("belege-2026-02-03_2026-02-28");
   });
 });
