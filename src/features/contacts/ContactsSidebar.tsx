@@ -137,7 +137,6 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
 
       <ContextMenu
         at={menu?.at ?? null}
-        label={menu ? t("contacts.bookActions", { name: menu.book.name }) : undefined}
         onClose={() => setMenu(null)}
         items={
           menu
@@ -184,7 +183,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
       <Dialog open={deleting !== null} onClose={() => setDeleting(null)} width="sm">
         {deleting && (
           <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6 text-center">
-            <NyuScene name="goodbye" className="w-36" />
+            <NyuScene name="goodbye" className="h-24 w-auto" />
             <h2 className="text-section font-extrabold text-balance">
               {t("contacts.deleteBookTitle", { name: deleting.name })}
             </h2>

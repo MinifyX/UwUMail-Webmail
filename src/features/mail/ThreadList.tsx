@@ -442,12 +442,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
           </>
         )}
       </div>
-      <ContextMenu
-        at={menu?.at ?? null}
-        items={menuItems}
-        onClose={() => setMenu(null)}
-        label={menuThreads.length === 1 ? menuThreads[0]!.subject : t("list.selected", { count: menuThreads.length })}
-      />
+      <ContextMenu at={menu?.at ?? null} items={menuItems} onClose={() => setMenu(null)} />
       {searchBackups && <BackupSearchDialog open={backupsOpen} onClose={() => setBackupsOpen(false)} />}
     </section>
   );

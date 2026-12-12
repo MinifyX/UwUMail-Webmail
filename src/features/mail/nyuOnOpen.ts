@@ -9,9 +9,8 @@ import { useAccounts, queryKeys } from "@/lib/queries";
 import { useContactsAvailable } from "../contacts/useContactsData";
 
 /**
- * Nyu greets a mail once it has opened: with a party hat on the sender's birthday, hearts for new
- * mail from a contact, a camera for photos, a nightcap late at night, or else it peeks and reads
- * along (see components/nyu/occasions). Once per conversation, when it has finished loading.
+ * Nyu greets a mail once it has opened: cheering on the sender's birthday, happy about new mail
+ * from a contact, sparkling at photos, asleep late at night, or else it peeks and reads along (see components/nyu/occasions). Once per conversation, when it has finished loading.
  */
 export function useNyuOnOpen(detail: ThreadDetail | undefined): void {
   const level = useNyuLevel();

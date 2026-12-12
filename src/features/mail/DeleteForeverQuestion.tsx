@@ -23,7 +23,7 @@ function Question({ count, onCancel }: { count: number; onCancel: () => void }) 
   const [shownAt] = useState(() => performance.now());
   return (
     <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6 text-center">
-      <NyuScene name="goodbye" className="w-40" />
+      <NyuScene name="goodbye" className="h-28 w-auto" />
       <h2 className="text-section font-extrabold text-balance">{t("deleteForever.title", { count })}</h2>
       <p className="text-meta text-muted">{t("deleteForever.body", { count })}</p>
       <div className="flex flex-wrap justify-center gap-2 pt-1">

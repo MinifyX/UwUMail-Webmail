@@ -171,7 +171,7 @@ function DeleteQuestion({ folder }: { folder: Folder }) {
 
   return (
     <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6 text-center">
-      <NyuScene name="goodbye" className="w-36" />
+      <NyuScene name="goodbye" className="h-24 w-auto" />
       <h2 className="text-section font-extrabold text-balance">{t("folders.deleteTitle", { name: folder.name })}</h2>
       <p className="text-meta text-muted">
         {current.total > 0 ? t("folders.deleteBody", { count: current.total }) : t("folders.deleteBodyEmpty")}
@@ -215,7 +215,7 @@ function EmptyQuestion({ folder }: { folder: Folder }) {
 
   return (
     <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6 text-center">
-      <NyuScene name="goodbye" className="w-36" />
+      <NyuScene name="goodbye" className="h-24 w-auto" />
       <h2 className="text-section font-extrabold text-balance">{t(`folders.emptyTitle.${role}`)}</h2>
       <p className="text-meta text-muted">{t("folders.emptyBody", { count })}</p>
       <div className="flex flex-wrap justify-center gap-2 pt-1">

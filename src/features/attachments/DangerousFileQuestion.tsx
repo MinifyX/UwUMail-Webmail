@@ -13,7 +13,7 @@ export function DangerousFileQuestion() {
     <Dialog open={pending !== null} onClose={cancel} width="sm">
       {pending && (
         <div className="flex flex-col items-center gap-3 px-6 pt-2 pb-6 text-center">
-          <NyuScene name="loadError" className="w-40" />
+          <NyuScene name="loadError" className="h-28 w-auto" />
           <h2 className="text-section font-extrabold text-balance">{t("attachment.dangerous.title")}</h2>
           <p className="selectable text-body font-semibold break-all">{pending.filename}</p>
           <p className="text-meta text-muted">{t("attachment.dangerous.body")}</p>

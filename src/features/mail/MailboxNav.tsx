@@ -81,7 +81,7 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
     >
       {button}
       <MoreButton label={menu.label} open={menuAt !== null} onToggle={(at) => setMenuAt(menuAt ? null : at)} />
-      <ContextMenu at={menuAt} items={menu.items} onClose={() => setMenuAt(null)} label={menu.label} />
+      <ContextMenu at={menuAt} items={menu.items} onClose={() => setMenuAt(null)} />
     </div>
   );
 }
@@ -358,12 +358,7 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
           open={menuAt !== null}
           onToggle={(at) => setMenuAt(menuAt ? null : at)}
         />
-        <ContextMenu
-          at={menuAt}
-          items={menuItems}
-          onClose={() => setMenuAt(null)}
-          label={t("folders.actions", { name: label })}
-        />
+        <ContextMenu at={menuAt} items={menuItems} onClose={() => setMenuAt(null)} />
       </div>
       <ShareDialog
         open={sharing}
@@ -532,12 +527,7 @@ function AccountSection({
           open={menuAt !== null}
           onToggle={(at) => setMenuAt(menuAt ? null : at)}
         />
-        <ContextMenu
-          at={menuAt}
-          items={menuItems}
-          onClose={() => setMenuAt(null)}
-          label={t("folders.actions", { name: account.email })}
-        />
+        <ContextMenu at={menuAt} items={menuItems} onClose={() => setMenuAt(null)} />
       </div>
       {open && (
         <ul role="tree" aria-label={account.email} className="flex flex-col gap-0.5">
@@ -603,12 +593,7 @@ function SharedSection({
             onToggle={(at) => setMenuAt(menuAt ? null : at)}
           />
         )}
-        <ContextMenu
-          at={menuAt}
-          items={menuItems}
-          onClose={() => setMenuAt(null)}
-          label={t("folders.actions", { name: title })}
-        />
+        <ContextMenu at={menuAt} items={menuItems} onClose={() => setMenuAt(null)} />
       </div>
       {open && (
         <ul role="tree" aria-label={title} className="flex flex-col gap-0.5">
