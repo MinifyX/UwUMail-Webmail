@@ -1,4 +1,4 @@
-import { Icon, ICONS } from "@uwusuite/design";
+import { Icon, ICONS, startDrag } from "@uwusuite/design";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 import type { Account, ThreadSummary } from "@/backend/types";
@@ -11,7 +11,7 @@ import type { ListDensity } from "@/state/settings";
 import { ListLabelChips } from "../assist/LabelChips";
 import type { VerificationCode } from "../codes/codes";
 import { RowCodeChip } from "../codes/VerificationCodeBar";
-import { THREAD_DRAG_TYPE } from "./selection";
+import { THREAD_DRAG_TYPE, type ThreadDrag } from "./selection";
 import type { MailRights } from "./rights";
 
 interface ThreadRowProps {
@@ -27,8 +27,8 @@ interface ThreadRowProps {
   onContextMenu?: (event: React.MouseEvent) => void;
   /** Ticked for actions on several conversations. */
   checked?: boolean;
-  /** Thread ids a drag from this row carries (desktop), or none to not drag. */
-  dragIds?: string[];
+  /** What a drag from this row carries (desktop): this row, or every ticked one. None to not drag. */
+  drag?: ThreadDrag;
   /** The row sits in the trash, where deleting means for good. */
   inTrash?: boolean;
   /** The row sits in junk, where "spam" means "not spam". */
@@ -84,7 +84,7 @@ export function ThreadRow({
   onSelect,
   onContextMenu,
   checked = false,
-  dragIds,
+  drag,
   inTrash = false,
   inJunk = false,
   snoozedUntil,
@@ -111,12 +111,18 @@ export function ThreadRow({
     <div
       data-thread-id={thread.id}
       onContextMenu={onContextMenu}
-      draggable={dragIds !== undefined}
+      data-uwu-flip={thread.id}
+      draggable={drag !== undefined}
       onDragStart={(event) => {
-        if (!dragIds) return;
-        event.dataTransfer.setData(THREAD_DRAG_TYPE, JSON.stringify(dragIds));
-        // Onto a folder it moves, onto a label it copies (the label goes on).
-        event.dataTransfer.effectAllowed = "copyMove";
+        if (!drag) return;
+        startDrag(event, {
+          data: drag,
+          cards: [{ title: names || lead.email, detail: subject }],
+          count: drag.threads.length,
+          type: THREAD_DRAG_TYPE,
+          // Onto a folder it moves, onto a label it copies (the label goes on).
+          effectAllowed: "copyMove",
+        });
       }}
       className={clsx(
         "group relative flex text-left transition-colors",

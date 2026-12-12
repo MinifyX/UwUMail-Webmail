@@ -1,5 +1,5 @@
 import { backend } from "@/backend/backend";
-import type { Message } from "@/backend/types";
+import type { Folder, Message } from "@/backend/types";
 import { translate } from "@/i18n";
 import { useMessageActions } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
@@ -9,17 +9,24 @@ import { useUi } from "@/state/ui";
 import { replySource } from "../compose/draft";
 import { requestSnooze, useSnooze } from "./snooze";
 
-/** Drag data of mail list rows: the thread ids as JSON. */
+/** Drag data type of mail list rows, for the looks of the drag only. */
 export const THREAD_DRAG_TYPE = "application/x-uwumail-threads";
 
-/** The thread ids of such drag data; none when it came from somewhere else and makes no sense. */
-export function draggedThreadIds(data: string): string[] {
-  try {
-    const parsed: unknown = JSON.parse(data || "[]");
-    return Array.isArray(parsed) && parsed.every((id) => typeof id === "string") ? parsed : [];
-  } catch {
-    return [];
-  }
+/**
+ * What a drag of mail list rows carries. It stays in @uwusuite/design's drag session and is never
+ * read from the DataTransfer, so a drag from another page can't move mail.
+ */
+export interface ThreadDrag {
+  threads: { id: string; accountId: string }[];
+  /** Where the rows are: a folder, or the role of a unified view (all inboxes). */
+  from: { folderId?: string; role?: string };
+}
+
+/** Whether a folder takes a mail drag: not where the mail already is, and mail of its account. */
+export function takesThreadDrag(drag: ThreadDrag, folder: Folder, accountId: string): boolean {
+  if (!folder.selectable || folder.rights?.mayAddItems === false) return false;
+  if (drag.from.folderId === folder.id || (drag.from.role && drag.from.role === folder.role)) return false;
+  return drag.threads.some((thread) => thread.accountId === accountId);
 }
 
 const ids = (messages: Message[]) => messages.map((message) => message.id);

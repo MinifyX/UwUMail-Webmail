@@ -1,4 +1,4 @@
-import { Badge, Icon, IconButton, ICONS } from "@uwusuite/design";
+import { Badge, Icon, IconButton, ICONS, useDragAutoScroll, useDropTarget } from "@uwusuite/design";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,7 +28,8 @@ import { ScheduledNavItem } from "../compose/ScheduledSends";
 import { LabelNavSection } from "../labels/LabelNav";
 import { ShareDialog } from "../sharing/ShareDialog";
 import { buildFolderTree, countsUnread, type FolderNode } from "./folderTree";
-import { draggedThreadIds, THREAD_DRAG_TYPE, useSelectionActions } from "./selection";
+import { takesThreadDrag, type ThreadDrag, useSelectionActions } from "./selection";
+import { folderDisplayPath } from "../rules/folderPath";
 import { markAllRead, viewScope } from "./markAllRead";
 import { folderIcon, folderLabel, sameView, UNIFIED_ICONS } from "./view";
 
@@ -236,12 +237,30 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
   const label = folderLabel(folder, t);
   const selection = useSelectionActions();
   const actions = useMessageActions();
-  const [dropping, setDropping] = useState(false);
-  const accepts = (event: React.DragEvent) =>
-    folder.selectable &&
+  const folders = useFolders().data;
+  const drop = useDropTarget<ThreadDrag>({
     // A folder somebody shares only takes mail where they allowed adding it.
-    folder.rights?.mayAddItems !== false &&
-    event.dataTransfer.types.includes(THREAD_DRAG_TYPE);
+    accepts: (drag) => takesThreadDrag(drag, folder, accountId),
+    onDrop: (drag) => {
+      const threadIds = drag.threads.filter((thread) => thread.accountId === accountId).map((thread) => thread.id);
+      const { hideThreads, showThreads, setCheckedThreadIds } = useUi.getState();
+      hideThreads(threadIds);
+      setCheckedThreadIds([]);
+      const restore = () => showThreads(threadIds);
+      const name = folders ? folderDisplayPath(folder, folders, (f) => folderLabel(f, t)) : label;
+      void selection.messagesOf(threadIds).then((messages) => {
+        const here = messages.filter((message) => message.accountId === accountId).map((message) => message.id);
+        if (here.length === 0) {
+          restore();
+          toast(t("move.mixedAccounts"), "error");
+          return;
+        }
+        return actions.move(here, { id: folder.id, name }, { count: threadIds.length, restore });
+      }, restore);
+    },
+    // A collapsed folder opens when the mail rests on it, so its subfolders can take it.
+    onSpringOpen: hasChildren && collapsed ? () => toggleFolder(folder.id) : undefined,
+  });
   const sharedWith = folder.sharedWith ?? {};
   const sharedCount = Object.keys(sharedWith).length;
   // A hidden folder takes its subfolders with it.
@@ -255,29 +274,7 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
       className={clsx(place.hidden && "opacity-60")}
     >
       <div
-        onDragOver={(event) => {
-          if (!accepts(event)) return;
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "move";
-          setDropping(true);
-        }}
-        onDragLeave={() => setDropping(false)}
-        onDrop={(event) => {
-          setDropping(false);
-          if (!accepts(event)) return;
-          event.preventDefault();
-          const threadIds = draggedThreadIds(event.dataTransfer.getData(THREAD_DRAG_TYPE));
-          if (threadIds.length === 0) return;
-          void selection.messagesOf(threadIds).then((messages) => {
-            const here = messages.filter((message) => message.accountId === accountId).map((message) => message.id);
-            if (here.length === 0) {
-              toast(t("move.mixedAccounts"), "error");
-              return;
-            }
-            useUi.getState().setCheckedThreadIds([]);
-            return actions.move(here, { id: folder.id, name: label });
-          });
-        }}
+        {...drop.props}
         onContextMenu={(event) => {
           event.preventDefault();
           setMenuAt({ x: event.clientX, y: event.clientY });
@@ -316,11 +313,7 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
         }}
         className={clsx(
           "group relative flex h-9 items-center rounded-xl transition-colors",
-          dropping
-            ? "bg-pink-tint-strong text-pink-ink ring-2 ring-pink"
-            : active
-              ? "bg-pink-tint font-semibold text-pink-ink"
-              : "text-ink/85 hover:bg-pink-tint/50",
+          active ? "bg-pink-tint font-semibold text-pink-ink" : "text-ink/85 hover:bg-pink-tint/50",
         )}
         style={{ paddingLeft: 6 + depth * INDENT }}
       >
@@ -389,6 +382,19 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
       )}
     </li>
   );
+}
+
+/**
+ * A mailbox heading during a mail drag: it takes no mail itself (dimmed), but a collapsed one
+ * opens when the mail rests on it. Mailbox reordering keeps its own handlers.
+ */
+function useHeadingDrop(open: boolean, setOpen: (open: boolean) => void) {
+  const { props } = useDropTarget<ThreadDrag>({
+    accepts: () => false,
+    onDrop: () => {},
+    onSpringOpen: open ? undefined : () => setOpen(true),
+  });
+  return { ref: props.ref, "data-uwu-drop": props["data-uwu-drop"] };
 }
 
 /** What a dragged mailbox heading carries: the mailbox's address. */
@@ -470,6 +476,7 @@ function AccountSection({
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const menuItems = useMailboxMenu(owner, { unified: true });
   const reorder = useReorderDrop(owner, onReorder);
+  const heading = useHeadingDrop(open, setOpen);
   const { status } = account;
   const statusLabel =
     status.state === "syncing"
@@ -490,6 +497,7 @@ function AccountSection({
           setMenuAt({ x: event.clientX, y: event.clientY });
         }}
         {...reorder.props}
+        {...heading}
       >
         <button
           type="button"
@@ -559,6 +567,7 @@ function SharedSection({
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const menuItems = useMailboxMenu(mailbox, { unified: false });
   const reorder = useReorderDrop(mailbox, onReorder);
+  const heading = useHeadingDrop(open, setOpen);
   const title = t("sharing.sharedBy", { name: owner.name });
   const tree = buildFolderTree(folders);
   if (tree.length === 0) return null;
@@ -572,6 +581,7 @@ function SharedSection({
           setMenuAt({ x: event.clientX, y: event.clientY });
         }}
         {...reorder.props}
+        {...heading}
       >
         <button
           type="button"
@@ -637,6 +647,9 @@ export function MailboxNav({ className }: { className?: string }) {
   const order = useSettings((s) => s.accountsOrder);
   const favoriteRefs = useSettings((s) => s.favoriteFolders);
   const tally = useUnifiedTally();
+  const scroller = useRef<HTMLDivElement>(null);
+  // The folder tree scrolls while a dragged mail rests near its top or bottom.
+  useDragAutoScroll(scroller);
 
   const folders = allFolders.filter((f) => accounts.some((account) => account.id === f.accountId));
   // The unified inbox's count: without a mailbox left out of it, with the folders it takes in.
@@ -653,7 +666,7 @@ export function MailboxNav({ className }: { className?: string }) {
 
   return (
     <nav className={clsx("flex h-full flex-col gap-4 px-3 pt-3 pb-3", className)}>
-      <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-1">
+      <div ref={scroller} className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-1">
         <section className="flex flex-col gap-0.5">
           {UNIFIED_ROLES.map((role) => {
             const target: MailboxView = { kind: "unified", role };

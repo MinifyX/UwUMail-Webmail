@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { Folder } from "@/backend/types";
 import { useT } from "@/i18n";
 import { useFolders, useMessageActions } from "@/lib/queries";
+import { folderDisplayPath } from "../rules/folderPath";
 import { useUi, type MoveRequest } from "@/state/ui";
 import { buildFolderTree, type FolderNode } from "./folderTree";
 import { folderIcon } from "./view";
@@ -104,6 +105,7 @@ function MoveChoices({ request, onDone }: { request: MoveRequest; onDone: () => 
 
   function pick(folder: Folder) {
     onDone();
-    void actions.move(request.messageIds, { id: folder.id, name: label(folder) }).then(() => request.onMoved?.());
+    const name = folderDisplayPath(folder, folders, label);
+    void actions.move(request.messageIds, { id: folder.id, name }).then(() => request.onMoved?.());
   }
 }
