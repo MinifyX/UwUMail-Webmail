@@ -365,6 +365,15 @@ const LIST_PROPERTIES = [
   "replyTo",
 ];
 
+/** The list's properties: on a UwUMail server also whether the server wrote a mail itself (its icon). */
+function listProperties(): string[] {
+  return supports(WEBMAIL) ? [...LIST_PROPERTIES, "uwuSystemNotice"] : LIST_PROPERTIES;
+}
+
+function listUsing(): string[] {
+  return supports(WEBMAIL) ? [CORE, MAIL, WEBMAIL] : [CORE, MAIL];
+}
+
 const MESSAGE_PROPERTIES = [
   ...LIST_PROPERTIES,
   "blobId",
@@ -382,8 +391,8 @@ const MESSAGE_PROPERTIES = [
   "header:List-Unsubscribe-Post:asText",
 ];
 
-/** Added by the server's webmail extension: the cleaned body. */
-const SAFE_PROPERTIES = ["uwuSafeHtml", "uwuHasRemoteContent"];
+/** Added by the server's webmail extension: the cleaned body and whether the server wrote the mail itself. */
+const SAFE_PROPERTIES = ["uwuSafeHtml", "uwuHasRemoteContent", "uwuSystemNotice"];
 
 /** Ids per `Email/query` page when every match is wanted. */
 const QUERY_PAGE = 500;
@@ -1166,7 +1175,7 @@ export class JmapBackend implements Backend {
         {
           accountId,
           "#ids": { resultOf: "q", name: "Email/query", path: "/ids" },
-          properties: LIST_PROPERTIES,
+          properties: listProperties(),
         },
         "e",
       ],
@@ -1182,7 +1191,7 @@ export class JmapBackend implements Backend {
       ]);
     }
 
-    const body = await call(calls);
+    const body = await call(calls, listUsing());
     const found = responseOf<QueryResponse>(body, "q");
     const scope = (email: JmapEmail) => scopeEmail(email, accountId, own);
     const heads = responseOf<GetResponse<JmapEmail>>(body, "e").list.map(scope);
@@ -1196,7 +1205,9 @@ export class JmapBackend implements Backend {
       }));
       // Fetched apart from the batch: one long thread alone can hold more mails than one get takes.
       const memberIds = rawThreads.flatMap((thread) => thread.emailIds);
-      const members = (await this.getEmails(accountId, memberIds, { properties: LIST_PROPERTIES })).map(scope);
+      const members = (await this.getEmails(accountId, memberIds, { properties: listProperties() }, listUsing())).map(
+        scope,
+      );
       const byId = new Map(members.map((email) => [email.id, email]));
       const byThread = new Map(threadList.map((thread) => [thread.id, thread]));
       threads = heads.map((head) => {

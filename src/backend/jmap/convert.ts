@@ -72,6 +72,8 @@ export interface JmapEmail {
   uwuSafeHtml?: string | null;
   /** Our extension: the cleaned body left out remote images or frames. */
   uwuHasRemoteContent?: boolean;
+  /** Our extension: the server wrote this mail itself (a security notice, an alert); only asked of a UwUMail server. */
+  uwuSystemNotice?: boolean;
   "header:List-Unsubscribe:asURLs"?: string[] | null;
   "header:List-Unsubscribe-Post:asText"?: string | null;
   /** UwUMail's verification extension: the code or sign-in link found in it, null without. */
@@ -241,6 +243,7 @@ export function toMessage(
     ...(verification ? { verification } : {}),
     ...(aiDraft ? { aiDraft } : {}),
     ...(pictureAddress ? { pictureAddress } : {}),
+    ...(email.uwuSystemNotice === true ? { systemNotice: true } : {}),
   };
 }
 
@@ -251,10 +254,13 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
   const participants: Address[] = [];
   const seen = new Set<string>();
   const pictureAddresses: Record<string, string> = {};
+  // A sender counts as the server only when every one of its mails here is the server's own notice.
+  const notices = new Map<string, boolean>();
   const keywords = [...new Set(sorted.flatMap((email) => ownKeywords(email.keywords)))].sort();
   for (const email of sorted) {
     const address = toAddress(email.from?.[0] ?? undefined);
     const key = address.email.toLowerCase();
+    notices.set(key, (notices.get(key) ?? true) && email.uwuSystemNotice === true);
     if (address.email && !seen.has(key)) {
       seen.add(key);
       participants.push(address);
@@ -276,5 +282,8 @@ export function toThreadSummary(id: string, emails: JmapEmail[], accountId: stri
     hasDraft: sorted.some((email) => email.keywords.$draft === true),
     ...(keywords.length > 0 ? { keywords } : {}),
     ...(Object.keys(pictureAddresses).length > 0 ? { pictureAddresses } : {}),
+    ...([...notices.values()].some(Boolean)
+      ? { systemSenders: [...notices].filter(([, notice]) => notice).map(([key]) => key) }
+      : {}),
   };
 }
