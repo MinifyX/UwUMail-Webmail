@@ -102,6 +102,7 @@
     "remoteUntrust": "Arrêter",
     "remoteUntrustedAddress": "Les images de {{email}} sont de nouveau bloquées",
     "remoteUntrustedDomain": "Les images de {{domain}} sont de nouveau bloquées",
+    "showQuote": "Afficher la citation ({{count}} lignes)",
     "remoteProgress": "Chargement des images {{done}}/{{total}}",
     "attachments_one": "{{count}} pièce jointe",
     "attachments_many": "{{count}} pièces jointes",
