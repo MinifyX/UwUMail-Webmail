@@ -23,6 +23,8 @@ import { useMaskedOptions } from "../masked/useMasked";
 import { MailRules } from "../rules/MailRules";
 import { ShipmentsSetting } from "../shipments/ShipmentsSetting";
 import { NewsSetting } from "../news/NewsSetting";
+import { PrmSettings } from "../contacts/PrmSettings";
+import { usePrmSupport } from "../contacts/usePrmData";
 import { useNewsAvailable } from "../news/useNews";
 import { useMailRulesAccounts } from "../rules/useMailRules";
 import { UwuDocsSettings } from "../uwudocs/UwuDocsSettings";
@@ -60,6 +62,7 @@ const SECTIONS: { id: SettingsSection; icon: LucideIcon }[] = [
   { id: "labels", icon: ICONS.labels },
   { id: "assistant", icon: ICONS.ai },
   { id: "news", icon: ICONS.feed },
+  { id: "contacts", icon: ICONS.contacts },
   { id: "uwudocs", icon: ICONS.files },
   { id: "about", icon: ICONS.info },
 ];
@@ -399,6 +402,8 @@ export function SettingsDialog() {
   const { data: profileOptions } = useProfilePictureOptions();
   // The AI assistant only where the server has one for the account.
   const { data: assistOptions } = useAssistOptions();
+  // Contacts only where the server has the PRM switch (PRM 2).
+  const prmChannels = usePrmSupport().data?.channels === true;
   // News only while the admin has it on.
   const { data: newsAvailable = false } = useNewsAvailable();
   // UwUDocs only where the server can file there.
@@ -412,6 +417,7 @@ export function SettingsDialog() {
       (id !== "labels" || Boolean(assistOptions)) &&
       (id !== "assistant" || Boolean(assistOptions)) &&
       (id !== "news" || newsAvailable) &&
+      (id !== "contacts" || prmChannels) &&
       (id !== "uwudocs" || Boolean(uwudocs)),
   );
 
@@ -470,6 +476,7 @@ export function SettingsDialog() {
             {section === "labels" && <LabelsSettingsPage />}
             {section === "assistant" && <AssistantSettings />}
             {section === "news" && <NewsSetting />}
+            {section === "contacts" && <PrmSettings />}
             {section === "uwudocs" && <UwuDocsSettings />}
             {section === "about" && <About />}
           </div>

@@ -10,6 +10,8 @@ import { ContextMenu } from "@/components/ui/ContextMenu";
 import { useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
+import { ContactSearch } from "./ContactSearch";
+import { PrmNav } from "./PrmNav";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
 import { usePrmMode } from "./usePrm2";
@@ -18,9 +20,33 @@ import { useCalendars } from "../calendar/useCalendarData";
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Beside the contacts: a new contact and the address books. */
-export function ContactsSidebar({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
+/**
+ * Beside the contacts: a new contact and the address books. With the PRM on, the contact search
+ * sits on top (when `search`), then Heute, Alle Kontakte and the channels.
+ */
+export function ContactsSidebar({
+  className,
+  onNavigate,
+  search = false,
+}: {
+  className?: string;
+  onNavigate?: () => void;
+  search?: boolean;
+}) {
   const { t } = useT();
+  const mode = usePrmMode();
+  if (mode.on && mode.channels) {
+    return (
+      <nav className={clsx("flex h-full flex-col gap-4 px-3 pt-3 pb-3", className)} aria-label={t("contacts.title")}>
+        {search && <ContactSearch shortcut />}
+        <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+          <PrmNav onNavigate={onNavigate} />
+          <AddressBookList onNavigate={onNavigate} hideAll />
+        </div>
+        <PrmCalendars />
+      </nav>
+    );
+  }
   return (
     <nav className={clsx("flex h-full flex-col gap-4 px-3 pt-3 pb-3", className)} aria-label={t("contacts.title")}>
       <Button
@@ -43,12 +69,12 @@ export function ContactsSidebar({ className, onNavigate }: { className?: string;
 }
 
 /** All contacts, then each address book with its count; "…" to rename, make default or delete. */
-function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
+function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => void; hideAll?: boolean }) {
   const { t } = useT();
   const client = useQueryClient();
   const { data: books = [] } = useAddressBooks();
   const { data: contacts = [] } = useContacts();
-  const bookId = useContactsUi((s) => s.bookId);
+  const bookId = useContactsUi((s) => (hideAll && s.page !== "list" ? undefined : s.bookId));
   const setBook = useContactsUi((s) => s.setBook);
   const [menu, setMenu] = useState<{ book: AddressBookInfo; at: { x: number; y: number } } | null>(null);
   const [editing, setEditing] = useState<AddressBookInfo | "new" | null>(null);
@@ -127,8 +153,8 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <section className="flex flex-col gap-0.5" aria-labelledby="uwu-address-books">
-      <ul className="flex flex-col gap-0.5">{entry(null, t("contacts.all"), ICONS.contacts)}</ul>
-      <div className="flex items-center justify-between pt-3 pr-1 pl-3">
+      {!hideAll && <ul className="flex flex-col gap-0.5">{entry(null, t("contacts.all"), ICONS.contacts)}</ul>}
+      <div className={clsx("flex items-center justify-between pr-1 pl-3", !hideAll && "pt-3")}>
         <h2 id="uwu-address-books" className="text-caption font-bold tracking-wide text-muted uppercase">
           {t("contacts.addressBooks")}
         </h2>

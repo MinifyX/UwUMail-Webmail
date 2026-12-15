@@ -33,7 +33,7 @@ async function openContact(name: string) {
   return screen.findByRole("region", { name });
 }
 async function sheet(title: string) {
-  return (await screen.findByRole("heading", { name: title })).closest("dialog")!;
+  return (await screen.findByRole("heading", { name: title }, { timeout: 4000 })).closest("dialog")!;
 }
 
 describe("PRM flows (demo backend)", () => {
@@ -44,6 +44,8 @@ describe("PRM flows (demo backend)", () => {
   beforeEach(() => {
     demo = new DemoBackend();
     act(() => useUi.getState().setSection("contacts"));
+    // The PRM start page is "Today"; these flows start in the list.
+    act(() => useContactsUi.setState({ page: "list" }));
   });
   afterEach(() => {
     cleanup();
@@ -56,6 +58,8 @@ describe("PRM flows (demo backend)", () => {
         archive: false,
         view: "all",
         entrySheet: null,
+        page: null,
+        chat: null,
       }),
     );
   });

@@ -389,7 +389,8 @@
     "mailboxes": "メールボックス",
     "mailboxesDesc": "サイドバーでのメールボックスの並び順です。",
     "news": "ニュース",
-    "uwudocs": "UwUDocs"
+    "uwudocs": "UwUDocs",
+    "contacts": "連絡先"
   },
   "theme": {
     "system": "システム",
@@ -2843,5 +2844,296 @@
     "filed": "UwUDocs に保管しました",
     "failed": "UwUDocs に保管できませんでした: {{reason}}",
     "error": "うまくいきませんでした。もう一度お試しください。"
+  },
+  "prm2": {
+    "allChats": "すべてのチャット",
+    "channel": "チャネル",
+    "call": "電話する",
+    "callIn": "着信、{{duration}}",
+    "callOut": "発信、{{duration}}",
+    "cheatSheet": "メモ",
+    "checkIn": "連絡した",
+    "checkInShort": "連絡済み",
+    "checkedIn": "連絡した",
+    "columns": "列を表示",
+    "contacts_other": "{{count}} 件の連絡",
+    "deleted": "削除されたメッセージ",
+    "edited": "編集済み",
+    "fullChat": "チャット全体を表示",
+    "matches_other": "{{count}} 件見つかりました",
+    "messages_other": "{{count}} 件のメッセージ",
+    "noMatches": "一致するメッセージはありません",
+    "noMessages": "まだメッセージはありません",
+    "noText": "連絡があったことのみ（テキストは保存されていません）",
+    "older": "古いメッセージを読み込む",
+    "openApp": "アプリを開く",
+    "openIn": "{{channel}} で開く",
+    "readOnly": "閲覧のみ。返信はアプリで。",
+    "readOnlyHint": "閲覧のみ · 開いてメッセージを表示",
+    "search": "検索",
+    "searchChat": "このチャットを検索",
+    "searchChats": "チャットを検索",
+    "them": "相手から",
+    "you": "あなたから",
+    "usually": "主に {{channel}}",
+    "usuallyTwo": "主に {{first}}、ときどき {{second}}",
+    "nav": {
+      "today": "今日",
+      "channels": "チャネル",
+      "channelsShort": "チャネル",
+      "manage": "チャネルと割り当て",
+      "pages": "連絡先のページ"
+    },
+    "builtin": {
+      "mail": "メール",
+      "calendar": "カレンダー",
+      "call": "通話",
+      "manual": "手動",
+      "photos": "写真"
+    },
+    "bridge": {
+      "ok": "接続済み",
+      "needsLogin": "ログイン",
+      "error": "エラー",
+      "none": "ブリッジなし",
+      "noneYet": "まだブリッジから応答がありません"
+    },
+    "icon": {
+      "message": "吹き出し",
+      "chat": "2 つの吹き出し",
+      "send": "紙飛行機",
+      "phone": "電話",
+      "video": "ビデオ",
+      "mic": "マイク",
+      "headphones": "ヘッドホン",
+      "camera": "カメラ",
+      "users": "グループ",
+      "globe": "地球",
+      "mail": "封筒",
+      "at": "アットマーク",
+      "hash": "ハッシュ",
+      "gamepad": "コントローラー",
+      "music": "音楽",
+      "heart": "ハート",
+      "home": "家",
+      "work": "仕事",
+      "school": "学校"
+    },
+    "today": {
+      "title": "今日の連絡先",
+      "due_other": "{{count}} 人があなたからの連絡を待っています",
+      "noneDue": "連絡を待っている人はいません",
+      "birthdaySoon": "{{name}} さんは今週誕生日です",
+      "reachOut": "連絡してみよう",
+      "all_other": "すべて（{{count}}）",
+      "lastContact": "最後の連絡 {{when}}",
+      "week": "今週",
+      "weekEmpty": "今後 7 日間に誕生日や記念日はありません。",
+      "birthday": "{{name}} さんの誕生日",
+      "birthdayAge_other": "{{name}} さんが {{count}} 歳に",
+      "anniversary": "{{name}} さんの記念日",
+      "anniversaryAge_other": "{{name}}：{{count}} 年",
+      "planGift": "プレゼントを計画",
+      "open": "未完了",
+      "nothingOpen": "未完了はありません。",
+      "owesYou": "{{name}} さんはあなたに {{amount}} の借りがあります",
+      "youOwe": "{{name}} さんに {{amount}} の借りがあります",
+      "suggestions": "提案"
+    },
+    "capture": {
+      "label": "出来事を記録",
+      "placeholder": "記録：「レニとコーヒー、3 月に引っ越すらしい …」",
+      "about": "{{name}} さんと何がありましたか？",
+      "button": "記録",
+      "nothing": "記録することが見つかりません。テキストに誰かの名前を入れてください。",
+      "title": "これを保存しますか？",
+      "intro": "違うものはチェックを外してください。保存はこれからです。",
+      "save_other": "{{count}} 件を保存",
+      "saved_other": "{{count}} 件保存しました"
+    },
+    "suggest": {
+      "none": "今は提案がありません。",
+      "more": "この提案の詳細",
+      "dismiss": "却下",
+      "never": "今後は提案しない",
+      "byAi": "AI の提案",
+      "paidBy": "{{name}} さんから：{{amount}}",
+      "paidTo": "{{name}} さんへ：{{amount}}",
+      "payment": "支払い",
+      "noDebt": "一致する未払いはありません",
+      "newDebt": "借りとして追加",
+      "matches": "「{{title}}」（{{amount}}）に一致",
+      "settle": "清算",
+      "rest": "「{{title}}」{{amount}} → 残り {{rest}}",
+      "subtract": "差し引く",
+      "settledPart": "{{date}} に {{amount}} 支払い済み",
+      "rhythmDays_other": "{{name}} さんとはだいたい {{count}} 日ごと",
+      "rhythmWeeks_other": "{{name}} さんとはだいたい {{count}} 週ごと",
+      "rhythmWhy": "これをリズムにしますか？",
+      "yes": "はい",
+      "imported_other": "チャットのインポートで {{count}} 件見つかりました",
+      "review": "確認",
+      "take": "追加"
+    },
+    "assign": {
+      "title": "これは誰？",
+      "intro": "まだ誰にも割り当てられていない相手からのチャットです。自動では割り当てません。",
+      "none": "すべて割り当て済みです。",
+      "count_other": "{{count}} 件未処理",
+      "open_other": "{{count}} 件未処理",
+      "to": "{{name}}",
+      "other": "{{value}} を別の人に",
+      "pick": "別の人 …",
+      "ignore": "無視"
+    },
+    "channels": {
+      "title": "チャネル",
+      "intro": "連絡先と話す場所です。ブリッジがチャットを届け、あなたは一度だけ割り当てます。",
+      "create": "チャネルを追加",
+      "createShort": "追加",
+      "edit": "チャネルの設定",
+      "settings": "設定",
+      "empty": "まだチャネルがありません。チャットする場所ごとに、好きな名前と記号で追加しましょう。",
+      "people": "連絡先",
+      "toAssign": "割り当て待ち",
+      "signalsOnly": "連絡があったことだけを保存し、テキストは保存しません。",
+      "name": "名前",
+      "namePlaceholder": "例：Messenger",
+      "icon": "記号",
+      "color": "色",
+      "colorN": "色 {{n}}",
+      "link": "チャットを開くリンク",
+      "linkHint": "{handle} はこのチャネルでの相手の名前や番号に置き換わります。任意。",
+      "storeText": "テキストを保存",
+      "storeTextHint": "オフ：書いた内容ではなく、連絡があったことだけが残ります。",
+      "delete": "チャネルを削除",
+      "deleteTitle": "「{{name}}」を削除しますか？",
+      "deleteBody": "チャット、割り当て、連絡日も削除され、ブリッジのトークンは使えなくなります。元に戻せません。",
+      "problem": {
+        "name": "チャネルに名前を付けてください。",
+        "link": "リンクは https:// または http:// で始めてください。"
+      }
+    },
+    "token": {
+      "button": "トークン",
+      "title": "ブリッジのトークン",
+      "intro": "このトークンでブリッジが「{{name}}」のチャットを書き込みます。ブリッジの設定に入力してください。",
+      "label": "ブリッジのトークン",
+      "once": "今コピーしてください。表示されるのはこの一度だけです。",
+      "hidden": "トークンはあります。再表示はできません。必要なら新しく作成してください。",
+      "missing": "まだトークンがありません。",
+      "warning": "ブリッジは任意でオフになっています。あなた自身のアカウントでサービスにログインするため、利用規約に反する場合があります。",
+      "rotate": "新しいトークン",
+      "make": "トークンを作成",
+      "copied": "トークンをコピーしました"
+    },
+    "toast": {
+      "checkedIn": "記録しました：{{name}} さんに連絡しました",
+      "assigned": "割り当てました",
+      "accepted": "完了",
+      "channelCreated": "チャネル「{{name}}」を追加しました",
+      "channelSaved": "チャネル「{{name}}」を保存しました",
+      "channelDeleted": "チャネル「{{name}}」を削除しました"
+    },
+    "table": {
+      "name": "名前",
+      "rhythm": "リズム",
+      "last": "最後の連絡",
+      "next": "次",
+      "everyDays_other": "{{count}} 日ごと",
+      "birthdayIn_other": "{{count}} 日後に誕生日"
+    },
+    "photos": {
+      "title": "写真ライブラリ",
+      "hint": "誰かが写っている写真がある日は連絡としてカウントします。使うのは「D 日に X が写った写真」だけで、写真そのものは使いません。",
+      "add": "写真ライブラリを接続",
+      "added": "写真ライブラリを接続しました",
+      "removed": "写真ライブラリを削除しました",
+      "remove": "削除",
+      "test": "テスト",
+      "ok": "ライブラリに接続できます",
+      "failed": "ライブラリに接続できません：{{reason}}",
+      "kindLabel": "ライブラリ",
+      "url": "アドレス",
+      "urlProblem": "https:// から始まるアドレスを入力してください。",
+      "user": "アカウント名",
+      "userProblem": "アカウント名を入力してください。",
+      "secretHint": "暗号化して保存し、二度と表示しません。",
+      "secretProblem": "サーバーがライブラリに問い合わせるために必要です。",
+      "save": "接続",
+      "kind": {
+        "immich": "Immich",
+        "photoprism": "PhotoPrism",
+        "synology": "Synology Photos"
+      },
+      "secret": {
+        "immich": "API キー",
+        "photoprism": "アプリパスワード",
+        "synology": "パスワードまたはアプリトークン"
+      }
+    },
+    "settings": {
+      "enabled": "連絡先を PRM として使う",
+      "enabledHint": "アドレス帳に「今日」、チャネル、チャット、提案を追加します。オフのときは通常のアドレス帳です。保存済みのデータは残り、オンにすると戻ります。",
+      "isOn": "オン",
+      "isOff": "オフ",
+      "start": "最初のページ",
+      "global": {
+        "title": "UwUMail 全体",
+        "hint": "すべての分野を一度に設定します。",
+        "quiet": "静か",
+        "balanced": "バランス",
+        "all": "すべてオン"
+      },
+      "area": "連絡先",
+      "areaLabel": "連絡先のプリセット",
+      "preset": {
+        "off": "すべてオフ：リマインダー、提案、AI なし。",
+        "balanced": "バランス：リマインダーと提案はオン、チャットはローカル AI のみで読み取り、ブリッジはオフ。",
+        "on": "通話履歴、写真ライブラリ、チャット用 AI プロバイダーも含めてすべてオン。",
+        "custom": "下の設定を自分で組み合わせています。",
+        "customName": "カスタム"
+      },
+      "key": {
+        "prm": {
+          "afterMeeting": "予定のあとに確認",
+          "chatImport": "共有メニューとチャットのエクスポート",
+          "callLog": "通話履歴（Android）",
+          "photos": "写真ライブラリ",
+          "payments": "支払いの提案",
+          "rhythm": "リズムの提案",
+          "cheatSheet": "会う前のメモ",
+          "ai": {
+            "notes": "自分のメモ用 AI",
+            "chats": "チャット用 AI",
+            "mail": "メールと支払い用 AI"
+          }
+        }
+      },
+      "hint": {
+        "prm": {
+          "afterMeeting": "会ったあとに「どうだった？」と通知します。",
+          "chatImport": "メッセンジャーのチャットのエクスポートを共有メニューから。",
+          "callLog": "通話を連絡としてカウントします。送るのは連絡先の番号だけです。",
+          "photos": "誰かの写真がある日を連絡としてカウントします。",
+          "payments": "支払いメールを借りの清算の提案にします。自動では行いません。",
+          "rhythm": "1 人につき最大 1 回、週のまとめでのみ。",
+          "cheatSheet": "会う 2 時間前に：前回のこと、未完了のこと、聞いてみること。",
+          "ai": {
+            "notes": "記録した内容をチェックできる項目にします。",
+            "chats": "メッセージごとには動きません：チャットが静かになったとき、会う前、インポート時。",
+            "mail": "支払い通知を読み取ります。"
+          }
+        }
+      },
+      "choice": {
+        "off": "オフ",
+        "local": "ローカル",
+        "claude": "Claude",
+        "weekly": "週のまとめ"
+      },
+      "bridges": "チャネルとブリッジ",
+      "bridgesHint": "ブリッジはプリセットではオンになりません。コンテナーとログインが必要です。"
+    }
   }
 }
