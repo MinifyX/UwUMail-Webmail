@@ -2957,7 +2957,39 @@
     "copied": "ID de transaction copié",
     "markBusiness": "Marquer comme professionnel",
     "unmarkBusiness": "Ne plus marquer professionnel",
-    "forget": "Oublier ce marchand"
+    "forget": "Oublier ce marchand",
+    "desk": {
+      "view": "Affichage",
+      "views": {
+        "all": "Tous les justificatifs",
+        "business": "Professionnel",
+        "noPdf": "Sans PDF"
+      },
+      "kind": "Type",
+      "kinds": {
+        "payment": "Paiement",
+        "invoice": "Facture",
+        "refund": "Remboursement"
+      },
+      "span": "Période",
+      "count_one": "{{count}} justificatif",
+      "count_other": "{{count}} justificatifs",
+      "forTax": "pour les impôts",
+      "yearSpend": "Dépenses {{year}}",
+      "average": "{{amount}} par mois en moyenne",
+      "choose": "Choisis un justificatif à gauche.",
+      "unknownPayee": "Bénéficiaire inconnu",
+      "date": "Date",
+      "method": "Moyen de paiement",
+      "number": "N° {{ref}}",
+      "order": "Commande",
+      "transaction": "Transaction",
+      "tags": "Étiquettes",
+      "source": "Source",
+      "noPdf": "Ce justificatif n’a pas de PDF.",
+      "savePdf": "Enregistrer le PDF",
+      "linked": "Liés"
+    }
   },
   "uwudocs": {
     "intro": "Classez des e-mails et des pièces jointes dans votre UwUDocs. UwUMail peut seulement y ajouter des fichiers, jamais rien lire.",

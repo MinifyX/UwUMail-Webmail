@@ -28,6 +28,7 @@ import { canRemember, groupByMonth, invoiceOf, receiptData, spanOf } from "@/lib
 import { useUi } from "@/state/ui";
 import { showShipment } from "../shipments/useShipments";
 import { DeleteReceipt } from "./DeleteReceipt";
+import { ReceiptsDesk } from "./ReceiptsDesk";
 import { ExportReceipts, MonthOptions, yearsBack } from "./ExportReceipts";
 import { useReceiptActions, useReceiptLabels, useReceipts, useReceiptsSupport } from "./useReceipts";
 
@@ -43,6 +44,8 @@ export function ReceiptsView() {
   const phone = useIsPhone();
   const [trash, setTrash] = useState(false);
   const [exporting, setExporting] = useState(false);
+
+  if (!phone) return <ReceiptsDesk />;
 
   const body = (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pt-4 pb-8 sm:px-6">
@@ -67,19 +70,10 @@ export function ReceiptsView() {
     </div>
   );
 
-  return phone ? (
+  return (
     <section aria-label={t("nav.section.receipts")} className="h-full overflow-y-auto bg-surface">
       {body}
     </section>
-  ) : (
-    <div className="flex min-h-0 flex-1 pr-3 pb-3">
-      <section
-        aria-label={t("nav.section.receipts")}
-        className="min-w-0 flex-1 overflow-y-auto rounded-card border border-hairline bg-surface"
-      >
-        {body}
-      </section>
-    </div>
   );
 }
 
@@ -207,7 +201,7 @@ function List() {
   );
 }
 
-function LoadFailed({ onRetry }: { onRetry: () => void }) {
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const { t } = useT();
   return (
     <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
@@ -219,7 +213,7 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function RowMenu({ receipt }: { receipt: Receipt }) {
+export function RowMenu({ receipt }: { receipt: Receipt }) {
   const { t } = useT();
   const labels = useReceiptLabels();
   const actions = useReceiptActions();
@@ -279,7 +273,7 @@ function RowMenu({ receipt }: { receipt: Receipt }) {
 }
 
 /** Deleted business receipts, each with the day it goes for good and a way back. */
-function Trash() {
+export function Trash() {
   const { t, i18n } = useT();
   const labels = useReceiptLabels();
   const { data: support } = useReceiptsSupport();

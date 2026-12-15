@@ -2878,7 +2878,39 @@
     "copied": "Transaktions-ID kopiert",
     "markBusiness": "Als geschäftlich markieren",
     "unmarkBusiness": "Nicht mehr geschäftlich",
-    "forget": "Händler nicht mehr merken"
+    "forget": "Händler nicht mehr merken",
+    "desk": {
+      "view": "Ansicht",
+      "views": {
+        "all": "Alle Belege",
+        "business": "Geschäftlich",
+        "noPdf": "Ohne PDF"
+      },
+      "kind": "Art",
+      "kinds": {
+        "payment": "Zahlung",
+        "invoice": "Rechnung",
+        "refund": "Erstattung"
+      },
+      "span": "Zeitraum",
+      "count_one": "{{count}} Beleg",
+      "count_other": "{{count}} Belege",
+      "forTax": "für die Steuer",
+      "yearSpend": "Ausgaben {{year}}",
+      "average": "im Schnitt {{amount}} pro Monat",
+      "choose": "Wähl links einen Beleg aus.",
+      "unknownPayee": "Unbekannter Empfänger",
+      "date": "Datum",
+      "method": "Zahlungsart",
+      "number": "Nr. {{ref}}",
+      "order": "Bestellung",
+      "transaction": "Transaktion",
+      "tags": "Tags",
+      "source": "Quelle",
+      "noPdf": "Zu diesem Beleg gibt es kein PDF.",
+      "savePdf": "PDF sichern",
+      "linked": "Verknüpft"
+    }
   },
   "uwudocs": {
     "intro": "Lege Mails und Anhänge in deinem UwUDocs ab. UwUMail kann dort nur Dateien hinzufügen, nie etwas lesen.",

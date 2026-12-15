@@ -2785,7 +2785,38 @@
     "copied": "已复制交易 ID",
     "markBusiness": "标为公务",
     "unmarkBusiness": "取消公务",
-    "forget": "不再记住此商家"
+    "forget": "不再记住此商家",
+    "desk": {
+      "view": "视图",
+      "views": {
+        "all": "所有收据",
+        "business": "商务",
+        "noPdf": "无 PDF"
+      },
+      "kind": "类型",
+      "kinds": {
+        "payment": "付款",
+        "invoice": "发票",
+        "refund": "退款"
+      },
+      "span": "时间段",
+      "count_other": "{{count}} 张收据",
+      "forTax": "用于报税",
+      "yearSpend": "{{year}} 年支出",
+      "average": "每月平均 {{amount}}",
+      "choose": "请在左侧选择一张收据。",
+      "unknownPayee": "未知收款方",
+      "date": "日期",
+      "method": "付款方式",
+      "number": "编号 {{ref}}",
+      "order": "订单",
+      "transaction": "交易",
+      "tags": "标签",
+      "source": "来源",
+      "noPdf": "此收据没有 PDF。",
+      "savePdf": "保存 PDF",
+      "linked": "相关"
+    }
   },
   "uwudocs": {
     "intro": "将邮件和附件存入你的 UwUDocs。UwUMail 只能向其中添加文件,无法读取任何内容。",
