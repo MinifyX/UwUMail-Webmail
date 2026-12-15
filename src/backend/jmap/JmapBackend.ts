@@ -144,6 +144,9 @@ import type {
   McpApproval,
   McpDecision,
   McpOptions,
+  UwuDocsPatch,
+  UwuDocsStatus,
+  UwuDocsTarget,
 } from "../types";
 import {
   EDIT_PROPERTIES,
@@ -313,6 +316,7 @@ import {
   trashedUntil,
 } from "./receipts";
 import { NewsApi, newsSupport } from "./news";
+import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
   backupFilter,
@@ -797,6 +801,40 @@ export class JmapBackend implements Backend {
     // The answer names the status only when it isn't the one asked for (`changed`).
     const status = set.updated[id]?.status;
     return { status: status === undefined ? decision : asStatus(status) };
+  }
+
+  async uwudocs(): Promise<UwuDocsStatus | null> {
+    await this.start();
+    if (!uwudocsSupported(jmapSession())) return null;
+    return toUwuDocsStatus(await one<unknown>("UwUDocs/get", {}, [CORE, UWUDOCS]));
+  }
+
+  async setUwuDocs(patch: UwuDocsPatch): Promise<UwuDocsStatus> {
+    await this.start();
+    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file in UwUDocs.");
+    const accountId = this.accountId;
+    const body = await call(
+      [
+        ["UwUDocs/set", { accountId, ...patch }, "s"],
+        ["UwUDocs/get", { accountId }, "g"],
+      ],
+      [CORE, UWUDOCS],
+    );
+    return toUwuDocsStatus(responseOf<unknown>(body, "g"));
+  }
+
+  async sendToUwuDocs(target: UwuDocsTarget): Promise<void> {
+    await this.start();
+    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file in UwUDocs.");
+    const { emailId, blobId } =
+      "attachmentId" in target
+        ? this.splitAttachmentId(target.attachmentId)
+        : { emailId: target.messageId, blobId: null };
+    const mail = unscopeId(emailId, this.accountId);
+    // The link belongs to the own account; mail of a shared mailbox isn't the server's to hand on from here.
+    if (mail.accountId !== this.accountId)
+      throw new BackendError("not_supported", "Only your own mail can go to UwUDocs.");
+    await one<unknown>("UwUDocs/send", { emailId: mail.id, ...(blobId ? { blobId } : {}) }, [CORE, UWUDOCS]);
   }
 
   async listAccounts(): Promise<Account[]> {

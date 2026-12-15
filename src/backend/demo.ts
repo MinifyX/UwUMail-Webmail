@@ -110,6 +110,8 @@ import type {
   ThreadQuery,
   ThreadSummary,
   UnsubscribeOutcome,
+  UwuDocsPatch,
+  UwuDocsStatus,
 } from "./types";
 
 const DEMO_FREEMAIL = new Set(["gmail.com", "gmx.de", "web.de", "outlook.com", "icloud.com", "posteo.de", "proton.me"]);
@@ -1643,6 +1645,51 @@ export class DemoBackend implements Backend {
     }
     if (Object.keys(result.restored).length > 0) this.emit({ type: "mail:changed", accountId: account.id });
     return result;
+  }
+
+  private uwudocsLink: UwuDocsStatus = {
+    connected: false,
+    url: null,
+    autoReceipts: false,
+    lastError: null,
+    lastSentAt: null,
+  };
+
+  async uwudocs() {
+    await wait(60);
+    return { ...this.uwudocsLink };
+  }
+
+  async setUwuDocs(patch: UwuDocsPatch) {
+    await wait(120);
+    if (patch.disconnect) {
+      this.uwudocsLink = { connected: false, url: null, autoReceipts: false, lastError: null, lastSentAt: null };
+      return { ...this.uwudocsLink };
+    }
+    if (patch.code !== undefined) {
+      const code = patch.code.trim();
+      if (!code.startsWith("uwudocs1:"))
+        throw new BackendError("invalid_input", "Das ist kein Verbindungscode von UwUDocs.");
+      // The demo only takes the address from the code; the real server also checks the keys.
+      let url = "https://docs.example.com";
+      try {
+        const json = JSON.parse(atob(code.slice(9).replaceAll("-", "+").replaceAll("_", "/"))) as { url?: unknown };
+        if (typeof json.url === "string") url = json.url;
+      } catch {
+        // A made-up code still connects in the demo.
+      }
+      this.uwudocsLink = { ...this.uwudocsLink, connected: true, url };
+    }
+    if (!this.uwudocsLink.connected) throw new BackendError("invalid_input", "Nicht mit UwUDocs verbunden.");
+    if (patch.url) this.uwudocsLink.url = patch.url;
+    if (patch.autoReceipts !== undefined) this.uwudocsLink.autoReceipts = patch.autoReceipts;
+    return { ...this.uwudocsLink };
+  }
+
+  async sendToUwuDocs() {
+    await wait(300);
+    if (!this.uwudocsLink.connected) throw new BackendError("invalid_input", "Nicht mit UwUDocs verbunden.");
+    this.uwudocsLink.lastSentAt = new Date().toISOString();
   }
 
   private approvalStore = new DemoApprovals(lang(), () => this.emit({ type: "approvals:changed" }));

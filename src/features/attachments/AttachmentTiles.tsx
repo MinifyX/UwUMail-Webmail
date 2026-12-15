@@ -93,7 +93,15 @@ function Tile({ attachment, onOpen }: { attachment: Attachment; onOpen: () => vo
   );
 }
 
-export function AttachmentTiles({ attachments, sender }: { attachments: Attachment[]; sender: Address }) {
+export function AttachmentTiles({
+  attachments,
+  sender,
+  ownMail = true,
+}: {
+  attachments: Attachment[];
+  sender: Address;
+  ownMail?: boolean;
+}) {
   const { t } = useT();
   const [viewing, setViewing] = useState<number | null>(null);
   // Embedded images the body already shows are left out by the reader.
@@ -122,7 +130,13 @@ export function AttachmentTiles({ attachments, sender }: { attachments: Attachme
           </li>
         ))}
       </ul>
-      <AttachmentViewer attachments={visible} index={viewing} sender={sender} onIndexChange={setViewing} />
+      <AttachmentViewer
+        attachments={visible}
+        index={viewing}
+        sender={sender}
+        ownMail={ownMail}
+        onIndexChange={setViewing}
+      />
     </footer>
   );
 }

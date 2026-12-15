@@ -390,7 +390,8 @@
     "showHiddenFoldersDesc": "Ausgeblendete Ordner erscheinen abgeblendet in der Seitenleiste.",
     "mailboxes": "Postfächer",
     "mailboxesDesc": "Die Reihenfolge deiner Postfächer in der Seitenleiste.",
-    "news": "News"
+    "news": "News",
+    "uwudocs": "UwUDocs"
   },
   "theme": {
     "system": "System",
@@ -2878,5 +2879,23 @@
     "markBusiness": "Als geschäftlich markieren",
     "unmarkBusiness": "Nicht mehr geschäftlich",
     "forget": "Händler nicht mehr merken"
+  },
+  "uwudocs": {
+    "intro": "Lege Mails und Anhänge in deinem UwUDocs ab. UwUMail kann dort nur Dateien hinzufügen, nie etwas lesen.",
+    "code": "Verbindungscode",
+    "codeHint": "Öffne in UwUDocs „Mit UwUMail verbinden“ und füge den Code hier ein.",
+    "url": "Adresse (optional)",
+    "urlHint": "Nur nötig, wenn UwUMail UwUDocs unter einer anderen Adresse erreicht, z. B. einer internen.",
+    "connect": "Verbinden",
+    "connected": "Verbunden mit {{url}}",
+    "autoReceipts": "Belege automatisch ablegen",
+    "autoReceiptsDesc": "Mails, die UwUMail als Beleg erkennt, landen von selbst in UwUDocs: ihre PDFs, oder die ganze Mail, wenn sie keins hat.",
+    "lastSent": "Zuletzt abgelegt {{time}}",
+    "lastError": "Letzter Fehler: {{error}}",
+    "disconnect": "Trennen",
+    "file": "In UwUDocs ablegen",
+    "filed": "In UwUDocs abgelegt",
+    "failed": "Konnte nicht in UwUDocs abgelegt werden: {{reason}}",
+    "error": "Das hat nicht geklappt. Bitte versuch es noch einmal."
   }
 }

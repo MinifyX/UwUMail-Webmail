@@ -15,6 +15,7 @@ import { domainEntry, isDomainEntry, matchingEntries } from "@/lib/trustedSender
 import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { AttachmentTiles } from "../attachments/AttachmentTiles";
+import { fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
 import { MailInvitationCard } from "../calendar/Invitation";
 import { contactWithEmail, draftFromSender } from "../contacts/format";
 import { startNewContact, useContactsUi } from "../contacts/state";
@@ -399,6 +400,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       <AttachmentTiles
         attachments={message.attachments.filter((attachment) => !inlineImages.shown.has(attachment.id))}
         sender={message.from}
+        ownMail={folder?.shared !== true}
       />
     </article>
   );
@@ -495,6 +497,7 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
   const ownMail = folders.find((folder) => folder.id === message.folderId)?.shared !== true;
   const assistItems = useMessageAssistItems(message, ownMail, own);
   const { data: newsAvailable = false } = useNewsAvailable();
+  const { data: uwudocs } = useUwuDocs();
   const block = (entry: string) => {
     useUi.getState().selectThread(null);
     void blockSender(entry, message.accountId, [message.id], refresh);
@@ -510,6 +513,15 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
           .then((saved) => saved && toast(t("toast.messageSaved"), "success"))
           .catch((error: unknown) => toast(error instanceof Error ? error.message : String(error), "error")),
     },
+    // The link to UwUDocs is the own account's, so mail of shared folders stays out.
+    ...(uwudocs?.connected && ownMail
+      ? [
+          {
+            label: <MenuLabel icon={ICONS.files} text={t("uwudocs.file")} />,
+            onSelect: () => void fileInUwuDocs({ messageId: message.id }),
+          },
+        ]
+      : []),
     ...(own
       ? []
       : [
