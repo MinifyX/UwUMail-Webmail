@@ -2785,7 +2785,38 @@
     "copied": "取引 ID をコピーしました",
     "markBusiness": "仕事用にする",
     "unmarkBusiness": "仕事用から外す",
-    "forget": "この販売者の記憶をやめる"
+    "forget": "この販売者の記憶をやめる",
+    "desk": {
+      "view": "表示",
+      "views": {
+        "all": "すべての領収書",
+        "business": "業務用",
+        "noPdf": "PDFなし"
+      },
+      "kind": "種類",
+      "kinds": {
+        "payment": "支払い",
+        "invoice": "請求書",
+        "refund": "返金"
+      },
+      "span": "期間",
+      "count_other": "{{count}}件の領収書",
+      "forTax": "税務用",
+      "yearSpend": "{{year}}年の支出",
+      "average": "月平均 {{amount}}",
+      "choose": "左で領収書を選んでください。",
+      "unknownPayee": "不明な支払先",
+      "date": "日付",
+      "method": "支払い方法",
+      "number": "番号 {{ref}}",
+      "order": "注文",
+      "transaction": "取引",
+      "tags": "タグ",
+      "source": "元のメール",
+      "noPdf": "この領収書にはPDFがありません。",
+      "savePdf": "PDFを保存",
+      "linked": "関連"
+    }
   },
   "uwudocs": {
     "intro": "メールや添付ファイルを UwUDocs に保管します。UwUMail はファイルを追加できるだけで、何も読み取れません。",

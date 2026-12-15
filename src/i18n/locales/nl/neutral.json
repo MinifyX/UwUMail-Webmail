@@ -2878,7 +2878,39 @@
     "copied": "Transactie-ID gekopieerd",
     "markBusiness": "Als zakelijk markeren",
     "unmarkBusiness": "Niet meer zakelijk",
-    "forget": "Deze verkoper vergeten"
+    "forget": "Deze verkoper vergeten",
+    "desk": {
+      "view": "Weergave",
+      "views": {
+        "all": "Alle bonnen",
+        "business": "Zakelijk",
+        "noPdf": "Zonder pdf"
+      },
+      "kind": "Soort",
+      "kinds": {
+        "payment": "Betaling",
+        "invoice": "Factuur",
+        "refund": "Terugbetaling"
+      },
+      "span": "Periode",
+      "count_one": "{{count}} bon",
+      "count_other": "{{count}} bonnen",
+      "forTax": "voor de belasting",
+      "yearSpend": "Uitgaven {{year}}",
+      "average": "gemiddeld {{amount}} per maand",
+      "choose": "Kies links een bon.",
+      "unknownPayee": "Onbekende ontvanger",
+      "date": "Datum",
+      "method": "Betaalmethode",
+      "number": "Nr. {{ref}}",
+      "order": "Bestelling",
+      "transaction": "Transactie",
+      "tags": "Tags",
+      "source": "Bron",
+      "noPdf": "Bij deze bon hoort geen pdf.",
+      "savePdf": "Pdf opslaan",
+      "linked": "Gekoppeld"
+    }
   },
   "uwudocs": {
     "intro": "Archiveer mails en bijlagen in je UwUDocs. UwUMail kan daar alleen bestanden toevoegen, nooit iets lezen.",
