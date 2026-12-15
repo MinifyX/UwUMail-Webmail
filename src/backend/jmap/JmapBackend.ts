@@ -1,3 +1,4 @@
+import type { TrackerPolicy } from "@/features/mail/trackers";
 /**
  * The mail engine of the webmail: JMAP from the browser.
  *
@@ -2049,6 +2050,17 @@ export class JmapBackend implements Backend {
   async sendPolicy(): Promise<SendPolicy> {
     await this.start();
     return sendPolicyOf(accountCapability(SUBMISSION));
+  }
+
+  /** The admin's tracker rules from the session; null where the server says nothing. */
+  async trackerPolicy(): Promise<TrackerPolicy | null> {
+    await this.start();
+    const found = (jmapSession().capabilities[REMOTE] as { trackers?: unknown } | undefined)?.trackers;
+    if (!found || typeof found !== "object") return null;
+    const { block, enforced, extra } = found as Record<string, unknown>;
+    if (typeof block !== "boolean" || typeof enforced !== "boolean") return null;
+    if (!Array.isArray(extra) || !extra.every((item) => typeof item === "string")) return null;
+    return { block, enforced, extra: extra as string[] };
   }
 
   /** Every draft carrying this key, newest first. */

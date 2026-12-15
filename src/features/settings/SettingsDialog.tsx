@@ -9,6 +9,7 @@ import { ConfirmDiscardDialog } from "@/components/ui/ConfirmDiscardDialog";
 import { LogoSymbol } from "@/components/ui/Logo";
 import { HTML_LANG, i18n, LANGUAGE_NAMES, LANGUAGES, useT } from "@/i18n";
 import { useIsPhone } from "@/lib/device";
+import { useTrackerPolicy } from "@/lib/queries";
 import { openLinkNow } from "@/state/links";
 import { isDomainEntry, sortEntries } from "@/lib/trustedSenders";
 import { useBrand } from "@/state/brand";
@@ -223,6 +224,28 @@ function SwipeSelect({ value, onChange }: { value: SwipeAction; onChange: (value
   );
 }
 
+function BlockTrackersSetting() {
+  const { t } = useT();
+  const blockTrackers = useSettings((s) => s.blockTrackers);
+  const update = useSettings((s) => s.update);
+  const enforced = useTrackerPolicy("").data?.enforced ?? false;
+  return (
+    <Row label={t("settings.blockTrackers")} description={enforced ? t("settings.blockTrackersEnforced") : undefined}>
+      <Segmented
+        label={t("settings.blockTrackers")}
+        value={enforced ? "on" : blockTrackers}
+        onChange={(value) => update({ blockTrackers: value })}
+        disabled={enforced}
+        options={[
+          { value: "server", label: t("settings.blockTrackersDefault") },
+          { value: "on", label: t("settings.blockTrackersOn") },
+          { value: "off", label: t("settings.blockTrackersOff") },
+        ]}
+      />
+    </Row>
+  );
+}
+
 function Reading() {
   const { t } = useT();
   const settings = useSettings();
@@ -251,6 +274,7 @@ function Reading() {
           ]}
         />
       </Row>
+      <BlockTrackersSetting />
       <TrustedSenders />
       <BlockedSenders />
       <LinkSettings />

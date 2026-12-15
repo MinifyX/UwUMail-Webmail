@@ -1,3 +1,4 @@
+import type { TrackerPolicy } from "@/features/mail/trackers";
 import type { DomainSignatureChange, DomainSignatureOverview } from "@/lib/domainSignatures";
 import type {
   Account,
@@ -326,6 +327,8 @@ export interface Backend {
   maxUploadSize(): Promise<number>;
   /** Whether the account may only send to addresses on its own server, and which domains those are. */
   sendPolicy(accountId?: string): Promise<SendPolicy>;
+  /** What the account's server says about tracking pixels; null where it says nothing. */
+  trackerPolicy(accountId: string): Promise<TrackerPolicy | null>;
   /** Saves into the Drafts folder, replacing the draft's earlier version. */
   saveDraft(draft: OutgoingMessage): Promise<DraftSaveResult>;
   deleteDraft(accountId: string, draftKey: string): Promise<void>;

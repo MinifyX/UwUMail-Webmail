@@ -1,3 +1,4 @@
+import type { TrackerPolicy } from "@/features/mail/trackers";
 import { BackendError, type Backend } from "./backend";
 import { textToHtml } from "@/lib/format";
 import { isDangerous } from "@/lib/attachments";
@@ -809,6 +810,10 @@ export class DemoBackend implements Backend {
    * The private mailbox plays an account limited to its own server with `?internal-only` in the
    * address (or `VITE_DEMO_INTERNAL_ONLY=1`); leni@ and kai@uwumail.example are on that server.
    */
+  async trackerPolicy(): Promise<TrackerPolicy | null> {
+    return null;
+  }
+
   async sendPolicy(accountId?: string): Promise<SendPolicy> {
     const own = (accountId ?? DEMO_ACCOUNTS[0]?.id) === "acc-private";
     return own && demoInternalOnly()

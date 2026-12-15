@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { ACCENTS, type Accent } from "@uwusuite/design";
 import { persist } from "zustand/middleware";
 import { savePreferences, type Preferences } from "@/backend/server";
+import type { BlockTrackers } from "@/features/mail/trackers";
 import { isFontChoice, isSenderFonts, type FontChoice, type SenderFonts } from "@/lib/fonts";
 
 /** Mail list rows: roomy cards with three lines, or two lines with a small picture. */
@@ -81,6 +82,8 @@ export interface Settings {
   language: LanguageSetting;
   conversations: boolean;
   remoteImages: RemoteImages;
+  /** Whether tracking pixels stay unfetched; "server" follows the admin. See features/mail/trackers. */
+  blockTrackers: BlockTrackers;
   /** Addresses and `@domains` whose remote images are always allowed, see lib/trustedSenders. */
   trustedSenders: string[];
   /** Ask before a link from a mail opens. Disguised links ask anyway. */
@@ -175,6 +178,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: "system",
   conversations: true,
   remoteImages: "ask",
+  blockTrackers: "server",
   trustedSenders: [],
   linkConfirm: true,
   linkDomains: [],
