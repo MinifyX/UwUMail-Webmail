@@ -1,3 +1,4 @@
+import { applyFlags } from "@/lib/optimistic";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { backend } from "@/backend/backend";
@@ -26,6 +27,11 @@ export function useLabelActions() {
     try {
       const messages = await selection.messagesOf(threadIds);
       if (messages.length === 0) return;
+      applyFlags(
+        client,
+        messages.map((message) => message.id),
+        { keywords: { [label.keyword]: on } },
+      );
       await backend().setFlags(
         messages.map((message) => message.id),
         { keywords: { [label.keyword]: on } },
