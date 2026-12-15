@@ -15,6 +15,9 @@ const fake = {
   setShipmentsEnabled: vi.fn(async (on: boolean) => {
     support = { ...support, enabled: on };
   }),
+  loadUserSettings: vi.fn(async () => ({ state: "1", values: {} })),
+  saveUserSettings: vi.fn(async () => ({ ok: true })),
+  ignoredSenders: vi.fn(async () => []),
 };
 
 vi.mock("@/backend/backend", async (original) => ({
@@ -49,6 +52,14 @@ describe("parcel detection setting", () => {
     renderSetting();
     await waitFor(() => expect(fake.shipmentsSupport).toHaveBeenCalled());
     expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("keeps tracking mail in the archive unless switched off", async () => {
+    renderSetting();
+    const archive = await screen.findByRole("switch", { name: /Archive shipping mail/ });
+    expect(archive.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(archive);
+    await waitFor(() => expect(fake.saveUserSettings).toHaveBeenCalledWith({ shipmentArchive: "off" }));
   });
 
   it("asks before switching off, and only deletes once confirmed", async () => {

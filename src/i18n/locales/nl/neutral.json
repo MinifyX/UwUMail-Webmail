@@ -354,6 +354,8 @@
     "detectEventsDesc": "Datums zoals „vr 17 okt. om 19:30” of „6–9 okt.” worden onderstreept en voor je agenda aangeboden, ook uit de tekst in afbeeldingen. Dat gebeurt met vaste regels, zonder AI; de AI-assistent leest een mail alleen als je daarom vraagt.",
     "shipments": "Pakketten & bonnen",
     "shipmentsDesc": "Vindt pakketten in verzendmails en betalingen, facturen en terugbetalingen in betaalmails. Toont ze onder „Pakketten” en „Bonnen” en als melding boven de mail. Dat gebeurt op de server.",
+    "shipmentsArchive": "Verzendmails archiveren",
+    "shipmentsArchiveDesc": "Verzendmails staan niet in de inbox maar bij het pakket. 30 dagen na bezorging blijven ze in het archief onder „Pakete”. Uit: dan gaan ze naar de prullenbak. Facturen blijven altijd.",
     "shipmentsOffTitle": "Pakketherkenning uitschakelen?",
     "shipmentsOffBody": "De gevonden pakketten worden op de server verwijderd, ook voor andere apps zoals Home Assistant. Je mails blijven zoals ze zijn. Bonnen blijven bewaard en zijn terug zodra je het weer inschakelt.",
     "shipmentsOff": "Uitschakelen en verwijderen",

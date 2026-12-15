@@ -362,6 +362,8 @@
     "detectEventsDesc": "Les dates comme « ven. 17 oct. à 19h30 » ou « 6–9 oct. » sont soulignées et proposées pour votre agenda, y compris le texte des images. Cela se fait par des règles, sans IA ; l'assistant IA ne lit un e-mail que si vous le lui demandez.",
     "shipments": "Colis et justificatifs",
     "shipmentsDesc": "Repère les colis dans les e-mails d'expédition et les paiements, factures et remboursements dans les e-mails de paiement. Les affiche sous « Colis » et « Justificatifs » et en note au-dessus de l'e-mail. Cela se fait sur le serveur.",
+    "shipmentsArchive": "Archiver les e-mails d’expédition",
+    "shipmentsArchiveDesc": "Les e-mails d’expédition quittent la boîte de réception et s’affichent avec le colis. 30 jours après la livraison, ils restent dans l’archive sous « Pakete ». Désactivé : ils vont alors à la corbeille. Les factures restent toujours.",
     "shipmentsOffTitle": "Désactiver la détection des colis ?",
     "shipmentsOffBody": "Les colis trouvés sont supprimés du serveur, y compris pour d'autres apps comme Home Assistant. Vos e-mails restent tels quels. Les justificatifs sont conservés et reviennent quand vous réactivez la fonction.",
     "shipmentsOff": "Désactiver et supprimer",
