@@ -1,3 +1,4 @@
+import { applyFlags, hideThreads } from "@/lib/optimistic";
 import { ICONS } from "@uwusuite/design";
 import type { LucideIcon } from "lucide-react";
 import { backend } from "@/backend/backend";
@@ -110,6 +111,7 @@ export function buildCommands(
       needsThread: true,
       run: withThread(async (thread) => {
         leaveThread(thread.thread.id);
+        hideThreads(client, [thread.thread.id]);
         announceMove(await backend().archive(ids(thread)), t("toast.archived"), () => afterChange(client));
         playNyu("archived");
         await afterChange(client);
@@ -150,6 +152,7 @@ export function buildCommands(
       needsThread: true,
       run: withThread(async (thread) => {
         leaveThread(thread.thread.id);
+        hideThreads(client, [thread.thread.id]);
         announceMove(await backend().markSpam(ids(thread), true), t("toast.markedSpam"), () => afterChange(client));
         await afterChange(client);
       }),
@@ -229,6 +232,7 @@ export function buildCommands(
       keys: ["s"],
       needsThread: true,
       run: withThread(async (thread) => {
+        applyFlags(client, ids(thread), { flagged: !thread.thread.flagged });
         await backend().setFlags(ids(thread), { flagged: !thread.thread.flagged });
         await afterChange(client);
       }),

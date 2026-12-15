@@ -20,6 +20,7 @@ import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { announceMove } from "@/state/undo";
 import { useUi } from "@/state/ui";
+import { applyFlags, hideMessages, hideThreads } from "@/lib/optimistic";
 
 export const queryKeys = {
   accounts: ["accounts"] as const,
@@ -408,6 +409,7 @@ export async function trashMail(client: QueryClient, messages: Message[], leave?
   }
   if (forever && !(await confirmDeleteForever(ids.length))) return false;
   leave?.();
+  hideMessages(client, ids);
   try {
     if (forever) {
       const count = await backend().deleteForever(ids);
@@ -447,11 +449,13 @@ export function useMessageActions() {
    * is undone, e.g. to show the rows the list hid right away.
    */
   const moveWithUndo = async (
+    ids: string[],
     move: () => Promise<MovedMessage[]>,
     success: string,
     cameo?: CameoName,
     restore?: () => void,
   ) => {
+    hideMessages(client, ids);
     try {
       announceMove(await move(), success, invalidate, restore);
       if (cameo) playNyu(cameo);
@@ -463,8 +467,11 @@ export function useMessageActions() {
   };
 
   return {
-    setFlags: (ids: string[], change: FlagChange) => run(() => backend().setFlags(ids, change)),
-    archive: (ids: string[]) => moveWithUndo(() => backend().archive(ids), t("toast.archived"), "archived"),
+    setFlags: (ids: string[], change: FlagChange) => {
+      applyFlags(client, ids, change);
+      return run(() => backend().setFlags(ids, change));
+    },
+    archive: (ids: string[]) => moveWithUndo(ids, () => backend().archive(ids), t("toast.archived"), "archived"),
     /** Into the trash, or out of it for good after asking; see `trashMail`. */
     trash: (messages: Message[], leave?: () => void) => trashMail(client, messages, leave),
     /** `folder.name` is the path as the sidebar shows it; `count` what the toast counts (default: the messages). */
@@ -474,13 +481,14 @@ export function useMessageActions() {
       options: { count?: number; restore?: () => void } = {},
     ) =>
       moveWithUndo(
+        ids,
         () => backend().moveMessages(ids, folder.id),
         t("toast.movedCount", { count: options.count ?? ids.length, folder: folder.name }),
         undefined,
         options.restore,
       ),
     spam: (ids: string[], spam: boolean) =>
-      moveWithUndo(() => backend().markSpam(ids, spam), t(spam ? "toast.markedSpam" : "toast.markedNotSpam")),
+      moveWithUndo(ids, () => backend().markSpam(ids, spam), t(spam ? "toast.markedSpam" : "toast.markedNotSpam")),
     refresh: () => run(() => backend().syncNow()),
   };
 }
@@ -500,22 +508,27 @@ export function useThreadActions() {
       await act(detail.messages);
     } catch (error) {
       toast(errorText(error), "error");
+      void invalidateMail(client); // brings back a row hidden for nothing
     }
   };
   const ids = (messages: Message[]) => messages.map((message) => message.id);
 
   return {
-    archive: (thread: ThreadSummary) =>
-      withMessages(thread, (messages) => {
+    archive: (thread: ThreadSummary) => {
+      hideThreads(client, [thread.id]);
+      return withMessages(thread, (messages) => {
         leaveThread(thread.id);
         return actions.archive(ids(messages));
-      }),
+      });
+    },
     /** Into junk (and the filter learns where the server does), or back out of it with `spam` false. */
-    spam: (thread: ThreadSummary, spam: boolean) =>
-      withMessages(thread, (messages) => {
+    spam: (thread: ThreadSummary, spam: boolean) => {
+      hideThreads(client, [thread.id]);
+      return withMessages(thread, (messages) => {
         leaveThread(thread.id);
         return actions.spam(ids(messages), spam);
-      }),
+      });
+    },
     trash: (thread: ThreadSummary) =>
       withMessages(thread, (messages) => actions.trash(messages, () => leaveThread(thread.id))),
     toggleRead: (thread: ThreadSummary) =>
