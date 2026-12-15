@@ -2254,6 +2254,7 @@
     "track": "Track shipment",
     "newTab": "(opens in a new tab)",
     "toMail": "Go to mail",
+    "mails": "Mails about this parcel ({{n}})",
     "mark": "Set status",
     "rename": "Rename",
     "hide": "Hide",
