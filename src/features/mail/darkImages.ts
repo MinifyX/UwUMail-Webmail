@@ -165,6 +165,12 @@ function sameOrigin(src: string): boolean {
  */
 async function readable(image: HTMLImageElement, src: string, loadRemote?: RemoteImageLoader) {
   if (/^data:image\/(jpeg|jpg|pjpeg);/i.test(src)) return "photo";
+  if (/^blob:/i.test(src)) {
+    const own = await fetch(src)
+      .then((response) => response.blob())
+      .catch(() => null);
+    if (own && (await photoFormat(own).catch(() => false))) return "photo";
+  }
   if (/^(data|blob):/i.test(src)) return { source: image as CanvasImageSource, release: () => {} };
   if (!/^https?:/i.test(src)) return null;
   const blob = await loadRemote?.(src).catch(() => null);
@@ -190,7 +196,8 @@ async function recolorImage(
   const height = image.naturalHeight;
   if (width * height < MIN_PIXELS || width * height > MAX_PIXELS) return { verdict: "unchanged" };
   const input = await readable(image, src, loadRemote);
-  if (input === "photo") return { verdict: "unchanged" };
+  // JPEG and lossy WebP have no see-through parts.
+  if (input === "photo") return { verdict: "solid" };
   if (!input) return null;
   const canvas = document.createElement("canvas");
   canvas.width = width;
