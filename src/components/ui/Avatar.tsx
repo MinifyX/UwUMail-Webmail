@@ -1,6 +1,7 @@
-import { AvatarBlob } from "@uwusuite/design";
+import { AvatarBlob, Icon, ICONS } from "@uwusuite/design";
 import clsx from "clsx";
 import { useState } from "react";
+import { isSendingService } from "@/backend/jmap/brand";
 import type { AccountColor, Address } from "@/backend/types";
 import { cachedLook, lookOfImage } from "@/lib/pictureLook";
 import { useSenderPicture } from "@/lib/queries";
@@ -73,7 +74,15 @@ function SenderAvatar({ address, size = "md", className, pictureAddress, message
     >
       {/* The blob (blobatar.dev) waits underneath until the picture is there, and comes back if it
           can't load. Same seed as the app's, so a person looks the same in both. */}
-      {!ready && <AvatarBlob seed={address.email} />}
+      {/* A sending service's mail whose shop the server can't name: a parcel, not a blob. */}
+      {!ready &&
+        (isSendingService(pictureAddress ?? address.email) ? (
+          <span className="grid size-full place-items-center bg-elevated text-muted">
+            <Icon icon={ICONS.parcel} className="size-[55%]" />
+          </span>
+        ) : (
+          <AvatarBlob seed={address.email} />
+        ))}
       {shown && (
         <span
           className={clsx(
