@@ -2254,6 +2254,7 @@
     "track": "Sendung verfolgen",
     "newTab": "(öffnet in neuem Tab)",
     "toMail": "Zur Mail",
+    "mails": "Mails zu diesem Paket ({{n}})",
     "mark": "Status setzen",
     "rename": "Umbenennen",
     "hide": "Ausblenden",
