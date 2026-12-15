@@ -210,6 +210,8 @@ function Columns({
   const all = [...groups.today, ...groups.onTheWay, ...groups.delivered, ...hidden];
   const [chosen, setChosen] = useState<string | null>(null);
   const focusId = useShipmentFocus((s) => s.id);
+  // A parcel chip in a mail picks one; the card clears the focus once shown, so keep the pick.
+  if (focusId && focusId !== chosen) setChosen(focusId);
   const shipment = all.find((each) => each.id === (focusId ?? chosen)) ?? all[0];
   const [showHidden, setShowHidden] = useState(false);
 
@@ -220,7 +222,6 @@ function Columns({
     };
   }, []);
   const choose = (next: Shipment) => {
-    // A parcel chip in a mail chose one until now (`focusId`); from here the list does.
     useShipmentFocus.getState().set(null);
     setChosen(next.id);
   };
