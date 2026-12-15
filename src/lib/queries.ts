@@ -237,6 +237,15 @@ export function useMaxSendDelay() {
   return useQuery({ queryKey: ["maxSendDelay"], queryFn: () => backend().maxSendDelay(), staleTime: Infinity });
 }
 
+/** The server's tracker rules for the account's mail; asked anew when the session changes. */
+export function useTrackerPolicy(accountId: string) {
+  return useQuery({
+    queryKey: ["trackerPolicy", accountId],
+    queryFn: () => backend().trackerPolicy(accountId),
+    staleTime: Infinity,
+  });
+}
+
 /**
  * Whether the account may only send to addresses on its own server. Asked anew when the session
  * changes, which is how the server tells that an administrator flipped the limit.
@@ -584,6 +593,8 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: queryKeys.verificationCodes });
           // And whether the account may only send to addresses on its own server.
           void client.invalidateQueries({ queryKey: ["sendPolicy"] });
+          // And the admin's tracker rules.
+          void client.invalidateQueries({ queryKey: ["trackerPolicy"] });
           // And whether parcels are on: the admin or the account may have switched them off.
           void client.invalidateQueries({ queryKey: queryKeys.shipmentsAvailable });
           // Receipts come and go with parcels.

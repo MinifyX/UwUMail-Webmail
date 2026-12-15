@@ -1,3 +1,4 @@
+import type { TrackerPolicy } from "@/features/mail/trackers";
 import { BackendError, type Backend } from "./backend";
 import { textToHtml } from "@/lib/format";
 import { isDangerous } from "@/lib/attachments";
@@ -803,6 +804,11 @@ export class DemoBackend implements Backend {
 
   async maxUploadSize() {
     return 50 * 1024 * 1024;
+  }
+
+  /** The demo has no server rules: the built-in list and the choice decide. */
+  async trackerPolicy(): Promise<TrackerPolicy | null> {
+    return null;
   }
 
   /**
