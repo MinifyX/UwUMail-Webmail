@@ -306,6 +306,13 @@ export class DemoEntries {
     for (const entry of sampleEntries(lang)) this.add(entry, true);
   }
 
+  /** Open tasks and debts of every contact. */
+  open(): ContactEntry[] {
+    return this.list
+      .filter((entry) => (entry.kind === "task" && !entry.done) || (entry.kind === "debt" && !entry.settled))
+      .map((entry) => structuredClone(entry));
+  }
+
   of(contactId: string): ContactEntry[] {
     return this.list.filter((entry) => entry.contactIds.includes(contactId)).map((entry) => structuredClone(entry));
   }

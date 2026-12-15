@@ -7,6 +7,7 @@ import { demoAttachmentBlob } from "./demo-attachments";
 import { DemoCalendar } from "./demo-calendar";
 import { DemoContacts } from "./demo-contacts";
 import { DemoEntries } from "./demo-prm";
+import { DemoPrm2 } from "./demo-prm2";
 import { DemoApprovals } from "./demo-approvals";
 import { DemoAssist } from "./demo-assist";
 import { sampleBackupMails, searchDemoBackups } from "./demo-backups";
@@ -113,6 +114,10 @@ import type {
   UnsubscribeOutcome,
   UwuDocsPatch,
   UwuDocsStatus,
+  PrmChannelInput,
+  PrmMessageFilter,
+  PrmPhotoSourceInput,
+  PrmSuggestionDecision,
 } from "./types";
 
 const DEMO_FREEMAIL = new Set(["gmail.com", "gmx.de", "web.de", "outlook.com", "icloud.com", "posteo.de", "proton.me"]);
@@ -1285,7 +1290,86 @@ export class DemoBackend implements Backend {
   private entries = new DemoEntries(lang(), this.addressBook, () => this.emit({ type: "contacts:changed" }));
 
   async prmSupport() {
-    return { available: true, calendars: true };
+    return { available: true, calendars: true, channels: true };
+  }
+
+  private prm2 = new DemoPrm2(lang(), this.addressBook, this.entries, () => this.emit({ type: "contacts:changed" }));
+
+  async openContactEntries() {
+    await wait(60);
+    return this.entries.open();
+  }
+  async prmChannels() {
+    await wait(60);
+    return this.prm2.list();
+  }
+  async createPrmChannel(input: PrmChannelInput) {
+    await wait(120);
+    return this.prm2.create(input);
+  }
+  async updatePrmChannel(id: string, patch: Partial<PrmChannelInput>) {
+    await wait(80);
+    this.prm2.update(id, patch);
+  }
+  async rotatePrmToken(id: string) {
+    await wait(80);
+    return this.prm2.rotate(id);
+  }
+  async deletePrmChannel(id: string) {
+    await wait(100);
+    this.prm2.remove(id);
+  }
+  async prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }) {
+    await wait(60);
+    return this.prm2.handlesWhere(filter);
+  }
+  async updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }) {
+    await wait(80);
+    this.prm2.updateHandle(id, patch);
+  }
+  async prmMessages(filter: PrmMessageFilter, limit?: number) {
+    await wait(60);
+    return this.prm2.messagesWhere(filter, limit);
+  }
+  async prmSignals(contactId: string, after?: string) {
+    await wait(60);
+    return this.prm2.signals(contactId, after);
+  }
+  async prmCheckIn(contactIds: string[], channelId?: string) {
+    await wait(80);
+    this.prm2.checkIn(contactIds, channelId);
+  }
+  async prmSuggestions() {
+    await wait(60);
+    return this.prm2.openSuggestions();
+  }
+  async decidePrmSuggestion(id: string, state: PrmSuggestionDecision) {
+    await wait(60);
+    this.prm2.decide(id, state);
+  }
+  async prmCapture(text: string, contactIds: string[]) {
+    await wait(300);
+    return this.prm2.capture(text, contactIds);
+  }
+  async prmCheatSheet(contactId: string) {
+    await wait(40);
+    return this.prm2.cheatSheet(contactId);
+  }
+  async prmPhotoSources() {
+    await wait(60);
+    return this.prm2.photoSources();
+  }
+  async createPrmPhotoSource(input: PrmPhotoSourceInput) {
+    await wait(120);
+    this.prm2.addPhotoSource(input);
+  }
+  async deletePrmPhotoSource(id: string) {
+    await wait(80);
+    this.prm2.removePhotoSource(id);
+  }
+  async testPrmPhotoSource(id: string) {
+    await wait(300);
+    return this.prm2.testPhotoSource(id);
   }
 
   async updateContactPrivate(id: string, patch: Parameters<Backend["updateContactPrivate"]>[1]) {

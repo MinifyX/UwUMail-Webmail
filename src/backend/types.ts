@@ -819,7 +819,14 @@ export interface ContactPrivate {
 
 export interface ContactPrm extends ContactPrivate {
   /** Set by the server from mail, events and activities. */
-  lastContact: { date: string; source: "mail" | "event" | "activity" } | null;
+  lastContact: {
+    date: string;
+    source: "mail" | "event" | "activity" | "channel";
+    /** With `channel`: which one (PRM 2). */
+    channelId?: string;
+  } | null;
+  /** The cheat sheet before a meeting (PRM 2 §9.3); kept by the server until the meeting has ended. */
+  cheatSheet?: string | null;
   /** "YYYY-MM-DD" when the next contact is due; null without stay-in-touch. */
   stayInTouchDue: string | null;
   vcardBlobId: string | null;
@@ -937,6 +944,8 @@ export interface PrmSupport {
   available: boolean;
   /** Entries become calendar events. */
   calendars: boolean;
+  /** Channels, chats, signals and suggestions (`urn:uwumail:jmap:prmchannels`, PRM 2). */
+  channels: boolean;
 }
 
 /** What the contact editor saves. Entries keep their `id` so what the editor doesn't show stays. */
@@ -2290,3 +2299,136 @@ export interface UwuDocsPatch {
 
 /** What goes to UwUDocs: a whole mail, or one attachment of it. */
 export type UwuDocsTarget = { messageId: string } | { attachmentId: string };
+
+// --- PRM 2: channels, chats, signals, suggestions (server docs/plans/prm-channels.md) ---------
+
+/** A place the account talks to people: built in (`mail`, `calendar`, `call`, `manual`, `photos:…`) or `custom`. */
+export interface PrmChannel {
+  id: string;
+  kind: string;
+  name: string;
+  /** A key of the neutral channel icons (`@uwusuite/design` CHANNEL_ICON_KEYS). */
+  icon: string;
+  color: string | null;
+  /** `https://…/{handle}`: where "open" jumps to; http/https only. */
+  linkTemplate: string | null;
+  bridge: {
+    hasToken: boolean;
+    name: string | null;
+    seenAt: string | null;
+    state: "ok" | "needsLogin" | "error" | null;
+    detail: string | null;
+  };
+  /** Off: the server keeps only that there was contact, not the text. */
+  storeText: boolean;
+  createdAt: string;
+}
+
+export interface PrmChannelInput {
+  name: string;
+  icon: string;
+  color: string | null;
+  linkTemplate: string | null;
+  storeText: boolean;
+}
+
+/** A person's address in one channel; `contactId` null while nobody said whose it is. */
+export interface PrmHandle {
+  id: string;
+  channelId: string;
+  value: string;
+  displayName: string | null;
+  phone: string | null;
+  contactId: string | null;
+  firstSeen: string;
+  lastSeen: string;
+  ignored: boolean;
+  /** The server's guesses, best first (§6.1). */
+  suggestedContactIds: string[];
+}
+
+/** One chat message or one-to-one call, read only. */
+export interface PrmMessage {
+  id: string;
+  channelId: string;
+  conversationId: string;
+  handleId: string;
+  contactId: string | null;
+  kind: "message" | "call";
+  direction: "in" | "out";
+  sentAt: string;
+  text: string | null;
+  attachments: { kind: string; name: string; size: number }[];
+  durationSeconds: number | null;
+  editedAt: string | null;
+  deleted: boolean;
+}
+
+export interface PrmMessageFilter {
+  contactId?: string;
+  channelId?: string;
+  conversationId?: string;
+  before?: string;
+  after?: string;
+  /** Full-text search; only inside a profile, never in the mail search. */
+  text?: string;
+}
+
+/** Contact on a day through a channel, with how many messages or calls it stands for. */
+export interface PrmSignal {
+  contactId: string;
+  day: string;
+  channelId: string;
+  direction: "in" | "out";
+  count: number;
+}
+
+export type PrmSuggestionKind =
+  | "assignHandle"
+  | "assignPhotoPerson"
+  | "payment"
+  | "rhythm"
+  | "fact"
+  | "lifeEvent"
+  | "task"
+  | "gift"
+  | "askAbout"
+  | "chatImported";
+
+/** Something the server or the AI proposes; never applied without a tap. */
+export interface PrmSuggestion {
+  id: string;
+  kind: PrmSuggestionKind;
+  contactId: string | null;
+  payload: Record<string, unknown>;
+  source: "rule" | "ai";
+  createdAt: string;
+}
+
+export type PrmSuggestionDecision = "accepted" | "dismissed" | "never";
+
+/** One entry `Prm/capture` proposes; nothing is stored until the person ticks it. */
+export interface PrmProposal {
+  entry: ContactEntryInput;
+  reason: string;
+}
+
+export type PrmPhotoKind = "immich" | "photoprism" | "synology";
+
+export interface PrmPhotoSource {
+  id: string;
+  kind: PrmPhotoKind;
+  baseUrl: string;
+  /** Synology only: the account name. */
+  user: string | null;
+  status: string | null;
+  syncedAt: string | null;
+}
+
+export interface PrmPhotoSourceInput {
+  kind: PrmPhotoKind;
+  baseUrl: string;
+  user: string | null;
+  /** API key, app password or account password; write only. */
+  secret: string;
+}

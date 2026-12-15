@@ -141,6 +141,10 @@ import type {
   ContactEntryInput,
   ContactMailPage,
   ContactPrivate,
+  PrmChannelInput,
+  PrmMessageFilter,
+  PrmPhotoSourceInput,
+  PrmSuggestionDecision,
   PrmSupport,
   McpApproval,
   McpDecision,
@@ -192,6 +196,7 @@ import {
   vcardFileName,
   type PrmAccount,
 } from "./prm";
+import * as prm2 from "./prmChannels";
 import {
   BIRTHDAYS,
   CALENDARS,
@@ -2737,7 +2742,89 @@ export class JmapBackend implements Backend {
   async prmSupport(): Promise<PrmSupport> {
     await this.start();
     const prm = this.prm();
-    return { available: prm !== null, calendars: prm?.calendars === true };
+    return { available: prm !== null, calendars: prm?.calendars === true, channels: prm !== null && prm2.channelsSupported() };
+  }
+
+  async openContactEntries(): Promise<ContactEntry[]> {
+    await this.start();
+    if (!this.prm()) return [];
+    const body = await call(
+      [
+        ["ContactEntry/query", { accountId: this.accountId, filter: { kind: ["task", "debt"] }, limit: 500 }, "q"],
+        [
+          "ContactEntry/get",
+          { accountId: this.accountId, "#ids": { resultOf: "q", name: "ContactEntry/query", path: "/ids" } },
+          "g",
+        ],
+      ],
+      [CORE, PRM],
+    );
+    return responseOf<GetResponse<Record<string, unknown>>>(body, "g")
+      .list.map(toContactEntry)
+      .filter((entry): entry is ContactEntry => entry !== null)
+      .filter((entry) => (entry.kind === "task" && !entry.done) || (entry.kind === "debt" && !entry.settled));
+  }
+
+  private async prm2<T>(work: () => Promise<T>, changed = false): Promise<T> {
+    await this.start();
+    const result = await work();
+    if (changed) this.emit({ type: "contacts:changed" });
+    return result;
+  }
+
+  prmChannels() {
+    return this.prm2(() => prm2.channels());
+  }
+  createPrmChannel(input: PrmChannelInput) {
+    return this.prm2(() => prm2.createChannel(input));
+  }
+  updatePrmChannel(id: string, patch: Partial<PrmChannelInput>) {
+    return this.prm2(() => prm2.updateChannel(id, patch));
+  }
+  rotatePrmToken(id: string) {
+    return this.prm2(() => prm2.rotateToken(id));
+  }
+  deletePrmChannel(id: string) {
+    return this.prm2(() => prm2.deleteChannel(id), true);
+  }
+  prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }) {
+    return this.prm2(() => prm2.handles(filter));
+  }
+  updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }) {
+    return this.prm2(() => prm2.updateHandle(id, patch), true);
+  }
+  prmMessages(filter: PrmMessageFilter, limit?: number) {
+    return this.prm2(() => prm2.messages(filter, limit));
+  }
+  prmSignals(contactId: string, after?: string) {
+    return this.prm2(() => prm2.signals(contactId, after));
+  }
+  prmCheckIn(contactIds: string[], channelId?: string) {
+    return this.prm2(() => prm2.checkIn(contactIds, channelId), true);
+  }
+  prmSuggestions() {
+    return this.prm2(() => prm2.suggestions());
+  }
+  decidePrmSuggestion(id: string, state: PrmSuggestionDecision) {
+    return this.prm2(() => prm2.decideSuggestion(id, state));
+  }
+  prmCapture(text: string, contactIds: string[]) {
+    return this.prm2(() => prm2.capture(text, contactIds));
+  }
+  prmCheatSheet(contactId: string) {
+    return this.prm2(() => prm2.cheatSheet(contactId));
+  }
+  prmPhotoSources() {
+    return this.prm2(() => prm2.photoSources());
+  }
+  createPrmPhotoSource(input: PrmPhotoSourceInput) {
+    return this.prm2(() => prm2.savePhotoSource(input));
+  }
+  deletePrmPhotoSource(id: string) {
+    return this.prm2(() => prm2.deletePhotoSource(id));
+  }
+  testPrmPhotoSource(id: string) {
+    return this.prm2(() => prm2.testPhotoSource(id));
   }
 
   async updateContactPrivate(
