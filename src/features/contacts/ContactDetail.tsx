@@ -12,7 +12,7 @@ import { addressLines, formatBirthday } from "./format";
 import { useContactsUi } from "./state";
 import { PrmDetail } from "./PrmDetail";
 import { useAddressBooks, useContacts } from "./useContactsData";
-import { usePrmSupport } from "./usePrmData";
+import { usePrmMode } from "./usePrm2";
 
 /** Writes to an address of a contact. */
 export function writeTo(contact: ContactRecord, email: string) {
@@ -186,7 +186,7 @@ export function ContactDetail({
   const { t } = useT();
   const selectedId = useContactsUi((s) => s.selectedId);
   const { data: contacts = [] } = useContacts();
-  const { data: support } = usePrmSupport();
+  const prmOn = usePrmMode().on;
   const contact = contacts.find((entry) => entry.id === selectedId) ?? null;
 
   if (!contact) {
@@ -197,7 +197,7 @@ export function ContactDetail({
     );
   }
 
-  if (contact.prm && support?.available && !contact.isGroup) {
+  if (contact.prm && prmOn && !contact.isGroup) {
     return <PrmDetail key={contact.id} contact={contact} className={className} onBack={onBack} backWide={backWide} />;
   }
 

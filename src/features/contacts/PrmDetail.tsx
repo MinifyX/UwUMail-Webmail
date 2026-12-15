@@ -9,7 +9,10 @@ import { offerDownload } from "@/lib/download";
 import { HistoryTab } from "./HistoryTab";
 import { OverviewTab } from "./OverviewTab";
 import { PlanTab } from "./PlanTab";
+import { CaptureBar } from "./Capture";
+import { CheatSheet } from "./Prm2Profile";
 import { PrmHeader } from "./PrmHeader";
+import { usePrmMode } from "./usePrm2";
 import { useContactsUi } from "./state";
 import { usePrmActions } from "./usePrmData";
 
@@ -35,6 +38,7 @@ export function PrmDetail({
   const { openEditor, askDelete } = useContactsUi.getState();
   const prm = contact.prm!;
   const vcard = backend().contactVcardUrl(contact);
+  const prm2 = usePrmMode().channels;
 
   return (
     <section
@@ -81,6 +85,15 @@ export function PrmDetail({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 sm:px-8">
         <PrmHeader contact={contact} />
         <div className="mx-auto flex max-w-[640px] flex-col gap-4">
+          {prm2 && (
+            <>
+              <CheatSheet contact={contact} />
+              <CaptureBar
+                contactIds={[contact.id]}
+                placeholder={t("prm2.capture.about", { name: contact.given || contact.displayName })}
+              />
+            </>
+          )}
           <div className="-mx-4 px-4">
             <Tabs
               label={t("prm.tabs")}

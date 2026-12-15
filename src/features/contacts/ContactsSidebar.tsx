@@ -12,6 +12,7 @@ import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
+import { usePrmMode } from "./usePrm2";
 import { usePrmSettings, usePrmSupport, useSavePrmSetting, type PrmSettings } from "./usePrmData";
 import { useCalendars } from "../calendar/useCalendarData";
 
@@ -262,7 +263,8 @@ function BookForm({
 /** Which calendar activities and reminders land in; only when the server makes events of them. */
 function PrmCalendars() {
   const { data: support } = usePrmSupport();
-  return support?.calendars ? <PrmCalendarPickers /> : null;
+  const on = usePrmMode().on;
+  return support?.calendars && on ? <PrmCalendarPickers /> : null;
 }
 
 function PrmCalendarPickers() {

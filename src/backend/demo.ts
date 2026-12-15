@@ -262,7 +262,11 @@ export class DemoBackend implements Backend {
   }
 
   /** The demo plays a server with the settings extension, kept in memory like everything else. */
-  private userSettings: { state: number; values: Record<string, unknown> } = { state: 0, values: {} };
+  // The demo has PRM data, so its switch is on, like the server's migration does (PRM 2 §11.1).
+  private userSettings: { state: number; values: Record<string, unknown> } = {
+    state: 0,
+    values: { "prm.enabled": true },
+  };
 
   async userSettingsAvailable() {
     return true;
