@@ -806,14 +806,15 @@ export class DemoBackend implements Backend {
     return 50 * 1024 * 1024;
   }
 
-  /**
-   * The private mailbox plays an account limited to its own server with `?internal-only` in the
-   * address (or `VITE_DEMO_INTERNAL_ONLY=1`); leni@ and kai@uwumail.example are on that server.
-   */
+  /** The demo has no server rules: the built-in list and the choice decide. */
   async trackerPolicy(): Promise<TrackerPolicy | null> {
     return null;
   }
 
+  /**
+   * The private mailbox plays an account limited to its own server with `?internal-only` in the
+   * address (or `VITE_DEMO_INTERNAL_ONLY=1`); leni@ and kai@uwumail.example are on that server.
+   */
   async sendPolicy(accountId?: string): Promise<SendPolicy> {
     const own = (accountId ?? DEMO_ACCOUNTS[0]?.id) === "acc-private";
     return own && demoInternalOnly()

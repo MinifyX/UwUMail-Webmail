@@ -155,3 +155,9 @@ function mail(bodyHtml: string): Message {
     attachments: [],
   };
 }
+
+describe("patterns from the server", () => {
+  it("never lets a bare or short `*` take every picture", () => {
+    expect(matchesTracker("https://cdn.shop.example/logo.png", ["*", "*/", "*/o"])).toBe(false);
+  });
+});

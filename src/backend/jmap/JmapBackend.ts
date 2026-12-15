@@ -1,4 +1,3 @@
-import type { TrackerPolicy } from "@/features/mail/trackers";
 /**
  * The mail engine of the webmail: JMAP from the browser.
  *
@@ -19,6 +18,7 @@ import type { DomainSignatureChange, DomainSignatureOverview, SignatureText } fr
 import { SIGNATURES, overviewFrom } from "./domainSignatures";
 import { cleanFilename } from "@/lib/filename";
 import type { ImageProxy } from "@/lib/remoteImages";
+import type { TrackerPolicy } from "@/features/mail/trackers";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import { createLimiter } from "@/lib/concurrency";
 import { undeliverableRecipients } from "@/lib/internalOnly";

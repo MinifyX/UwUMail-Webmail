@@ -334,6 +334,8 @@ export const useSettings = create<Settings & SettingsActions>()(
         if (!(NYU_ANIMATIONS as readonly unknown[]).includes(state.nyuAnimations)) {
           state.nyuAnimations = DEFAULT_SETTINGS.nyuAnimations;
         }
+        if (!["server", "on", "off"].includes(state.blockTrackers))
+          state.blockTrackers = DEFAULT_SETTINGS.blockTrackers;
         if (!(ACCENTS as readonly unknown[]).includes(state.accent)) state.accent = DEFAULT_SETTINGS.accent;
         if (!isFontChoice(state.font)) state.font = DEFAULT_SETTINGS.font;
         if (!isSenderFonts(state.senderFonts)) state.senderFonts = DEFAULT_SETTINGS.senderFonts;
