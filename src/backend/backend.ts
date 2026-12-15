@@ -117,6 +117,9 @@ import type {
   McpApproval,
   McpDecision,
   McpOptions,
+  UwuDocsPatch,
+  UwuDocsStatus,
+  UwuDocsTarget,
 } from "./types";
 import type { ImageProxy } from "@/lib/remoteImages";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
@@ -531,6 +534,13 @@ export interface Backend {
    * longer pending.
    */
   decideApproval(id: string, decision: "approved" | "declined"): Promise<McpDecision>;
+
+  /** The link to UwUDocs (`urn:uwumail:jmap:uwudocs`); null when the server can't file there. */
+  uwudocs(): Promise<UwuDocsStatus | null>;
+  /** Connects, changes or disconnects the link; returns it as it is now. */
+  setUwuDocs(patch: UwuDocsPatch): Promise<UwuDocsStatus>;
+  /** Files a mail (as .eml) or one of its attachments in UwUDocs; throws with the server's reason. */
+  sendToUwuDocs(target: UwuDocsTarget): Promise<void>;
 
   /** Whether the account may have a profile picture here, and what the server allows; null without. */
   profilePictureOptions(): Promise<ProfilePictureOptions | null>;

@@ -8,16 +8,19 @@ import { attachmentKind, isDangerous } from "@/lib/attachments";
 import { displayName, formatSize } from "@/lib/format";
 import { useAttachment } from "@/lib/queries";
 import { toast } from "@/state/toasts";
+import { fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
 import { AttachmentPreview } from "./previews";
 
 interface AttachmentViewerProps {
   attachments: Attachment[];
   index: number | null;
   sender: Address;
+  /** Not from a shared folder: only the own account's mail can go to UwUDocs. */
+  ownMail?: boolean;
   onIndexChange: (index: number | null) => void;
 }
 
-export function AttachmentViewer({ attachments, index, sender, onIndexChange }: AttachmentViewerProps) {
+export function AttachmentViewer({ attachments, index, sender, ownMail, onIndexChange }: AttachmentViewerProps) {
   const open = index !== null && attachments[index] !== undefined;
   return (
     <Dialog open={open} onClose={() => onIndexChange(null)} width="viewer">
@@ -27,6 +30,7 @@ export function AttachmentViewer({ attachments, index, sender, onIndexChange }: 
           attachments={attachments}
           index={index}
           sender={sender}
+          ownMail={ownMail}
           onIndexChange={onIndexChange}
         />
       )}
@@ -34,14 +38,21 @@ export function AttachmentViewer({ attachments, index, sender, onIndexChange }: 
   );
 }
 
-function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentViewerProps & { index: number }) {
+function ViewerBody({
+  attachments,
+  index,
+  sender,
+  ownMail = true,
+  onIndexChange,
+}: AttachmentViewerProps & { index: number }) {
   const { t, i18n } = useT();
   const attachment = attachments[index]!;
   const kind = attachmentKind(attachment.filename, attachment.mimeType);
   const dangerous = isDangerous(attachment.filename);
   const needsFile = kind !== "other";
   const { data: file, error, isPending } = useAttachment(needsFile ? attachment.id : null);
-  const [busy, setBusy] = useState<"save" | null>(null);
+  const [busy, setBusy] = useState<"save" | "uwudocs" | null>(null);
+  const { data: uwudocs } = useUwuDocs();
   const count = attachments.length;
 
   const go = (step: 1 | -1) => onIndexChange((index + step + count) % count);
@@ -85,6 +96,19 @@ function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentVie
         <Button icon={ICONS.download} size="sm" busy={busy === "save"} onClick={() => void run("save")}>
           {t("attachment.save")}
         </Button>
+        {uwudocs?.connected && ownMail && (
+          <Button
+            icon={ICONS.files}
+            size="sm"
+            busy={busy === "uwudocs"}
+            onClick={() => {
+              setBusy("uwudocs");
+              void fileInUwuDocs({ attachmentId: attachment.id }).finally(() => setBusy(null));
+            }}
+          >
+            {t("uwudocs.file")}
+          </Button>
+        )}
         <IconButton icon={ICONS.close} label={t("common.close")} onClick={() => onIndexChange(null)} />
       </header>
 

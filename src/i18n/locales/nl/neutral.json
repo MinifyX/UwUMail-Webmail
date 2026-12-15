@@ -390,7 +390,8 @@
     "showHiddenFoldersDesc": "Verborgen mappen worden gedimd in de zijbalk getoond.",
     "mailboxes": "Mailboxen",
     "mailboxesDesc": "De volgorde van je mailboxen in de zijbalk.",
-    "news": "Nieuws"
+    "news": "Nieuws",
+    "uwudocs": "UwUDocs"
   },
   "theme": {
     "system": "Systeem",
@@ -2878,5 +2879,23 @@
     "markBusiness": "Als zakelijk markeren",
     "unmarkBusiness": "Niet meer zakelijk",
     "forget": "Deze verkoper vergeten"
+  },
+  "uwudocs": {
+    "intro": "Archiveer mails en bijlagen in je UwUDocs. UwUMail kan daar alleen bestanden toevoegen, nooit iets lezen.",
+    "code": "Koppelcode",
+    "codeHint": "Open in UwUDocs „Met UwUMail verbinden” en plak de getoonde code hier.",
+    "url": "Adres (optioneel)",
+    "urlHint": "Alleen als UwUMail UwUDocs via een ander adres bereikt, bijvoorbeeld een intern adres.",
+    "connect": "Verbinden",
+    "connected": "Verbonden met {{url}}",
+    "autoReceipts": "Bonnen automatisch archiveren",
+    "autoReceiptsDesc": "Mails die UwUMail als bon herkent, gaan vanzelf naar UwUDocs: hun pdf's, of de hele mail als die er geen heeft.",
+    "lastSent": "Laatst gearchiveerd {{time}}",
+    "lastError": "Laatste fout: {{error}}",
+    "disconnect": "Ontkoppelen",
+    "file": "In UwUDocs archiveren",
+    "filed": "In UwUDocs gearchiveerd",
+    "failed": "Archiveren in UwUDocs is mislukt: {{reason}}",
+    "error": "Dat is niet gelukt. Probeer het opnieuw."
   }
 }

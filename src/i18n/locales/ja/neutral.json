@@ -380,7 +380,8 @@
     "showHiddenFoldersDesc": "非表示のフォルダはサイドバーに薄く表示されます。",
     "mailboxes": "メールボックス",
     "mailboxesDesc": "サイドバーでのメールボックスの並び順です。",
-    "news": "ニュース"
+    "news": "ニュース",
+    "uwudocs": "UwUDocs"
   },
   "theme": {
     "system": "システム",
@@ -2785,5 +2786,23 @@
     "markBusiness": "仕事用にする",
     "unmarkBusiness": "仕事用から外す",
     "forget": "この販売者の記憶をやめる"
+  },
+  "uwudocs": {
+    "intro": "メールや添付ファイルを UwUDocs に保管します。UwUMail はファイルを追加できるだけで、何も読み取れません。",
+    "code": "ペアリングコード",
+    "codeHint": "UwUDocs で「UwUMail と接続」を開き、表示されたコードをここに貼り付けてください。",
+    "url": "アドレス(任意)",
+    "urlHint": "UwUMail が別のアドレス(内部アドレスなど)で UwUDocs に接続する場合のみ。",
+    "connect": "接続",
+    "connected": "{{url}} に接続済み",
+    "autoReceipts": "領収書を自動で保管",
+    "autoReceiptsDesc": "UwUMail が領収書と認識したメールは自動的に UwUDocs に送られます。PDF があればその PDF、なければメール全体です。",
+    "lastSent": "最終保管 {{time}}",
+    "lastError": "最後のエラー: {{error}}",
+    "disconnect": "接続を解除",
+    "file": "UwUDocs に保管",
+    "filed": "UwUDocs に保管しました",
+    "failed": "UwUDocs に保管できませんでした: {{reason}}",
+    "error": "うまくいきませんでした。もう一度お試しください。"
   }
 }

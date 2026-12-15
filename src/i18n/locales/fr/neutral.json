@@ -399,7 +399,8 @@
     "showHiddenFoldersDesc": "Les dossiers masqués apparaissent estompés dans la barre latérale.",
     "mailboxes": "Boîtes mail",
     "mailboxesDesc": "L’ordre de vos boîtes mail dans la barre latérale.",
-    "news": "Actualités"
+    "news": "Actualités",
+    "uwudocs": "UwUDocs"
   },
   "theme": {
     "system": "Système",
@@ -2957,5 +2958,23 @@
     "markBusiness": "Marquer comme professionnel",
     "unmarkBusiness": "Ne plus marquer professionnel",
     "forget": "Oublier ce marchand"
+  },
+  "uwudocs": {
+    "intro": "Classez des e-mails et des pièces jointes dans votre UwUDocs. UwUMail peut seulement y ajouter des fichiers, jamais rien lire.",
+    "code": "Code d’association",
+    "codeHint": "Dans UwUDocs, ouvrez « Connecter à UwUMail » et collez ici le code affiché.",
+    "url": "Adresse (facultatif)",
+    "urlHint": "Seulement si UwUMail joint UwUDocs à une autre adresse, par exemple une adresse interne.",
+    "connect": "Connecter",
+    "connected": "Connecté à {{url}}",
+    "autoReceipts": "Classer les justificatifs automatiquement",
+    "autoReceiptsDesc": "Les e-mails qu’UwUMail reconnaît comme justificatifs vont d’eux-mêmes dans UwUDocs : leurs PDF, ou l’e-mail entier s’il n’en a pas.",
+    "lastSent": "Dernier classement {{time}}",
+    "lastError": "Dernière erreur : {{error}}",
+    "disconnect": "Déconnecter",
+    "file": "Classer dans UwUDocs",
+    "filed": "Classé dans UwUDocs",
+    "failed": "Impossible de classer dans UwUDocs : {{reason}}",
+    "error": "Cela n’a pas fonctionné. Veuillez réessayer."
   }
 }

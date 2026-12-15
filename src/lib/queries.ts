@@ -52,6 +52,7 @@ export const queryKeys = {
   // Every list and the card above a mail under `receipts`, so one invalidation reloads them all.
   receipts: ["receipts"] as const,
   newsSupport: ["newsSupport"] as const,
+  uwudocs: ["uwudocs"] as const,
   // Everything else of News under `news`, so one invalidation reloads it all.
   news: ["news"] as const,
   newsSources: ["news", "sources"] as const,
@@ -578,6 +579,8 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: queryKeys.newsSupport });
           // And whether AI assistants are allowed, which approving needs.
           void client.invalidateQueries({ queryKey: queryKeys.mcpOptions });
+          // And whether the server can file in UwUDocs.
+          void client.invalidateQueries({ queryKey: queryKeys.uwudocs });
           break;
         case "scheduled:changed":
           void client.invalidateQueries({ queryKey: queryKeys.scheduled });

@@ -2267,3 +2267,26 @@ export interface McpApproval {
 export interface McpDecision {
   status: McpApprovalStatus;
 }
+
+/** The account's link to UwUDocs (`urn:uwumail:jmap:uwudocs`); the server never gives out the token. */
+export interface UwuDocsStatus {
+  connected: boolean;
+  /** The UwUDocs address the server files to. */
+  url: string | null;
+  /** Receipts the server recognises go to UwUDocs by themselves. */
+  autoReceipts: boolean;
+  lastError: string | null;
+  /** ISO time of the last file that arrived. */
+  lastSentAt: string | null;
+}
+
+/** `UwUDocs/set`: a pairing code connects, `url` overrides its address, `disconnect` removes the link. */
+export interface UwuDocsPatch {
+  code?: string;
+  url?: string;
+  autoReceipts?: boolean;
+  disconnect?: boolean;
+}
+
+/** What goes to UwUDocs: a whole mail, or one attachment of it. */
+export type UwuDocsTarget = { messageId: string } | { attachmentId: string };

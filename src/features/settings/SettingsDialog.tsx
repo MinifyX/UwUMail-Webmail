@@ -24,6 +24,8 @@ import { ShipmentsSetting } from "../shipments/ShipmentsSetting";
 import { NewsSetting } from "../news/NewsSetting";
 import { useNewsAvailable } from "../news/useNews";
 import { useMailRulesAccounts } from "../rules/useMailRules";
+import { UwuDocsSettings } from "../uwudocs/UwuDocsSettings";
+import { useUwuDocs } from "../uwudocs/useUwuDocs";
 import { BlockedSenders } from "./BlockedSenders";
 import { FontPicker, SenderFontsSetting } from "./FontPicker";
 import { LinkSettings } from "./LinkSettings";
@@ -57,6 +59,7 @@ const SECTIONS: { id: SettingsSection; icon: LucideIcon }[] = [
   { id: "labels", icon: ICONS.labels },
   { id: "assistant", icon: ICONS.ai },
   { id: "news", icon: ICONS.feed },
+  { id: "uwudocs", icon: ICONS.files },
   { id: "about", icon: ICONS.info },
 ];
 
@@ -374,6 +377,8 @@ export function SettingsDialog() {
   const { data: assistOptions } = useAssistOptions();
   // News only while the admin has it on.
   const { data: newsAvailable = false } = useNewsAvailable();
+  // UwUDocs only where the server can file there.
+  const { data: uwudocs } = useUwuDocs();
   const sections = SECTIONS.filter(
     ({ id }) =>
       (id !== "rules" || rulesAccounts.length > 0) &&
@@ -382,7 +387,8 @@ export function SettingsDialog() {
       // Labels live in the assistant's extension, but work without any AI.
       (id !== "labels" || Boolean(assistOptions)) &&
       (id !== "assistant" || Boolean(assistOptions)) &&
-      (id !== "news" || newsAvailable),
+      (id !== "news" || newsAvailable) &&
+      (id !== "uwudocs" || Boolean(uwudocs)),
   );
 
   const requestClose = () => {
@@ -440,6 +446,7 @@ export function SettingsDialog() {
             {section === "labels" && <LabelsSettingsPage />}
             {section === "assistant" && <AssistantSettings />}
             {section === "news" && <NewsSetting />}
+            {section === "uwudocs" && <UwuDocsSettings />}
             {section === "about" && <About />}
           </div>
         </div>

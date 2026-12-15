@@ -97,6 +97,13 @@ choice made on one device holds on all of them.
 - **Search operators.** `from:`, `to:`, `subject:`, `"exact words"`,
   `has:attachment`, `is:unread`, `is:flagged`, `after:` and `before:` become a
   real server-side search; the ? next to the search field lists them.
+- **In UwUDocs ablegen.** With a server that offers `urn:uwumail:jmap:uwudocs`,
+  _Settings → UwUDocs_ pairs the account with UwUDocs by the code UwUDocs shows
+  under _Mit UwUMail verbinden_ (plus an optional other address, e.g. an
+  internal one). After that the message menu files the whole mail (as .eml)
+  and the attachment viewer the open attachment; a switch files recognised
+  receipts by themselves. The server sends the files sealed; UwUMail can only
+  add to UwUDocs, never read from it. Your own mail only, not shared folders.
 
 ## Writing
 
