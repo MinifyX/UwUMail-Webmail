@@ -41,6 +41,11 @@ const within = (host: string, domains: Iterable<string>) => {
   return false;
 };
 
+/** Whether an address is at a sending service: its own logo never stands for the shops it sends for. */
+export function isSendingService(email: string): boolean {
+  return within(email.trim().toLowerCase().split("@")[1]?.replace(/\.$/, "") ?? "", SENDING_SERVICES);
+}
+
 /**
  * The address whose picture stands for a mail from a sending service: its Reply-To at the shop's
  * own domain, e.g. `call@shop.example` for "Shop® Store" <store+1@g.shopifyemail.com>. Only when the

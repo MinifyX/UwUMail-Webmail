@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandAddress } from "./brand";
+import { brandAddress, isSendingService } from "./brand";
 
 const at = (name: string, email: string) => ({ name, email });
 
@@ -25,5 +25,13 @@ describe("brandAddress", () => {
     expect(brandAddress(at("Example", "x@sendgrid.net"), shop)).toBeUndefined();
     expect(brandAddress(at("Example", "x@mcsv.net"), shop)).toBeUndefined();
     expect(brandAddress(at("Example", "shop@example.net"), shop)).toBeUndefined();
+  });
+});
+
+describe("isSendingService", () => {
+  it("knows the services and nothing else", () => {
+    expect(isSendingService("No-Reply@Sendcloud.com")).toBe(true);
+    expect(isSendingService("store@g.shopifyemail.com")).toBe(true);
+    expect(isSendingService("call@shop.example")).toBe(false);
   });
 });
