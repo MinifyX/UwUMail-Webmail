@@ -57,7 +57,9 @@ export function TodayPage() {
   const date = new Date().toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" });
   const summary = [
     due.length > 0 ? t("prm2.today.due", { count: due.length }) : t("prm2.today.noneDue"),
-    birthdays[0] ? t("prm2.today.birthdaySoon", { name: birthdays[0].contact.given || birthdays[0].contact.displayName }) : "",
+    birthdays[0]
+      ? t("prm2.today.birthdaySoon", { name: birthdays[0].contact.given || birthdays[0].contact.displayName })
+      : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -115,7 +117,10 @@ export function TodayPage() {
                       </span>
                       <span className="text-section font-extrabold tabular-nums">{Number(item.date.slice(8, 10))}</span>
                     </span>
-                    <Icon icon={item.kind === "birthday" ? ICONS.birthday : ICONS.anniversary} className="text-accent-ink" />
+                    <Icon
+                      icon={item.kind === "birthday" ? ICONS.birthday : ICONS.anniversary}
+                      className="text-accent-ink"
+                    />
                     <button
                       type="button"
                       className="flex min-w-0 flex-1 flex-col text-left"
@@ -227,7 +232,10 @@ function OpenList({ contacts }: { contacts: ContactRecord[] }) {
   const { data: open = [] } = useOpenEntries();
   const { saveEntry } = usePrmActions();
   const nameOf = (entry: ContactEntry) =>
-    entry.contactIds.map((id) => contacts.find((c) => c.id === id)?.displayName).filter(Boolean).join(", ");
+    entry.contactIds
+      .map((id) => contacts.find((c) => c.id === id)?.displayName)
+      .filter(Boolean)
+      .join(", ");
   if (open.length === 0) return <p className="px-2 text-meta text-muted">{t("prm2.today.nothingOpen")}</p>;
   return (
     <ul className="flex flex-col gap-1">

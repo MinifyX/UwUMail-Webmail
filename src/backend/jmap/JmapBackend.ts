@@ -2743,7 +2743,11 @@ export class JmapBackend implements Backend {
   async prmSupport(): Promise<PrmSupport> {
     await this.start();
     const prm = this.prm();
-    return { available: prm !== null, calendars: prm?.calendars === true, channels: prm !== null && prm2.channelsSupported() };
+    return {
+      available: prm !== null,
+      calendars: prm?.calendars === true,
+      channels: prm !== null && prm2.channelsSupported(),
+    };
   }
 
   async openContactEntries(): Promise<ContactEntry[]> {

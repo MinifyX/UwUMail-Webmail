@@ -2382,16 +2382,7 @@ export interface PrmSignal {
 }
 
 export type PrmSuggestionKind =
-  | "payment"
-  | "rhythm"
-  | "fact"
-  | "lifeEvent"
-  | "task"
-  | "gift"
-  | "askAbout"
-  | "cheatSheet"
-  | "howWas"
-  | "digest";
+  "payment" | "rhythm" | "fact" | "lifeEvent" | "task" | "gift" | "askAbout" | "cheatSheet" | "howWas" | "digest";
 
 /** Something the server or the AI proposes; never applied without a tap. */
 export interface PrmSuggestion {

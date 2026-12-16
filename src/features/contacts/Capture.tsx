@@ -48,7 +48,10 @@ export function CaptureBar({
     <>
       {/* A plain form: Enter submits natively, so it waits for IME input to finish. */}
       <form
-        className={clsx("flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-1.5 pl-4", className)}
+        className={clsx(
+          "flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-1.5 pl-4",
+          className,
+        )}
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
@@ -70,12 +73,7 @@ export function CaptureBar({
           {t("prm2.capture.button")}
         </Button>
       </form>
-      <Dialog
-        open={proposals !== null}
-        onClose={() => setProposals(null)}
-        title={t("prm2.capture.title")}
-        width="md"
-      >
+      <Dialog open={proposals !== null} onClose={() => setProposals(null)} title={t("prm2.capture.title")} width="md">
         {proposals && (
           <Proposals
             proposals={proposals}
@@ -105,13 +103,7 @@ function useDescribe() {
 }
 
 /** The proposals to tick; all ticked at first, the person unticks what's wrong. */
-export function Proposals({
-  proposals,
-  onDone,
-}: {
-  proposals: PrmProposal[];
-  onDone: (saved: number) => void;
-}) {
+export function Proposals({ proposals, onDone }: { proposals: PrmProposal[]; onDone: (saved: number) => void }) {
   const { t } = useT();
   const client = useQueryClient();
   const describe = useDescribe();

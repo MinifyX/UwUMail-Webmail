@@ -145,10 +145,7 @@ function DesktopContacts({ prm2 }: { prm2: boolean }) {
 
   const list =
     prm2 && columns && wide && !selectedId ? (
-      <ContactTable
-        className="min-h-0 flex-1"
-        header={<ListHeader onMenu={undefined} prm2 />}
-      />
+      <ContactTable className="min-h-0 flex-1" header={<ListHeader onMenu={undefined} prm2 />} />
     ) : (
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden rounded-card border border-hairline bg-surface">
         <ContactList
@@ -219,7 +216,12 @@ function PhoneContacts({ prm2 }: { prm2: boolean }) {
           {/* The search stays right under the title on every page; the capture field belongs to Heute. */}
           <div className="flex flex-col gap-3 px-4 pt-3 pb-2">
             <div className="flex items-center gap-1">
-              <IconButton icon={ICONS.menu} label={t("contacts.menu")} onClick={() => setDrawerOpen(true)} className="-ml-1" />
+              <IconButton
+                icon={ICONS.menu}
+                label={t("contacts.menu")}
+                onClick={() => setDrawerOpen(true)}
+                className="-ml-1"
+              />
               <span className="flex-1" />
               <IconButton icon={ICONS.addContact} label={t("contacts.newContact")} onClick={() => startNewContact()} />
             </div>

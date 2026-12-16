@@ -72,7 +72,14 @@ export function PrmNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col gap-0.5">
       <ul className="flex flex-col gap-0.5">
-        <NavRow current={page === "today"} onClick={() => go("today")} icon={ICONS.lightTheme} label={t("prm2.nav.today")} count={due} badge />
+        <NavRow
+          current={page === "today"}
+          onClick={() => go("today")}
+          icon={ICONS.lightTheme}
+          label={t("prm2.nav.today")}
+          count={due}
+          badge
+        />
         <NavRow
           current={page === "list" && bookId === null}
           onClick={() => go("list", { bookId: null, view: "all", archive: false })}

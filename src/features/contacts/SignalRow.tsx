@@ -36,7 +36,11 @@ export function SignalRow({
     open,
   );
   const name = channel ? channelName(channel) : t("prm2.channel");
-  const what = custom ? t("prm2.messages", { count }) : channel?.kind === "manual" ? t("prm2.checkedIn") : t("prm2.contacts", { count });
+  const what = custom
+    ? t("prm2.messages", { count })
+    : channel?.kind === "manual"
+      ? t("prm2.checkedIn")
+      : t("prm2.contacts", { count });
   return (
     <li className="rounded-2xl hover:bg-canvas">
       <button

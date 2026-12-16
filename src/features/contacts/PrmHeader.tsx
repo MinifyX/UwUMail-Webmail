@@ -10,7 +10,12 @@ import { ReachButtons, UsuallyTag } from "./Prm2Profile";
 import { channelName, useChannels, usePrmMode } from "./usePrm2";
 import { usePrmActions } from "./usePrmData";
 
-const SOURCE_ICONS = { mail: ICONS.mail, event: ICONS.calendar, activity: ICONS.people, channel: ICONS.contact } as const;
+const SOURCE_ICONS = {
+  mail: ICONS.mail,
+  event: ICONS.calendar,
+  activity: ICONS.people,
+  channel: ICONS.contact,
+} as const;
 
 /** Picture, names, tags, the last contact and how often to get in touch. */
 export function PrmHeader({ contact }: { contact: ContactRecord }) {

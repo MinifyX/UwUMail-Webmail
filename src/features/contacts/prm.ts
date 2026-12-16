@@ -60,7 +60,9 @@ export function subtractAmount(a: string, b: string): string {
   const rest = units(a) - units(b);
   const sign = rest < 0 ? "-" : "";
   const abs = Math.abs(rest);
-  const fraction = String(abs % 10_000).padStart(4, "0").replace(/0+$/, "");
+  const fraction = String(abs % 10_000)
+    .padStart(4, "0")
+    .replace(/0+$/, "");
   return `${sign}${Math.floor(abs / 10_000)}${fraction ? `.${fraction}` : ""}`;
 }
 

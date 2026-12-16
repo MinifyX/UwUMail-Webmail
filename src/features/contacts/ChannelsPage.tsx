@@ -32,7 +32,8 @@ export const MAX_CHANNELS = 20;
 export function channelProblems(input: PrmChannelInput): { name?: string; link?: string } | null {
   const problems: { name?: string; link?: string } = {};
   if (!input.name.trim()) problems.name = "prm2.channels.problem.name";
-  if (input.linkTemplate && !/^https?:\/\/[^\s]+$/i.test(input.linkTemplate)) problems.link = "prm2.channels.problem.link";
+  if (input.linkTemplate && !/^https?:\/\/[^\s]+$/i.test(input.linkTemplate))
+    problems.link = "prm2.channels.problem.link";
   return Object.keys(problems).length ? problems : null;
 }
 
@@ -182,7 +183,9 @@ function ChannelCard({ channel, onEdit, onToken }: { channel: PrmChannel; onEdit
       <div className="flex items-start gap-3">
         <span
           className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-canvas"
-          style={channel.color ? { backgroundColor: `color-mix(in srgb, ${channel.color} 14%, transparent)` } : undefined}
+          style={
+            channel.color ? { backgroundColor: `color-mix(in srgb, ${channel.color} 14%, transparent)` } : undefined
+          }
         >
           <ChannelGlyph channel={channel} size="md" />
         </span>
@@ -247,10 +250,14 @@ function ChannelForm({
     setBusy(true);
     const clean = { ...input, name: input.name.trim(), linkTemplate: input.linkTemplate?.trim() || null };
     let created: Token | undefined;
-    const ok = await run(async () => {
-      if (channel) await backend().updatePrmChannel(channel.id, clean);
-      else created = await backend().createPrmChannel(clean);
-    }, channel ? "prm2.toast.channelSaved" : "prm2.toast.channelCreated", { name: clean.name });
+    const ok = await run(
+      async () => {
+        if (channel) await backend().updatePrmChannel(channel.id, clean);
+        else created = await backend().createPrmChannel(clean);
+      },
+      channel ? "prm2.toast.channelSaved" : "prm2.toast.channelCreated",
+      { name: clean.name },
+    );
     setBusy(false);
     if (ok) onDone(created);
   };
@@ -404,7 +411,12 @@ function TokenPanel({ initial }: { initial: Token }) {
       )}
       <p className="text-meta text-muted">{t("prm2.token.warning")}</p>
       <div className="flex justify-end">
-        <Button variant={token ? "secondary" : "primary"} icon={ICONS.refresh} busy={busy} onClick={() => void rotate()}>
+        <Button
+          variant={token ? "secondary" : "primary"}
+          icon={ICONS.refresh}
+          busy={busy}
+          onClick={() => void rotate()}
+        >
           {initial.channel.bridge.hasToken || token ? t("prm2.token.rotate") : t("prm2.token.make")}
         </Button>
       </div>

@@ -37,7 +37,10 @@ export function ContactTable({ className, header }: { className?: string; header
   };
   return (
     <section
-      className={clsx("flex min-h-0 flex-col overflow-hidden rounded-card border border-hairline bg-surface", className)}
+      className={clsx(
+        "flex min-h-0 flex-col overflow-hidden rounded-card border border-hairline bg-surface",
+        className,
+      )}
       aria-label={t("contacts.title")}
     >
       <div className="flex flex-col gap-3 px-4 pt-3 pb-3">
