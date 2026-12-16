@@ -20,7 +20,7 @@ import { hasName, inputFrom } from "./format";
 import { allTags } from "./prm";
 import { useContactsUi, type ContactEditorRequest } from "./state";
 import { useAddressBooks, useContactActions, useContacts } from "./useContactsData";
-import { usePrmSupport } from "./usePrmData";
+import { usePrmMode } from "./usePrm2";
 
 const NO_PROFILE: ContactProfile = {
   nicknames: [],
@@ -58,7 +58,7 @@ function EditorDialog({ request, onClose }: { request: ContactEditorRequest | nu
   // Fields that give a day that doesn't exist (31 April): saving waits until they're fixed.
   const [badDays, setBadDays] = useState<{ birthday?: boolean; anniversary?: boolean }>({});
   const actions = useContactActions();
-  const { data: prmSupport } = usePrmSupport();
+  const prmOn = usePrmMode().on;
   const senderPictures = useSettings((s) => s.senderPictures);
   const formId = useId();
   if (!request || !form)
@@ -187,7 +187,7 @@ function EditorDialog({ request, onClose }: { request: ContactEditorRequest | nu
               )}
             </Field>
           </div>
-          {prmSupport?.available && (
+          {prmOn && (
             <PrmFields
               contactId={contact?.id ?? null}
               profile={form.profile ?? NO_PROFILE}

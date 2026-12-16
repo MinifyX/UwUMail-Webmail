@@ -292,12 +292,17 @@ export class DemoContacts {
   }
 
   /** A contact on `date` (an activity, a mail); the last contact moves when it is newer. */
-  touched(id: string, date: string, source: "mail" | "event" | "activity" = "activity") {
+  touched(
+    id: string,
+    date: string,
+    source: "mail" | "event" | "activity" | "channel" = "activity",
+    channelId?: string,
+  ) {
     this.list = this.list.map((contact) => {
       if (contact.id !== id) return contact;
       const before = contact.prm ?? EMPTY_PRM;
       if (before.lastContact && before.lastContact.date >= date) return contact;
-      const prm = { ...before, lastContact: { date, source } };
+      const prm = { ...before, lastContact: { date, source, ...(channelId ? { channelId } : {}) } };
       return { ...contact, prm: { ...prm, stayInTouchDue: dueDay(prm) } };
     });
   }

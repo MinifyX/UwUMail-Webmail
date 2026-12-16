@@ -1,15 +1,33 @@
 import { Button, Icon, ICONS } from "@uwusuite/design";
-import type { ContactEntry, ContactMail, ContactRecord } from "@/backend/types";
+import type { ContactEntry, ContactMail, ContactRecord, PrmSignal } from "@/backend/types";
 import { useT } from "@/i18n";
 import { todayKey } from "@/lib/calendarDates";
 import { useUi } from "@/state/ui";
 import { EntryList, EntryRow } from "./PrmParts";
 import { formatDayKey } from "./prm";
-import { openEntry } from "./state";
+import { SignalRow } from "./SignalRow";
+import { openEntry, useContactsUi } from "./state";
+import { usePrmMode, useSignals } from "./usePrm2";
 import { useContactEntries, useContactMails } from "./usePrmData";
 
 type Happening = Extract<ContactEntry, { kind: "activity" | "lifeEvent" }>;
-type Item = { day: string; mail: ContactMail; entry?: undefined } | { day: string; entry: Happening; mail?: undefined };
+type Item =
+  | { day: string; mail: ContactMail; entry?: undefined; signal?: undefined }
+  | { day: string; entry: Happening; mail?: undefined; signal?: undefined }
+  | { day: string; signal: { channelId: string; count: number }; mail?: undefined; entry?: undefined };
+
+/** Signals of a day and channel as one row, both directions together. */
+function signalItems(signals: PrmSignal[], oldest: string | undefined): Item[] {
+  const rows = new Map<string, { day: string; channelId: string; count: number }>();
+  for (const signal of signals) {
+    if (oldest && signal.day < oldest) continue;
+    const key = `${signal.day} ${signal.channelId}`;
+    const row = rows.get(key) ?? { day: signal.day, channelId: signal.channelId, count: 0 };
+    row.count += signal.count;
+    rows.set(key, row);
+  }
+  return [...rows.values()].map(({ day, ...signal }) => ({ day, signal }));
+}
 
 function openMail(mail: ContactMail) {
   useUi.getState().setSection("mail");
@@ -29,7 +47,11 @@ export function HistoryTab({ contact }: { contact: ContactRecord }) {
     .filter((entry): entry is Happening => (entry.kind === "activity" || entry.kind === "lifeEvent") && !!entry.date)
     .filter((entry) => !oldest || entry.date! >= oldest)
     .map((entry) => ({ day: entry.date!, entry }));
-  const items = [...mailItems, ...entryItems].sort((a, b) => b.day.localeCompare(a.day));
+  const prm2 = usePrmMode().channels;
+  const { data: signals = [] } = useSignals(prm2 ? contact.id : null);
+  const items = [...mailItems, ...entryItems, ...signalItems(signals, oldest)].sort((a, b) =>
+    b.day.localeCompare(a.day),
+  );
   const months = new Map<string, Item[]>();
   for (const item of items) months.set(item.day.slice(0, 7), [...(months.get(item.day.slice(0, 7)) ?? []), item]);
   const monthName = (month: string) =>
@@ -58,6 +80,16 @@ export function HistoryTab({ contact }: { contact: ContactRecord }) {
         >
           {t("prm.kind.lifeEvent")}
         </Button>
+        {prm2 && signals.length > 0 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={ICONS.search}
+            onClick={() => useContactsUi.setState({ chat: { contactId: contact.id } })}
+          >
+            {t("prm2.searchChats")}
+          </Button>
+        )}
       </div>
       {mails.isPending && <p className="px-3 text-meta text-muted">{t("prm.loading")}</p>}
       {!mails.isPending && items.length === 0 && <p className="px-3 text-meta text-muted">{t("prm.noHistory")}</p>}
@@ -66,7 +98,15 @@ export function HistoryTab({ contact }: { contact: ContactRecord }) {
           <h3 className="px-3 text-badge font-bold tracking-wide text-muted uppercase">{monthName(month)}</h3>
           <EntryList>
             {monthItems.map((item) =>
-              item.mail ? (
+              item.signal ? (
+                <SignalRow
+                  key={`s-${item.day}-${item.signal.channelId}`}
+                  contactId={contact.id}
+                  day={item.day}
+                  channelId={item.signal.channelId}
+                  count={item.signal.count}
+                />
+              ) : item.mail ? (
                 <li key={`m-${item.mail.id}`} className="rounded-2xl hover:bg-canvas">
                   <button
                     type="button"

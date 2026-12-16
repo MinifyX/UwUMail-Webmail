@@ -69,6 +69,7 @@ export type SettingsSection =
   | "labels"
   | "assistant"
   | "news"
+  | "contacts"
   | "uwudocs"
   | "templates"
   | "security"

@@ -114,6 +114,18 @@ import type {
   ContactEntryInput,
   ContactMailPage,
   ContactPrivate,
+  PrmChannel,
+  PrmChannelInput,
+  PrmHandle,
+  PrmMessage,
+  PrmMessageFilter,
+  PrmPhotoSource,
+  PrmPhotoSourceInput,
+  PrmProposal,
+  PrmSignal,
+  PrmSuggestion,
+  PrmSuggestionAccept,
+  PrmSuggestionDecision,
   PrmSupport,
   McpApproval,
   McpDecision,
@@ -421,6 +433,36 @@ export interface Backend {
   contactMails(contactId: string, position: number): Promise<ContactMailPage>;
   /** Where the contact's vCard downloads; null when the server doesn't offer it. */
   contactVcardUrl(contact: ContactRecord): string | null;
+
+  // PRM 2 (only while prmSupport().channels): channels, chats, signals, suggestions.
+  /** Open tasks and open debts of every contact (Heute → "Offen"). */
+  openContactEntries(): Promise<ContactEntry[]>;
+  prmChannels(): Promise<PrmChannel[]>;
+  /** The bridge token is handed out this once. */
+  createPrmChannel(input: PrmChannelInput): Promise<{ channel: PrmChannel; token: string | null }>;
+  updatePrmChannel(id: string, patch: Partial<PrmChannelInput>): Promise<void>;
+  /** A new bridge token; the old one stops working. */
+  rotatePrmToken(id: string): Promise<string>;
+  /** Also deletes its handles, chats and signals. */
+  deletePrmChannel(id: string): Promise<void>;
+  prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }): Promise<PrmHandle[]>;
+  /** Says whose a handle is (`null` gives it back to the list), or ignores it. */
+  updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }): Promise<void>;
+  /** The newest `limit` messages that match, oldest first. */
+  prmMessages(filter: PrmMessageFilter, limit?: number): Promise<PrmMessage[]>;
+  prmSignals(contactId: string, after?: string): Promise<PrmSignal[]>;
+  /** "Hab mich gemeldet": contact today, by hand or through a channel. */
+  prmCheckIn(contactIds: string[], channelId?: string): Promise<void>;
+  prmSuggestions(): Promise<PrmSuggestion[]>;
+  /** Accepting is applied by the server (`accept` says how for payments and "Wie war …?"). */
+  decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept): Promise<void>;
+  /** Text in, proposed entries out; nothing is stored. */
+  prmCapture(text: string, contactIds: string[]): Promise<PrmProposal[]>;
+  prmCheatSheet(contactId: string): Promise<string | null>;
+  prmPhotoSources(): Promise<PrmPhotoSource[]>;
+  createPrmPhotoSource(input: PrmPhotoSourceInput): Promise<void>;
+  deletePrmPhotoSource(id: string): Promise<void>;
+  testPrmPhotoSource(id: string): Promise<{ ok: boolean; detail: string | null }>;
 
   /**
    * Whether the server makes masked addresses for the account (Fastmail's MaskedEmail extension)

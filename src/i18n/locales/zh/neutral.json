@@ -389,7 +389,8 @@
     "mailboxes": "邮箱",
     "mailboxesDesc": "侧边栏中邮箱的排列顺序。",
     "news": "新闻",
-    "uwudocs": "UwUDocs"
+    "uwudocs": "UwUDocs",
+    "contacts": "联系人"
   },
   "theme": {
     "system": "系统",
@@ -2843,5 +2844,298 @@
     "filed": "已存入 UwUDocs",
     "failed": "无法存入 UwUDocs:{{reason}}",
     "error": "操作未成功,请重试。"
+  },
+  "prm2": {
+    "allChats": "所有聊天",
+    "channel": "渠道",
+    "call": "打电话",
+    "callIn": "来电，{{duration}}",
+    "callOut": "去电，{{duration}}",
+    "cheatSheet": "小抄",
+    "checkIn": "我联系过了",
+    "checkInShort": "已联系",
+    "checkedIn": "已联系",
+    "columns": "显示列",
+    "contacts_other": "{{count}} 次联系",
+    "deleted": "消息已删除",
+    "edited": "已编辑",
+    "fullChat": "显示完整聊天",
+    "matches_other": "找到 {{count}} 条消息",
+    "messages_other": "{{count}} 条消息",
+    "noMatches": "没有匹配的消息",
+    "noMessages": "还没有消息",
+    "noText": "只记录有过联系（未保存文字）",
+    "older": "加载更早的消息",
+    "openApp": "打开应用",
+    "openIn": "在 {{channel}} 中打开",
+    "readOnly": "只读。要回复请打开应用。",
+    "readOnlyHint": "只读 · 展开查看消息",
+    "search": "搜索",
+    "searchChat": "在此聊天中搜索",
+    "searchChats": "搜索聊天",
+    "them": "对方写的",
+    "you": "你写的",
+    "usually": "通常用 {{channel}}",
+    "usuallyTwo": "通常用 {{first}}，有时用 {{second}}",
+    "nav": {
+      "today": "今天",
+      "channels": "渠道",
+      "channelsShort": "渠道",
+      "manage": "渠道与归属",
+      "pages": "联系人页面"
+    },
+    "builtin": {
+      "mail": "邮件",
+      "calendar": "日历",
+      "call": "通话",
+      "manual": "手动",
+      "photos": "照片"
+    },
+    "bridge": {
+      "ok": "已连接",
+      "needsLogin": "登录",
+      "error": "错误",
+      "none": "无桥接",
+      "noneYet": "还没有桥接报到"
+    },
+    "icon": {
+      "message": "气泡",
+      "chat": "两个气泡",
+      "send": "纸飞机",
+      "phone": "电话",
+      "video": "视频",
+      "mic": "麦克风",
+      "headphones": "耳机",
+      "camera": "相机",
+      "users": "群组",
+      "globe": "地球",
+      "mail": "信封",
+      "at": "@ 符号",
+      "hash": "井号",
+      "gamepad": "手柄",
+      "music": "音乐",
+      "heart": "爱心",
+      "home": "家",
+      "work": "工作",
+      "school": "学校"
+    },
+    "today": {
+      "title": "今天的联系人",
+      "due_other": "{{count}} 人期待你的问候",
+      "noneDue": "没有人在等你的问候",
+      "birthdaySoon": "{{name}} 本周过生日",
+      "reachOut": "联系一下",
+      "all_other": "全部（{{count}}）",
+      "lastContact": "上次联系 {{when}}",
+      "week": "本周",
+      "weekEmpty": "未来七天没有生日或纪念日。",
+      "birthday": "{{name}} 的生日",
+      "birthdayAge_other": "{{name}} 满 {{count}} 岁",
+      "anniversary": "{{name}} 的纪念日",
+      "anniversaryAge_other": "{{name}}：{{count}} 周年",
+      "planGift": "计划礼物",
+      "open": "待办",
+      "nothingOpen": "没有待办。很好。",
+      "owesYou": "{{name}} 欠你 {{amount}}",
+      "youOwe": "你欠 {{name}} {{amount}}",
+      "suggestions": "建议"
+    },
+    "capture": {
+      "label": "记下发生的事",
+      "placeholder": "记下：“和 Leni 喝咖啡，她三月搬家 …”",
+      "about": "和 {{name}} 发生了什么？",
+      "button": "记下",
+      "nothing": "没有找到可记录的内容。请在文字中提到某人。",
+      "title": "保存这些吗？",
+      "intro": "取消勾选不对的项。现在才会保存。",
+      "save_other": "保存 {{count}} 项",
+      "saved_other": "已保存 {{count}} 项"
+    },
+    "suggest": {
+      "none": "暂无建议。",
+      "more": "关于此建议的更多操作",
+      "dismiss": "忽略",
+      "never": "不再建议",
+      "byAi": "AI 建议",
+      "paidBy": "来自 {{name}}：{{amount}}",
+      "paidTo": "付给 {{name}}：{{amount}}",
+      "payment": "付款",
+      "noDebt": "没有匹配的未结债务",
+      "newDebt": "添加为债务",
+      "matches": "与“{{title}}”（{{amount}}）匹配",
+      "settle": "结清",
+      "rest": "“{{title}}” {{amount}} → 剩余 {{rest}}",
+      "subtract": "扣除",
+      "rhythmDays_other": "和 {{name}} 大约每 {{count}} 天",
+      "rhythmWeeks_other": "和 {{name}} 大约每 {{count}} 周",
+      "rhythmWhy": "设为联系节奏？",
+      "yes": "是",
+      "take": "添加",
+      "howWas": "“{{title}}”怎么样？",
+      "happened": "记下",
+      "digest": "每周回顾",
+      "digestDetail": "{{rhythm}} 位有联系节奏，{{drifting}} 位很久没联系",
+      "seen": "已读"
+    },
+    "assign": {
+      "title": "这是谁？",
+      "intro": "来自尚未归属任何人的账号的聊天。不会自动归属。",
+      "none": "全部已归属。",
+      "count_other": "{{count}} 个待处理",
+      "open_other": "{{count}} 个待处理",
+      "to": "{{name}}",
+      "other": "{{value}} 归属其他人",
+      "pick": "其他人 …",
+      "ignore": "忽略"
+    },
+    "channels": {
+      "title": "渠道",
+      "intro": "你和联系人聊天的地方。桥接负责送来聊天，你只需归属一次。",
+      "create": "添加渠道",
+      "createShort": "添加",
+      "edit": "渠道设置",
+      "settings": "设置",
+      "empty": "还没有渠道。为每个聊天的地方添加一个，名称和符号随你选。",
+      "people": "联系人",
+      "toAssign": "待归属",
+      "signalsOnly": "只记录有过联系，不保存文字。",
+      "name": "名称",
+      "namePlaceholder": "例如 Messenger",
+      "icon": "符号",
+      "color": "颜色",
+      "colorN": "颜色 {{n}}",
+      "link": "打开聊天的链接",
+      "linkHint": "{handle} 代表对方在此渠道中的名称或号码。可选。",
+      "storeText": "保存消息文字",
+      "storeTextHint": "关闭：只保留有过联系，不保留写了什么。",
+      "delete": "删除渠道",
+      "deleteTitle": "删除“{{name}}”？",
+      "deleteBody": "它的聊天、归属和联系日也会删除，桥接令牌将失效。此操作无法撤销。",
+      "problem": {
+        "name": "请给渠道起个名字。",
+        "link": "链接必须以 https:// 或 http:// 开头。"
+      }
+    },
+    "token": {
+      "button": "令牌",
+      "title": "桥接令牌",
+      "intro": "桥接用此令牌写入“{{name}}”的聊天。请填入桥接的设置中。",
+      "label": "桥接令牌",
+      "once": "请立即复制：只显示这一次。",
+      "hidden": "已有令牌，无法再次显示；如桥接需要，请生成新的。",
+      "missing": "还没有令牌。",
+      "warning": "桥接是可选的，默认关闭。它们用你自己的账号登录某个服务，可能违反其条款。",
+      "rotate": "新令牌",
+      "make": "生成令牌",
+      "copied": "令牌已复制"
+    },
+    "toast": {
+      "checkedIn": "已记录：你联系了 {{name}}",
+      "assigned": "已归属",
+      "accepted": "完成",
+      "channelCreated": "已添加渠道“{{name}}”",
+      "channelSaved": "已保存渠道“{{name}}”",
+      "channelDeleted": "已删除渠道“{{name}}”"
+    },
+    "table": {
+      "name": "名称",
+      "rhythm": "节奏",
+      "last": "上次联系",
+      "next": "接下来",
+      "everyDays_other": "每 {{count}} 天",
+      "birthdayIn_other": "{{count}} 天后生日"
+    },
+    "photos": {
+      "title": "照片库",
+      "hint": "有某人照片的日子算作联系。只使用“X 在 D 日的照片”，从不使用照片本身。",
+      "add": "连接照片库",
+      "added": "照片库已连接",
+      "removed": "照片库已移除",
+      "remove": "移除",
+      "test": "测试",
+      "ok": "照片库可以访问",
+      "failed": "无法访问照片库：{{reason}}",
+      "kindLabel": "照片库",
+      "url": "地址",
+      "urlProblem": "请输入以 https:// 开头的地址。",
+      "user": "账号名",
+      "userProblem": "请输入账号名。",
+      "secretHint": "加密保存，不再显示。",
+      "secretProblem": "请填写，服务器需要它来访问照片库。",
+      "save": "连接",
+      "kind": {
+        "immich": "Immich",
+        "photoprism": "PhotoPrism",
+        "synology": "Synology Photos"
+      },
+      "secret": {
+        "immich": "API 密钥",
+        "photoprism": "应用密码",
+        "synology": "密码或应用令牌"
+      }
+    },
+    "settings": {
+      "enabled": "将联系人作为 PRM",
+      "enabledHint": "为通讯录加入“今天”、渠道、聊天和建议。关闭时联系人就是普通通讯录；已保存的数据会保留，开启后恢复。",
+      "isOn": "开",
+      "isOff": "关",
+      "start": "起始页",
+      "global": {
+        "title": "整个 UwUMail",
+        "hint": "一次设置所有部分。",
+        "quiet": "安静",
+        "balanced": "均衡",
+        "all": "全部开启"
+      },
+      "area": "联系人",
+      "areaLabel": "联系人预设",
+      "preset": {
+        "off": "全部关闭：没有提醒、建议或 AI。",
+        "balanced": "均衡：提醒和建议开启，聊天仅由本地 AI 读取，桥接关闭。",
+        "on": "全部开启，包括通话记录、照片库和聊天的 AI 提供方。",
+        "custom": "你自己组合的下方设置。",
+        "customName": "自定义"
+      },
+      "key": {
+        "prm": {
+          "afterMeeting": "见面后询问",
+          "chatImport": "分享菜单与聊天导出",
+          "callLog": "通话记录（Android）",
+          "photos": "照片库",
+          "payments": "付款建议",
+          "rhythm": "节奏建议",
+          "cheatSheet": "见面前的小抄",
+          "ai": {
+            "notes": "用于笔记的 AI",
+            "chats": "用于聊天的 AI",
+            "mail": "用于邮件和付款的 AI"
+          }
+        }
+      },
+      "hint": {
+        "prm": {
+          "afterMeeting": "见面后以通知询问“怎么样？”。",
+          "chatImport": "通过分享菜单导入聊天软件的聊天导出。",
+          "callLog": "通话算作联系；只发送你联系人的号码。",
+          "photos": "有某人照片的日子算作联系。",
+          "payments": "付款邮件会成为结清债务的建议，绝不自动处理。",
+          "rhythm": "每人最多一次，只在每周回顾中。",
+          "cheatSheet": "见面前两小时：上次的事、待办、可以问的。",
+          "ai": {
+            "notes": "把你记下的内容变成可勾选的条目。",
+            "chats": "从不逐条处理：聊天安静下来时、见面前、导入时。",
+            "mail": "读取付款通知。"
+          }
+        }
+      },
+      "choice": {
+        "off": "关",
+        "local": "本地",
+        "claude": "Claude",
+        "weekly": "每周回顾"
+      },
+      "bridges": "渠道与桥接",
+      "bridgesHint": "预设不会开启桥接：它们需要容器和登录。"
+    }
   }
 }

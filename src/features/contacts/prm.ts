@@ -55,6 +55,17 @@ const units = (amount: string): number => {
   return Number(whole) * 10_000 + Number(fraction.padEnd(4, "0").slice(0, 4));
 };
 
+/** `a - b` of two Money amounts ("35.00" - "20" → "15"), without float errors; may be negative. */
+export function subtractAmount(a: string, b: string): string {
+  const rest = units(a) - units(b);
+  const sign = rest < 0 ? "-" : "";
+  const abs = Math.abs(rest);
+  const fraction = String(abs % 10_000)
+    .padStart(4, "0")
+    .replace(/0+$/, "");
+  return `${sign}${Math.floor(abs / 10_000)}${fraction ? `.${fraction}` : ""}`;
+}
+
 /** The open debts summed per direction and currency: what you owe first, then what you're owed. */
 export function debtSums(debts: Pick<Debt, "direction" | "amount" | "settled">[]): DebtSum[] {
   const sums = new Map<string, DebtSum & { units: number }>();

@@ -12,9 +12,10 @@ import { daysOverdue, overdueContacts } from "./prm";
 import { PrmFilters } from "./PrmFilters";
 import { openEntry, startNewContact, useContactsUi } from "./state";
 import { useContacts } from "./useContactsData";
-import { usePrmSupport } from "./usePrmData";
+import { usePrmMode } from "./usePrm2";
 
-export const CONTACT_SEARCH_ID = "uwu-contact-search";
+export { CONTACT_SEARCH_ID } from "../shell/search";
+import { ContactSearch } from "./ContactSearch";
 
 /** The contacts of the address book on screen that match the search and the filters, in the list's order. */
 export function useVisibleContacts(): { contacts: ContactRecord[]; loading: boolean; failed: boolean } {
@@ -48,16 +49,24 @@ export function useVisibleContacts(): { contacts: ContactRecord[]; loading: bool
 const isFavorite = (contact: ContactRecord) => contact.prm?.favorite === true;
 
 /** Search and the contacts by letter; a click opens one. */
-export function ContactList({ className, header }: { className?: string; header?: ReactNode }) {
+export function ContactList({
+  className,
+  header,
+  searchAbove = false,
+}: {
+  className?: string;
+  header?: ReactNode;
+  /** The search sits above the list already (PRM on). */
+  searchAbove?: boolean;
+}) {
   const { t } = useT();
   const today = todayKey();
   const search = useContactsUi((s) => s.search);
-  const setSearch = useContactsUi((s) => s.setSearch);
   const selectedId = useContactsUi((s) => s.selectedId);
   const select = useContactsUi((s) => s.select);
   const { contacts, loading, failed } = useVisibleContacts();
   const query = useContacts();
-  const prm = usePrmSupport().data?.available ?? false;
+  const prm = usePrmMode().on;
   const view = useContactsUi((s) => s.view);
   const favoritesFirst = useContactsUi((s) => s.favoritesFirst);
   const filtered = useContactsUi((s) => s.tags.length > 0 || s.onlyFavorites || s.archive || s.view !== "all");
@@ -68,36 +77,7 @@ export function ContactList({ className, header }: { className?: string; header?
     <section className={clsx("flex min-h-0 flex-col bg-surface", className)} aria-label={t("contacts.title")}>
       <div className="flex flex-col gap-3 px-4 pt-3 pb-3">
         {header}
-        <div className="relative">
-          <Icon
-            icon={ICONS.search}
-            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
-          />
-          <input
-            id={CONTACT_SEARCH_ID}
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                setSearch("");
-                event.currentTarget.blur();
-              }
-            }}
-            placeholder={t("contacts.search")}
-            aria-label={t("contacts.search")}
-            className="h-10 w-full rounded-full border border-transparent bg-canvas pr-10 pl-10 text-body placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-          {search && (
-            <IconButton
-              icon={ICONS.close}
-              size="sm"
-              label={t("list.clearSearch")}
-              onClick={() => setSearch("")}
-              className="absolute top-1/2 right-1 -translate-y-1/2"
-            />
-          )}
-        </div>
+        {!searchAbove && <ContactSearch />}
         {prm && <PrmFilters />}
       </div>
 

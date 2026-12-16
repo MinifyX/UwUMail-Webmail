@@ -6,7 +6,9 @@ import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import { demoAttachmentBlob } from "./demo-attachments";
 import { DemoCalendar } from "./demo-calendar";
 import { DemoContacts } from "./demo-contacts";
-import { DemoEntries } from "./demo-prm";
+import { DemoEntries, demoDay } from "./demo-prm";
+import { subtractAmount } from "@/features/contacts/prm";
+import { DemoPrm2 } from "./demo-prm2";
 import { DemoApprovals } from "./demo-approvals";
 import { DemoAssist } from "./demo-assist";
 import { sampleBackupMails, searchDemoBackups } from "./demo-backups";
@@ -58,6 +60,7 @@ import type {
   Contact,
   ContactEntry,
   ContactEntryInput,
+  Money,
   ContactInput,
   DraftContent,
   DraftSaveResult,
@@ -113,6 +116,12 @@ import type {
   UnsubscribeOutcome,
   UwuDocsPatch,
   UwuDocsStatus,
+  PrmChannelInput,
+  PrmMessageFilter,
+  PrmPhotoSourceInput,
+  PrmSuggestion,
+  PrmSuggestionAccept,
+  PrmSuggestionDecision,
 } from "./types";
 
 const DEMO_FREEMAIL = new Set(["gmail.com", "gmx.de", "web.de", "outlook.com", "icloud.com", "posteo.de", "proton.me"]);
@@ -257,7 +266,11 @@ export class DemoBackend implements Backend {
   }
 
   /** The demo plays a server with the settings extension, kept in memory like everything else. */
-  private userSettings: { state: number; values: Record<string, unknown> } = { state: 0, values: {} };
+  // The demo has PRM data, so its switch is on, like the server's migration does (PRM 2 §11.1).
+  private userSettings: { state: number; values: Record<string, unknown> } = {
+    state: 0,
+    values: { "prm.enabled": true },
+  };
 
   async userSettingsAvailable() {
     return true;
@@ -1285,7 +1298,140 @@ export class DemoBackend implements Backend {
   private entries = new DemoEntries(lang(), this.addressBook, () => this.emit({ type: "contacts:changed" }));
 
   async prmSupport() {
-    return { available: true, calendars: true };
+    return { available: true, calendars: true, channels: true };
+  }
+
+  private prm2 = new DemoPrm2(lang(), this.addressBook, this.entries, () => this.emit({ type: "contacts:changed" }));
+
+  async openContactEntries() {
+    await wait(60);
+    return this.entries.open();
+  }
+  async prmChannels() {
+    await wait(60);
+    return this.prm2.list();
+  }
+  async createPrmChannel(input: PrmChannelInput) {
+    await wait(120);
+    return this.prm2.create(input);
+  }
+  async updatePrmChannel(id: string, patch: Partial<PrmChannelInput>) {
+    await wait(80);
+    this.prm2.update(id, patch);
+  }
+  async rotatePrmToken(id: string) {
+    await wait(80);
+    return this.prm2.rotate(id);
+  }
+  async deletePrmChannel(id: string) {
+    await wait(100);
+    this.prm2.remove(id);
+  }
+  async prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }) {
+    await wait(60);
+    return this.prm2.handlesWhere(filter);
+  }
+  async updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }) {
+    await wait(80);
+    this.prm2.updateHandle(id, patch);
+  }
+  async prmMessages(filter: PrmMessageFilter, limit?: number) {
+    await wait(60);
+    return this.prm2.messagesWhere(filter, limit);
+  }
+  async prmSignals(contactId: string, after?: string) {
+    await wait(60);
+    return this.prm2.signals(contactId, after);
+  }
+  async prmCheckIn(contactIds: string[], channelId?: string) {
+    await wait(80);
+    this.prm2.checkIn(contactIds, channelId);
+  }
+  async prmSuggestions() {
+    await wait(60);
+    return this.prm2.openSuggestions();
+  }
+  async decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept) {
+    await wait(60);
+    if (state === "accepted") this.applySuggestion(this.prm2.suggestion(id), accept ?? {});
+    this.prm2.decide(id, state);
+  }
+
+  /** What the server does on accept (PrmSuggestion/set, docs/jmap-prm-channels.md). */
+  private applySuggestion(suggestion: PrmSuggestion, accept: PrmSuggestionAccept) {
+    const { payload, contactId } = suggestion;
+    const paid = payload.amount as Money;
+    const debt = (id: string) => {
+      const found = this.entries.open().find((e) => e.id === id && e.kind === "debt");
+      if (!found || found.kind !== "debt") throw new BackendError("invalid_input", "That debt is gone.");
+      return found;
+    };
+    if (suggestion.kind === "payment" && "action" in accept) {
+      if (accept.action === "settle") {
+        const d = debt(accept.debtId);
+        this.entries.update(d, { ...d, settled: true });
+      } else if (accept.action === "subtract") {
+        const d = debt(accept.debtId);
+        const rest = subtractAmount(d.amount.amount, paid.amount);
+        if (rest.startsWith("-") || rest === "0") this.entries.update(d, { ...d, settled: true });
+        else {
+          this.entries.update(d, { ...d, amount: { ...d.amount, amount: rest } });
+          this.entries.create({ ...d, amount: paid, settled: true, date: demoDay() });
+        }
+      } else if (accept.action === "create") {
+        const card = accept.contactId ?? contactId;
+        if (!card) throw new BackendError("invalid_input", "Pick a contact.");
+        const note = typeof payload.note === "string" ? payload.note : "";
+        this.entries.create({
+          kind: "debt",
+          contactIds: [card],
+          title: accept.title ?? (note || "–"),
+          text: null,
+          date: demoDay(),
+          direction: payload.direction === "out" ? "owesMe" : "iOwe",
+          amount: paid,
+          settled: false,
+        });
+      }
+    } else if (suggestion.kind === "rhythm" && contactId && typeof payload.days === "number") {
+      this.addressBook.updatePrivate(contactId, { stayInTouchDays: payload.days });
+    } else if (suggestion.kind === "howWas") {
+      const ids = Array.isArray(payload.contactIds) ? (payload.contactIds as string[]) : [];
+      const text = "text" in accept && accept.text ? accept.text : null;
+      this.entries.create({
+        kind: "activity",
+        contactIds: ids,
+        title: String(payload.title ?? ""),
+        text,
+        date: String(payload.date ?? demoDay()),
+      } as ContactEntryInput);
+    } else if (typeof payload.entry === "object" && payload.entry !== null) {
+      this.entries.create(payload.entry as ContactEntryInput);
+    }
+  }
+  async prmCapture(text: string, contactIds: string[]) {
+    await wait(300);
+    return this.prm2.capture(text, contactIds);
+  }
+  async prmCheatSheet(contactId: string) {
+    await wait(40);
+    return this.prm2.cheatSheet(contactId);
+  }
+  async prmPhotoSources() {
+    await wait(60);
+    return this.prm2.photoSources();
+  }
+  async createPrmPhotoSource(input: PrmPhotoSourceInput) {
+    await wait(120);
+    this.prm2.addPhotoSource(input);
+  }
+  async deletePrmPhotoSource(id: string) {
+    await wait(80);
+    this.prm2.removePhotoSource(id);
+  }
+  async testPrmPhotoSource(id: string) {
+    await wait(300);
+    return this.prm2.testPhotoSource(id);
   }
 
   async updateContactPrivate(id: string, patch: Parameters<Backend["updateContactPrivate"]>[1]) {

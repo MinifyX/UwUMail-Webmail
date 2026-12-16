@@ -1,14 +1,21 @@
 import { Button, Icon, ICONS, Select, Tag, TextInput } from "@uwusuite/design";
 import { useId, useState } from "react";
-import type { ContactRecord } from "@/backend/types";
-import { useT } from "@/i18n";
+import type { ContactRecord, PrmChannel } from "@/backend/types";
+import { translate, useT } from "@/i18n";
 import { todayKey } from "@/lib/calendarDates";
 import { ContactAvatar } from "./ContactAvatar";
 import { writeTo } from "./ContactDetail";
 import { daysOverdue, formatDayKey, relativeDay, STAY_IN_TOUCH } from "./prm";
+import { ReachButtons, UsuallyTag } from "./Prm2Profile";
+import { channelName, useChannels, usePrmMode } from "./usePrm2";
 import { usePrmActions } from "./usePrmData";
 
-const SOURCE_ICONS = { mail: ICONS.mail, event: ICONS.calendar, activity: ICONS.people } as const;
+const SOURCE_ICONS = {
+  mail: ICONS.mail,
+  event: ICONS.calendar,
+  activity: ICONS.people,
+  channel: ICONS.contact,
+} as const;
 
 /** Picture, names, tags, the last contact and how often to get in touch. */
 export function PrmHeader({ contact }: { contact: ContactRecord }) {
@@ -21,6 +28,8 @@ export function PrmHeader({ contact }: { contact: ContactRecord }) {
     .join(" · ");
   const firstEmail = contact.emails[0]?.address;
   const last = prm.lastContact;
+  const prm2 = usePrmMode().channels;
+  const { data: channels = [] } = useChannels();
 
   return (
     <div className="flex flex-col items-center gap-3 pt-2 pb-5 text-center">
@@ -32,6 +41,7 @@ export function PrmHeader({ contact }: { contact: ContactRecord }) {
         {names && <p className="selectable text-body text-muted">{names}</p>}
         {subtitle && <p className="selectable text-meta text-muted">{subtitle}</p>}
       </div>
+      {prm2 && <UsuallyTag contact={contact} />}
       {prm.tags.length > 0 && (
         <ul className="flex flex-wrap justify-center gap-1.5" aria-label={t("prm.tags")}>
           {prm.tags.map((tag) => (
@@ -47,7 +57,7 @@ export function PrmHeader({ contact }: { contact: ContactRecord }) {
             <Icon icon={SOURCE_ICONS[last.source]} size="sm" />
             {t("prm.lastContact", {
               when: relativeDay(last.date, today, i18n.language),
-              source: t(`prm.source.${last.source}`),
+              source: lastSource(last, channels),
             })}
           </>
         ) : (
@@ -55,13 +65,24 @@ export function PrmHeader({ contact }: { contact: ContactRecord }) {
         )}
       </p>
       <StayInTouch contact={contact} today={today} locale={i18n.language} />
-      {firstEmail && (
-        <Button variant="primary" size="sm" icon={ICONS.mail} onClick={() => writeTo(contact, firstEmail)}>
-          {t("contacts.writeMail")}
-        </Button>
+      {prm2 ? (
+        <ReachButtons contact={contact} />
+      ) : (
+        firstEmail && (
+          <Button variant="primary" size="sm" icon={ICONS.mail} onClick={() => writeTo(contact, firstEmail)}>
+            {t("contacts.writeMail")}
+          </Button>
+        )
       )}
     </div>
   );
+}
+
+/** "per Messenger" for a channel source, the PRM 1 words for the others. */
+function lastSource(last: NonNullable<ContactRecord["prm"]>["lastContact"] & object, channels: PrmChannel[]): string {
+  if (last.source !== "channel") return translate(`prm.source.${last.source}`);
+  const channel = channels.find((c) => c.id === last.channelId);
+  return channel ? channelName(channel) : translate("prm2.channel");
 }
 
 /** The stay-in-touch select, a field for own days, and when the next hello is due. */

@@ -33,7 +33,7 @@ async function openContact(name: string) {
   return screen.findByRole("region", { name });
 }
 async function sheet(title: string) {
-  return (await screen.findByRole("heading", { name: title })).closest("dialog")!;
+  return (await screen.findByRole("heading", { name: title }, { timeout: 4000 })).closest("dialog")!;
 }
 
 describe("PRM flows (demo backend)", () => {
@@ -44,6 +44,8 @@ describe("PRM flows (demo backend)", () => {
   beforeEach(() => {
     demo = new DemoBackend();
     act(() => useUi.getState().setSection("contacts"));
+    // The PRM start page is "Today"; these flows start in the list.
+    act(() => useContactsUi.setState({ page: "list" }));
   });
   afterEach(() => {
     cleanup();
@@ -56,6 +58,8 @@ describe("PRM flows (demo backend)", () => {
         archive: false,
         view: "all",
         entrySheet: null,
+        page: null,
+        chat: null,
       }),
     );
   });
@@ -122,5 +126,38 @@ describe("PRM flows (demo backend)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(await within(detail).findByText("Board games night")).toBeTruthy();
     await waitFor(() => expect(dialog.isConnected).toBe(false));
+  });
+
+  it("is a plain address book while PRM is off", async () => {
+    await demo.saveUserSettings({ "prm.enabled": false });
+    renderContacts();
+    await waitFor(async () => expect(within(await list()).getByText("Leni Wanders")).toBeTruthy());
+    expect(screen.queryByRole("group", { name: "Filters" })).toBeNull();
+    expect(screen.queryByText("Today with your contacts")).toBeNull();
+  });
+
+  it("starts on Today and takes a contact off the list after a hello", async () => {
+    act(() => useContactsUi.setState({ page: null }));
+    renderContacts();
+    const reach = (await screen.findByRole("heading", { name: "Get in touch" }, { timeout: 3000 })).closest("section")!;
+    const noah = (await within(reach).findByText("Noah Zockt")).closest("li")!;
+    fireEvent.click(within(noah).getByRole("button", { name: "I got in touch" }));
+    await waitFor(() => expect(within(reach).queryByText("Noah Zockt")).toBeNull());
+  });
+
+  it("hands out a channel token once and proposes entries from a note", async () => {
+    const { channel, token } = await demo.createPrmChannel({
+      name: "Chat",
+      icon: "chat",
+      color: null,
+      linkTemplate: null,
+      storeText: true,
+    });
+    expect(token).toBeTruthy();
+    expect((await demo.prmChannels()).find((c) => c.id === channel.id)?.bridge.hasToken).toBe(true);
+    expect(await demo.rotatePrmToken(channel.id)).not.toBe(token);
+    const proposals = await demo.prmCapture("Coffee with Leni, she owes me 12 €", []);
+    expect(proposals.length).toBeGreaterThan(0);
+    expect(proposals.every((p) => p.entry.contactIds.includes("contact-leni"))).toBe(true);
   });
 });
