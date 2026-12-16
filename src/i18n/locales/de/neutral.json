@@ -986,7 +986,7 @@
       "partly": "{{done}} übernommen, {{failed}} nicht. Die Termine dazu sind noch da."
     },
     "prm": {
-      "title": "Kalender für Menschen",
+      "title": "Kalender für Kontakte",
       "auto": "Eigener Kalender",
       "off": "Nicht in den Kalender",
       "activitiesCalendar": "Aktivitäten landen in",

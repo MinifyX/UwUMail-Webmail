@@ -27,7 +27,11 @@ export function ContactSearch({ className, shortcut = false }: { className?: str
         placeholder={t("contacts.search")}
         aria-label={t("contacts.search")}
         aria-keyshortcuts={shortcut ? "Meta+K Control+K" : undefined}
-        className="h-10 w-full rounded-full border border-transparent bg-canvas pr-14 pl-10 text-body placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className={clsx(
+          // Room for "Ctrl K" so the placeholder never runs into it.
+          shortcut ? "pr-20" : "pr-14",
+          "h-10 w-full rounded-full border border-transparent bg-canvas pl-10 text-body placeholder:text-muted focus:border-accent focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+        )}
       />
       {search ? (
         <IconButton
