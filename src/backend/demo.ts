@@ -6,7 +6,8 @@ import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import { demoAttachmentBlob } from "./demo-attachments";
 import { DemoCalendar } from "./demo-calendar";
 import { DemoContacts } from "./demo-contacts";
-import { DemoEntries } from "./demo-prm";
+import { DemoEntries, demoDay } from "./demo-prm";
+import { subtractAmount } from "@/features/contacts/prm";
 import { DemoPrm2 } from "./demo-prm2";
 import { DemoApprovals } from "./demo-approvals";
 import { DemoAssist } from "./demo-assist";
@@ -59,6 +60,7 @@ import type {
   Contact,
   ContactEntry,
   ContactEntryInput,
+  Money,
   ContactInput,
   DraftContent,
   DraftSaveResult,
@@ -117,6 +119,8 @@ import type {
   PrmChannelInput,
   PrmMessageFilter,
   PrmPhotoSourceInput,
+  PrmSuggestion,
+  PrmSuggestionAccept,
   PrmSuggestionDecision,
 } from "./types";
 
@@ -1347,9 +1351,63 @@ export class DemoBackend implements Backend {
     await wait(60);
     return this.prm2.openSuggestions();
   }
-  async decidePrmSuggestion(id: string, state: PrmSuggestionDecision) {
+  async decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept) {
     await wait(60);
+    if (state === "accepted") this.applySuggestion(this.prm2.suggestion(id), accept ?? {});
     this.prm2.decide(id, state);
+  }
+
+  /** What the server does on accept (PrmSuggestion/set, docs/jmap-prm-channels.md). */
+  private applySuggestion(suggestion: PrmSuggestion, accept: PrmSuggestionAccept) {
+    const { payload, contactId } = suggestion;
+    const paid = payload.amount as Money;
+    const debt = (id: string) => {
+      const found = this.entries.open().find((e) => e.id === id && e.kind === "debt");
+      if (!found || found.kind !== "debt") throw new BackendError("invalid_input", "That debt is gone.");
+      return found;
+    };
+    if (suggestion.kind === "payment" && "action" in accept) {
+      if (accept.action === "settle") {
+        const d = debt(accept.debtId);
+        this.entries.update(d, { ...d, settled: true });
+      } else if (accept.action === "subtract") {
+        const d = debt(accept.debtId);
+        const rest = subtractAmount(d.amount.amount, paid.amount);
+        if (rest.startsWith("-") || rest === "0") this.entries.update(d, { ...d, settled: true });
+        else {
+          this.entries.update(d, { ...d, amount: { ...d.amount, amount: rest } });
+          this.entries.create({ ...d, amount: paid, settled: true, date: demoDay() });
+        }
+      } else if (accept.action === "create") {
+        const card = accept.contactId ?? contactId;
+        if (!card) throw new BackendError("invalid_input", "Pick a contact.");
+        const note = typeof payload.note === "string" ? payload.note : "";
+        this.entries.create({
+          kind: "debt",
+          contactIds: [card],
+          title: accept.title ?? (note || "–"),
+          text: null,
+          date: demoDay(),
+          direction: payload.direction === "out" ? "owesMe" : "iOwe",
+          amount: paid,
+          settled: false,
+        });
+      }
+    } else if (suggestion.kind === "rhythm" && contactId && typeof payload.days === "number") {
+      this.addressBook.updatePrivate(contactId, { stayInTouchDays: payload.days });
+    } else if (suggestion.kind === "howWas") {
+      const ids = Array.isArray(payload.contactIds) ? (payload.contactIds as string[]) : [];
+      const text = "text" in accept && accept.text ? accept.text : null;
+      this.entries.create({
+        kind: "activity",
+        contactIds: ids,
+        title: String(payload.title ?? ""),
+        text,
+        date: String(payload.date ?? demoDay()),
+      } as ContactEntryInput);
+    } else if (typeof payload.entry === "object" && payload.entry !== null) {
+      this.entries.create(payload.entry as ContactEntryInput);
+    }
   }
   async prmCapture(text: string, contactIds: string[]) {
     await wait(300);

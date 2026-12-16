@@ -825,8 +825,6 @@ export interface ContactPrm extends ContactPrivate {
     /** With `channel`: which one (PRM 2). */
     channelId?: string;
   } | null;
-  /** The cheat sheet before a meeting (PRM 2 §9.3); kept by the server until the meeting has ended. */
-  cheatSheet?: string | null;
   /** "YYYY-MM-DD" when the next contact is due; null without stay-in-touch. */
   stayInTouchDue: string | null;
   vcardBlobId: string | null;
@@ -2384,8 +2382,6 @@ export interface PrmSignal {
 }
 
 export type PrmSuggestionKind =
-  | "assignHandle"
-  | "assignPhotoPerson"
   | "payment"
   | "rhythm"
   | "fact"
@@ -2393,7 +2389,9 @@ export type PrmSuggestionKind =
   | "task"
   | "gift"
   | "askAbout"
-  | "chatImported";
+  | "cheatSheet"
+  | "howWas"
+  | "digest";
 
 /** Something the server or the AI proposes; never applied without a tap. */
 export interface PrmSuggestion {
@@ -2407,6 +2405,15 @@ export interface PrmSuggestion {
 
 export type PrmSuggestionDecision = "accepted" | "dismissed" | "never";
 
+/**
+ * What accepting does, the server applies it (`PrmSuggestion/set` `accept`): a payment settles or
+ * reduces a debt or makes a new one; `howWas` may carry the person's text.
+ */
+export type PrmSuggestionAccept =
+  | { action: "settle" | "subtract"; debtId: string }
+  | { action: "create"; contactId?: string; title?: string }
+  | { text?: string };
+
 /** One entry `Prm/capture` proposes; nothing is stored until the person ticks it. */
 export interface PrmProposal {
   entry: ContactEntryInput;
@@ -2418,17 +2425,21 @@ export type PrmPhotoKind = "immich" | "photoprism" | "synology";
 export interface PrmPhotoSource {
   id: string;
   kind: PrmPhotoKind;
+  name: string;
   baseUrl: string;
   /** Synology only: the account name. */
-  user: string | null;
+  username: string | null;
+  /** `new`, `ok` or `error`. */
   status: string | null;
+  detail: string | null;
   syncedAt: string | null;
 }
 
 export interface PrmPhotoSourceInput {
   kind: PrmPhotoKind;
+  name: string;
   baseUrl: string;
-  user: string | null;
+  username: string | null;
   /** API key, app password or account password; write only. */
   secret: string;
 }

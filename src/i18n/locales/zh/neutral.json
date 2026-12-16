@@ -2966,14 +2966,16 @@
       "settle": "结清",
       "rest": "“{{title}}” {{amount}} → 剩余 {{rest}}",
       "subtract": "扣除",
-      "settledPart": "{{date}} 已付 {{amount}}",
       "rhythmDays_other": "和 {{name}} 大约每 {{count}} 天",
       "rhythmWeeks_other": "和 {{name}} 大约每 {{count}} 周",
       "rhythmWhy": "设为联系节奏？",
       "yes": "是",
-      "imported_other": "聊天导入中发现 {{count}} 项",
-      "review": "查看",
-      "take": "添加"
+      "take": "添加",
+      "howWas": "“{{title}}”怎么样？",
+      "happened": "记下",
+      "digest": "每周回顾",
+      "digestDetail": "{{rhythm}} 位有联系节奏，{{drifting}} 位很久没联系",
+      "seen": "已读"
     },
     "assign": {
       "title": "这是谁？",

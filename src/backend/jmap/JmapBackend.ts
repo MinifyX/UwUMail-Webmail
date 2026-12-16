@@ -144,6 +144,7 @@ import type {
   PrmChannelInput,
   PrmMessageFilter,
   PrmPhotoSourceInput,
+  PrmSuggestionAccept,
   PrmSuggestionDecision,
   PrmSupport,
   McpApproval,
@@ -2805,8 +2806,8 @@ export class JmapBackend implements Backend {
   prmSuggestions() {
     return this.prm2(() => prm2.suggestions());
   }
-  decidePrmSuggestion(id: string, state: PrmSuggestionDecision) {
-    return this.prm2(() => prm2.decideSuggestion(id, state));
+  decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept) {
+    return this.prm2(() => prm2.decideSuggestion(id, state, accept), true);
   }
   prmCapture(text: string, contactIds: string[]) {
     return this.prm2(() => prm2.capture(text, contactIds));

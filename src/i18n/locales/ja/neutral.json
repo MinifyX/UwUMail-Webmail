@@ -2966,14 +2966,16 @@
       "settle": "清算",
       "rest": "「{{title}}」{{amount}} → 残り {{rest}}",
       "subtract": "差し引く",
-      "settledPart": "{{date}} に {{amount}} 支払い済み",
       "rhythmDays_other": "{{name}} さんとはだいたい {{count}} 日ごと",
       "rhythmWeeks_other": "{{name}} さんとはだいたい {{count}} 週ごと",
       "rhythmWhy": "これをリズムにしますか？",
       "yes": "はい",
-      "imported_other": "チャットのインポートで {{count}} 件見つかりました",
-      "review": "確認",
-      "take": "追加"
+      "take": "追加",
+      "howWas": "「{{title}}」はどうでしたか？",
+      "happened": "記録する",
+      "digest": "週間ふりかえり",
+      "digestDetail": "リズムあり {{rhythm}} 人、しばらく連絡なし {{drifting}} 人",
+      "seen": "確認済み"
     },
     "assign": {
       "title": "これは誰？",

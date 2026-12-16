@@ -3069,17 +3069,18 @@
       "settle": "Abhaken",
       "rest": "„{{title}}“ {{amount}} → Rest {{rest}}",
       "subtract": "Abziehen",
-      "settledPart": "{{amount}} bezahlt am {{date}}",
       "rhythmDays_one": "Mit {{name}} etwa jeden Tag",
       "rhythmDays_other": "Mit {{name}} etwa alle {{count}} Tage",
       "rhythmWeeks_one": "Mit {{name}} etwa jede Woche",
       "rhythmWeeks_other": "Mit {{name}} etwa alle {{count}} Wochen",
       "rhythmWhy": "Als Rhythmus übernehmen?",
       "yes": "Ja",
-      "imported_one": "{{count}} Fund aus einem Chat-Import",
-      "imported_other": "{{count}} Funde aus einem Chat-Import",
-      "review": "Ansehen",
-      "take": "Übernehmen"
+      "take": "Übernehmen",
+      "howWas": "Wie war „{{title}}“?",
+      "happened": "Festhalten",
+      "digest": "Wochenrückblick",
+      "digestDetail": "{{rhythm}} mit Rhythmus, {{drifting}} lange nicht gemeldet",
+      "seen": "Gelesen"
     },
     "assign": {
       "title": "Wem gehört …?",

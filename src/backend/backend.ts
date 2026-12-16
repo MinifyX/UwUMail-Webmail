@@ -124,6 +124,7 @@ import type {
   PrmProposal,
   PrmSignal,
   PrmSuggestion,
+  PrmSuggestionAccept,
   PrmSuggestionDecision,
   PrmSupport,
   McpApproval,
@@ -453,7 +454,8 @@ export interface Backend {
   /** "Hab mich gemeldet": contact today, by hand or through a channel. */
   prmCheckIn(contactIds: string[], channelId?: string): Promise<void>;
   prmSuggestions(): Promise<PrmSuggestion[]>;
-  decidePrmSuggestion(id: string, state: PrmSuggestionDecision): Promise<void>;
+  /** Accepting is applied by the server (`accept` says how for payments and "Wie war …?"). */
+  decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept): Promise<void>;
   /** Text in, proposed entries out; nothing is stored. */
   prmCapture(text: string, contactIds: string[]): Promise<PrmProposal[]>;
   prmCheatSheet(contactId: string): Promise<string | null>;

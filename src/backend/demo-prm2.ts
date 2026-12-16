@@ -145,10 +145,23 @@ export class DemoPrm2 {
     this.messages = [
       message("ph1", "pv1", "in", at(-62, "17:02"), t("Laufen am Samstag?", "Running on Saturday?")),
       message("ph1", "pv1", "out", at(-62, "17:10"), t("Klar, 9 Uhr am Park", "Sure, 9 at the park")),
-      message("ph1", "pv1", "in", at(-3, "22:04"), t("die fotos vom konzert sind sooo gut", "the concert photos are sooo good")),
-      message("ph1", "pv1", "in", at(-3, "22:05"), t("Schick mir die mal, die mit dem Konfetti!", "Send them over, the ones with the confetti!"), {
-        attachments: [{ kind: "image", name: "IMG_0042.jpg", size: 812345 }],
-      }),
+      message(
+        "ph1",
+        "pv1",
+        "in",
+        at(-3, "22:04"),
+        t("die fotos vom konzert sind sooo gut", "the concert photos are sooo good"),
+      ),
+      message(
+        "ph1",
+        "pv1",
+        "in",
+        at(-3, "22:05"),
+        t("Schick mir die mal, die mit dem Konfetti!", "Send them over, the ones with the confetti!"),
+        {
+          attachments: [{ kind: "image", name: "IMG_0042.jpg", size: 812345 }],
+        },
+      ),
       message("ph1", "pv1", "out", at(-3, "22:10"), t("klar, schick ich dir morgen", "sure, I'll send them tomorrow")),
       message("ph2", "pv2", "in", at(-50, "20:30"), t("morgen wieder ne Runde?", "another round tomorrow?")),
       message("ph2", "pv2", "out", at(-50, "20:41"), t("bin dabei, ab 8", "I'm in, from 8")),
@@ -157,7 +170,8 @@ export class DemoPrm2 {
       message("ph5", "pv5", "in", at(-3, "21:12"), t("haha das bin ja ich", "haha that's me")),
       message("ph6", "pv6", "in", at(-20, "22:30"), t("gg, morgen revanche", "gg, rematch tomorrow")),
     ];
-    for (const m of this.messages) if (m.contactId) this.contacts.touched(m.contactId, m.sentAt.slice(0, 10), "channel", m.channelId);
+    for (const m of this.messages)
+      if (m.contactId) this.contacts.touched(m.contactId, m.sentAt.slice(0, 10), "channel", m.channelId);
     this.suggestions = this.seedSuggestions(de);
   }
 
@@ -173,7 +187,7 @@ export class DemoPrm2 {
         payload: {
           direction: "in",
           amount: { amount: "20.00", currency: "EUR" },
-          counterparty: "Leni Wanders",
+          counterparty: { name: "Leni Wanders", email: null },
           note: de ? "Konzert, Teil 1" : "Concert, part 1",
           debtIds: concert ? [concert.id] : [],
         },
@@ -218,7 +232,11 @@ export class DemoPrm2 {
     if (this.channels.filter((c) => c.kind === "custom").length >= 20) {
       throw new BackendError("invalid_input", "At most 20 channels.");
     }
-    const created = channel(`pc${++this.next}`, { ...input, name: input.name.trim(), createdAt: new Date().toISOString() });
+    const created = channel(`pc${++this.next}`, {
+      ...input,
+      name: input.name.trim(),
+      createdAt: new Date().toISOString(),
+    });
     created.bridge.hasToken = true;
     this.channels.push(created);
     this.changed();
@@ -303,7 +321,9 @@ export class DemoPrm2 {
     const day = demoDay();
     for (const contactId of contactIds) {
       if (!this.contacts.exists(contactId)) throw new BackendError("invalid_input", "That contact is gone.");
-      this.checkIns = this.checkIns.filter((s) => !(s.contactId === contactId && s.day === day && s.channelId === channelId));
+      this.checkIns = this.checkIns.filter(
+        (s) => !(s.contactId === contactId && s.day === day && s.channelId === channelId),
+      );
       this.checkIns.push({ contactId, day, channelId, direction: "out", count: 1 });
       this.contacts.touched(contactId, day, "channel", channelId);
     }
@@ -313,6 +333,13 @@ export class DemoPrm2 {
   openSuggestions(): PrmSuggestion[] {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     return this.suggestions.filter((s) => s.state === "open").map(({ state, ...s }) => structuredClone(s));
+  }
+
+  /** The open suggestion `id`; the caller applies it before `decide`. */
+  suggestion(id: string): PrmSuggestion {
+    const found = this.suggestions.find((s) => s.id === id && s.state === "open");
+    if (!found) throw new BackendError("not_found", "This suggestion is gone.");
+    return structuredClone(found);
   }
 
   decide(id: string, state: PrmSuggestionDecision) {
@@ -349,7 +376,16 @@ export class DemoPrm2 {
     };
     return [
       { entry: activity, reason: de ? "Ihr habt euch heute gesehen" : "You met today" },
-      { entry, reason: promise ? (de ? "Klingt nach einem Versprechen" : "Sounds like a promise") : de ? "Zum Merken" : "Worth keeping" },
+      {
+        entry,
+        reason: promise
+          ? de
+            ? "Klingt nach einem Versprechen"
+            : "Sounds like a promise"
+          : de
+            ? "Zum Merken"
+            : "Worth keeping",
+      },
     ];
   }
 
@@ -365,14 +401,17 @@ export class DemoPrm2 {
   }
 
   addPhotoSource(input: PrmPhotoSourceInput) {
-    if (!/^https?:\/\//i.test(input.baseUrl)) throw new BackendError("invalid_input", "The address has to start with https://.");
+    if (!/^https?:\/\//i.test(input.baseUrl))
+      throw new BackendError("invalid_input", "The address has to start with https://.");
     if (this.photos.length >= 3) throw new BackendError("invalid_input", "At most 3 photo libraries.");
     this.photos.push({
       id: `pp${++this.next}`,
       kind: input.kind,
+      name: input.name,
       baseUrl: input.baseUrl,
-      user: input.user,
-      status: "ok",
+      username: input.username,
+      status: "new",
+      detail: null,
       syncedAt: null,
     });
   }

@@ -3069,17 +3069,18 @@
       "settle": "Afvinken",
       "rest": "‘{{title}}’ {{amount}} → rest {{rest}}",
       "subtract": "Aftrekken",
-      "settledPart": "{{amount}} betaald op {{date}}",
       "rhythmDays_one": "Met {{name}} ongeveer elke dag",
       "rhythmDays_other": "Met {{name}} ongeveer elke {{count}} dagen",
       "rhythmWeeks_one": "Met {{name}} ongeveer elke week",
       "rhythmWeeks_other": "Met {{name}} ongeveer elke {{count}} weken",
       "rhythmWhy": "Als ritme overnemen?",
       "yes": "Ja",
-      "imported_one": "{{count}} vondst uit een chatimport",
-      "imported_other": "{{count}} vondsten uit een chatimport",
-      "review": "Bekijken",
-      "take": "Overnemen"
+      "take": "Overnemen",
+      "howWas": "Hoe was „{{title}}”?",
+      "happened": "Vastleggen",
+      "digest": "Weekoverzicht",
+      "digestDetail": "{{rhythm}} met een ritme, {{drifting}} al lang niet gesproken",
+      "seen": "Gelezen"
     },
     "assign": {
       "title": "Van wie is dit?",

@@ -17,6 +17,7 @@ import type {
   PrmProposal,
   PrmSignal,
   PrmSuggestion,
+  PrmSuggestionAccept,
   PrmSuggestionDecision,
   PrmSuggestionKind,
 } from "../types";
@@ -117,8 +118,6 @@ export function toSignal(raw: Json): PrmSignal {
 }
 
 const SUGGESTION_KINDS: readonly PrmSuggestionKind[] = [
-  "assignHandle",
-  "assignPhotoPerson",
   "payment",
   "rhythm",
   "fact",
@@ -126,7 +125,9 @@ const SUGGESTION_KINDS: readonly PrmSuggestionKind[] = [
   "task",
   "gift",
   "askAbout",
-  "chatImported",
+  "cheatSheet",
+  "howWas",
+  "digest",
 ];
 
 /** Null for a kind this webmail doesn't know yet (a newer server). */
@@ -167,9 +168,11 @@ export function toPhotoSource(raw: Json): PrmPhotoSource | null {
   return {
     id: text(raw.id),
     kind: raw.kind as PrmPhotoKind,
+    name: text(raw.name),
     baseUrl: text(raw.baseUrl),
-    user: textOrNull(raw.user),
+    username: textOrNull(raw.username),
     status: textOrNull(raw.status),
+    detail: textOrNull(raw.detail),
     syncedAt: textOrNull(raw.syncedAt),
   };
 }
@@ -276,8 +279,13 @@ export async function suggestions(): Promise<PrmSuggestion[]> {
   }
 }
 
-export async function decideSuggestion(id: string, state: PrmSuggestionDecision): Promise<void> {
-  await set("PrmSuggestion", { update: { [id]: { state } } });
+/** The server applies what accepting means (`accept`), so a client never does it twice. */
+export async function decideSuggestion(
+  id: string,
+  state: PrmSuggestionDecision,
+  accept?: PrmSuggestionAccept,
+): Promise<void> {
+  await set("PrmSuggestion", { update: { [id]: { state, ...(accept && state === "accepted" ? { accept } : {}) } } });
 }
 
 export async function capture(input: string, contactIds: string[]): Promise<PrmProposal[]> {
@@ -285,18 +293,15 @@ export async function capture(input: string, contactIds: string[]): Promise<PrmP
   return toProposals(answer.proposals);
 }
 
-/** The cheat sheet of a card, asked on its own so a server without it can't break the card list. */
+/** The newest open cheat sheet of a card (a `cheatSheet` suggestion before a meeting), if any. */
 export async function cheatSheet(contactId: string): Promise<string | null> {
   try {
-    const { list } = await one<{ list: Json[] }>(
-      "ContactCard/get",
-      { ids: [contactId], properties: ["id", "uwuCheatSheet"] },
-      USING,
-    );
-    const sheet = list[0]?.uwuCheatSheet;
-    return isObject(sheet) ? textOrNull(sheet.text) : textOrNull(sheet);
-  } catch {
-    return null;
+    const list = await queryGet("PrmSuggestion", { contactId, kind: "cheatSheet", state: "open" });
+    const payload = list[0]?.payload;
+    return isObject(payload) ? textOrNull(payload.text) : null;
+  } catch (error) {
+    if (error instanceof JmapMethodError && error.type === "unknownMethod") return null;
+    throw error;
   }
 }
 
@@ -315,6 +320,6 @@ export async function deletePhotoSource(id: string): Promise<void> {
 
 /** Whether the server reaches the library with what it has; the reason when not. */
 export async function testPhotoSource(id: string): Promise<{ ok: boolean; detail: string | null }> {
-  const answer = await one<Json>("PrmPhotoSource/test", { id }, USING);
-  return { ok: answer.ok === true, detail: textOrNull(answer.detail) };
+  const answer = await one<Json>("PrmPhotoSource/test", { sourceId: id }, USING);
+  return { ok: answer.ok === true, detail: textOrNull(answer.error) };
 }

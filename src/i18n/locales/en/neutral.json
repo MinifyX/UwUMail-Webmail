@@ -3069,17 +3069,18 @@
       "settle": "Settle",
       "rest": "“{{title}}” {{amount}} → {{rest}} left",
       "subtract": "Subtract",
-      "settledPart": "{{amount}} paid on {{date}}",
       "rhythmDays_one": "About every day with {{name}}",
       "rhythmDays_other": "About every {{count}} days with {{name}}",
       "rhythmWeeks_one": "About every week with {{name}}",
       "rhythmWeeks_other": "About every {{count}} weeks with {{name}}",
       "rhythmWhy": "Use this as the rhythm?",
       "yes": "Yes",
-      "imported_one": "{{count}} thing found in a chat import",
-      "imported_other": "{{count}} things found in a chat import",
-      "review": "Review",
-      "take": "Add"
+      "take": "Add",
+      "howWas": "How was “{{title}}”?",
+      "happened": "Keep it",
+      "digest": "Weekly review",
+      "digestDetail": "{{rhythm}} with a rhythm, {{drifting}} not in touch for a while",
+      "seen": "Got it"
     },
     "assign": {
       "title": "Whose is this?",

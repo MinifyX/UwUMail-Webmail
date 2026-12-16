@@ -6,13 +6,7 @@ import { useT } from "@/i18n";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { Row } from "../settings/Row";
-import {
-  currentPreset,
-  presetPatch,
-  settingValue,
-  type Preset,
-  type PrmSettingKey,
-} from "./presets";
+import { currentPreset, presetPatch, settingValue, type Preset, type PrmSettingKey } from "./presets";
 import { useContactsUi } from "./state";
 import { usePhotoSources, usePrm2Actions, usePrmMode, usePrmValues, useSavePrmValues } from "./usePrm2";
 
@@ -26,7 +20,11 @@ const SWITCHES: PrmSettingKey[] = [
 ];
 const AI: PrmSettingKey[] = ["prm.ai.notes", "prm.ai.chats", "prm.ai.mail"];
 /** Global presets: one name for all of UwUMail, the area preset each stands for. */
-const GLOBAL_LABELS = { off: "prm2.settings.global.quiet", balanced: "prm2.settings.global.balanced", on: "prm2.settings.global.all" };
+const GLOBAL_LABELS = {
+  off: "prm2.settings.global.quiet",
+  balanced: "prm2.settings.global.balanced",
+  on: "prm2.settings.global.all",
+};
 
 /** Settings → Kontakte: the PRM switch, the presets, every option on its own, the photo libraries. */
 export function PrmSettings() {
@@ -169,7 +167,10 @@ function PhotoSources() {
     <Row label={t("prm2.photos.title")} description={t("prm2.photos.hint")}>
       <ul className="flex flex-col gap-2">
         {sources.map((source) => (
-          <li key={source.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-hairline px-3 py-2">
+          <li
+            key={source.id}
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-hairline px-3 py-2"
+          >
             <span className="min-w-0 flex-1">
               <span className="block text-body font-semibold">{t(`prm2.photos.kind.${source.kind}`)}</span>
               <span className="block truncate text-meta text-muted">{source.baseUrl}</span>
@@ -219,12 +220,18 @@ function PhotoSources() {
 function PhotoSourceForm({ onDone }: { onDone: () => void }) {
   const { t } = useT();
   const { run } = usePrm2Actions();
-  const [input, setInput] = useState<PrmPhotoSourceInput>({ kind: "immich", baseUrl: "", user: null, secret: "" });
+  const [input, setInput] = useState<PrmPhotoSourceInput>({
+    kind: "immich",
+    name: "",
+    baseUrl: "",
+    username: null,
+    secret: "",
+  });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const urlBad = !/^https?:\/\/\S+$/i.test(input.baseUrl.trim());
   const secretBad = !input.secret;
-  const userBad = input.kind === "synology" && !input.user?.trim();
+  const userBad = input.kind === "synology" && !input.username?.trim();
   return (
     <form
       className="flex flex-col gap-3 rounded-2xl border border-hairline p-3"
@@ -234,7 +241,14 @@ function PhotoSourceForm({ onDone }: { onDone: () => void }) {
         if (urlBad || secretBad || userBad) return;
         setBusy(true);
         const ok = await run(
-          () => backend().createPrmPhotoSource({ ...input, baseUrl: input.baseUrl.trim(), user: input.user?.trim() || null }),
+          () =>
+            backend().createPrmPhotoSource({
+              ...input,
+              // The library's kind names it; one of each is the usual case.
+              name: t(`prm2.photos.kind.${input.kind}`),
+              baseUrl: input.baseUrl.trim(),
+              username: input.username?.trim() || null,
+            }),
           "prm2.photos.added",
         );
         setBusy(false);
@@ -243,7 +257,11 @@ function PhotoSourceForm({ onDone }: { onDone: () => void }) {
     >
       <Field label={t("prm2.photos.kindLabel")}>
         {(id) => (
-          <Select id={id} value={input.kind} onChange={(e) => setInput({ ...input, kind: e.target.value as PrmPhotoKind })}>
+          <Select
+            id={id}
+            value={input.kind}
+            onChange={(e) => setInput({ ...input, kind: e.target.value as PrmPhotoKind })}
+          >
             {PHOTO_KINDS.map((kind) => (
               <option key={kind} value={kind}>
                 {t(`prm2.photos.kind.${kind}`)}
@@ -271,8 +289,8 @@ function PhotoSourceForm({ onDone }: { onDone: () => void }) {
               id={id}
               aria-describedby={describedBy}
               autoComplete="off"
-              value={input.user ?? ""}
-              onChange={(e) => setInput({ ...input, user: e.target.value })}
+              value={input.username ?? ""}
+              onChange={(e) => setInput({ ...input, username: e.target.value })}
             />
           )}
         </Field>
@@ -304,4 +322,3 @@ function PhotoSourceForm({ onDone }: { onDone: () => void }) {
     </form>
   );
 }
-

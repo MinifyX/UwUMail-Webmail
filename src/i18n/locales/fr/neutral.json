@@ -3148,17 +3148,18 @@
       "settle": "Régler",
       "rest": "« {{title}} » {{amount}} → reste {{rest}}",
       "subtract": "Déduire",
-      "settledPart": "{{amount}} payé le {{date}}",
       "rhythmDays_one": "Avec {{name}} environ chaque jour",
       "rhythmDays_other": "Avec {{name}} environ tous les {{count}} jours",
       "rhythmWeeks_one": "Avec {{name}} environ chaque semaine",
       "rhythmWeeks_other": "Avec {{name}} environ toutes les {{count}} semaines",
       "rhythmWhy": "En faire le rythme ?",
       "yes": "Oui",
-      "imported_one": "{{count}} élément trouvé dans un import",
-      "imported_other": "{{count}} éléments trouvés dans un import",
-      "review": "Voir",
-      "take": "Ajouter"
+      "take": "Ajouter",
+      "howWas": "Comment s’est passé « {{title}} » ?",
+      "happened": "Garder",
+      "digest": "Bilan de la semaine",
+      "digestDetail": "{{rhythm}} avec un rythme, {{drifting}} sans nouvelles depuis longtemps",
+      "seen": "Lu"
     },
     "assign": {
       "title": "À qui est-ce ?",
