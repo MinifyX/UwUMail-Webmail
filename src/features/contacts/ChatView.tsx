@@ -1,6 +1,6 @@
-import { Button, Dialog, EmptyState, Icon, ICONS, TextInput } from "@uwusuite/design";
+import { Button, Dialog, EmptyState, Icon, IconButton, ICONS, TextInput } from "@uwusuite/design";
 import clsx from "clsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { PrmMessage } from "@/backend/types";
 import { useT } from "@/i18n";
 import { NyuScene } from "@/components/nyu/scenes";
@@ -100,14 +100,15 @@ export function ChatDays({ messages, highlight }: { messages: PrmMessage[]; high
 export function ChatView() {
   const request = useContactsUi((s) => s.chat);
   const close = () => useContactsUi.setState({ chat: null });
+  const titleId = useId();
   return (
-    <Dialog open={request !== null} onClose={close} width="md" className="h-[min(760px,90dvh)]">
-      {request && <ChatBody key={JSON.stringify(request)} />}
+    <Dialog open={request !== null} onClose={close} labelledBy={titleId} width="md" className="h-[min(760px,90dvh)]">
+      {request && <ChatBody key={JSON.stringify(request)} titleId={titleId} onClose={close} />}
     </Dialog>
   );
 }
 
-function ChatBody() {
+function ChatBody({ titleId, onClose }: { titleId: string; onClose: () => void }) {
   const { t } = useT();
   const request = useContactsUi((s) => s.chat)!;
   const { data: contacts = [] } = useContacts();
@@ -143,9 +144,11 @@ function ChatBody() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex flex-col gap-3 border-b border-hairline px-5 pt-4 pb-3">
-        <div className="flex items-center gap-2 pr-10">
+        <div className="flex items-center gap-2">
           {channel && <ChannelGlyph channel={channel} />}
-          <h2 className="min-w-0 flex-1 truncate text-section font-bold">{title}</h2>
+          <h2 id={titleId} className="min-w-0 flex-1 truncate text-section font-bold">
+            {title}
+          </h2>
           {href && (
             <a
               href={href}
@@ -157,6 +160,7 @@ function ChatBody() {
               {t("prm2.openApp")}
             </a>
           )}
+          <IconButton icon={ICONS.close} size="sm" label={t("common.close")} onClick={onClose} />
         </div>
         <p className="text-meta text-muted">{t("prm2.readOnly")}</p>
         <form
