@@ -91,7 +91,7 @@ function Content({ onMenu }: { onMenu?: () => void }) {
   const view = useSpaceUi((s) => s.view);
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface" aria-labelledby="space-view-title">
-      <div className="flex items-center gap-1 px-4 pt-3 pb-3">
+      <div className="mx-auto flex w-full max-w-3xl items-center gap-1 px-4 pt-3 pb-3">
         {onMenu && <IconButton icon={ICONS.menu} label={t("space.menu")} onClick={onMenu} className="-ml-1" />}
         <h1
           id="space-view-title"
@@ -99,10 +99,10 @@ function Content({ onMenu }: { onMenu?: () => void }) {
         >
           {t(`space.view.${view}`)}
         </h1>
-        <IconButton icon={ICONS.add} label={t("space.capture")} onClick={openCapture} className="md:hidden" />
+        <IconButton icon={ICONS.note} label={t("space.capture")} onClick={openCapture} className="md:hidden" />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-[calc(48rem-2rem)]">
           {view === "planner" ? (
             <PlannerView />
           ) : view === "journal" ? (
