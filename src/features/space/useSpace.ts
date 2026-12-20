@@ -2,15 +2,20 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend, BackendError } from "@/backend/backend";
 import { JmapMethodError } from "@/backend/jmap/client";
 import type {
+  JournalEntry,
   JournalInput,
   SpaceNote,
   SpaceNoteFilter,
   SpaceNoteInput,
+  SpaceSupport,
   SpaceTask,
   SpaceTaskInput,
 } from "@/backend/types";
 import { translate } from "@/i18n";
+import { todayKey } from "@/lib/calendarDates";
 import { queryKeys } from "@/lib/queries";
+import { todayIn } from "@/lib/space";
+import { useCalendars } from "../calendar/useCalendarData";
 import { toast } from "@/state/toasts";
 
 /** What the server allows; null without Space (it needs CalDAV for the account). */
@@ -54,12 +59,25 @@ export function useJournal(range: { after?: string; before?: string }) {
   });
 }
 
+/**
+ * Today the way the server reads buckets: in the zone of the account's default calendar. The
+ * device's day until the calendars are there.
+ */
+export function useSpaceToday(): string {
+  const { data: calendars } = useCalendars();
+  if (!calendars) return todayKey();
+  return todayIn(calendars.find((calendar) => calendar.isDefault && !calendar.sharedBy)?.timeZone);
+}
+
 /** What went wrong, in the reader's language. */
 export function spaceErrorText(error: unknown): string {
   if (error instanceof JmapMethodError && error.type === "overQuota") return translate("space.error.quota");
   const code = error instanceof BackendError ? error.code : "internal";
   if (code === "invalid_input" && error instanceof BackendError && error.message === "alreadyExists")
     return translate("space.journal.taken");
+  // The server refuses ticking off a repeating task (RRULE): its calendar app does that.
+  if (code === "invalid_input" && error instanceof BackendError && error.message.startsWith("done:"))
+    return translate("space.task.repeating");
   if (code === "not_found") return translate("space.error.notFound");
   if (code === "forbidden") return translate("space.error.quota");
   if (code === "invalid_input") return translate("space.error.invalid");
@@ -89,14 +107,56 @@ export function useSpaceActions() {
     saveTask,
     saveNote,
     saveJournal: (id: string | null, input: JournalInput) => run(() => backend().saveJournal(id, input)),
-    removeJournal: (id: string) => run(() => backend().removeJournal(id)),
+    /** Deletes it; undo writes the same day, text and privacy again. */
+    removeJournal: async (entry: JournalEntry) => {
+      if (
+        (await run(() =>
+          backend()
+            .removeJournal(entry.id)
+            .then(() => true),
+        )) !== true
+      )
+        return;
+      undoable(
+        translate("space.journal.deleted"),
+        () =>
+          void run(() => backend().saveJournal(null, { date: entry.date, text: entry.text, private: entry.private })),
+      );
+    },
     /** Checks it off; it leaves the open lists, so with undo. */
     checkOff: async (task: SpaceTask) => {
       if ((await saveTask(task.id, { done: true })) === undefined) return;
       undoable(translate("space.task.checkedOff"), () => void saveTask(task.id, { done: false }));
     },
-    removeTask: (id: string) => run(() => backend().removeSpaceTask(id)),
-    /** Deletes it; undo writes it again as a new note with the same text, tags and pin. */
+    /**
+     * Deletes it; undo writes it again as a new task (new id) with the same title, notes, due,
+     * bucket and list. Its sub-tasks stay, without their list.
+     */
+    removeTask: async (task: SpaceTask) => {
+      if (
+        (await run(() =>
+          backend()
+            .removeSpaceTask(task.id)
+            .then(() => true),
+        )) !== true
+      )
+        return;
+      undoable(
+        translate("space.task.deleted"),
+        () =>
+          void saveTask(null, {
+            title: task.title,
+            notes: task.notes,
+            due: task.due,
+            bucket: task.bucket,
+            parentId: task.parentId,
+          }),
+      );
+    },
+    /**
+     * Deletes it; undo writes it again as a new note (new id and createdAt, no sourceNoteId: the
+     * server sets that) with the same text, tags and pin.
+     */
     removeNote: async (note: SpaceNote) => {
       if (
         (await run(() =>
@@ -108,17 +168,31 @@ export function useSpaceActions() {
         return;
       undoable(
         translate("space.note.deleted"),
-        () => void saveNote(null, { state: note.state, text: note.text, tags: note.tags, pinned: note.pinned }),
+        () =>
+          void saveNote(null, {
+            state: note.state,
+            text: note.text,
+            tags: note.tags,
+            pinned: note.pinned,
+          }),
       );
     },
     /** A captured note becomes a task in the inbox; the note goes. */
     toTask: async (note: SpaceNote) => {
       const text = note.text.trim();
-      const title = text.split("\n")[0]!.slice(0, 1000);
+      const max = client.getQueryData<SpaceSupport | null>(queryKeys.spaceSupport)?.maxTitleChars ?? 1000;
+      // By code points: half an emoji would make the request invalid JSON for the server.
+      const title = [...text.split("\n")[0]!].slice(0, max).join("");
       const id = await saveTask(null, { title, notes: text === title ? "" : text, bucket: "inbox" });
       if (id === undefined) return;
-      await run(() => backend().removeSpaceNote(note.id));
-      toast(translate("space.note.madeTask"), "success");
+      try {
+        await backend().removeSpaceNote(note.id);
+        toast(translate("space.note.madeTask"), "success");
+      } catch {
+        toast(translate("space.note.madeTaskNoteKept"), "error");
+      } finally {
+        await client.invalidateQueries({ queryKey: queryKeys.space });
+      }
     },
   };
 }

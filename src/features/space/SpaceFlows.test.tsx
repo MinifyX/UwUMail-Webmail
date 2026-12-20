@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { DemoSpace } from "@/backend/demo-space";
 import type { JournalInput, SpaceNoteFilter, SpaceNoteInput, SpaceTaskInput } from "@/backend/types";
 import { i18n } from "@/i18n";
-import { todayKey } from "@/lib/calendarDates";
+import { deviceTimeZone, todayKey } from "@/lib/calendarDates";
 import { useSettings } from "@/state/settings";
 import { useToasts } from "@/state/toasts";
 import { SpaceDialogs } from "./SpaceDialogs";
@@ -27,7 +27,7 @@ const fake = {
   saveSpaceTask: vi.fn(async (id: string | null, input: SpaceTaskInput) => store.saveTask(id, input)),
   removeSpaceTask: vi.fn(async (id: string) => store.removeTask(id)),
   calendarsAvailable: vi.fn(async () => false),
-  calendars: vi.fn(async () => []),
+  calendars: vi.fn(async () => [{ id: "c", isDefault: true, sharedBy: null, timeZone: deviceTimeZone() }]),
 };
 
 vi.mock("@/backend/backend", async (original) => ({
@@ -35,8 +35,10 @@ vi.mock("@/backend/backend", async (original) => ({
   backend: () => fake,
 }));
 
+let client: QueryClient;
+
 function renderSpace() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <SpaceShell />
@@ -113,5 +115,62 @@ describe("space flows", () => {
     await waitFor(() =>
       expect(fake.saveJournal).toHaveBeenCalledWith(null, { date: todayKey(), text: "Snow again.", private: false }),
     );
+  });
+
+  it("deletes a task with undo", async () => {
+    renderSpace();
+    fireEvent.click(await screen.findByRole("button", { name: "Actions for Pay the power bill" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Delete task" }));
+    await waitFor(() => expect(fake.removeSpaceTask).toHaveBeenCalledWith("st1"));
+    const toast = useToasts.getState().toasts.at(-1);
+    expect(toast?.message).toBe("Task deleted.");
+    act(() => toast?.action?.run());
+    await waitFor(() =>
+      expect(fake.saveSpaceTask).toHaveBeenLastCalledWith(
+        null,
+        expect.objectContaining({ title: "Pay the power bill" }),
+      ),
+    );
+    expect(await screen.findByRole("checkbox", { name: "Done: Pay the power bill" })).toBeTruthy();
+  });
+
+  it("says the task is made when the captured note can't be removed", async () => {
+    const id = store.capture("Call the vet");
+    fake.removeSpaceNote.mockRejectedValueOnce(new Error("offline"));
+    act(() => useSpaceUi.getState().setView("inbox"));
+    renderSpace();
+    const card = (await screen.findByText("Call the vet")).closest("li")!;
+    fireEvent.click(within(card).getByRole("button", { name: "Make a task" }));
+    await waitFor(() => expect(fake.removeSpaceNote).toHaveBeenCalledWith(id));
+    await waitFor(() =>
+      expect(useToasts.getState().toasts.at(-1)?.message).toBe("The task is made, but the note couldn't be removed."),
+    );
+  });
+
+  it("keeps unsaved journal text when the entry changes elsewhere", async () => {
+    store.saveJournal(null, { date: todayKey(), text: "Morning.", private: false });
+    act(() => useSpaceUi.getState().setView("journal"));
+    renderSpace();
+    const field = await screen.findByDisplayValue("Morning.");
+    fireEvent.change(field, { target: { value: "Morning. Then snow." } });
+    const entry = store.listJournal({})[0]!;
+    store.saveJournal(entry.id, { text: "Morning, from the phone." });
+    // A later version than the one on screen (the demo's clock may not have moved on).
+    const later = async (range: { after?: string; before?: string }) =>
+      store.listJournal(range).map((item) => ({ ...item, updatedAt: "2099-01-01T00:00:00Z" }));
+    fake.journal.mockImplementation(later);
+    await act(() => client.invalidateQueries());
+    // The list of entries shows the phone's version once it is in.
+    await screen.findByText("Morning, from the phone.");
+    expect(screen.getByDisplayValue("Morning. Then snow.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(fake.saveJournal).toHaveBeenLastCalledWith(entry.id, {
+        date: todayKey(),
+        text: "Morning. Then snow.",
+        private: false,
+      }),
+    );
+    fake.journal.mockImplementation(async (range) => store.listJournal(range));
   });
 });

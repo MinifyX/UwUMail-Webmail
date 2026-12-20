@@ -11,11 +11,14 @@ import {
   TextInput,
   Toggle,
 } from "@uwusuite/design";
+import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useId, useMemo, useState, type FormEvent } from "react";
-import type { SpaceNote } from "@/backend/types";
+import type { SpaceNote, SpaceSupport } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
+import { queryKeys } from "@/lib/queries";
+import { SPACE_LIST_LIMIT } from "@/lib/space";
 import { useSpaceUi } from "./state";
 import { useSpaceActions, useSpaceNotes, useSpaceSupport } from "./useSpace";
 
@@ -92,6 +95,9 @@ export function NotesView() {
           ))}
         </ul>
       )}
+      {(query.data?.length ?? 0) >= SPACE_LIST_LIMIT && (
+        <p className="text-meta text-muted">{t("space.limitReached", { count: SPACE_LIST_LIMIT })}</p>
+      )}
     </div>
   );
 }
@@ -148,26 +154,46 @@ export const parseTags = (value: string) => [
   ),
 ];
 
+/** Whether the tags are too many, or one too long, for the server. */
+export const tagsTooMany = (tags: string[], support: SpaceSupport | null | undefined) =>
+  !!support && (tags.length > support.maxTags || tags.some((tag) => [...tag].length > support.maxTagChars));
+
+/**
+ * Waits for the note, from any list loaded (a search finds ones past the first page too), so the
+ * form starts with its values.
+ */
 function NoteEditor({ id, onClose }: { id: string | null; onClose: () => void }) {
+  const client = useQueryClient();
+  useSpaceNotes({ state: "note" }); // re-renders when the notes come in
+  const note = id
+    ? client
+        .getQueriesData<SpaceNote[]>({ queryKey: [...queryKeys.space, "notes"] })
+        .flatMap(([, list]) => list ?? [])
+        .find((item) => item.id === id)
+    : undefined;
+  if (id && !note) return null;
+  return <NoteForm note={note} onClose={onClose} />;
+}
+
+function NoteForm({ note, onClose }: { note: SpaceNote | undefined; onClose: () => void }) {
   const { t } = useT();
   const actions = useSpaceActions();
   const { data: support } = useSpaceSupport();
-  const { data: notes = [] } = useSpaceNotes({ state: "note" });
-  const note = id ? notes.find((item) => item.id === id) : undefined;
+  const id = note?.id ?? null;
   const [text, setText] = useState(note?.text ?? "");
   const [tags, setTags] = useState(note?.tags.join(", ") ?? "");
   const [pinned, setPinned] = useState(note?.pinned ?? false);
   const [busy, setBusy] = useState(false);
   const formId = useId();
+  const tagsInvalid = tagsTooMany(parseTags(tags), support);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!text.trim()) return;
+    if (!text.trim() || tagsInvalid) return;
     setBusy(true);
     const saved = await actions.saveNote(id, { state: "note", text, tags: parseTags(tags), pinned });
     setBusy(false);
     if (saved !== undefined) onClose();
   };
-  if (id && !note) return null;
   return (
     <Dialog
       open
@@ -192,7 +218,7 @@ function NoteEditor({ id, onClose }: { id: string | null; onClose: () => void })
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" type="submit" form={formId} busy={busy} disabled={!text.trim()}>
+          <Button variant="primary" type="submit" form={formId} busy={busy} disabled={!text.trim() || tagsInvalid}>
             {t("common.save")}
           </Button>
         </>
@@ -212,11 +238,20 @@ function NoteEditor({ id, onClose }: { id: string | null; onClose: () => void })
             />
           )}
         </Field>
-        <Field label={t("space.note.tags")} hint={t("space.note.tagsHint")}>
+        <Field
+          label={t("space.note.tags")}
+          hint={t("space.note.tagsHint")}
+          error={
+            tagsInvalid && support
+              ? t("space.note.tooManyTags", { count: support.maxTags, chars: support.maxTagChars })
+              : undefined
+          }
+        >
           {(fieldId, describedBy) => (
             <TextInput
               id={fieldId}
               aria-describedby={describedBy}
+              aria-invalid={tagsInvalid || undefined}
               value={tags}
               autoComplete="off"
               onChange={(event) => setTags(event.target.value)}

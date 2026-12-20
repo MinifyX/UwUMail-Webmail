@@ -515,6 +515,8 @@ export interface CalendarInfo {
   isDefault: boolean;
   isVisible: boolean;
   sortOrder: number;
+  /** Its IANA zone; the default calendar's is the account's (Space reads "today" in it). */
+  timeZone?: string | null;
   mayWrite: boolean;
   mayDelete: boolean;
   /** May change its name and colour and share it (own calendars, or shared with everything). */

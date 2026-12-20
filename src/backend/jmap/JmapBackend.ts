@@ -498,6 +498,7 @@ const CALENDAR_PROPERTIES = [
   "shareWith",
   "uwuSharedBy",
   "uwuBirthdays",
+  "timeZone",
 ];
 
 /** The one script the rules editor owns, see lib/sieveRules. */
@@ -3243,11 +3244,9 @@ export class JmapBackend implements Backend {
     return this.spaceApi;
   }
 
-  /** Runs a change and tells the views, ahead of the server's push. */
+  // No "space:changed" here: the views refresh after each change themselves (useSpaceActions).
   private async spaceChange<T>(work: (api: SpaceApi) => Promise<T>): Promise<T> {
-    const result = await work(await this.space());
-    this.emit({ type: "space:changed" });
-    return result;
+    return work(await this.space());
   }
 
   async spaceSupport(): Promise<SpaceSupport | null> {

@@ -43,6 +43,7 @@ export interface JmapCalendar {
   uwuSharedBy?: { email?: string; name?: string | null } | null;
   /** The server's birthdays calendar, made from the contacts. */
   uwuBirthdays?: boolean;
+  timeZone?: string | null;
 }
 
 export interface JmapParticipant {
@@ -174,6 +175,7 @@ export function toCalendarInfo(calendar: JmapCalendar, accountId: string): Calen
     isDefault: calendar.isDefault === true,
     isVisible: calendar.isVisible !== false,
     sortOrder: calendar.sortOrder ?? 0,
+    ...(typeof calendar.timeZone === "string" ? { timeZone: calendar.timeZone } : {}),
     // Servers that leave out the rights mean the account's own calendars.
     mayWrite: calendar.myRights ? rights.mayWriteAll === true || rights.mayWriteOwn === true : true,
     mayDelete: calendar.myRights ? rights.mayDelete === true : true,

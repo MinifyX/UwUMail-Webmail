@@ -3297,7 +3297,11 @@
       "time": "Uhrzeit",
       "bucket": "Wohin",
       "parent": "Gehört zu",
-      "noParent": "Keine Liste"
+      "noParent": "Keine Liste",
+      "deleted": "Aufgabe gelöscht.",
+      "repeating": "Wiederkehrende Aufgaben hakst du in ihrer Kalender-App ab.",
+      "dateDropped": "Diese Liste hat kein Datum, das Datum fällt weg.",
+      "readsAs": "Mit diesem Datum landet die Aufgabe in {{bucket}}."
     },
     "note": {
       "new": "Neue Notiz",
@@ -3315,7 +3319,9 @@
       "noMatch": "Keine Notiz passt.",
       "keep": "Als Notiz behalten",
       "toTask": "Zur Aufgabe machen",
-      "madeTask": "Zu den Aufgaben verschoben."
+      "madeTask": "Zu den Aufgaben verschoben.",
+      "madeTaskNoteKept": "Die Aufgabe ist angelegt, aber die Notiz ließ sich nicht entfernen.",
+      "tooManyTags": "Höchstens {{count}} Tags mit je bis zu {{chars}} Zeichen."
     },
     "journal": {
       "date": "Tag",
@@ -3328,7 +3334,8 @@
       "earlier": "Einträge",
       "empty": "Noch keine Einträge.",
       "taken": "Für diesen Tag gibt es schon einen Eintrag.",
-      "delete": "Eintrag löschen"
+      "delete": "Eintrag löschen",
+      "deleted": "Eintrag gelöscht."
     },
     "planner": {
       "day": "Tag",
@@ -3347,6 +3354,7 @@
       "notFound": "Das ist schon weg.",
       "invalid": "Der Server hat das nicht angenommen.",
       "connection": "Keine Verbindung zum Server."
-    }
+    },
+    "limitReached": "Die ersten {{count}} werden gezeigt."
   }
 }

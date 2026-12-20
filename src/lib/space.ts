@@ -1,4 +1,12 @@
 import type { SpaceBucket, SpaceTask, SpaceTaskInput } from "@/backend/types";
+import { dateOf, zonedWall } from "./calendarDates";
+
+/** How many of each kind a list loads; more are not shown (no paging yet). */
+export const SPACE_LIST_LIMIT = 1000;
+
+/** Today in the account's zone, the one the server reads buckets in (UTC without one, like the server). */
+export const todayIn = (zone: string | null | undefined, now = Date.now()): string =>
+  dateOf(zonedWall(now, zone || "UTC"));
 
 /** The day of a due value: "YYYY-MM-DD" or the date of "YYYY-MM-DDTHH:MM:SS". */
 export const dueDay = (due: string | null): string | null => (due ? due.slice(0, 10) : null);
@@ -30,6 +38,28 @@ export function movePatch(task: Pick<SpaceTask, "due">, bucket: SpaceBucket, tod
     default:
       return day && day <= today ? { bucket, due: null } : { bucket };
   }
+}
+
+/**
+ * What the task editor writes for a due value and the bucket picked: the bucket only for a new
+ * task or a changed one. `reads` is where the task then lands, `dropsDate` when the bucket can't
+ * keep the date given.
+ */
+export function editPatch(
+  task: Pick<SpaceTask, "bucket"> | undefined,
+  due: string | null,
+  bucket: SpaceBucket,
+  today: string,
+): { patch: SpaceTaskInput; reads: SpaceBucket; dropsDate: boolean } {
+  const patch: SpaceTaskInput = { due };
+  if (!task || bucket !== task.bucket) Object.assign(patch, movePatch({ due }, bucket, today));
+  const kept = patch.bucket ?? task!.bucket;
+  const next = patch.due ?? null;
+  return {
+    patch,
+    reads: bucketOf(next, kept === "inbox" || kept === "planned" ? null : kept, today),
+    dropsDate: due !== null && next === null,
+  };
 }
 
 function addDay(date: string): string {

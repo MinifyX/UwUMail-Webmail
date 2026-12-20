@@ -8,7 +8,7 @@ import { eventColor, formatDayLong, formatRangeTitle, formatTime, weekStart } fr
 import { useCalendars, useCalendarsAvailable, useOccurrences, visibleDays } from "../calendar/useCalendarData";
 import { useSpaceUi } from "./state";
 import { TaskRow } from "./Tasks";
-import { useJournal, useSpaceTasks } from "./useSpace";
+import { useJournal, useSpaceTasks, useSpaceToday } from "./useSpace";
 
 /** A day or a week: the events, the tasks due and the day's journal entry. */
 export function PlannerView() {
@@ -62,7 +62,7 @@ function Days({ days, events }: { days: DateKey[]; events: CalendarOccurrence[] 
   const { data: tasks = [] } = useSpaceTasks();
   const { data: entries = [] } = useJournal({ after: days[0], before: addDays(days[days.length - 1]!, 1) });
   const { data: calendars = [] } = useCalendars();
-  const today = todayKey();
+  const today = useSpaceToday();
   return (
     <ol className="flex flex-col gap-3">
       {days.map((day) => {

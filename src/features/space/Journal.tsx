@@ -1,10 +1,11 @@
 import { Button, EmptyState, Field, Icon, IconButton, ICONS, TextArea, TextInput, Toggle } from "@uwusuite/design";
 import clsx from "clsx";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { JournalEntry } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { addDays, todayKey } from "@/lib/calendarDates";
+import { SPACE_LIST_LIMIT } from "@/lib/space";
 import { toast } from "@/state/toasts";
 import { formatDayLong } from "../calendar/format";
 import { useSpaceUi } from "./state";
@@ -15,7 +16,7 @@ export function JournalView() {
   const { t } = useT();
   const date = useSpaceUi((s) => s.journalDate);
   const setDate = (journalDate: string) => useSpaceUi.setState({ journalDate });
-  const { data: day, isPending } = useJournal({ after: date, before: addDays(date, 1) });
+  const { data: day, isPending, isPlaceholderData } = useJournal({ after: date, before: addDays(date, 1) });
   const { data: entries = [] } = useJournal({});
   const entry = day?.find((item) => item.date === date) ?? null;
   return (
@@ -40,12 +41,12 @@ export function JournalView() {
           </Button>
         )}
       </div>
-      {isPending ? (
+      {isPending || isPlaceholderData ? (
         <p className="text-meta text-muted" aria-live="polite">
           {t("space.loading")}
         </p>
       ) : (
-        <EntryEditor key={`${date}:${entry?.id ?? ""}:${entry?.updatedAt ?? ""}`} date={date} entry={entry} />
+        <EntryEditor key={date} date={date} entry={entry} />
       )}
       <section aria-labelledby="space-journal-earlier" className="flex flex-col gap-2">
         <h2 id="space-journal-earlier" className="text-caption font-bold tracking-wide text-muted uppercase">
@@ -81,25 +82,46 @@ export function JournalView() {
             ))}
           </ul>
         )}
+        {entries.length >= SPACE_LIST_LIMIT && (
+          <p className="text-meta text-muted">{t("space.limitReached", { count: SPACE_LIST_LIMIT })}</p>
+        )}
       </section>
     </div>
   );
 }
 
+/**
+ * The day's entry. A newer version from the server (another device, a push) only replaces the
+ * text while nothing is typed; leaving the day with unsaved text saves it.
+ */
 function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null }) {
   const { t } = useT();
   const actions = useSpaceActions();
   const { data: support } = useSpaceSupport();
+  const [base, setBase] = useState(entry);
   const [text, setText] = useState(entry?.text ?? "");
   const [isPrivate, setPrivate] = useState(entry?.private ?? false);
   const [busy, setBusy] = useState(false);
-  const changed = text !== (entry?.text ?? "") || isPrivate !== (entry?.private ?? false);
+  const changed = text !== (base?.text ?? "") || isPrivate !== (base?.private ?? false);
+  const same = (other: JournalEntry | null) => text === (other?.text ?? "") && isPrivate === (other?.private ?? false);
+  if ((entry?.id !== base?.id || entry?.updatedAt !== base?.updatedAt) && (!changed || same(entry))) {
+    setBase(entry);
+    setText(entry?.text ?? "");
+    setPrivate(entry?.private ?? false);
+  }
   const save = async () => {
     setBusy(true);
     const saved = await actions.saveJournal(entry?.id ?? null, { date, text, private: isPrivate });
     setBusy(false);
     if (saved !== undefined) toast(t("space.journal.saved"), "success");
   };
+  // The latest unsaved state, for saving it when the editor goes (another day, another view).
+  const pending = useRef<(() => void) | null>(null);
+  const unsaved = changed && (entry !== null || text.trim() !== "");
+  useEffect(() => {
+    pending.current = unsaved ? () => void save() : null;
+  });
+  useEffect(() => () => pending.current?.(), []);
   return (
     <form
       className="flex flex-col gap-3"
@@ -133,7 +155,7 @@ function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null
             variant="ghost"
             icon={ICONS.delete}
             className="mr-auto text-danger"
-            onClick={() => void actions.removeJournal(entry.id)}
+            onClick={() => void actions.removeJournal(entry)}
           >
             {t("space.journal.delete")}
           </Button>

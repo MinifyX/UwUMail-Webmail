@@ -15,11 +15,11 @@ import { useId, useMemo, useState, type FormEvent } from "react";
 import type { SpaceBucket, SpaceTask, SpaceTaskInput } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
-import { clockOf, todayKey } from "@/lib/calendarDates";
-import { dueDay, movePatch, nestTasks } from "@/lib/space";
+import { clockOf } from "@/lib/calendarDates";
+import { dueDay, editPatch, movePatch, nestTasks, SPACE_LIST_LIMIT } from "@/lib/space";
 import { formatDateMedium, formatTime } from "../calendar/format";
 import { TASK_VIEWS, useSpaceUi } from "./state";
-import { useSpaceActions, useSpaceNotes, useSpaceSupport, useSpaceTasks } from "./useSpace";
+import { useSpaceActions, useSpaceNotes, useSpaceSupport, useSpaceTasks, useSpaceToday } from "./useSpace";
 
 /** "Mon, 21 Dec" or "Mon, 21 Dec, 10:30": the due day, with the time when it has one. */
 export function formatDue(due: string): string {
@@ -67,6 +67,9 @@ export function TasksView({ bucket }: { bucket: SpaceBucket }) {
           ))}
         </ul>
       )}
+      {(query.data?.length ?? 0) >= SPACE_LIST_LIMIT && (
+        <p className="text-meta text-muted">{t("space.limitReached", { count: SPACE_LIST_LIMIT })}</p>
+      )}
     </div>
   );
 }
@@ -76,13 +79,14 @@ function AddTask({ bucket }: { bucket: SpaceBucket }) {
   const { t } = useT();
   const actions = useSpaceActions();
   const { data: support } = useSpaceSupport();
+  const today = useSpaceToday();
   const [title, setTitle] = useState("");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const text = title.trim();
     if (!text) return;
     setTitle("");
-    if ((await actions.saveTask(null, { title: text, ...movePatch({ due: null }, bucket, todayKey()) })) === undefined)
+    if ((await actions.saveTask(null, { title: text, ...movePatch({ due: null }, bucket, today) })) === undefined)
       setTitle(text);
   };
   return (
@@ -111,7 +115,7 @@ function AddTask({ bucket }: { bucket: SpaceBucket }) {
 export function TaskRow({ task }: { task: SpaceTask }) {
   const { t } = useT();
   const actions = useSpaceActions();
-  const today = todayKey();
+  const today = useSpaceToday();
   const overdue = task.due !== null && dueDay(task.due)! < today;
   const move = (bucket: SpaceBucket) => void actions.saveTask(task.id, movePatch(task, bucket, today));
   return (
@@ -160,7 +164,7 @@ export function TaskRow({ task }: { task: SpaceTask }) {
             label: t("space.task.delete"),
             icon: ICONS.delete,
             danger: true,
-            onSelect: () => void actions.removeTask(task.id),
+            onSelect: () => void actions.removeTask(task),
           },
         ]}
         trigger={(menu) => (
@@ -225,13 +229,31 @@ export function TaskEditorDialog() {
   ) : null;
 }
 
-/** Title, notes, due, bucket and list of a task, or a new one. */
+/** Waits for the task to be loaded, so the form starts with its values. */
 function TaskEditor({ id, parentId, onClose }: { id: string | null; parentId: string | null; onClose: () => void }) {
+  const { data: tasks } = useSpaceTasks();
+  const task = id ? tasks?.find((item) => item.id === id) : undefined;
+  if (id && !task) return null;
+  return <TaskForm task={task} tasks={tasks ?? []} parentId={parentId} onClose={onClose} />;
+}
+
+/** Title, notes, due, bucket and list of a task, or a new one. */
+function TaskForm({
+  task,
+  tasks,
+  parentId,
+  onClose,
+}: {
+  task: SpaceTask | undefined;
+  tasks: SpaceTask[];
+  parentId: string | null;
+  onClose: () => void;
+}) {
   const { t } = useT();
-  const { data: tasks = [] } = useSpaceTasks();
   const { data: support } = useSpaceSupport();
   const actions = useSpaceActions();
-  const task = id ? tasks.find((item) => item.id === id) : undefined;
+  const today = useSpaceToday();
+  const id = task?.id ?? null;
   const view = useSpaceUi((s) => s.view);
   const startBucket: SpaceBucket =
     task?.bucket ?? (TASK_VIEWS.includes(view as SpaceBucket) ? (view as SpaceBucket) : "inbox");
@@ -244,21 +266,25 @@ function TaskEditor({ id, parentId, onClose }: { id: string | null; parentId: st
   const [busy, setBusy] = useState(false);
   const formId = useId();
   const lists = tasks.filter((item) => item.parentId === null && item.id !== id);
+  const due = date ? (time ? `${date}T${time}:00` : date) : null;
+  // A new task, or one moved to another bucket: the bucket is written so it reads as that one.
+  const edit = editPatch(task, due, bucket, today);
+  const bucketHint = edit.dropsDate
+    ? t("space.task.dateDropped")
+    : edit.reads !== bucket
+      ? t("space.task.readsAs", { bucket: t(`space.view.${edit.reads}`) })
+      : undefined;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!title.trim()) return;
-    const due = date ? (time ? `${date}T${time}:00` : date) : null;
-    const patch: SpaceTaskInput = { title: title.trim(), notes, due, parentId: parent || null };
-    // A new task, or one moved to another bucket: write the bucket so it reads as that one.
-    if (!task || bucket !== task.bucket) Object.assign(patch, movePatch({ due }, bucket, todayKey()));
+    const patch: SpaceTaskInput = { title: title.trim(), notes, parentId: parent || null, ...edit.patch };
     setBusy(true);
     const saved = await actions.saveTask(id, patch);
     setBusy(false);
     if (saved !== undefined) onClose();
   };
 
-  if (id && !task) return null;
   return (
     <Dialog
       open
@@ -273,7 +299,7 @@ function TaskEditor({ id, parentId, onClose }: { id: string | null; parentId: st
               icon={ICONS.delete}
               className="mr-auto text-danger"
               onClick={() => {
-                void actions.removeTask(task.id);
+                void actions.removeTask(task);
                 onClose();
               }}
             >
@@ -333,9 +359,14 @@ function TaskEditor({ id, parentId, onClose }: { id: string | null; parentId: st
           </Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t("space.task.bucket")}>
-            {(fieldId) => (
-              <Select id={fieldId} value={bucket} onChange={(event) => setBucket(event.target.value as SpaceBucket)}>
+          <Field label={t("space.task.bucket")} hint={bucketHint}>
+            {(fieldId, describedBy) => (
+              <Select
+                id={fieldId}
+                aria-describedby={describedBy}
+                value={bucket}
+                onChange={(event) => setBucket(event.target.value as SpaceBucket)}
+              >
                 {TASK_VIEWS.map((option) => (
                   <option key={option} value={option}>
                     {t(`space.view.${option}`)}

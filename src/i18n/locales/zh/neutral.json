@@ -3188,7 +3188,11 @@
       "time": "时间",
       "bucket": "位置",
       "parent": "属于",
-      "noParent": "无列表"
+      "noParent": "无列表",
+      "deleted": "任务已删除。",
+      "repeating": "重复任务请在其日历应用中勾选完成。",
+      "dateDropped": "此列表不保留日期，日期将被移除。",
+      "readsAs": "使用此日期，任务会进入{{bucket}}。"
     },
     "note": {
       "new": "新笔记",
@@ -3206,7 +3210,9 @@
       "noMatch": "没有匹配的笔记。",
       "keep": "保留为笔记",
       "toTask": "转为任务",
-      "madeTask": "已移到任务。"
+      "madeTask": "已移到任务。",
+      "madeTaskNoteKept": "任务已创建，但无法移除该笔记。",
+      "tooManyTags": "最多 {{count}} 个标签，每个最多 {{chars}} 个字符。"
     },
     "journal": {
       "date": "日期",
@@ -3219,7 +3225,8 @@
       "earlier": "日记",
       "empty": "还没有日记。",
       "taken": "这一天已经有日记了。",
-      "delete": "删除日记"
+      "delete": "删除日记",
+      "deleted": "条目已删除。"
     },
     "planner": {
       "day": "日",
@@ -3238,6 +3245,7 @@
       "notFound": "已经不存在了。",
       "invalid": "服务器不接受。",
       "connection": "无法连接服务器。"
-    }
+    },
+    "limitReached": "仅显示前 {{count}} 条。"
   }
 }

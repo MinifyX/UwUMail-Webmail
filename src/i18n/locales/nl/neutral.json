@@ -3297,7 +3297,11 @@
       "time": "Tijd",
       "bucket": "Waar",
       "parent": "Hoort bij",
-      "noParent": "Geen lijst"
+      "noParent": "Geen lijst",
+      "deleted": "Taak verwijderd.",
+      "repeating": "Herhalende taken vink je af in hun agenda-app.",
+      "dateDropped": "Deze lijst houdt geen datum, de datum vervalt.",
+      "readsAs": "Met deze datum komt de taak in {{bucket}}."
     },
     "note": {
       "new": "Nieuwe notitie",
@@ -3315,7 +3319,9 @@
       "noMatch": "Geen notitie past.",
       "keep": "Als notitie houden",
       "toTask": "Er een taak van maken",
-      "madeTask": "Naar de taken verplaatst."
+      "madeTask": "Naar de taken verplaatst.",
+      "madeTaskNoteKept": "De taak is gemaakt, maar de notitie kon niet worden verwijderd.",
+      "tooManyTags": "Hoogstens {{count}} tags van elk tot {{chars}} tekens."
     },
     "journal": {
       "date": "Dag",
@@ -3328,7 +3334,8 @@
       "earlier": "Items",
       "empty": "Nog geen items.",
       "taken": "Voor deze dag is er al een item.",
-      "delete": "Item verwijderen"
+      "delete": "Item verwijderen",
+      "deleted": "Notitie verwijderd."
     },
     "planner": {
       "day": "Dag",
@@ -3347,6 +3354,7 @@
       "notFound": "Het is al weg.",
       "invalid": "De server nam dat niet aan.",
       "connection": "Geen verbinding met de server."
-    }
+    },
+    "limitReached": "De eerste {{count}} worden getoond."
   }
 }

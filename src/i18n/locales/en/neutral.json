@@ -3297,7 +3297,11 @@
       "time": "Time",
       "bucket": "Where",
       "parent": "Part of",
-      "noParent": "No list"
+      "noParent": "No list",
+      "deleted": "Task deleted.",
+      "repeating": "Repeating tasks are checked off in their calendar app.",
+      "dateDropped": "This list keeps no date, so the date is removed.",
+      "readsAs": "With this date the task goes to {{bucket}}."
     },
     "note": {
       "new": "New note",
@@ -3315,7 +3319,9 @@
       "noMatch": "No notes match.",
       "keep": "Keep as note",
       "toTask": "Make a task",
-      "madeTask": "Moved to the tasks."
+      "madeTask": "Moved to the tasks.",
+      "madeTaskNoteKept": "The task is made, but the note couldn't be removed.",
+      "tooManyTags": "At most {{count}} tags, each up to {{chars}} characters."
     },
     "journal": {
       "date": "Day",
@@ -3328,7 +3334,8 @@
       "earlier": "Entries",
       "empty": "No entries yet.",
       "taken": "There is already an entry for this day.",
-      "delete": "Delete entry"
+      "delete": "Delete entry",
+      "deleted": "Entry deleted."
     },
     "planner": {
       "day": "Day",
@@ -3347,6 +3354,7 @@
       "notFound": "It's gone already.",
       "invalid": "The server didn't accept that.",
       "connection": "No connection to the server."
-    }
+    },
+    "limitReached": "Showing the first {{count}}."
   }
 }

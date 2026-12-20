@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SpaceTask } from "@/backend/types";
-import { bucketOf, movePatch, nestTasks } from "./space";
+import { bucketOf, editPatch, movePatch, nestTasks, todayIn } from "./space";
 
 const TODAY = "2026-12-20";
 
@@ -41,6 +41,41 @@ describe("movePatch", () => {
 
   it("gives a planned task without a date tomorrow", () => {
     expect(movePatch({ due: null }, "planned", TODAY)).toEqual({ bucket: "planned", due: "2026-12-21" });
+  });
+});
+
+describe("editPatch", () => {
+  it("says when the picked bucket drops the date, or the date pulls the task elsewhere", () => {
+    // Due today, moved to someday or soon: the date goes.
+    expect(editPatch({ bucket: "today" }, TODAY, "someday", TODAY)).toMatchObject({
+      patch: { bucket: "someday", due: null },
+      reads: "someday",
+      dropsDate: true,
+    });
+    expect(editPatch({ bucket: "today" }, "2026-12-19", "soon", TODAY).dropsDate).toBe(true);
+    expect(editPatch(undefined, "2026-12-24", "inbox", TODAY).dropsDate).toBe(true);
+    // Later dates stay in soon.
+    expect(editPatch({ bucket: "today" }, "2026-12-24", "soon", TODAY)).toMatchObject({
+      reads: "soon",
+      dropsDate: false,
+    });
+    // A planned task whose date is cleared, bucket left: it lands in the inbox.
+    expect(editPatch({ bucket: "planned" }, null, "planned", TODAY)).toEqual({
+      patch: { due: null },
+      reads: "inbox",
+      dropsDate: false,
+    });
+    // A someday task given today's date reads as today.
+    expect(editPatch({ bucket: "someday" }, TODAY, "someday", TODAY).reads).toBe("today");
+  });
+});
+
+describe("todayIn", () => {
+  it("reads the day in the account's zone, UTC without one", () => {
+    const at = Date.parse("2026-12-20T23:30:00Z");
+    expect(todayIn("Europe/Berlin", at)).toBe("2026-12-21");
+    expect(todayIn("America/New_York", at)).toBe("2026-12-20");
+    expect(todayIn(null, at)).toBe("2026-12-20");
   });
 });
 

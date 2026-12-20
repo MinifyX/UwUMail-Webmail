@@ -3376,7 +3376,11 @@
       "time": "Heure",
       "bucket": "Où",
       "parent": "Fait partie de",
-      "noParent": "Aucune liste"
+      "noParent": "Aucune liste",
+      "deleted": "Tâche supprimée.",
+      "repeating": "Les tâches récurrentes se cochent dans leur application d'agenda.",
+      "dateDropped": "Cette liste ne garde pas de date, la date est retirée.",
+      "readsAs": "Avec cette date, la tâche va dans {{bucket}}."
     },
     "note": {
       "new": "Nouvelle note",
@@ -3394,7 +3398,9 @@
       "noMatch": "Aucune note ne correspond.",
       "keep": "Garder comme note",
       "toTask": "En faire une tâche",
-      "madeTask": "Déplacé vers les tâches."
+      "madeTask": "Déplacé vers les tâches.",
+      "madeTaskNoteKept": "La tâche est créée, mais la note n'a pas pu être retirée.",
+      "tooManyTags": "Au plus {{count}} tags, de {{chars}} caractères chacun au maximum."
     },
     "journal": {
       "date": "Jour",
@@ -3407,7 +3413,8 @@
       "earlier": "Entrées",
       "empty": "Pas encore d'entrées.",
       "taken": "Ce jour a déjà une entrée.",
-      "delete": "Supprimer l'entrée"
+      "delete": "Supprimer l'entrée",
+      "deleted": "Entrée supprimée."
     },
     "planner": {
       "day": "Jour",
@@ -3426,6 +3433,7 @@
       "notFound": "C'est déjà parti.",
       "invalid": "Le serveur ne l'a pas accepté.",
       "connection": "Pas de connexion au serveur."
-    }
+    },
+    "limitReached": "Les {{count}} premiers sont affichés."
   }
 }

@@ -3,6 +3,7 @@
  * `SpaceTask`, `Space/capture`). See the server's docs/jmap-space.md.
  */
 
+import { SPACE_LIST_LIMIT } from "@/lib/space";
 import { BackendError } from "../backend";
 import { call, CORE, one, responseOf, type JmapSession } from "./client";
 import type {
@@ -19,9 +20,6 @@ import type {
 
 export const SPACE = "urn:uwumail:jmap:space";
 const USING = [CORE, SPACE];
-
-/** As many as one list asks for; the server allows up to 5,000 ids per query. */
-const LIMIT = 1000;
 
 type Json = Record<string, unknown>;
 type SetError = { type: string; description?: string; existingId?: string };
@@ -127,7 +125,7 @@ export class SpaceApi {
     const accountId = this.accountId();
     const body = await call(
       [
-        [`${type}/query`, { accountId, filter, sort, limit: LIMIT }, "q"],
+        [`${type}/query`, { accountId, filter, sort, limit: SPACE_LIST_LIMIT }, "q"],
         [`${type}/get`, { accountId, "#ids": { resultOf: "q", name: `${type}/query`, path: "/ids" } }, "g"],
       ],
       USING,
