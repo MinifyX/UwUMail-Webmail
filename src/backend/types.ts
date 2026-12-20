@@ -1509,6 +1509,8 @@ export type BackendEvent =
   | { type: "receipts:changed" }
   /** News changed: new items, marks or sources, here or elsewhere. */
   | { type: "news:changed" }
+  /** Space changed: notes, journal entries or tasks, here, in another app or over CalDAV. */
+  | { type: "space:changed" }
   /** The own profile picture or its settings changed, here or elsewhere. */
   | { type: "profile:changed" }
   /** The AI assistant's providers, settings or labels changed, here or on another device. */
@@ -2434,3 +2436,70 @@ export interface PrmPhotoSourceInput {
   /** API key, app password or account password; write only. */
   secret: string;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Space (UwUMail Server's `urn:uwumail:jmap:space`, see the server's docs/jmap-space.md): quick
+// notes, notes, one journal entry per day and tasks. The tasks are VTODOs in the calendar "Space".
+
+/** What the server allows; null from `spaceSupport()` without CalDAV for the account. */
+export interface SpaceSupport {
+  maxTextChars: number;
+  maxTitleChars: number;
+  maxTags: number;
+  maxTagChars: number;
+}
+
+/** Where a task stands: unsorted, due today or earlier, this week, on a date, some day. */
+export type SpaceBucket = "inbox" | "today" | "soon" | "planned" | "someday";
+
+export interface SpaceNote {
+  id: string;
+  /** "inbox": captured and not yet sorted. */
+  state: "inbox" | "note";
+  text: string;
+  tags: string[];
+  pinned: boolean;
+  /** The captured note an AI result came from (phase 2). */
+  sourceNoteId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SpaceNoteInput = Partial<Pick<SpaceNote, "state" | "text" | "tags" | "pinned">>;
+
+export interface SpaceNoteFilter {
+  state?: SpaceNote["state"];
+  tag?: string;
+  text?: string;
+}
+
+export interface JournalEntry {
+  id: string;
+  /** "YYYY-MM-DD"; one entry per day. */
+  date: string;
+  text: string;
+  /** The AI never reads private entries. */
+  private: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type JournalInput = Partial<Pick<JournalEntry, "date" | "text" | "private">>;
+
+export interface SpaceTask {
+  id: string;
+  title: string;
+  notes: string;
+  /** "YYYY-MM-DD", or a local "YYYY-MM-DDTHH:MM:SS" in the account's zone; null without. */
+  due: string | null;
+  bucket: SpaceBucket;
+  done: boolean;
+  order: number | null;
+  /** The task this one belongs to, as a list of its sub-tasks. */
+  parentId: string | null;
+  updatedAt: string;
+}
+
+export type SpaceTaskInput = Partial<
+  Pick<SpaceTask, "title" | "notes" | "due" | "bucket" | "done" | "order" | "parentId">
+>;

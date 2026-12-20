@@ -4,6 +4,7 @@ import { modKey } from "@/lib/platform";
 import { useUi } from "@/state/ui";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
 import { useContactsAvailable } from "../contacts/useContactsData";
+import { useSpaceAvailable } from "../space/useSpace";
 
 const KEY_LABELS: Record<string, string> = { Delete: "Del", shift: "⇧", ArrowUp: "↑", ArrowDown: "↓" };
 
@@ -85,12 +86,13 @@ export function ShortcutsDialog() {
   const setOpen = useUi((s) => s.setShortcutsOpen);
   const { data: calendar = false } = useCalendarsAvailable();
   const { data: contacts = false } = useContactsAvailable();
+  const { data: space = false } = useSpaceAvailable();
   const label = ([combo, key, alt]: [string, string, string?]): [string, string, string?] => [
     combo,
     t(`shortcuts.${key}`),
     alt,
   ];
-  const shortcuts = SHORTCUTS.map(label);
+  const shortcuts = [...SHORTCUTS, ...(space ? [["q", "capture"] as [string, string]] : [])].map(label);
   return (
     <Dialog open={open} onClose={() => setOpen(false)} title={t("settings.shortcuts")} width="sm">
       <ShortcutList shortcuts={shortcuts} />

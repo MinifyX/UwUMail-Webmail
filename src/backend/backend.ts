@@ -133,6 +133,14 @@ import type {
   UwuDocsPatch,
   UwuDocsStatus,
   UwuDocsTarget,
+  JournalEntry,
+  JournalInput,
+  SpaceNote,
+  SpaceNoteFilter,
+  SpaceNoteInput,
+  SpaceSupport,
+  SpaceTask,
+  SpaceTaskInput,
 } from "./types";
 import type { ImageProxy } from "@/lib/remoteImages";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
@@ -548,6 +556,26 @@ export interface Backend {
   suggestNewsSources(emailId: string): Promise<NewsMatcherSuggestion[]>;
   importNewsOpml(file: Blob): Promise<NewsImportResult>;
   exportNewsOpml(): Promise<Blob>;
+
+  /** What the server allows for Space (`urn:uwumail:jmap:space`); null without it, and Space stays hidden. */
+  spaceSupport(): Promise<SpaceSupport | null>;
+  /** Stores the raw text as a note in the inbox (`Space/capture`); returns its id. */
+  spaceCapture(text: string): Promise<string>;
+  /** The notes the filter names, newest first. */
+  spaceNotes(filter: SpaceNoteFilter): Promise<SpaceNote[]>;
+  /** Creates (`id` null) or changes a note; returns its id. */
+  saveSpaceNote(id: string | null, input: SpaceNoteInput): Promise<string>;
+  removeSpaceNote(id: string): Promise<void>;
+  /** The journal entries on days from `after` up to before `before` (both optional), newest first. */
+  journal(range: { after?: string; before?: string }): Promise<JournalEntry[]>;
+  /** Creates (`id` null) or changes an entry; throws `invalid_input` "alreadyExists" for a taken day. */
+  saveJournal(id: string | null, input: JournalInput): Promise<string>;
+  removeJournal(id: string): Promise<void>;
+  /** The tasks, only open or only done ones with `done`, in their order. */
+  spaceTasks(filter: { done?: boolean }): Promise<SpaceTask[]>;
+  /** Creates (`id` null) or changes a task; returns its id. */
+  saveSpaceTask(id: string | null, input: SpaceTaskInput): Promise<string>;
+  removeSpaceTask(id: string): Promise<void>;
 
   /** Whether the person may search their own mail in the server's backups; false hides it. */
   backupsAvailable(): Promise<boolean>;

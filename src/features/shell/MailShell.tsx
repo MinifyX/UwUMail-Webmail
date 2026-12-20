@@ -25,6 +25,9 @@ import { useShipmentsAvailable } from "../shipments/useShipments";
 import { NewsShell } from "../news/NewsShell";
 import { NewsDialogs } from "../news/NewsDialogs";
 import { useNewsAvailable } from "../news/useNews";
+import { SpaceShell } from "../space/SpaceShell";
+import { SpaceDialogs } from "../space/SpaceDialogs";
+import { useSpaceAvailable } from "../space/useSpace";
 import { DeleteContactQuestion } from "../contacts/DeleteContactQuestion";
 import { useContactsAvailable } from "../contacts/useContactsData";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
@@ -146,6 +149,11 @@ export function MailShell() {
   useEffect(() => {
     if (section === "news" && newsAvailable === false) useUi.getState().setView({ kind: "unified", role: "inbox" });
   }, [section, newsAvailable]);
+  const { data: spaceAvailable } = useSpaceAvailable();
+  // Space gone (CalDAV switched off) while it is open: back to the inbox.
+  useEffect(() => {
+    if (section === "space" && spaceAvailable === false) useUi.getState().setView({ kind: "unified", role: "inbox" });
+  }, [section, spaceAvailable]);
   const { data: assistOptions } = useAssistOptions();
   const { data: mcpOptions } = useMcpOptions();
   // "Not for AI" is a label too, also where the server has no label assistant.
@@ -157,8 +165,9 @@ export function MailShell() {
         contacts: contactsAvailable,
         labels: labelsAvailable,
         approvals: Boolean(mcpOptions),
+        space: Boolean(spaceAvailable),
       }),
-    [client, t, calendarAvailable, contactsAvailable, labelsAvailable, mcpOptions],
+    [client, t, calendarAvailable, contactsAvailable, labelsAvailable, mcpOptions, spaceAvailable],
   );
 
   const hotkeys = useMemo(() => {
@@ -229,6 +238,8 @@ export function MailShell() {
               <ReceiptsView />
             ) : section === "news" && newsAvailable ? (
               <NewsShell />
+            ) : section === "space" && spaceAvailable ? (
+              <SpaceShell />
             ) : (
               <MobileShell />
             )}
@@ -251,6 +262,8 @@ export function MailShell() {
                 <ReceiptsView />
               ) : section === "news" && newsAvailable ? (
                 <NewsShell />
+              ) : section === "space" && spaceAvailable ? (
+                <SpaceShell />
               ) : (
                 <div
                   ref={shellRef}
@@ -320,6 +333,7 @@ export function MailShell() {
         </>
       )}
       {newsAvailable && <NewsDialogs />}
+      {spaceAvailable && <SpaceDialogs />}
       <ContactEditor />
       <EntrySheet />
       <DeleteContactQuestion />

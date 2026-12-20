@@ -109,6 +109,14 @@ import type {
   NewsSourceInput,
   NewsSourcePatch,
   NewsSupport,
+  JournalEntry,
+  JournalInput,
+  SpaceNote,
+  SpaceNoteFilter,
+  SpaceNoteInput,
+  SpaceSupport,
+  SpaceTask,
+  SpaceTaskInput,
   Message,
   MovedMessage,
   SnoozedMessage,
@@ -323,6 +331,7 @@ import {
   trashedUntil,
 } from "./receipts";
 import { NewsApi, newsSupport } from "./news";
+import { SpaceApi, spaceSupport } from "./space";
 import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
@@ -652,6 +661,7 @@ export class JmapBackend implements Backend {
       if (changed.Shipment) this.emit({ type: "shipments:changed" });
       if (changed.Receipt) this.emit({ type: "receipts:changed" });
       if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
+      if (changed.SpaceNote || changed.Journal || changed.SpaceTask) this.emit({ type: "space:changed" });
       if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
         this.emit({ type: "assist:changed" });
       if (changed.McpApproval) this.emit({ type: "approvals:changed" });
@@ -3222,6 +3232,67 @@ export class JmapBackend implements Backend {
 
   async exportNewsOpml(): Promise<Blob> {
     return (await this.news()).exportOpml();
+  }
+
+  private spaceApi = new SpaceApi(() => this.accountId);
+
+  /** Every Space call: only while the session offers it for this account. */
+  private async space(): Promise<SpaceApi> {
+    await this.start();
+    if (!spaceSupport(jmapSession())) throw new BackendError("not_supported", "Space is off for this account.");
+    return this.spaceApi;
+  }
+
+  /** Runs a change and tells the views, ahead of the server's push. */
+  private async spaceChange<T>(work: (api: SpaceApi) => Promise<T>): Promise<T> {
+    const result = await work(await this.space());
+    this.emit({ type: "space:changed" });
+    return result;
+  }
+
+  async spaceSupport(): Promise<SpaceSupport | null> {
+    await this.start();
+    return spaceSupport(jmapSession());
+  }
+
+  spaceCapture(text: string): Promise<string> {
+    return this.spaceChange((api) => api.capture(text));
+  }
+
+  async spaceNotes(filter: SpaceNoteFilter): Promise<SpaceNote[]> {
+    return (await this.space()).notes(filter);
+  }
+
+  saveSpaceNote(id: string | null, input: SpaceNoteInput): Promise<string> {
+    return this.spaceChange((api) => api.saveNote(id, input));
+  }
+
+  removeSpaceNote(id: string): Promise<void> {
+    return this.spaceChange((api) => api.removeNote(id));
+  }
+
+  async journal(range: { after?: string; before?: string }): Promise<JournalEntry[]> {
+    return (await this.space()).journal(range);
+  }
+
+  saveJournal(id: string | null, input: JournalInput): Promise<string> {
+    return this.spaceChange((api) => api.saveJournal(id, input));
+  }
+
+  removeJournal(id: string): Promise<void> {
+    return this.spaceChange((api) => api.removeJournal(id));
+  }
+
+  async spaceTasks(filter: { done?: boolean }): Promise<SpaceTask[]> {
+    return (await this.space()).tasks(filter);
+  }
+
+  saveSpaceTask(id: string | null, input: SpaceTaskInput): Promise<string> {
+    return this.spaceChange((api) => api.saveTask(id, input));
+  }
+
+  removeSpaceTask(id: string): Promise<void> {
+    return this.spaceChange((api) => api.removeTask(id));
   }
 
   async backupsAvailable(): Promise<boolean> {

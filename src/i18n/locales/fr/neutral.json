@@ -18,7 +18,8 @@
       "contacts": "Contacts",
       "shipments": "Colis",
       "news": "Actualités",
-      "receipts": "Justificatifs"
+      "receipts": "Justificatifs",
+      "space": "Space"
     },
     "scheduled": "Programmés",
     "searchAll": "Rechercher dans toutes les boîtes",
@@ -473,7 +474,9 @@
     "contactsPrevious": "Contact précédent",
     "label": "Étiqueter",
     "markAllRead": "Tout marquer comme lu",
-    "snooze": "Mettre en pause"
+    "snooze": "Mettre en pause",
+    "capture": "Saisie rapide",
+    "goSpace": "Aller à Space"
   },
   "palette": {
     "placeholder": "Tapez une commande",
@@ -3324,6 +3327,105 @@
       },
       "bridges": "Canaux et ponts",
       "bridgesHint": "Aucun préréglage n’active les ponts : ils ont besoin d’un conteneur et d’une connexion."
+    }
+  },
+  "space": {
+    "title": "Space",
+    "menu": "Menu Space",
+    "tasks": "Tâches",
+    "capture": "Saisie rapide",
+    "capturePlaceholder": "Qu'avez-vous en tête ?",
+    "captureHint": "Entrée l'enregistre dans la boîte, Maj+Entrée ajoute une ligne.",
+    "captured": "Enregistré dans la boîte.",
+    "capturedHeading": "Saisi",
+    "inboxEmpty": "Rien à trier. Ce que vous saisissez arrive ici.",
+    "actionsFor": "Actions pour {{name}}",
+    "undo": "Annuler",
+    "loading": "Chargement …",
+    "loadFailed": "Impossible de charger.",
+    "view": {
+      "inbox": "Boîte",
+      "today": "Aujourd'hui",
+      "soon": "Bientôt",
+      "planned": "Planifié",
+      "someday": "Un jour",
+      "planner": "Agenda",
+      "journal": "Journal",
+      "notes": "Notes"
+    },
+    "empty": {
+      "today": "Rien à faire aujourd'hui.",
+      "soon": "Rien cette semaine.",
+      "planned": "Rien de planifié.",
+      "someday": "Pas encore d'idées pour un jour."
+    },
+    "task": {
+      "add": "Ajouter une tâche",
+      "addButton": "Ajouter",
+      "new": "Nouvelle tâche",
+      "edit": "Modifier la tâche",
+      "untitled": "Sans titre",
+      "done": "Fait : {{title}}",
+      "checkedOff": "Cochée.",
+      "moveTo": "Déplacer vers",
+      "addSub": "Ajouter une sous-tâche",
+      "delete": "Supprimer la tâche",
+      "title": "Titre",
+      "notes": "Notes",
+      "due": "Échéance",
+      "time": "Heure",
+      "bucket": "Où",
+      "parent": "Fait partie de",
+      "noParent": "Aucune liste"
+    },
+    "note": {
+      "new": "Nouvelle note",
+      "edit": "Modifier la note",
+      "text": "Note",
+      "tags": "Tags",
+      "tagsHint": "Séparez les tags par des virgules.",
+      "allTags": "Toutes",
+      "pin": "Épingler",
+      "unpin": "Détacher",
+      "delete": "Supprimer la note",
+      "deleted": "Note supprimée.",
+      "search": "Rechercher des notes",
+      "empty": "Pas encore de notes.",
+      "noMatch": "Aucune note ne correspond.",
+      "keep": "Garder comme note",
+      "toTask": "En faire une tâche",
+      "madeTask": "Déplacé vers les tâches."
+    },
+    "journal": {
+      "date": "Jour",
+      "previous": "Jour précédent",
+      "next": "Jour suivant",
+      "placeholder": "Comment s'est passée votre journée ?",
+      "private": "Privé",
+      "privateHint": "L'IA ne lit jamais les entrées privées.",
+      "saved": "Enregistré.",
+      "earlier": "Entrées",
+      "empty": "Pas encore d'entrées.",
+      "taken": "Ce jour a déjà une entrée.",
+      "delete": "Supprimer l'entrée"
+    },
+    "planner": {
+      "day": "Jour",
+      "week": "Semaine",
+      "previous": "Avant",
+      "next": "Après",
+      "events": "Événements",
+      "due": "À faire",
+      "allDay": "Toute la journée",
+      "nothing": "Rien de prévu.",
+      "writeJournal": "Écrire dans le journal"
+    },
+    "error": {
+      "generic": "Cela n'a pas marché. Réessayez.",
+      "quota": "Space est plein.",
+      "notFound": "C'est déjà parti.",
+      "invalid": "Le serveur ne l'a pas accepté.",
+      "connection": "Pas de connexion au serveur."
     }
   }
 }

@@ -18,7 +18,8 @@
       "contacts": "Contacts",
       "shipments": "Parcels",
       "news": "News",
-      "receipts": "Receipts"
+      "receipts": "Receipts",
+      "space": "Space"
     },
     "scheduled": "Scheduled",
     "searchAll": "Search all mailboxes",
@@ -464,7 +465,9 @@
     "contactsPrevious": "Previous contact",
     "label": "Label",
     "markAllRead": "Mark all as read",
-    "snooze": "Snooze"
+    "snooze": "Snooze",
+    "capture": "Quick capture",
+    "goSpace": "Go to Space"
   },
   "palette": {
     "placeholder": "Type a command",
@@ -3245,6 +3248,105 @@
       },
       "bridges": "Channels & bridges",
       "bridgesHint": "Bridges are never switched on by a preset: they need a container and a login."
+    }
+  },
+  "space": {
+    "title": "Space",
+    "menu": "Space menu",
+    "tasks": "Tasks",
+    "capture": "Quick capture",
+    "capturePlaceholder": "What's on your mind?",
+    "captureHint": "Enter saves it to the inbox, Shift+Enter starts a new line.",
+    "captured": "Saved to the inbox.",
+    "capturedHeading": "Captured",
+    "inboxEmpty": "Nothing to sort. What you capture lands here.",
+    "actionsFor": "Actions for {{name}}",
+    "undo": "Undo",
+    "loading": "Loading …",
+    "loadFailed": "Couldn't load this.",
+    "view": {
+      "inbox": "Inbox",
+      "today": "Today",
+      "soon": "Soon",
+      "planned": "Planned",
+      "someday": "Someday",
+      "planner": "Planner",
+      "journal": "Journal",
+      "notes": "Notes"
+    },
+    "empty": {
+      "today": "Nothing due today.",
+      "soon": "Nothing for this week.",
+      "planned": "Nothing planned.",
+      "someday": "No someday ideas yet."
+    },
+    "task": {
+      "add": "Add a task",
+      "addButton": "Add",
+      "new": "New task",
+      "edit": "Edit task",
+      "untitled": "Untitled",
+      "done": "Done: {{title}}",
+      "checkedOff": "Checked off.",
+      "moveTo": "Move to",
+      "addSub": "Add a sub-task",
+      "delete": "Delete task",
+      "title": "Title",
+      "notes": "Notes",
+      "due": "Due",
+      "time": "Time",
+      "bucket": "Where",
+      "parent": "Part of",
+      "noParent": "No list"
+    },
+    "note": {
+      "new": "New note",
+      "edit": "Edit note",
+      "text": "Note",
+      "tags": "Tags",
+      "tagsHint": "Separate tags with commas.",
+      "allTags": "All",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "delete": "Delete note",
+      "deleted": "Note deleted.",
+      "search": "Search notes",
+      "empty": "No notes yet.",
+      "noMatch": "No notes match.",
+      "keep": "Keep as note",
+      "toTask": "Make a task",
+      "madeTask": "Moved to the tasks."
+    },
+    "journal": {
+      "date": "Day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "placeholder": "How was your day?",
+      "private": "Private",
+      "privateHint": "The AI never reads private entries.",
+      "saved": "Saved.",
+      "earlier": "Entries",
+      "empty": "No entries yet.",
+      "taken": "There is already an entry for this day.",
+      "delete": "Delete entry"
+    },
+    "planner": {
+      "day": "Day",
+      "week": "Week",
+      "previous": "Earlier",
+      "next": "Later",
+      "events": "Events",
+      "due": "Due",
+      "allDay": "All day",
+      "nothing": "Nothing planned.",
+      "writeJournal": "Write in the journal"
+    },
+    "error": {
+      "generic": "That didn't work. Try again.",
+      "quota": "Space is full.",
+      "notFound": "It's gone already.",
+      "invalid": "The server didn't accept that.",
+      "connection": "No connection to the server."
     }
   }
 }

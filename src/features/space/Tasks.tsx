@@ -1,0 +1,363 @@
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  Field,
+  IconButton,
+  ICONS,
+  Menu,
+  Select,
+  TextArea,
+  TextInput,
+} from "@uwusuite/design";
+import clsx from "clsx";
+import { useId, useMemo, useState, type FormEvent } from "react";
+import type { SpaceBucket, SpaceTask, SpaceTaskInput } from "@/backend/types";
+import { NyuScene } from "@/components/nyu/scenes";
+import { useT } from "@/i18n";
+import { clockOf, todayKey } from "@/lib/calendarDates";
+import { dueDay, movePatch, nestTasks } from "@/lib/space";
+import { formatDateMedium, formatTime } from "../calendar/format";
+import { TASK_VIEWS, useSpaceUi } from "./state";
+import { useSpaceActions, useSpaceNotes, useSpaceSupport, useSpaceTasks } from "./useSpace";
+
+/** "Mon, 21 Dec" or "Mon, 21 Dec, 10:30": the due day, with the time when it has one. */
+export function formatDue(due: string): string {
+  const day = formatDateMedium(dueDay(due)!);
+  return due.length > 10 ? `${day}, ${formatTime(due)}` : day;
+}
+
+/** A bucket's open tasks, sub-tasks under their list; the inbox with the captured notes above. */
+export function TasksView({ bucket }: { bucket: SpaceBucket }) {
+  const { t } = useT();
+  const query = useSpaceTasks();
+  const tasks = useMemo(() => {
+    const mine = (query.data ?? []).filter((task) => task.bucket === bucket);
+    // Planned by date; the others keep their own order.
+    return bucket === "planned" ? mine.sort((a, b) => (a.due ?? "").localeCompare(b.due ?? "")) : mine;
+  }, [query.data, bucket]);
+  const nodes = useMemo(() => nestTasks(tasks), [tasks]);
+  return (
+    <div className="flex flex-col gap-5">
+      <AddTask bucket={bucket} />
+      {bucket === "inbox" && <CapturedNotes />}
+      {query.isError ? (
+        <p className="text-body text-muted">{t("space.loadFailed")}</p>
+      ) : query.isPending ? (
+        <p className="text-meta text-muted" aria-live="polite">
+          {t("space.loading")}
+        </p>
+      ) : nodes.length === 0 ? (
+        bucket !== "inbox" && <EmptyState compact art={<NyuScene name="done" />} title={t(`space.empty.${bucket}`)} />
+      ) : (
+        <ul className="flex flex-col gap-0.5" aria-label={t("space.tasks")}>
+          {nodes.map(({ task, children }) => (
+            <li key={task.id}>
+              <TaskRow task={task} />
+              {children.length > 0 && (
+                <ul className="ml-8 flex flex-col gap-0.5 border-l border-hairline pl-2" aria-label={task.title}>
+                  {children.map((child) => (
+                    <li key={child.id}>
+                      <TaskRow task={child} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** One field: Enter adds the task to the bucket on screen (planned: due tomorrow). */
+function AddTask({ bucket }: { bucket: SpaceBucket }) {
+  const { t } = useT();
+  const actions = useSpaceActions();
+  const { data: support } = useSpaceSupport();
+  const [title, setTitle] = useState("");
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const text = title.trim();
+    if (!text) return;
+    setTitle("");
+    if ((await actions.saveTask(null, { title: text, ...movePatch({ due: null }, bucket, todayKey()) })) === undefined)
+      setTitle(text);
+  };
+  return (
+    <form onSubmit={(event) => void submit(event)} className="relative">
+      <TextInput
+        value={title}
+        maxLength={support?.maxTitleChars}
+        onChange={(event) => setTitle(event.target.value)}
+        placeholder={t("space.task.add")}
+        aria-label={t("space.task.add")}
+        enterKeyHint="done"
+        className="pr-12"
+      />
+      <IconButton
+        type="submit"
+        icon={ICONS.add}
+        size="sm"
+        label={t("space.task.addButton")}
+        disabled={!title.trim()}
+        className="absolute top-1/2 right-1.5 -translate-y-1/2"
+      />
+    </form>
+  );
+}
+
+export function TaskRow({ task }: { task: SpaceTask }) {
+  const { t } = useT();
+  const actions = useSpaceActions();
+  const today = todayKey();
+  const overdue = task.due !== null && dueDay(task.due)! < today;
+  const move = (bucket: SpaceBucket) => void actions.saveTask(task.id, movePatch(task, bucket, today));
+  return (
+    <div className="group flex min-h-11 items-center gap-1 rounded-xl pr-1 hover:bg-accent-tint/40">
+      <span className="flex size-11 shrink-0 items-center justify-center">
+        <input
+          type="checkbox"
+          checked={task.done}
+          aria-label={t("space.task.done", { title: task.title })}
+          className="size-5"
+          onChange={() => void actions.checkOff(task)}
+        />
+      </span>
+      <button
+        type="button"
+        onClick={() => useSpaceUi.setState({ editingTask: { id: task.id } })}
+        className="flex min-w-0 flex-1 flex-col items-start py-1.5 text-left"
+      >
+        <span className="w-full truncate text-body">{task.title || t("space.task.untitled")}</span>
+        {(task.due || task.notes) && (
+          <span className="flex w-full gap-2 text-meta text-muted">
+            {task.due && <span className={clsx("shrink-0", overdue && "text-danger")}>{formatDue(task.due)}</span>}
+            {task.notes && <span className="truncate">{task.notes}</span>}
+          </span>
+        )}
+      </button>
+      <Menu
+        align="end"
+        items={[
+          { heading: t("space.task.moveTo") },
+          ...TASK_VIEWS.filter((bucket) => bucket !== task.bucket).map((bucket) => ({
+            label: t(`space.view.${bucket}`),
+            onSelect: () => move(bucket),
+          })),
+          "separator" as const,
+          ...(task.parentId
+            ? []
+            : [
+                {
+                  label: t("space.task.addSub"),
+                  icon: ICONS.add,
+                  onSelect: () => useSpaceUi.setState({ editingTask: { id: null, parentId: task.id } }),
+                },
+              ]),
+          {
+            label: t("space.task.delete"),
+            icon: ICONS.delete,
+            danger: true,
+            onSelect: () => void actions.removeTask(task.id),
+          },
+        ]}
+        trigger={(menu) => (
+          <IconButton
+            icon={ICONS.more}
+            size="sm"
+            label={t("space.actionsFor", { name: task.title })}
+            onClick={menu.toggle}
+            aria-haspopup={menu["aria-haspopup"]}
+            aria-expanded={menu["aria-expanded"]}
+            aria-controls={menu["aria-controls"]}
+            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+          />
+        )}
+      />
+    </div>
+  );
+}
+
+/** What Space/capture stored and nobody sorted yet: keep it as a note, make it a task, or drop it. */
+function CapturedNotes() {
+  const { t } = useT();
+  const { data: notes = [] } = useSpaceNotes({ state: "inbox" });
+  const actions = useSpaceActions();
+  if (notes.length === 0) return <EmptyState compact art={<NyuScene name="inbox" />} title={t("space.inboxEmpty")} />;
+  return (
+    <section aria-labelledby="space-captured" className="flex flex-col gap-2">
+      <h2 id="space-captured" className="text-caption font-bold tracking-wide text-muted uppercase">
+        {t("space.capturedHeading")}
+      </h2>
+      <ul className="flex flex-col gap-2">
+        {notes.map((note) => (
+          <li key={note.id} className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
+            <p className="text-body whitespace-pre-wrap">{note.text}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" icon={ICONS.done} onClick={() => void actions.toTask(note)}>
+                {t("space.note.toTask")}
+              </Button>
+              <Button size="sm" icon={ICONS.note} onClick={() => void actions.saveNote(note.id, { state: "note" })}>
+                {t("space.note.keep")}
+              </Button>
+              <Button size="sm" variant="ghost" icon={ICONS.delete} onClick={() => void actions.removeNote(note)}>
+                {t("common.remove")}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function TaskEditorDialog() {
+  const editing = useSpaceUi((s) => s.editingTask);
+  return editing ? (
+    <TaskEditor
+      key={editing.id ?? "new"}
+      id={editing.id}
+      parentId={editing.parentId ?? null}
+      onClose={() => useSpaceUi.setState({ editingTask: null })}
+    />
+  ) : null;
+}
+
+/** Title, notes, due, bucket and list of a task, or a new one. */
+function TaskEditor({ id, parentId, onClose }: { id: string | null; parentId: string | null; onClose: () => void }) {
+  const { t } = useT();
+  const { data: tasks = [] } = useSpaceTasks();
+  const { data: support } = useSpaceSupport();
+  const actions = useSpaceActions();
+  const task = id ? tasks.find((item) => item.id === id) : undefined;
+  const view = useSpaceUi((s) => s.view);
+  const startBucket: SpaceBucket =
+    task?.bucket ?? (TASK_VIEWS.includes(view as SpaceBucket) ? (view as SpaceBucket) : "inbox");
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [notes, setNotes] = useState(task?.notes ?? "");
+  const [date, setDate] = useState(dueDay(task?.due ?? null) ?? "");
+  const [time, setTime] = useState(task?.due && task.due.length > 10 ? clockOf(task.due) : "");
+  const [bucket, setBucket] = useState<SpaceBucket>(startBucket);
+  const [parent, setParent] = useState(task?.parentId ?? parentId ?? "");
+  const [busy, setBusy] = useState(false);
+  const formId = useId();
+  const lists = tasks.filter((item) => item.parentId === null && item.id !== id);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!title.trim()) return;
+    const due = date ? (time ? `${date}T${time}:00` : date) : null;
+    const patch: SpaceTaskInput = { title: title.trim(), notes, due, parentId: parent || null };
+    // A new task, or one moved to another bucket: write the bucket so it reads as that one.
+    if (!task || bucket !== task.bucket) Object.assign(patch, movePatch({ due }, bucket, todayKey()));
+    setBusy(true);
+    const saved = await actions.saveTask(id, patch);
+    setBusy(false);
+    if (saved !== undefined) onClose();
+  };
+
+  if (id && !task) return null;
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t(id ? "space.task.edit" : "space.task.new")}
+      width="md"
+      footer={
+        <>
+          {task && (
+            <Button
+              variant="ghost"
+              icon={ICONS.delete}
+              className="mr-auto text-danger"
+              onClick={() => {
+                void actions.removeTask(task.id);
+                onClose();
+              }}
+            >
+              {t("space.task.delete")}
+            </Button>
+          )}
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="primary" type="submit" form={formId} busy={busy} disabled={!title.trim()}>
+            {t("common.save")}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} className="flex flex-col gap-4 px-6 pt-1 pb-5" onSubmit={(e) => void submit(e)}>
+        <Field label={t("space.task.title")}>
+          {(fieldId) => (
+            <TextInput
+              id={fieldId}
+              autoFocus
+              required
+              maxLength={support?.maxTitleChars}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={t("space.task.notes")}>
+          {(fieldId) => (
+            <TextArea
+              id={fieldId}
+              rows={3}
+              maxLength={support?.maxTextChars}
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              className="min-h-20 resize-y py-2.5"
+            />
+          )}
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t("space.task.due")}>
+            {(fieldId) => (
+              <TextInput id={fieldId} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+            )}
+          </Field>
+          <Field label={t("space.task.time")}>
+            {(fieldId) => (
+              <TextInput
+                id={fieldId}
+                type="time"
+                value={time}
+                disabled={!date}
+                onChange={(event) => setTime(event.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t("space.task.bucket")}>
+            {(fieldId) => (
+              <Select id={fieldId} value={bucket} onChange={(event) => setBucket(event.target.value as SpaceBucket)}>
+                {TASK_VIEWS.map((option) => (
+                  <option key={option} value={option}>
+                    {t(`space.view.${option}`)}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label={t("space.task.parent")}>
+            {(fieldId) => (
+              <Select id={fieldId} value={parent} onChange={(event) => setParent(event.target.value)}>
+                <option value="">{t("space.task.noParent")}</option>
+                {lists.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+      </form>
+    </Dialog>
+  );
+}

@@ -16,6 +16,7 @@ import { DemoMasked } from "./demo-masked";
 import { DEMO_GRACE_DAYS, DemoReceipts } from "./demo-receipts";
 import { DEMO_LOOKUP_CARRIERS, DemoShipments } from "./demo-shipments";
 import { DemoNews } from "./demo-news";
+import { DemoSpace } from "./demo-space";
 import { DemoSignatures } from "./demo-signatures";
 import type { DomainSignatureChange } from "@/lib/domainSignatures";
 import { rulesToSieve } from "@/lib/sieveRules";
@@ -85,6 +86,10 @@ import type {
   ReceiptPatch,
   NewsCollectionInput,
   NewsFilter,
+  JournalInput,
+  SpaceNoteFilter,
+  SpaceNoteInput,
+  SpaceTaskInput,
   NewsSourceInput,
   NewsSourcePatch,
   MovedMessage,
@@ -1614,6 +1619,56 @@ export class DemoBackend implements Backend {
 
   mailThreadId(emailId: string) {
     return `m:${emailId}`;
+  }
+
+  private spaceStore = new DemoSpace(lang(), () => this.emit({ type: "space:changed" }));
+
+  async spaceSupport() {
+    return { maxTextChars: 100_000, maxTitleChars: 1000, maxTags: 50, maxTagChars: 64 };
+  }
+
+  async spaceCapture(text: string) {
+    await wait(80);
+    return this.spaceStore.capture(text);
+  }
+
+  async spaceNotes(filter: SpaceNoteFilter) {
+    await wait(60);
+    return this.spaceStore.listNotes(filter);
+  }
+
+  async saveSpaceNote(id: string | null, input: SpaceNoteInput) {
+    return this.spaceStore.saveNote(id, input);
+  }
+
+  async removeSpaceNote(id: string) {
+    this.spaceStore.removeNote(id);
+  }
+
+  async journal(range: { after?: string; before?: string }) {
+    await wait(60);
+    return this.spaceStore.listJournal(range);
+  }
+
+  async saveJournal(id: string | null, input: JournalInput) {
+    return this.spaceStore.saveJournal(id, input);
+  }
+
+  async removeJournal(id: string) {
+    this.spaceStore.removeJournal(id);
+  }
+
+  async spaceTasks(filter: { done?: boolean }) {
+    await wait(60);
+    return this.spaceStore.listTasks(filter);
+  }
+
+  async saveSpaceTask(id: string | null, input: SpaceTaskInput) {
+    return this.spaceStore.saveTask(id, input);
+  }
+
+  async removeSpaceTask(id: string) {
+    this.spaceStore.removeTask(id);
   }
 
   private newsStore = new DemoNews(lang(), () => this.emit({ type: "news:changed" }));
