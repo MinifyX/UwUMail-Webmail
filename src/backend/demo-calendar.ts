@@ -4,6 +4,7 @@ import {
   addDays,
   addMinutes,
   dateOf,
+  deviceTimeZone,
   diffDays,
   diffMinutes,
   startOfWeek,
@@ -67,6 +68,8 @@ function sampleCalendars(lang: Lang, accountId: string): CalendarInfo[] {
       color: "#ff4d8d",
       isDefault: true,
       sortOrder: 0,
+      // The demo's Space reads "today" on the device.
+      timeZone: deviceTimeZone(),
     },
     { ...base, id: "cal-studio", name: "Studio", color: "#8b5cf6", isDefault: false, sortOrder: 1 },
     { ...base, id: "cal-sport", name: "Sport", color: "#10b981", isDefault: false, sortOrder: 2 },

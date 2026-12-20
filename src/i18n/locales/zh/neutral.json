@@ -18,7 +18,8 @@
       "contacts": "联系人",
       "shipments": "包裹",
       "news": "新闻",
-      "receipts": "票据"
+      "receipts": "票据",
+      "space": "Space"
     },
     "scheduled": "定时发送",
     "searchAll": "搜索所有邮箱",
@@ -454,7 +455,9 @@
     "contactsPrevious": "上一个联系人",
     "label": "加标签",
     "markAllRead": "全部标为已读",
-    "snooze": "稍后提醒"
+    "snooze": "稍后提醒",
+    "capture": "快速记录",
+    "goSpace": "前往 Space"
   },
   "palette": {
     "placeholder": "输入命令",
@@ -3137,5 +3140,112 @@
       "bridges": "渠道与桥接",
       "bridgesHint": "预设不会开启桥接：它们需要容器和登录。"
     }
+  },
+  "space": {
+    "title": "Space",
+    "menu": "Space 菜单",
+    "tasks": "任务",
+    "capture": "快速记录",
+    "capturePlaceholder": "你在想什么？",
+    "captureHint": "按 Enter 保存到收件箱，Shift+Enter 换行。",
+    "captured": "已保存到收件箱。",
+    "capturedHeading": "已记录",
+    "inboxEmpty": "没有要整理的内容。记录的内容会出现在这里。",
+    "actionsFor": "{{name}} 的操作",
+    "undo": "撤销",
+    "loading": "正在加载 …",
+    "loadFailed": "无法加载。",
+    "view": {
+      "inbox": "收件箱",
+      "today": "今天",
+      "soon": "近期",
+      "planned": "已计划",
+      "someday": "将来",
+      "planner": "计划",
+      "journal": "日记",
+      "notes": "笔记"
+    },
+    "empty": {
+      "today": "今天没有到期的任务。",
+      "soon": "本周没有任务。",
+      "planned": "没有计划。",
+      "someday": "还没有“将来”的想法。"
+    },
+    "task": {
+      "add": "添加任务",
+      "addButton": "添加",
+      "new": "新任务",
+      "edit": "编辑任务",
+      "untitled": "无标题",
+      "done": "完成：{{title}}",
+      "checkedOff": "已勾选。",
+      "moveTo": "移动到",
+      "addSub": "添加子任务",
+      "delete": "删除任务",
+      "title": "标题",
+      "notes": "备注",
+      "due": "截止",
+      "time": "时间",
+      "bucket": "位置",
+      "parent": "属于",
+      "noParent": "无列表",
+      "deleted": "任务已删除。",
+      "repeating": "重复任务请在其日历应用中勾选完成。",
+      "dateDropped": "此列表不保留日期，日期将被移除。",
+      "readsAs": "使用此日期，任务会进入{{bucket}}。"
+    },
+    "note": {
+      "new": "新笔记",
+      "edit": "编辑笔记",
+      "text": "笔记",
+      "tags": "标签",
+      "tagsHint": "用逗号分隔标签。",
+      "allTags": "全部",
+      "pin": "置顶",
+      "unpin": "取消置顶",
+      "delete": "删除笔记",
+      "deleted": "笔记已删除。",
+      "search": "搜索笔记",
+      "empty": "还没有笔记。",
+      "noMatch": "没有匹配的笔记。",
+      "keep": "保留为笔记",
+      "toTask": "转为任务",
+      "madeTask": "已移到任务。",
+      "madeTaskNoteKept": "任务已创建，但无法移除该笔记。",
+      "tooManyTags": "最多 {{count}} 个标签，每个最多 {{chars}} 个字符。"
+    },
+    "journal": {
+      "date": "日期",
+      "previous": "前一天",
+      "next": "后一天",
+      "placeholder": "今天过得怎么样？",
+      "private": "私密",
+      "privateHint": "AI 从不读取私密日记。",
+      "saved": "已保存。",
+      "earlier": "日记",
+      "empty": "还没有日记。",
+      "taken": "这一天已经有日记了。",
+      "delete": "删除日记",
+      "deleted": "条目已删除。"
+    },
+    "planner": {
+      "day": "日",
+      "week": "周",
+      "previous": "之前",
+      "next": "之后",
+      "events": "日程",
+      "due": "到期",
+      "allDay": "全天",
+      "nothing": "没有安排。",
+      "writeJournal": "写日记"
+    },
+    "error": {
+      "generic": "没有成功，请重试。",
+      "quota": "Space 已满。",
+      "notFound": "已经不存在了。",
+      "invalid": "服务器不接受。",
+      "connection": "无法连接服务器。"
+    },
+    "limitReached": "仅显示前 {{count}} 条。"
   }
 }

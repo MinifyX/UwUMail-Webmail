@@ -18,7 +18,8 @@
       "contacts": "Contacten",
       "shipments": "Pakketten",
       "news": "Nieuws",
-      "receipts": "Bonnen"
+      "receipts": "Bonnen",
+      "space": "Space"
     },
     "scheduled": "Gepland",
     "searchAll": "Zoeken in alle postvakken",
@@ -464,7 +465,9 @@
     "contactsPrevious": "Vorig contact",
     "label": "Labelen",
     "markAllRead": "Alles als gelezen markeren",
-    "snooze": "Snoozen"
+    "snooze": "Snoozen",
+    "capture": "Snel vastleggen",
+    "goSpace": "Naar Space"
   },
   "palette": {
     "placeholder": "Typ een opdracht",
@@ -3246,5 +3249,112 @@
       "bridges": "Kanalen & bridges",
       "bridgesHint": "Geen voorinstelling zet bridges aan: ze hebben een container en een login nodig."
     }
+  },
+  "space": {
+    "title": "Space",
+    "menu": "Space-menu",
+    "tasks": "Taken",
+    "capture": "Snel vastleggen",
+    "capturePlaceholder": "Wat speelt er in je hoofd?",
+    "captureHint": "Enter bewaart het in de inbox, Shift+Enter begint een nieuwe regel.",
+    "captured": "In de inbox bewaard.",
+    "capturedHeading": "Vastgelegd",
+    "inboxEmpty": "Niets te sorteren. Wat je vastlegt, komt hier.",
+    "actionsFor": "Acties voor {{name}}",
+    "undo": "Ongedaan maken",
+    "loading": "Laden …",
+    "loadFailed": "Dit kon niet worden geladen.",
+    "view": {
+      "inbox": "Inbox",
+      "today": "Vandaag",
+      "soon": "Binnenkort",
+      "planned": "Gepland",
+      "someday": "Ooit",
+      "planner": "Planner",
+      "journal": "Dagboek",
+      "notes": "Notities"
+    },
+    "empty": {
+      "today": "Vandaag hoeft er niets.",
+      "soon": "Niets voor deze week.",
+      "planned": "Niets gepland.",
+      "someday": "Nog geen ooit-ideeën."
+    },
+    "task": {
+      "add": "Taak toevoegen",
+      "addButton": "Toevoegen",
+      "new": "Nieuwe taak",
+      "edit": "Taak bewerken",
+      "untitled": "Zonder titel",
+      "done": "Klaar: {{title}}",
+      "checkedOff": "Afgevinkt.",
+      "moveTo": "Verplaatsen naar",
+      "addSub": "Subtaak toevoegen",
+      "delete": "Taak verwijderen",
+      "title": "Titel",
+      "notes": "Notities",
+      "due": "Vervalt",
+      "time": "Tijd",
+      "bucket": "Waar",
+      "parent": "Hoort bij",
+      "noParent": "Geen lijst",
+      "deleted": "Taak verwijderd.",
+      "repeating": "Herhalende taken vink je af in hun agenda-app.",
+      "dateDropped": "Deze lijst houdt geen datum, de datum vervalt.",
+      "readsAs": "Met deze datum komt de taak in {{bucket}}."
+    },
+    "note": {
+      "new": "Nieuwe notitie",
+      "edit": "Notitie bewerken",
+      "text": "Notitie",
+      "tags": "Tags",
+      "tagsHint": "Scheid tags met komma's.",
+      "allTags": "Alle",
+      "pin": "Vastzetten",
+      "unpin": "Losmaken",
+      "delete": "Notitie verwijderen",
+      "deleted": "Notitie verwijderd.",
+      "search": "Notities doorzoeken",
+      "empty": "Nog geen notities.",
+      "noMatch": "Geen notitie past.",
+      "keep": "Als notitie houden",
+      "toTask": "Er een taak van maken",
+      "madeTask": "Naar de taken verplaatst.",
+      "madeTaskNoteKept": "De taak is gemaakt, maar de notitie kon niet worden verwijderd.",
+      "tooManyTags": "Hoogstens {{count}} tags van elk tot {{chars}} tekens."
+    },
+    "journal": {
+      "date": "Dag",
+      "previous": "Vorige dag",
+      "next": "Volgende dag",
+      "placeholder": "Hoe was je dag?",
+      "private": "Privé",
+      "privateHint": "De AI leest privé-items nooit.",
+      "saved": "Bewaard.",
+      "earlier": "Items",
+      "empty": "Nog geen items.",
+      "taken": "Voor deze dag is er al een item.",
+      "delete": "Item verwijderen",
+      "deleted": "Notitie verwijderd."
+    },
+    "planner": {
+      "day": "Dag",
+      "week": "Week",
+      "previous": "Eerder",
+      "next": "Later",
+      "events": "Afspraken",
+      "due": "Vervalt",
+      "allDay": "Hele dag",
+      "nothing": "Niets gepland.",
+      "writeJournal": "In het dagboek schrijven"
+    },
+    "error": {
+      "generic": "Dat lukte niet. Probeer het opnieuw.",
+      "quota": "Space is vol.",
+      "notFound": "Het is al weg.",
+      "invalid": "De server nam dat niet aan.",
+      "connection": "Geen verbinding met de server."
+    },
+    "limitReached": "De eerste {{count}} worden getoond."
   }
 }

@@ -18,7 +18,8 @@
       "contacts": "Kontakte",
       "shipments": "Pakete",
       "news": "News",
-      "receipts": "Belege"
+      "receipts": "Belege",
+      "space": "Space"
     },
     "scheduled": "Geplant",
     "searchAll": "In allen Postfächern suchen",
@@ -464,7 +465,9 @@
     "contactsPrevious": "Vorheriger Kontakt",
     "label": "Label setzen",
     "markAllRead": "Alle als gelesen markieren",
-    "snooze": "Zurückstellen"
+    "snooze": "Zurückstellen",
+    "capture": "Schnell erfassen",
+    "goSpace": "Zu Space"
   },
   "palette": {
     "placeholder": "Befehl eingeben",
@@ -3246,5 +3249,112 @@
       "bridges": "Kanäle & Bridges",
       "bridgesHint": "Bridges schaltet keine Voreinstellung ein: Sie brauchen einen Container und eine Anmeldung."
     }
+  },
+  "space": {
+    "title": "Space",
+    "menu": "Space-Menü",
+    "tasks": "Aufgaben",
+    "capture": "Schnell erfassen",
+    "capturePlaceholder": "Was geht dir durch den Kopf?",
+    "captureHint": "Enter speichert in den Eingang, Umschalt+Enter macht eine neue Zeile.",
+    "captured": "Im Eingang gespeichert.",
+    "capturedHeading": "Erfasst",
+    "inboxEmpty": "Nichts zu sortieren. Was du erfasst, landet hier.",
+    "actionsFor": "Aktionen für {{name}}",
+    "undo": "Rückgängig",
+    "loading": "Lädt …",
+    "loadFailed": "Das ließ sich nicht laden.",
+    "view": {
+      "inbox": "Eingang",
+      "today": "Heute",
+      "soon": "Bald",
+      "planned": "Geplant",
+      "someday": "Irgendwann",
+      "planner": "Planer",
+      "journal": "Journal",
+      "notes": "Notizen"
+    },
+    "empty": {
+      "today": "Heute ist nichts fällig.",
+      "soon": "Diese Woche steht nichts an.",
+      "planned": "Nichts geplant.",
+      "someday": "Noch keine Irgendwann-Ideen."
+    },
+    "task": {
+      "add": "Aufgabe hinzufügen",
+      "addButton": "Hinzufügen",
+      "new": "Neue Aufgabe",
+      "edit": "Aufgabe bearbeiten",
+      "untitled": "Ohne Titel",
+      "done": "Erledigt: {{title}}",
+      "checkedOff": "Abgehakt.",
+      "moveTo": "Verschieben nach",
+      "addSub": "Unterpunkt hinzufügen",
+      "delete": "Aufgabe löschen",
+      "title": "Titel",
+      "notes": "Notizen",
+      "due": "Fällig",
+      "time": "Uhrzeit",
+      "bucket": "Wohin",
+      "parent": "Gehört zu",
+      "noParent": "Keine Liste",
+      "deleted": "Aufgabe gelöscht.",
+      "repeating": "Wiederkehrende Aufgaben hakst du in ihrer Kalender-App ab.",
+      "dateDropped": "Diese Liste hat kein Datum, das Datum fällt weg.",
+      "readsAs": "Mit diesem Datum landet die Aufgabe in {{bucket}}."
+    },
+    "note": {
+      "new": "Neue Notiz",
+      "edit": "Notiz bearbeiten",
+      "text": "Notiz",
+      "tags": "Tags",
+      "tagsHint": "Tags mit Kommas trennen.",
+      "allTags": "Alle",
+      "pin": "Anheften",
+      "unpin": "Lösen",
+      "delete": "Notiz löschen",
+      "deleted": "Notiz gelöscht.",
+      "search": "Notizen durchsuchen",
+      "empty": "Noch keine Notizen.",
+      "noMatch": "Keine Notiz passt.",
+      "keep": "Als Notiz behalten",
+      "toTask": "Zur Aufgabe machen",
+      "madeTask": "Zu den Aufgaben verschoben.",
+      "madeTaskNoteKept": "Die Aufgabe ist angelegt, aber die Notiz ließ sich nicht entfernen.",
+      "tooManyTags": "Höchstens {{count}} Tags mit je bis zu {{chars}} Zeichen."
+    },
+    "journal": {
+      "date": "Tag",
+      "previous": "Vorheriger Tag",
+      "next": "Nächster Tag",
+      "placeholder": "Wie war dein Tag?",
+      "private": "Privat",
+      "privateHint": "Private Einträge liest die KI nie.",
+      "saved": "Gespeichert.",
+      "earlier": "Einträge",
+      "empty": "Noch keine Einträge.",
+      "taken": "Für diesen Tag gibt es schon einen Eintrag.",
+      "delete": "Eintrag löschen",
+      "deleted": "Eintrag gelöscht."
+    },
+    "planner": {
+      "day": "Tag",
+      "week": "Woche",
+      "previous": "Früher",
+      "next": "Später",
+      "events": "Termine",
+      "due": "Fällig",
+      "allDay": "Ganztägig",
+      "nothing": "Nichts geplant.",
+      "writeJournal": "Ins Journal schreiben"
+    },
+    "error": {
+      "generic": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "quota": "Space ist voll.",
+      "notFound": "Das ist schon weg.",
+      "invalid": "Der Server hat das nicht angenommen.",
+      "connection": "Keine Verbindung zum Server."
+    },
+    "limitReached": "Die ersten {{count}} werden gezeigt."
   }
 }

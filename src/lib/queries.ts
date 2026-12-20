@@ -53,6 +53,9 @@ export const queryKeys = {
   // Every list and the card above a mail under `receipts`, so one invalidation reloads them all.
   receipts: ["receipts"] as const,
   newsSupport: ["newsSupport"] as const,
+  spaceSupport: ["spaceSupport"] as const,
+  // Notes, journal and tasks under `space`, so one invalidation reloads them all.
+  space: ["space"] as const,
   uwudocs: ["uwudocs"] as const,
   // Everything else of News under `news`, so one invalidation reloads it all.
   news: ["news"] as const,
@@ -601,6 +604,8 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: queryKeys.receiptsAvailable });
           // And whether the admin has News on.
           void client.invalidateQueries({ queryKey: queryKeys.newsSupport });
+          // And whether Space is there (it needs CalDAV for the account).
+          void client.invalidateQueries({ queryKey: queryKeys.spaceSupport });
           // And whether AI assistants are allowed, which approving needs.
           void client.invalidateQueries({ queryKey: queryKeys.mcpOptions });
           // And whether the server can file in UwUDocs.
@@ -648,6 +653,9 @@ export function useBackendEvents() {
           break;
         case "news:changed":
           void client.invalidateQueries({ queryKey: queryKeys.news });
+          break;
+        case "space:changed":
+          void client.invalidateQueries({ queryKey: queryKeys.space });
           break;
         case "approvals:changed":
           void client.invalidateQueries({ queryKey: queryKeys.approvals });
