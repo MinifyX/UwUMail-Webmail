@@ -277,14 +277,15 @@ export function useSpaceActions() {
         await refresh();
       }
     },
-    /** Deletes a year review; no undo, since its contents are the server's own. */
-    removeYearReview: async (id: string) => {
+    /** Deletes a year review; no undo, since its contents are the server's own. `quiet`: no toast (a retry replaces it). */
+    removeYearReview: async (id: string, quiet = false) => {
       if (
         (await run(() =>
           backend()
             .removeJournal(id)
             .then(() => true),
-        )) === true
+        )) === true &&
+        !quiet
       )
         toast(translate("space.yearReview.deleted"), "success");
     },

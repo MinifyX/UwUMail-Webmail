@@ -3493,6 +3493,8 @@
       "all": "All reviews",
       "delete": "Delete review",
       "deleted": "Review deleted.",
+      "deleteTitle": "Delete the review?",
+      "deleteBody": "It is gone for good. A new one uses your AI quota again.",
       "pending": "Your review is being written. This can take a minute or two. Feel free to carry on elsewhere.",
       "done": "Done",
       "doneIn": "Tasks done in {{year}}",

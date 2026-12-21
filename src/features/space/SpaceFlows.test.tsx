@@ -7,6 +7,7 @@ import { DemoSpace } from "@/backend/demo-space";
 import type {
   BackendEvent,
   JournalFilter,
+  JournalEntry,
   JournalInput,
   SpaceNote,
   SpaceNoteFilter,
@@ -394,6 +395,12 @@ describe("space flows", () => {
     openTaskFromAddress();
     expect(window.location.search).toBe("");
     expect(useSpaceUi.getState()).toMatchObject({ view: "yearReview", yearReviewYears: [2025] });
+    act(() => useSpaceUi.setState({ yearReviewYears: null }));
+
+    window.history.replaceState(null, "", "/?yearReview=1969");
+    openTaskFromAddress();
+    expect(window.location.search).toBe("");
+    expect(useSpaceUi.getState().yearReviewYears).toBeNull();
   });
 
   it("says so when a reminder's task isn't open any more", async () => {
@@ -450,13 +457,14 @@ describe("space flows", () => {
 
   it("says in plain words why a review can't start, and tries again", async () => {
     fake.startYearReview.mockRejectedValueOnce(new AssistError("nothingFound"));
-    act(() => openYearReview(2001));
+    const year = Number(todayKey().slice(0, 4)) - 2;
+    act(() => openYearReview(year));
     renderSpace();
     fireEvent.click(await screen.findByRole("button", { name: "Write the review" }));
     expect((await screen.findByRole("alert")).textContent).toBe(
       "These years hold nothing the assistant could look back on.",
     );
-    expect(fake.startYearReview).toHaveBeenCalledWith([2001], "en");
+    expect(fake.startYearReview).toHaveBeenCalledWith([year], "en");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(fake.startYearReview).toHaveBeenCalledTimes(2));
   });
@@ -480,8 +488,33 @@ describe("space flows", () => {
     expect(useSpaceUi.getState()).toMatchObject({ view: "yearReview", yearReviewId: "sj9" });
     expect(await screen.findByRole("heading", { name: `Review ${last}` })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete review" }));
+    const ask = await screen.findByRole("dialog", { name: "Delete the review?" });
+    expect(fake.removeJournal).not.toHaveBeenCalled();
+    fireEvent.click(within(ask).getByRole("button", { name: "Delete review" }));
     await waitFor(() => expect(fake.removeJournal).toHaveBeenCalledWith("sj9"));
     expect(await screen.findByText("No review yet.")).toBeTruthy();
+  });
+
+  it("tries a failed review again: the old one goes quietly, the new one shows", async () => {
+    // This year: the demo has something to look back on there.
+    const year = Number(todayKey().slice(0, 4));
+    const failed = (store as unknown as { entries: JournalEntry[] }).entries.find((e) => e.id === "sj9")!;
+    failed.review = { ...failed.review!, years: [year], error: "failed" };
+    act(() => useSpaceUi.setState({ view: "yearReview", yearReviewId: "sj9" }));
+    renderSpace();
+    const before = useToasts.getState().toasts.length;
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(fake.startYearReview).toHaveBeenCalledWith([year], "en"));
+    await waitFor(() => expect(fake.removeJournal).toHaveBeenCalledWith("sj9"));
+    await waitFor(() => expect(useSpaceUi.getState().yearReviewId).not.toBe("sj9"));
+    expect(await screen.findByText(/A year with a lot going on/)).toBeTruthy();
+    expect(store.listJournal({ review: true }).map((e) => e.id)).not.toContain("sj9");
+    expect(
+      useToasts
+        .getState()
+        .toasts.slice(before)
+        .map((t) => t.message),
+    ).not.toContain("Review deleted.");
   });
 
   it("links a note to a contact", async () => {

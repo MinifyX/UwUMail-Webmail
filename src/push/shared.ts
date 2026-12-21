@@ -438,7 +438,8 @@ export function reviewUrl(base: string, date: string): string {
   return `${base}?${new URLSearchParams({ review: date }).toString()}`;
 }
 
-const isYear = (value: unknown): value is number =>
+/** A year as a push or link may name it. */
+export const isYear = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 1970 && value <= 9999;
 
 /** The December offer: "Your year in review?"; a click opens the review with that year picked. */

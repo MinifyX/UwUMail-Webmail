@@ -3572,6 +3572,8 @@
       "all": "Toutes les rétrospectives",
       "delete": "Supprimer la rétrospective",
       "deleted": "Rétrospective supprimée.",
+      "deleteTitle": "Supprimer la rétrospective ?",
+      "deleteBody": "Elle sera définitivement perdue. Une nouvelle utilise à nouveau ton quota d’IA.",
       "pending": "Votre rétrospective est en cours d’écriture. Cela peut prendre une ou deux minutes. Vous pouvez continuer ailleurs.",
       "done": "Accompli",
       "doneIn": "Tâches faites en {{year}}",

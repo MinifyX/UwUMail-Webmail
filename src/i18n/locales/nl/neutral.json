@@ -3493,6 +3493,8 @@
       "all": "Alle terugblikken",
       "delete": "Terugblik verwijderen",
       "deleted": "Terugblik verwijderd.",
+      "deleteTitle": "Terugblik verwijderen?",
+      "deleteBody": "Hij is dan voorgoed weg. Een nieuwe kost weer je AI-tegoed.",
       "pending": "Je terugblik wordt geschreven. Dat kan een minuut of twee duren. Je kunt intussen verder met iets anders.",
       "done": "Gedaan",
       "doneIn": "Taken gedaan in {{year}}",

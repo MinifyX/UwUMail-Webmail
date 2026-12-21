@@ -4,7 +4,7 @@
  */
 
 import { SPACE_LIST_LIMIT } from "@/lib/space";
-import { JMAP_ID } from "@/push/shared";
+import { isYear, JMAP_ID } from "@/push/shared";
 import { BackendError } from "../backend";
 import { assistError } from "./assist";
 import { CALENDARS, call, CONTACTS, CORE, JmapMethodError, MAIL, one, responseOf, type JmapSession } from "./client";
@@ -85,9 +85,6 @@ export function spaceYearReview(object: Json, accountId: string): { year: number
   if (object["@type"] !== "SpaceYearReview" || object.accountId !== accountId || !isYear(object.year)) return null;
   return { year: object.year };
 }
-
-export const isYear = (value: unknown): value is number =>
-  typeof value === "number" && Number.isInteger(value) && value >= 1970 && value <= 9999;
 
 /** A journal entry's `review`, as far as it can be read; null when it isn't one. */
 export function toYearReview(value: unknown): YearReview | null {

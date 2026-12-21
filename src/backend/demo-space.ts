@@ -419,7 +419,7 @@ export class DemoSpace {
    * writes a made-up review. Like the server, one at a time and nothing for empty years.
    */
   startReview(years: number[]): string {
-    years = [...new Set(years)].sort();
+    years = [...new Set(years)].sort((a, b) => a - b);
     if (this.entries.some((e) => e.review?.pending))
       throw new AssistError("providerFailed", "A review is running.", { retryAfter: 60 });
     const counts = years.map((year) => {

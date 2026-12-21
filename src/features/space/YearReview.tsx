@@ -1,4 +1,4 @@
-import { Button, EmptyState, Hint, ICONS, Pill, Spinner, StatTile, Tag } from "@uwusuite/design";
+import { Button, Dialog, EmptyState, Hint, ICONS, Pill, Spinner, StatTile, Tag } from "@uwusuite/design";
 import { useState } from "react";
 import type { JournalEntry, YearReview } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
@@ -72,20 +72,23 @@ function Start() {
   const { t, i18n } = useT();
   const thisYear = Number(useSpaceToday().slice(0, 4));
   const preset = useSpaceUi((s) => s.yearReviewYears);
-  const [picked, setPicked] = useState<number[]>(() => preset ?? [thisYear]);
+  const years = Array.from({ length: MAX_YEARS }, (_, index) => thisYear - index);
+  // Only years the picker shows: a link or push may name one outside them.
+  const shown = (list: number[] | null) => list?.filter((year) => years.includes(year)) ?? [];
+  const [picked, setPicked] = useState<number[]>(() => (shown(preset).length ? shown(preset) : [thisYear]));
   // A new offer from a push picks its year anew.
   const [seen, setSeen] = useState(preset);
   if (preset !== seen) {
     setSeen(preset);
-    if (preset) setPicked(preset);
+    if (shown(preset).length) setPicked(shown(preset));
   }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const actions = useSpaceActions();
-  const years = Array.from({ length: MAX_YEARS }, (_, index) => thisYear - index);
+  const running = useYearReviews().data?.some((entry) => entry.review?.pending) ?? false;
   const toggle = (year: number) =>
     setPicked((current) =>
-      current.includes(year) ? current.filter((other) => other !== year) : [...current, year].sort(),
+      current.includes(year) ? current.filter((other) => other !== year) : [...current, year].sort((a, b) => a - b),
     );
   const start = async () => {
     setBusy(true);
@@ -133,7 +136,7 @@ function Start() {
         variant="primary"
         icon={ICONS.ai}
         busy={busy}
-        disabled={picked.length === 0}
+        disabled={picked.length === 0 || running}
         className="self-start"
       >
         {error ? t("space.yearReview.retry") : t("space.yearReview.start")}
@@ -149,6 +152,7 @@ function ReviewDetail({ entry }: { entry: ReviewEntry }) {
   const actions = useSpaceActions();
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const back = () => useSpaceUi.setState({ yearReviewId: null });
   const retry = async () => {
     setRetrying(true);
@@ -156,7 +160,7 @@ function ReviewDetail({ entry }: { entry: ReviewEntry }) {
     try {
       const id = await actions.startYearReview(review.years, i18n.language);
       // The failed one is an empty entry: it goes once the new one runs.
-      await actions.removeYearReview(entry.id);
+      await actions.removeYearReview(entry.id, true);
       useSpaceUi.setState({ yearReviewId: id });
     } catch (failure) {
       setRetryError(yearReviewErrorText(failure));
@@ -170,19 +174,45 @@ function ReviewDetail({ entry }: { entry: ReviewEntry }) {
         <Button variant="ghost" size="sm" icon={ICONS.back} onClick={back}>
           {t("space.yearReview.all")}
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={ICONS.delete}
-          className="ml-auto text-danger"
-          onClick={() => {
-            back();
-            void actions.removeYearReview(entry.id);
-          }}
-        >
-          {t("space.yearReview.delete")}
-        </Button>
+        {/* While it is written the server's job runs on; deleting then would only waste the quota. */}
+        {!review.pending && (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={ICONS.delete}
+            className="ml-auto text-danger"
+            onClick={() => setConfirming(true)}
+          >
+            {t("space.yearReview.delete")}
+          </Button>
+        )}
       </div>
+      <Dialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title={t("space.yearReview.deleteTitle")}
+        width="sm"
+        tone="warning"
+        footer={
+          <>
+            <Button data-autofocus onClick={() => setConfirming(false)}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setConfirming(false);
+                back();
+                void actions.removeYearReview(entry.id);
+              }}
+            >
+              {t("space.yearReview.delete")}
+            </Button>
+          </>
+        }
+      >
+        <p className="px-6 pt-1 pb-5 text-reading">{t("space.yearReview.deleteBody")}</p>
+      </Dialog>
       <header className="flex flex-col gap-1">
         <h2 id="space-year-review-title" className="text-title font-extrabold tracking-[-0.01em]">
           {t("space.yearReview.titleFor", { years: reviewYears(review) })}
@@ -244,8 +274,8 @@ function Contents({ review }: { review: YearReview }) {
             {t("space.yearReview.themes")}
           </h3>
           <ul className="flex flex-wrap gap-1.5">
-            {review.themes.map((theme) => (
-              <li key={theme}>
+            {review.themes.map((theme, index) => (
+              <li key={index}>
                 <Tag tone="pink">{theme}</Tag>
               </li>
             ))}
@@ -258,10 +288,10 @@ function Contents({ review }: { review: YearReview }) {
             {t("space.yearReview.people")}
           </h3>
           <ul className="flex flex-wrap gap-1.5">
-            {review.people.map((name) => {
+            {review.people.map((name, index) => {
               const contact = contactOf(name);
               return (
-                <li key={name}>
+                <li key={index}>
                   {contact ? (
                     <Button
                       size="sm"
@@ -287,8 +317,8 @@ function Contents({ review }: { review: YearReview }) {
             {t("space.yearReview.highlights")}
           </h3>
           <ul className="flex max-w-prose list-disc flex-col gap-1.5 pl-5 text-body">
-            {review.highlights.map((highlight) => (
-              <li key={highlight}>{highlight}</li>
+            {review.highlights.map((highlight, index) => (
+              <li key={index}>{highlight}</li>
             ))}
           </ul>
         </section>

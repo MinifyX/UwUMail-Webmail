@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { SpaceBucket } from "@/backend/types";
 import { todayKey, type DateKey } from "@/lib/calendarDates";
-import { JMAP_ID } from "@/push/shared";
+import { isYear, JMAP_ID } from "@/push/shared";
 import { useUi } from "@/state/ui";
 
 /** What Space shows: a task bucket (the inbox with the captured notes), the planner, journal, year reviews or notes. */
@@ -98,7 +98,7 @@ export function openTaskFromAddress(location: Pick<Location, "search" | "pathnam
   );
   if (id !== null && JMAP_ID.test(id)) openSpaceTask(id);
   if (review !== null && /^\d{4}-\d{2}-\d{2}$/.test(review)) openReview(review);
-  if (year !== null && /^\d{4}$/.test(year) && Number(year) >= 1970) openYearReview(Number(year));
+  if (year !== null && /^\d{4}$/.test(year) && isYear(Number(year))) openYearReview(Number(year));
 }
 
 /** Shows these notes as being sorted until they change; `at` is when the sort was asked for. */

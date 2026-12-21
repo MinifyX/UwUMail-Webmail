@@ -3493,6 +3493,8 @@
       "all": "Alle Rückblicke",
       "delete": "Rückblick löschen",
       "deleted": "Rückblick gelöscht.",
+      "deleteTitle": "Rückblick löschen?",
+      "deleteBody": "Der Rückblick ist dann weg. Ein neuer kostet wieder dein KI-Kontingent.",
       "pending": "Dein Rückblick wird gerade geschrieben. Das kann ein, zwei Minuten dauern. Du kannst solange woanders weitermachen.",
       "done": "Geschafft",
       "doneIn": "Erledigte Aufgaben {{year}}",
