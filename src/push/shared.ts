@@ -224,7 +224,7 @@ export type PushPayload =
   | { kind: "unknown" };
 
 /** A JMAP Id (RFC 8620, 1.2), as an approval's has to be before it goes into an address. */
-const JMAP_ID = /^[A-Za-z0-9_-]{1,255}$/;
+export const JMAP_ID = /^[A-Za-z0-9_-]{1,255}$/;
 
 /** Reads what the server pushed: a PushVerification or a StateChange. */
 export function parsePayload(data: unknown): PushPayload {

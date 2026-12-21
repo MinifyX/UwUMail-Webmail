@@ -26,7 +26,9 @@ const RESULT_ICON: Record<SpaceResult["type"], LucideIcon> = {
 /** Whether a note is still being sorted, as `watchSorting` marked it. */
 export function useIsSorting(note: SpaceNote): boolean {
   const entry = useSpaceUi((s) => s.sorting[note.id]);
-  return !!entry && note.state === "inbox" && note.updatedAt === (entry.updatedAt ?? note.updatedAt) && !note.sortError;
+  if (!entry || note.state !== "inbox") return false;
+  // A new note is done once it has an error; a note sorted again keeps its old one until it changes.
+  return entry.updatedAt === null ? !note.sortError : note.updatedAt === entry.updatedAt;
 }
 
 /**
@@ -36,13 +38,18 @@ export function useIsSorting(note: SpaceNote): boolean {
 export function SortWatcher() {
   const sorting = useSpaceUi((s) => s.sorting);
   const watching = Object.keys(sorting).length > 0;
-  const { data: processed } = useSpaceNotes({ state: "processed" }, watching);
-  const { data: inbox } = useSpaceNotes({ state: "inbox" }, watching);
+  const processedQuery = useSpaceNotes({ state: "processed" }, watching);
+  const inboxQuery = useSpaceNotes({ state: "inbox" }, watching);
+  const { data: processed } = processedQuery;
+  const { data: inbox } = inboxQuery;
+  // Lists from before the sort was asked for (the cache) say nothing about it yet.
+  const loadedAt = Math.min(processedQuery.dataUpdatedAt, inboxQuery.dataUpdatedAt);
   const actions = useSpaceActions();
   useEffect(() => {
     if (!processed || !inbox) return;
     const done: string[] = [];
     for (const [id, entry] of Object.entries(sorting)) {
+      if (loadedAt < entry.at) continue;
       const sorted = processed.find((note) => note.id === id);
       const waiting = inbox.find((note) => note.id === id);
       if (sorted) {
@@ -64,7 +71,7 @@ export function SortWatcher() {
       }
     }
     if (done.length > 0) stopSorting(done);
-  }, [processed, inbox, sorting, actions]);
+  }, [processed, inbox, loadedAt, sorting, actions]);
   // Gives up on notes nobody answers for, even without another change.
   useEffect(() => {
     if (!watching) return;
@@ -141,7 +148,8 @@ function ResultEntry({ result }: { result: SpaceResult }) {
   const label = resultLabel(result);
   if (result.type === "EventSuggestion") {
     const people = result.people.length > 0 ? ` · ${result.people.join(", ")}` : "";
-    const zone = calendars?.find((calendar) => calendar.isDefault && !calendar.sharedBy)?.timeZone ?? null;
+    // The server reads times in the default calendar's zone, Europe/Berlin without one.
+    const zone = calendars?.find((calendar) => calendar.isDefault && !calendar.sharedBy)?.timeZone ?? "Europe/Berlin";
     return (
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
         <span className="min-w-0 truncate">
@@ -169,13 +177,14 @@ function ResultEntry({ result }: { result: SpaceResult }) {
 }
 
 /** The calendar's editor, filled in with a suggested event; the person checks it and saves. */
-function openSuggestion(result: Extract<SpaceResult, { type: "EventSuggestion" }>, zone: string | null) {
+function openSuggestion(result: Extract<SpaceResult, { type: "EventSuggestion" }>, zone: string) {
   const allDay = result.start.length <= 10;
   const start = allDay ? `${result.start}T00:00:00` : result.start;
-  const end = result.end ?? (allDay ? addMinutes(start, MINUTES_PER_DAY) : addMinutes(start, 60));
+  // The server doesn't check the end against the start: one before it (22:00 to 01:00) gets an hour.
+  const end = result.end && result.end > start ? result.end : addMinutes(start, allDay ? MINUTES_PER_DAY : 60);
   // The server's times are in the account's zone; the editor works in the device's.
   const onDevice = (wall: string) => {
-    if (allDay || !zone) return wall;
+    if (allDay) return wall;
     try {
       return convertWall(wall, zone, deviceTimeZone());
     } catch {

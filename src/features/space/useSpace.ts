@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend, BackendError } from "@/backend/backend";
 import { JmapMethodError } from "@/backend/jmap/client";
 import type {
@@ -24,11 +24,29 @@ import { stopSorting, watchSorting } from "./state";
 export const SPACE_AI_SETTING = "space.ai";
 const spaceAiKey = [...queryKeys.space, "ai"] as const;
 
+const loadSpaceAi = async () => (await backend().loadUserSettings()).values[SPACE_AI_SETTING] !== false;
+
+/**
+ * Whether the server sorts a captured note by itself: the person lets it (`space.ai`) and a
+ * provider may summarize for them. False when that can't be found out.
+ */
+async function sortsByItself(client: QueryClient): Promise<boolean> {
+  try {
+    const [ai, assist] = await Promise.all([
+      client.fetchQuery({ queryKey: spaceAiKey, queryFn: loadSpaceAi }),
+      client.fetchQuery({ queryKey: queryKeys.assistSettings, queryFn: () => backend().assistSettings() }),
+    ]);
+    return ai && assist.effective.summarize !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function useSpaceAi() {
   const { data: available = false } = useSpaceAvailable();
   return useQuery({
     queryKey: spaceAiKey,
-    queryFn: async () => (await backend().loadUserSettings()).values[SPACE_AI_SETTING] !== false,
+    queryFn: loadSpaceAi,
     enabled: available,
   });
 }
@@ -127,15 +145,20 @@ export function useSpaceActions() {
   return {
     /** Stores it; while the AI sorts by itself, the note shows as being sorted. */
     capture: async (text: string) => {
+      const at = Date.now();
       const id = await run(() => backend().spaceCapture(text));
-      if (id !== undefined && client.getQueryData<boolean>(spaceAiKey) !== false)
-        watchSorting([{ id, updatedAt: null }]);
+      if (id !== undefined && (await sortsByItself(client))) watchSorting([{ id, updatedAt: null }], at);
       return id;
     },
     /** Has the AI sort these inbox notes ("Neu sortieren"), also with the switch off. */
     process: async (notes: SpaceNote[]) => {
+      const at = Date.now();
       const sorting = await run(() => backend().processSpaceNotes(notes.map((note) => note.id)));
-      if (sorting) watchSorting(notes.filter((note) => sorting.includes(note.id)));
+      if (sorting)
+        watchSorting(
+          notes.filter((note) => sorting.includes(note.id)),
+          at,
+        );
     },
     /** Takes back what the AI made of a note; it goes back to the inbox. */
     undoSort: async (note: SpaceNote) => {
@@ -151,7 +174,9 @@ export function useSpaceActions() {
     },
     /** Switches the AI sorting of captured notes on or off. */
     setAi: async (on: boolean) => {
-      const outcome = await backend().saveUserSettings({ [SPACE_AI_SETTING]: on });
+      const outcome = await backend()
+        .saveUserSettings({ [SPACE_AI_SETTING]: on })
+        .catch(() => ({ ok: false, type: "connection" }) as const);
       if (!outcome.ok) toast(translate("space.error.generic"), "error");
       await client.invalidateQueries({ queryKey: spaceAiKey });
     },

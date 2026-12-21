@@ -331,7 +331,7 @@ import {
   trashedUntil,
 } from "./receipts";
 import { NewsApi, newsSupport } from "./news";
-import { SpaceApi, spaceSupport } from "./space";
+import { SpaceApi, spaceReminder, spaceSupport } from "./space";
 import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
@@ -676,13 +676,8 @@ export class JmapBackend implements Backend {
         }
       },
       (object) => {
-        // A Space task's reminder (docs/jmap-space.md#reminders), of the own account only.
-        if (object.accountId !== this.accountId || typeof object.spaceTaskId !== "string") return;
-        this.emit({
-          type: "space:reminder",
-          taskId: object.spaceTaskId,
-          title: typeof object.title === "string" ? object.title : "",
-        });
+        const reminder = spaceReminder(object, this.accountId);
+        if (reminder) this.emit({ type: "space:reminder", ...reminder });
       },
     );
   }

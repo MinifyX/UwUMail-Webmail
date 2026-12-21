@@ -4,6 +4,7 @@
  */
 
 import { SPACE_LIST_LIMIT } from "@/lib/space";
+import { JMAP_ID } from "@/push/shared";
 import { BackendError } from "../backend";
 import { CALENDARS, call, CORE, JmapMethodError, one, responseOf, type JmapSession } from "./client";
 import type {
@@ -22,6 +23,8 @@ import type {
 
 export const SPACE = "urn:uwumail:jmap:space";
 const USING = [CORE, SPACE];
+/** The server's maxObjectsInGet and maxObjectsInSet. */
+const MAX_OBJECTS = 500;
 
 type Json = Record<string, unknown>;
 type SetError = { type: string; description?: string; existingId?: string };
@@ -43,6 +46,13 @@ const SORT_ERRORS: readonly SpaceSortError[] = ["nothingFound", "overQuota", "un
 const MADE = ["SpaceTask", "CalendarEvent", "SpaceNote", "Journal"] as const;
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+
+/** A pushed task reminder (docs/jmap-space.md#reminders) of the own account only; null otherwise. */
+export function spaceReminder(object: Json, accountId: string): { taskId: string; title: string } | null {
+  if (object.accountId !== accountId || typeof object.spaceTaskId !== "string" || !JMAP_ID.test(object.spaceTaskId))
+    return null;
+  return { taskId: object.spaceTaskId, title: text(object.title) };
+}
 
 /** One entry of a note's `results`; null for a kind this webmail doesn't know. Titles come later. */
 export function toSpaceResult(value: unknown): SpaceResult | null {
@@ -218,13 +228,22 @@ export class SpaceApi {
     const accountId = this.accountId();
     const properties = { SpaceTask: ["title"], SpaceNote: ["text"], CalendarEvent: ["title"] };
     const titles = new Map<string, string>();
+    // One /get per type and page of maxObjectsInGet: 1,000 notes with 10 results each are 60 calls.
+    const calls = asked.flatMap((type) => {
+      const all = [...ids[type]];
+      return Array.from({ length: Math.ceil(all.length / MAX_OBJECTS) }, (_, page) => ({
+        type,
+        callId: `${type}:${page}`,
+        ids: all.slice(page * MAX_OBJECTS, (page + 1) * MAX_OBJECTS),
+      }));
+    });
     try {
       const body = await call(
-        asked.map((type) => [`${type}/get`, { accountId, ids: [...ids[type]], properties: properties[type] }, type]),
+        calls.map(({ type, callId, ids }) => [`${type}/get`, { accountId, ids, properties: properties[type] }, callId]),
         ids.CalendarEvent.size > 0 ? [...USING, CALENDARS] : USING,
       );
-      for (const type of asked)
-        for (const value of responseOf<{ list: unknown[] }>(body, type).list)
+      for (const { type, callId } of calls)
+        for (const value of responseOf<{ list: unknown[] }>(body, callId).list)
           if (isObject(value) && typeof value.id === "string")
             titles.set(`${type}:${value.id}`, type === "SpaceNote" ? firstLine(text(value.text)) : text(value.title));
     } catch {
@@ -242,9 +261,12 @@ export class SpaceApi {
   }
 
   /** `SpaceNote/process`; the ids the server sorts. */
+  /** Sorts at most maxObjectsInSet notes; the rest wait for the next press. */
   async process(ids: string[]): Promise<string[]> {
     try {
-      return strings((await this.one<{ processing?: unknown }>("SpaceNote/process", { ids })).processing);
+      return strings(
+        (await this.one<{ processing?: unknown }>("SpaceNote/process", { ids: ids.slice(0, MAX_OBJECTS) })).processing,
+      );
     } catch (error) {
       if (error instanceof JmapMethodError && error.type === "assistUnavailable")
         throw new BackendError("not_supported", "assistUnavailable");

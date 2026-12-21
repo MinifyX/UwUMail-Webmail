@@ -176,7 +176,8 @@ export async function handlePush(env: WorkerEnv, data: unknown): Promise<void> {
     return;
   }
   if (payload.kind === "reminder") {
-    // With the webmail in front a toast shows it (it hears the reminder itself).
+    // With the webmail in front a toast shows it (it hears the reminder itself). shortcut: lost if
+    // that tab's push connection is reconnecting right then, as for approvals; ack from the tab if that bites.
     if (!(await env.webmailInFront())) await env.showNotification(reminderNotification(payload, config));
     return;
   }

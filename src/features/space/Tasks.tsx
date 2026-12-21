@@ -12,12 +12,13 @@ import {
   TextInput,
 } from "@uwusuite/design";
 import clsx from "clsx";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import type { SpaceBucket, SpaceNote, SpaceTask, SpaceTaskInput } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { clockOf } from "@/lib/calendarDates";
 import { dueDay, editPatch, movePatch, nestTasks, SPACE_LIST_LIMIT } from "@/lib/space";
+import { toast } from "@/state/toasts";
 import { formatDateMedium, formatTime } from "../calendar/format";
 import { useIsSorting } from "./Sorted";
 import { TASK_VIEWS, useSpaceUi } from "./state";
@@ -206,7 +207,8 @@ function CapturedNotes() {
   const sorting = useSpaceUi((s) => s.sorting);
   const actions = useSpaceActions();
   if (notes.length === 0) return <EmptyState compact art={<NyuScene name="inbox" />} title={t("space.inboxEmpty")} />;
-  const unsorted = notes.filter((note) => !sorting[note.id]);
+  // A note the AI found nothing in is only sorted again on its own button.
+  const unsorted = notes.filter((note) => !sorting[note.id] && note.sortError !== "nothingFound");
   return (
     <section aria-labelledby="space-captured" className="flex flex-col gap-2">
       <div className="flex min-h-9 items-center gap-2">
@@ -277,6 +279,13 @@ export function TaskEditorDialog() {
 function TaskEditor({ id, parentId, onClose }: { id: string | null; parentId: string | null; onClose: () => void }) {
   const { data: tasks } = useSpaceTasks();
   const task = id ? tasks?.find((item) => item.id === id) : undefined;
+  // Done, deleted or past the list's limit: a reminder or link to it says so instead of nothing.
+  const missing = id !== null && tasks !== undefined && !task;
+  useEffect(() => {
+    if (!missing) return;
+    toast(translate("space.error.notFound"), "error");
+    onClose();
+  }, [missing, onClose]);
   if (id && !task) return null;
   return <TaskForm task={task} tasks={tasks ?? []} parentId={parentId} onClose={onClose} />;
 }

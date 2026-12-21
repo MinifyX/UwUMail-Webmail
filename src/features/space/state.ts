@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { SpaceBucket } from "@/backend/types";
 import { todayKey, type DateKey } from "@/lib/calendarDates";
+import { JMAP_ID } from "@/push/shared";
 
 /** What Space shows: a task bucket (the inbox with the captured notes), the planner, journal or notes. */
 export type SpaceView = SpaceBucket | "planner" | "journal" | "notes" | "processed";
@@ -21,7 +22,7 @@ interface SpaceUiState {
   journalDate: DateKey;
   /**
    * Notes the AI is sorting, by id: the note's `updatedAt` when it started (null right after
-   * capture) and the time, so a note that changes since is sorted.
+   * capture) and when it was asked for; lists loaded before that say nothing about it yet.
    */
   sorting: Record<string, { updatedAt: string | null; at: number }>;
   setView: (view: SpaceView) => void;
@@ -61,15 +62,15 @@ export function openTaskFromAddress(location: Pick<Location, "search" | "pathnam
     "",
     `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`,
   );
-  if (/^[A-Za-z0-9_-]{1,255}$/.test(id)) openSpaceTask(id);
+  if (JMAP_ID.test(id)) openSpaceTask(id);
 }
 
-/** Shows these notes as being sorted until they change. */
-export const watchSorting = (notes: { id: string; updatedAt: string | null }[]) =>
+/** Shows these notes as being sorted until they change; `at` is when the sort was asked for. */
+export const watchSorting = (notes: { id: string; updatedAt: string | null }[], at = Date.now()) =>
   useSpaceUi.setState((state) => ({
     sorting: {
       ...state.sorting,
-      ...Object.fromEntries(notes.map((note) => [note.id, { updatedAt: note.updatedAt, at: Date.now() }])),
+      ...Object.fromEntries(notes.map((note) => [note.id, { updatedAt: note.updatedAt, at }])),
     },
   }));
 
