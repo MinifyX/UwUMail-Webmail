@@ -3495,7 +3495,7 @@
       "deleted": "Rückblick gelöscht.",
       "pending": "Dein Rückblick wird gerade geschrieben. Das kann ein, zwei Minuten dauern. Du kannst solange woanders weitermachen.",
       "done": "Geschafft",
-      "doneIn": "Aufgaben erledigt {{year}}",
+      "doneIn": "Erledigte Aufgaben {{year}}",
       "alsoWrote": "Notizen: {{notes}} · Journal: {{entries}}",
       "themes": "Themen",
       "people": "Menschen",

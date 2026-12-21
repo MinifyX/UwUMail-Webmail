@@ -1,5 +1,4 @@
 import { Button, EmptyState, Hint, ICONS, Pill, Spinner, StatTile, Tag } from "@uwusuite/design";
-import clsx from "clsx";
 import { useState } from "react";
 import type { JournalEntry, YearReview } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
@@ -226,12 +225,7 @@ function Contents({ review }: { review: YearReview }) {
           <h3 id="space-year-review-done" className={heading}>
             {t("space.yearReview.done")}
           </h3>
-          <div
-            className={clsx(
-              "grid gap-2",
-              review.counts.length > 1 && "grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]",
-            )}
-          >
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2">
             {review.counts.map((count) => (
               <StatTile
                 key={count.year}
