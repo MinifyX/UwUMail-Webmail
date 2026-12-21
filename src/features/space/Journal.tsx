@@ -1,5 +1,6 @@
 import {
   Button,
+  Dialog,
   EmptyState,
   Field,
   Icon,
@@ -147,31 +148,37 @@ function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null
   const moodOn = useSpaceSetting("space.journal.mood") === true;
   const photosOn = useSpaceSetting("space.journal.photos") === true && (support?.maxPhotos ?? 0) > 0;
   const promptsOn = useSpaceSetting("space.journal.prompts");
-  // An entry that answers a prompt keeps it; a new one asks for the day's.
-  const { data: dayPrompt } = usePrompt(date, !entry?.prompt && promptsOn !== undefined && promptsOn !== "off");
+  // An entry that answers a prompt keeps it; only a new one asks for the day's.
+  const { data: dayPrompt } = usePrompt(date, entry === null && promptsOn !== undefined && promptsOn !== "off");
   const prompt = entry?.prompt ?? dayPrompt ?? null;
   const [base, setBase] = useState(entry);
   const [draft, setDraft] = useState(() => draftOf(entry));
   const [busy, setBusy] = useState(false);
   const change = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }));
+  // The draft last saved: the server's version after it wins even where it differs (new photos
+  // come back with the server's ids), unless something was changed since.
+  const [saved, setSaved] = useState<Draft | null>(null);
   const changed = !sameDraft(draft, draftOf(base));
   if (
     (entry?.id !== base?.id || entry?.updatedAt !== base?.updatedAt) &&
-    (!changed || sameDraft(draft, draftOf(entry)))
+    (!changed || sameDraft(draft, draftOf(entry)) || (saved !== null && sameDraft(draft, saved)))
   ) {
+    setSaved(null);
     setBase(entry);
     setDraft(draftOf(entry));
   }
   const save = async () => {
     setBusy(true);
-    const saved = await actions.saveJournal(entry?.id ?? null, {
+    const sent = draft;
+    const id = await actions.saveJournal(entry?.id ?? null, {
       date,
-      ...draft,
+      ...sent,
       // The prompt it was written to, as shown; an entry without text answers none.
-      prompt: draft.text.trim() ? prompt : (entry?.prompt ?? null),
+      prompt: sent.text.trim() ? prompt : (entry?.prompt ?? null),
     });
+    if (id !== undefined) setSaved(sent);
     setBusy(false);
-    if (saved !== undefined) toast(t("space.journal.saved"), "success");
+    if (id !== undefined) toast(t("space.journal.saved"), "success");
   };
   // The latest unsaved state, for saving it when the editor goes (another day, another view).
   const pending = useRef<(() => void) | null>(null);
@@ -284,7 +291,9 @@ function Photos({
   const [uploading, setUploading] = useState(false);
   // Uploads not saved yet show from the device; the server's copy only exists after the save.
   const [local, setLocal] = useState<Record<string, string>>({});
-  useEffect(() => () => Object.values(local).forEach((url) => URL.revokeObjectURL(url)), [local]);
+  const urls = useRef<string[]>([]);
+  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  const [viewing, setViewing] = useState<string | null>(null);
   const add = async (files: File[]) => {
     const room = max - photos.length;
     const fitting = files.filter((file) => file.type.startsWith("image/") && file.size <= maxBytes).slice(0, room);
@@ -293,18 +302,19 @@ function Photos({
     if (fitting.length === 0) return;
     setUploading(true);
     const added: string[] = [];
-    const urls: Record<string, string> = {};
+    const made: Record<string, string> = {};
     for (const file of fitting) {
       try {
         const id = await backend().uploadSpacePhoto(file);
         added.push(id);
-        urls[id] = URL.createObjectURL(file);
+        made[id] = URL.createObjectURL(file);
       } catch (error) {
         toast(spaceErrorText(error), "error");
       }
     }
     setUploading(false);
-    setLocal((current) => ({ ...current, ...urls }));
+    urls.current.push(...Object.values(made));
+    setLocal((current) => ({ ...current, ...made }));
     if (added.length > 0) onChange([...photos, ...added]);
   };
   return (
@@ -316,14 +326,15 @@ function Photos({
             const url = local[id] ?? backend().spacePhotoUrl(id);
             return (
               <li key={id} className="relative aspect-square overflow-hidden rounded-xl bg-accent-tint">
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
+                {/* In the app: the server sends blobs as downloads. */}
+                <button
+                  type="button"
+                  className="size-full"
                   aria-label={t("space.journal.photoOpen", { n: index + 1 })}
+                  onClick={() => setViewing(url)}
                 >
                   <img src={url} alt="" loading="lazy" className="size-full object-cover" />
-                </a>
+                </button>
                 <IconButton
                   size="sm"
                   icon={ICONS.close}
@@ -345,6 +356,11 @@ function Photos({
           label={t("space.journal.photoAdd")}
           className="self-start"
         />
+      )}
+      {viewing && (
+        <Dialog open onClose={() => setViewing(null)} title={t("space.journal.photos")} width="lg">
+          <img src={viewing} alt="" className="mx-auto max-h-[75vh] w-auto px-6 pb-5" />
+        </Dialog>
       )}
     </div>
   );

@@ -73,11 +73,6 @@ export function useSpaceSetting(key: SpaceSettingKey): unknown {
   return data && tableValue(SPACE_PRESETS, data, key);
 }
 
-export function useSpaceAi() {
-  const query = useSpaceSettings();
-  return { data: query.data && query.data[SPACE_AI_SETTING] !== false };
-}
-
 /** Saves `space.*` settings in one call; returns whether it worked. */
 export function useSaveSpaceSettings() {
   const client = useQueryClient();
@@ -147,14 +142,17 @@ export function useSpaceToday(): string {
   return zone === undefined ? todayKey() : todayIn(zone);
 }
 
-/** The account's zone, the default calendar's (null: UTC); undefined until the calendars are there. */
+/**
+ * The account's zone, the default calendar's (null: UTC, also when the calendars can't be loaded);
+ * undefined while they load.
+ */
 export function useSpaceZone(): string | null | undefined {
-  const { data: calendars } = useCalendars();
-  if (!calendars) return undefined;
+  const { data: calendars, isError } = useCalendars();
+  if (!calendars) return isError ? null : undefined;
   return calendars.find((calendar) => calendar.isDefault && !calendar.sharedBy)?.timeZone ?? null;
 }
 
-/** The tasks ticked off, newest change first, for the evening review. */
+/** The latest tasks ticked off, newest change first, for the evening review. */
 export function useDoneTasks(enabled: boolean) {
   const { data: available = false } = useSpaceAvailable();
   return useQuery({
@@ -181,9 +179,17 @@ export function spaceErrorText(error: unknown): string {
   return translate("space.error.generic");
 }
 
+/** What a change in Space doesn't touch: titles of linked things, link candidates, the prompt and settings. */
+const UNTOUCHED: unknown[] = ["linkInfo", "linkMails", "linkEvents", "prompt", "settings"];
+
 /** Every change in Space, with the toasts and the refresh after each; undefined when it failed. */
 export function useSpaceActions() {
   const client = useQueryClient();
+  const refresh = () =>
+    client.invalidateQueries({
+      queryKey: queryKeys.space,
+      predicate: (query) => !UNTOUCHED.includes(query.queryKey[1]),
+    });
   const run = async <T>(work: () => Promise<T>): Promise<T | undefined> => {
     try {
       return await work();
@@ -191,7 +197,7 @@ export function useSpaceActions() {
       toast(spaceErrorText(error), "error");
       return undefined;
     } finally {
-      await client.invalidateQueries({ queryKey: queryKeys.space });
+      await refresh();
     }
   };
   const saveTask = (id: string | null, input: SpaceTaskInput) => run(() => backend().saveSpaceTask(id, input));
@@ -334,7 +340,7 @@ export function useSpaceActions() {
       } catch {
         toast(translate("space.note.madeTaskNoteKept"), "error");
       } finally {
-        await client.invalidateQueries({ queryKey: queryKeys.space });
+        await refresh();
       }
     },
   };

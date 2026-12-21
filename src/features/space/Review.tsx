@@ -73,7 +73,7 @@ function Review({ date, onClose }: { date: string; onClose: () => void }) {
           <h3 id="space-review-done" className="text-caption font-bold tracking-wide text-muted uppercase">
             {t("space.review.done", { count: finished.length })}
           </h3>
-          {isPending ? (
+          {isPending || zone === undefined ? (
             <p className="text-meta text-muted" aria-live="polite">
               {t("space.loading")}
             </p>

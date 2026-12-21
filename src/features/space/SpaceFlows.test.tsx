@@ -56,6 +56,8 @@ const fake = {
   undoSpaceNote: vi.fn(async (id: string) => store.undo(id)),
   moveSpaceTasksToTomorrow: vi.fn(async (ids: string[] | null) => store.moveToTomorrow(ids)),
   spacePrompt: vi.fn(async (date: string, language: string) => store.prompt(date, language)),
+  uploadSpacePhoto: vi.fn(async () => "blob-up1"),
+  spacePhotoUrl: vi.fn((id: string) => `/photo/${id}`),
   spaceLinksFor: vi.fn(async (link: SpaceLink) => store.linksFor(link)),
   spaceLinkInfo: vi.fn(async (links: SpaceLink[]) =>
     links.map((link) => ({
@@ -175,6 +177,27 @@ describe("space flows", () => {
         links: [],
       }),
     );
+  });
+
+  it("takes the server's photo ids after a save and doesn't save again when leaving the day", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:local");
+    URL.revokeObjectURL = vi.fn();
+    act(() => useSpaceUi.getState().setView("journal"));
+    const { container } = renderSpace();
+    fireEvent.change(await screen.findByPlaceholderText("How was your day?"), { target: { value: "Sledging." } });
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+    await screen.findByRole("button", { name: "Open photo 1" });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(fake.saveJournal).toHaveBeenCalledWith(null, expect.objectContaining({ photos: ["blob-up1"] })),
+    );
+    // The server sealed it under a `J…` id; the editor takes that as saved.
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save" }).disabled).toBe(true));
+    expect(store.listJournal({})[0]!.photos[0]).toMatch(/^J/);
+    fireEvent.click(screen.getByRole("button", { name: "Previous day" }));
+    await screen.findByPlaceholderText("How was your day?");
+    expect(fake.saveJournal).toHaveBeenCalledTimes(1);
   });
 
   it("deletes a task with undo", async () => {

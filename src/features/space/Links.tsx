@@ -320,8 +320,13 @@ export function SuggestedLinks({ taskId, links }: { taskId: string; links: Space
   const { t } = useT();
   const { data: tasks } = useSpaceTasks();
   const actions = useSpaceActions();
+  const { data: support } = useSpaceSupport();
   const task = tasks?.find((item) => item.id === taskId);
-  const open = task ? links.filter((link) => !task.links.some((other) => sameLink(other, link))) : [];
+  // Only contacts are suggested; and none once the task holds as many links as it may.
+  const open =
+    task && support && task.links.length < support.maxLinks
+      ? links.filter((link) => link.type === "contact" && !task.links.some((other) => sameLink(other, link)))
+      : [];
   const { data: infos } = useLinkInfo(open);
   if (!task || open.length === 0) return null;
   return (

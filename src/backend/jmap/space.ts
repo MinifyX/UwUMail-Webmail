@@ -208,11 +208,17 @@ export class SpaceApi {
   }
 
   /** `/query` then `/get` of its ids, in the query's order. */
-  private async list<T>(type: string, filter: Json, sort: Json[], parse: (value: unknown) => T | null): Promise<T[]> {
+  private async list<T>(
+    type: string,
+    filter: Json,
+    sort: Json[],
+    parse: (value: unknown) => T | null,
+    limit = SPACE_LIST_LIMIT,
+  ): Promise<T[]> {
     const accountId = this.accountId();
     const body = await call(
       [
-        [`${type}/query`, { accountId, filter, sort, limit: SPACE_LIST_LIMIT }, "q"],
+        [`${type}/query`, { accountId, filter, sort, limit }, "q"],
         [`${type}/get`, { accountId, "#ids": { resultOf: "q", name: `${type}/query`, path: "/ids" } }, "g"],
       ],
       USING,
@@ -343,7 +349,10 @@ export class SpaceApi {
     return this.remove("Journal", id);
   }
 
+  /** The open ones in their order; the done ones newest change first, only the latest (for the review). */
   tasks(filter: { done?: boolean }): Promise<SpaceTask[]> {
+    if (filter.done === true)
+      return this.list("SpaceTask", { done: true }, [{ property: "updatedAt", isAscending: false }], toSpaceTask, 200);
     return this.list(
       "SpaceTask",
       filter.done === undefined ? {} : { done: filter.done },
@@ -372,7 +381,7 @@ export class SpaceApi {
     return textOrNull((await this.one<{ prompt?: unknown }>("Space/prompt", { date, language })).prompt);
   }
 
-  /** `Space/linksFor`, with each item's title in the same request's second round. */
+  /** `Space/linksFor`, then each item's title in a second request. */
   async linksFor(link: SpaceLink): Promise<SpaceLinkedItem[]> {
     const key = { contact: "contactId", email: "emailId", event: "eventId", document: "documentId" }[link.type];
     const { items } = await this.one<{ items?: unknown }>("Space/linksFor", { [key]: link.id });
@@ -425,7 +434,12 @@ export class SpaceApi {
     const asked: [string, Json, string][] = [];
     const using = new Set(USING);
     if (ids("contact").length) {
-      asked.push(["ContactCard/get", { accountId, ids: ids("contact") }, "contact"]);
+      asked.push([
+        "ContactCard/get",
+        // Only what the display name is made of.
+        { accountId, ids: ids("contact"), properties: ["name", "organizations", "emails"] },
+        "contact",
+      ]);
       using.add(CONTACTS);
     }
     if (ids("email").length) {

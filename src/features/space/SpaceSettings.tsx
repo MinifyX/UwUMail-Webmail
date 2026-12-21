@@ -47,9 +47,14 @@ export function SpaceSettings() {
           <TextInput
             id={timeId}
             type="time"
-            value={reviewTime}
+            // Saved when the field is left, not per keystroke; a new stored value starts it afresh.
+            key={reviewTime}
+            defaultValue={reviewTime}
             required
-            onChange={(event) => event.target.value && void save({ [REVIEW_TIME]: event.target.value })}
+            onBlur={(event) => {
+              const time = event.currentTarget.value;
+              if (time && time !== reviewTime) void save({ [REVIEW_TIME]: time });
+            }}
             className="max-w-40"
           />
         </Row>

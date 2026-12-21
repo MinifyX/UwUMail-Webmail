@@ -397,7 +397,8 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       <ShipmentChip emailId={message.id} />
       <ReceiptMailCard emailId={message.id} />
       <EventsBar messageId={message.id} found={found} onAdd={addToCalendar} />
-      {!message.flags.draft && <InSpace link={{ type: "email", id: message.id }} />}
+      {/* Space links only the own account's mail. */}
+      {!message.flags.draft && folder?.shared !== true && <InSpace link={{ type: "email", id: message.id }} />}
       {!message.flags.draft && <TeamsMeetingBar message={message} />}
 
       <div className="selectable">

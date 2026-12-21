@@ -348,6 +348,8 @@ export class DemoSpace {
 
   saveJournal(id: string | null, input: JournalInput): string {
     const date = input.date;
+    // Like the server, a saved upload becomes the entry's own photo with a new `J…` id.
+    if (input.photos) input = { ...input, photos: input.photos.map((photo) => this.sealPhoto(photo)) };
     if (date && this.entries.some((e) => e.date === date && e.id !== id))
       throw new BackendError("invalid_input", "alreadyExists");
     if (id === null) {
@@ -388,7 +390,10 @@ export class DemoSpace {
   listTasks(filter: { done?: boolean }): SpaceTask[] {
     return this.tasks
       .filter((t) => filter.done === undefined || t.done === filter.done)
-      .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
+      .sort((a, b) =>
+        // Done ones newest change first, as the server is asked for them.
+        filter.done ? b.updatedAt.localeCompare(a.updatedAt) : (a.order ?? Infinity) - (b.order ?? Infinity),
+      )
       .map((t) => this.read(t));
   }
 
@@ -455,9 +460,16 @@ export class DemoSpace {
   }
 
   addPhoto(file: Blob): string {
-    const id = `J${this.id("")}`;
+    const id = this.id("blob");
     this.photos.set(id, URL.createObjectURL(file));
     return id;
+  }
+
+  private sealPhoto(id: string): string {
+    if (id.startsWith("J")) return id;
+    const sealed = `J${this.id("")}`;
+    this.photos.set(sealed, this.photos.get(id) ?? "");
+    return sealed;
   }
 
   photoUrl(blobId: string): string {
