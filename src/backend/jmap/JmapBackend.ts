@@ -111,6 +111,9 @@ import type {
   NewsSupport,
   JournalEntry,
   JournalInput,
+  SpaceLink,
+  SpaceLinkedItem,
+  SpaceLinkInfo,
   SpaceNote,
   SpaceNoteFilter,
   SpaceNoteInput,
@@ -331,7 +334,7 @@ import {
   trashedUntil,
 } from "./receipts";
 import { NewsApi, newsSupport } from "./news";
-import { SpaceApi, spaceReminder, spaceSupport } from "./space";
+import { SpaceApi, spaceReminder, spaceReview, spaceSupport } from "./space";
 import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
@@ -678,6 +681,8 @@ export class JmapBackend implements Backend {
       (object) => {
         const reminder = spaceReminder(object, this.accountId);
         if (reminder) this.emit({ type: "space:reminder", ...reminder });
+        const review = spaceReview(object, this.accountId);
+        if (review) this.emit({ type: "space:review", ...review });
       },
     );
   }
@@ -3306,6 +3311,31 @@ export class JmapBackend implements Backend {
 
   removeSpaceTask(id: string): Promise<void> {
     return this.spaceChange((api) => api.removeTask(id));
+  }
+
+  moveSpaceTasksToTomorrow(ids: string[] | null): Promise<number> {
+    return this.spaceChange((api) => api.moveToTomorrow(ids));
+  }
+
+  async spacePrompt(date: string, language: string): Promise<string | null> {
+    return (await this.space()).prompt(date, language);
+  }
+
+  async uploadSpacePhoto(file: Blob): Promise<string> {
+    await this.space();
+    return (await uploadBlob(file, file.type)).blobId;
+  }
+
+  spacePhotoUrl(blobId: string): string {
+    return downloadPath(blobId, "photo");
+  }
+
+  async spaceLinkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]> {
+    return (await this.space()).linkInfo(links);
+  }
+
+  async spaceLinksFor(link: SpaceLink): Promise<SpaceLinkedItem[]> {
+    return (await this.space()).linksFor(link);
   }
 
   async backupsAvailable(): Promise<boolean> {

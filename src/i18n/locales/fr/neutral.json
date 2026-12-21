@@ -410,7 +410,8 @@
     "mailboxesDesc": "L’ordre de vos boîtes mail dans la barre latérale.",
     "news": "Actualités",
     "uwudocs": "UwUDocs",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "space": "Space"
   },
   "theme": {
     "system": "Système",
@@ -1248,7 +1249,8 @@
       "noSubject": "(sans objet)",
       "hidden": "Ouvrez {{brand}} pour le lire.",
       "approval": "Un assistant IA attend votre validation",
-      "reminder": "Rappel"
+      "reminder": "Rappel",
+      "review": "Qu’as-tu accompli aujourd’hui ?"
     }
   },
   "masked": {
@@ -3419,7 +3421,21 @@
       "empty": "Pas encore d'entrées.",
       "taken": "Ce jour a déjà une entrée.",
       "delete": "Supprimer l'entrée",
-      "deleted": "Entrée supprimée."
+      "deleted": "Entrée supprimée.",
+      "prompt": "Question :",
+      "mood": "Humeur",
+      "moods": {
+        "1": "Mauvaise",
+        "2": "Pas terrible",
+        "3": "Correcte",
+        "4": "Bonne",
+        "5": "Super"
+      },
+      "photos": "Photos",
+      "photoAdd": "Ajouter des photos",
+      "photoOpen": "Ouvrir la photo {{n}}",
+      "photoRemove": "Retirer la photo {{n}}",
+      "photoSkipped": "Seulement des images jusqu’à {{mb}} Mo, au plus {{count}} par entrée."
     },
     "planner": {
       "day": "Jour",
@@ -3469,12 +3485,71 @@
       "addEvent": "Ajouter au calendrier"
     },
     "settings": {
-      "ai": "Laisser l’IA trier les notes",
-      "aiHint": "L’assistant transforme ce que vous notez en tâches, rappels, événements, notes ou entrées de journal. Le texte est envoyé au fournisseur configuré. Il ne lit jamais les entrées de journal privées."
+      "preset": "Préréglage",
+      "presets": {
+        "off": "Calme : ni IA, ni humeur, photos ou questions, pas de bilan du soir.",
+        "balanced": "Équilibré : tri par l’IA, humeur, photos et la question du jour de la liste.",
+        "on": "Tout : questions écrites par l’IA et bilan du soir en plus.",
+        "custom": "Votre propre mélange des réglages ci-dessous."
+      },
+      "key": {
+        "space": {
+          "ai": "Laisser l’IA trier les notes",
+          "journal": {
+            "mood": "Humeur dans le journal",
+            "photos": "Photos dans le journal",
+            "review": "Bilan du soir",
+            "prompts": "Questions d’écriture"
+          }
+        }
+      },
+      "hint": {
+        "space": {
+          "ai": "L’assistant transforme ce que vous notez en tâches, rappels, événements, notes ou entrées de journal. Le texte est envoyé au fournisseur configuré. Il ne lit jamais les entrées de journal privées.",
+          "journal": {
+            "mood": "Choisissez comment était votre journée, de 😞 à 😄.",
+            "photos": "Des images pour une entrée, stockées chiffrées sur le serveur.",
+            "review": "Une fois par jour, une notification demande ce que vous avez fait et propose de reporter le reste à demain.",
+            "prompts": "Une question au-dessus de l’entrée pour se lancer. Les questions de l’IA lisent vos trois dernières entrées non privées."
+          }
+        }
+      },
+      "reviewTime": "Heure du bilan du soir",
+      "prompts": {
+        "off": "Désactivé",
+        "list": "Question du jour",
+        "ai": "Écrite par l’IA"
+      }
     },
     "reminder": {
       "toast": "Rappel : {{title}}",
       "open": "Ouvrir"
+    },
+    "links": {
+      "title": "Liens",
+      "add": "Lier",
+      "remove": "Retirer le lien vers {{title}}",
+      "gone": "Supprimé",
+      "search": "Chercher contacts, e-mails, événements",
+      "untitled": "(sans titre)",
+      "none": "Rien trouvé.",
+      "inSpace": "Dans Space",
+      "journalOf": "Journal du {{date}}",
+      "accept": "Lier {{title}}"
+    },
+    "review": {
+      "title": "Qu’as-tu accompli aujourd’hui ?",
+      "open": "Bilan du soir",
+      "done_one": "Fait ({{count}})",
+      "done_other": "Fait ({{count}})",
+      "noneDone": "Rien coché aujourd’hui. C’est bien aussi.",
+      "left_one": "Encore ouvert ({{count}})",
+      "left_other": "Encore ouvert ({{count}})",
+      "allDone": "Plus rien pour aujourd’hui.",
+      "moveRest_one": "Reporter le reste à demain",
+      "moveRest_other": "Reporter le reste à demain",
+      "moved_one": "{{count}} tâche reportée à demain.",
+      "moved_other": "{{count}} tâches reportées à demain."
     }
   }
 }

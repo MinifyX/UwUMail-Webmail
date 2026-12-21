@@ -9,6 +9,7 @@ import { SPACE_LIST_LIMIT } from "@/lib/space";
 import { toast } from "@/state/toasts";
 import { useCalendarUi } from "../calendar/state";
 import { useCalendars } from "../calendar/useCalendarData";
+import { SuggestedLinks } from "./Links";
 import { openSpaceTask, stopSorting, useSpaceUi } from "./state";
 import { resultLabel, useSpaceActions, useSpaceNotes } from "./useSpace";
 
@@ -124,7 +125,10 @@ function ProcessedNote({ note }: { note: SpaceNote }) {
         {note.results.map((result, index) => (
           <li key={index} className="flex min-h-9 items-center gap-2 text-body">
             <Icon icon={RESULT_ICON[result.type]} size="md" className="shrink-0 text-accent-ink" />
-            <ResultEntry result={result} />
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+              <ResultEntry result={result} />
+              {result.type === "SpaceTask" && <SuggestedLinks taskId={result.id} links={result.suggestedLinks} />}
+            </span>
           </li>
         ))}
       </ul>

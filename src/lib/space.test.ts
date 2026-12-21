@@ -14,6 +14,8 @@ const task = (id: string, patch: Partial<SpaceTask> = {}): SpaceTask => ({
   order: null,
   parentId: null,
   alert: null,
+  completedAt: null,
+  links: [],
   updatedAt: "",
   ...patch,
 });

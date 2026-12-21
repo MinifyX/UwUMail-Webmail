@@ -311,6 +311,12 @@ export class DemoCalendar {
   }
 
   /** Takes an event away for good (a birthday that went into a contact). */
+  /** An event's title and start, for a Space link to it. */
+  event(eventId: string): { title: string; start: string } | null {
+    const event = this.events.find((e) => e.id === eventId);
+    return event ? { title: event.title, start: event.start } : null;
+  }
+
   removeEvent(eventId: string) {
     this.events = this.events.filter((event) => event.id !== eventId);
     this.changed();

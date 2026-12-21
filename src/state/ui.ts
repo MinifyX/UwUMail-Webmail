@@ -70,6 +70,7 @@ export type SettingsSection =
   | "assistant"
   | "news"
   | "contacts"
+  | "space"
   | "uwudocs"
   | "templates"
   | "security"

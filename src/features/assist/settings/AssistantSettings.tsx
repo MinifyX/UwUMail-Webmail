@@ -16,7 +16,6 @@ import { mayChooseCurrency } from "../cost";
 import { nextChoice, providersFor } from "../providerForm";
 import { assistErrorText, providerLabel, useAssistOptions, useAssistProviders, useAssistSettings } from "../useAssist";
 import { AiLabelSettings } from "../../labels/LabelSettings";
-import { useSpaceActions, useSpaceAi } from "../../space/useSpace";
 import { ModelInput, Note, Section } from "./common";
 import { ProviderSettings } from "./ProviderSettings";
 import { UsageSettings } from "./UsageSettings";
@@ -48,7 +47,6 @@ export function AssistantSettings() {
       <ProviderSettings options={options} />
       <AiLabelSettings options={options} />
       {options.features.extractEvents && <EventSettings />}
-      <SpaceAiSetting />
       <CurrencySetting />
       <UsageSettings />
     </div>
@@ -210,24 +208,6 @@ function EventSettings() {
         onChange={(assistRefineEvents) => update({ assistRefineEvents })}
         label={t("assist.settings.refineEvents")}
         description={t("assist.settings.refineEventsDesc")}
-      />
-    </Section>
-  );
-}
-
-/** Space: whether the AI sorts captured notes by itself (`space.ai`); only with Space there. */
-function SpaceAiSetting() {
-  const { t } = useT();
-  const { data: on } = useSpaceAi();
-  const { setAi } = useSpaceActions();
-  if (on === undefined) return null;
-  return (
-    <Section title={t("space.title")}>
-      <Toggle
-        checked={on}
-        onChange={(checked) => void setAi(checked)}
-        label={t("space.settings.ai")}
-        description={t("space.settings.aiHint")}
       />
     </Section>
   );

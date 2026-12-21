@@ -16,15 +16,34 @@ import { translate } from "@/i18n";
 import { todayKey } from "@/lib/calendarDates";
 import { queryKeys } from "@/lib/queries";
 import { todayIn } from "@/lib/space";
+import { tableValue } from "../contacts/presets";
 import { useCalendars } from "../calendar/useCalendarData";
 import { toast } from "@/state/toasts";
 import { stopSorting, watchSorting } from "./state";
 
 /** The user setting that lets the AI sort captured notes by itself; on unless set to false. */
 export const SPACE_AI_SETTING = "space.ai";
-const spaceAiKey = [...queryKeys.space, "ai"] as const;
+const spaceSettingsKey = [...queryKeys.space, "settings"] as const;
 
-const loadSpaceAi = async () => (await backend().loadUserSettings()).values[SPACE_AI_SETTING] !== false;
+/**
+ * Space's settings with their value in the presets off, balanced and on (the server's quiet,
+ * balanced, all; docs/jmap-settings.md#presets). A key not set counts as its balanced value.
+ * `space.journal.reviewTime` is in no preset.
+ */
+export const SPACE_PRESETS = {
+  "space.ai": [false, true, true],
+  "space.journal.mood": [false, true, true],
+  "space.journal.photos": [false, true, true],
+  "space.journal.prompts": ["off", "list", "ai"],
+  "space.journal.review": [false, false, true],
+} as const;
+export type SpaceSettingKey = keyof typeof SPACE_PRESETS;
+
+/** The stored `space.*` settings. */
+const loadSpaceSettings = async () =>
+  Object.fromEntries(
+    Object.entries((await backend().loadUserSettings()).values).filter(([key]) => key.startsWith("space.")),
+  );
 
 /**
  * Whether the server sorts a captured note by itself: the person lets it (`space.ai`) and a
@@ -32,23 +51,39 @@ const loadSpaceAi = async () => (await backend().loadUserSettings()).values[SPAC
  */
 async function sortsByItself(client: QueryClient): Promise<boolean> {
   try {
-    const [ai, assist] = await Promise.all([
-      client.fetchQuery({ queryKey: spaceAiKey, queryFn: loadSpaceAi }),
+    const [settings, assist] = await Promise.all([
+      client.fetchQuery({ queryKey: spaceSettingsKey, queryFn: loadSpaceSettings }),
       client.fetchQuery({ queryKey: queryKeys.assistSettings, queryFn: () => backend().assistSettings() }),
     ]);
-    return ai && assist.effective.summarize !== null;
+    return settings[SPACE_AI_SETTING] !== false && assist.effective.summarize !== null;
   } catch {
     return false;
   }
 }
 
-export function useSpaceAi() {
+/** The `space.*` settings as stored; see SPACE_PRESETS for what a missing one means. */
+export function useSpaceSettings() {
   const { data: available = false } = useSpaceAvailable();
-  return useQuery({
-    queryKey: spaceAiKey,
-    queryFn: loadSpaceAi,
-    enabled: available,
-  });
+  return useQuery({ queryKey: spaceSettingsKey, queryFn: loadSpaceSettings, enabled: available });
+}
+
+/** One setting's value: stored, else its balanced default; undefined while loading. */
+export function useSpaceSetting(key: SpaceSettingKey): unknown {
+  const { data } = useSpaceSettings();
+  return data && tableValue(SPACE_PRESETS, data, key);
+}
+
+/** Saves `space.*` settings in one call; returns whether it worked. */
+export function useSaveSpaceSettings() {
+  const client = useQueryClient();
+  return async (patch: Record<string, unknown>): Promise<boolean> => {
+    const outcome = await backend()
+      .saveUserSettings(patch)
+      .catch(() => ({ ok: false, type: "connection" }) as const);
+    if (!outcome.ok) toast(translate("space.error.generic"), "error");
+    await client.invalidateQueries({ queryKey: spaceSettingsKey });
+    return outcome.ok;
+  };
 }
 
 /** "Task “Call Tom”": one thing the AI made, by its kind and title. */
@@ -103,9 +138,28 @@ export function useJournal(range: { after?: string; before?: string }) {
  * device's day until the calendars are there.
  */
 export function useSpaceToday(): string {
-  const { data: calendars } = useCalendars();
-  if (!calendars) return todayKey();
-  return todayIn(calendars.find((calendar) => calendar.isDefault && !calendar.sharedBy)?.timeZone);
+  const zone = useSpaceZone();
+  return zone === undefined ? todayKey() : todayIn(zone);
+}
+
+/**
+ * The account's zone, the default calendar's (null: UTC, also when the calendars can't be loaded);
+ * undefined while they load.
+ */
+export function useSpaceZone(): string | null | undefined {
+  const { data: calendars, isError } = useCalendars();
+  if (!calendars) return isError ? null : undefined;
+  return calendars.find((calendar) => calendar.isDefault && !calendar.sharedBy)?.timeZone ?? null;
+}
+
+/** The latest tasks ticked off, newest change first, for the evening review. */
+export function useDoneTasks(enabled: boolean) {
+  const { data: available = false } = useSpaceAvailable();
+  return useQuery({
+    queryKey: [...queryKeys.space, "tasks", "done"],
+    queryFn: () => backend().spaceTasks({ done: true }),
+    enabled: available && enabled,
+  });
 }
 
 /** What went wrong, in the reader's language. */
@@ -125,9 +179,17 @@ export function spaceErrorText(error: unknown): string {
   return translate("space.error.generic");
 }
 
+/** What a change in Space doesn't touch: titles of linked things, link candidates, the prompt and settings. */
+const UNTOUCHED: unknown[] = ["linkInfo", "linkMails", "linkEvents", "prompt", "settings"];
+
 /** Every change in Space, with the toasts and the refresh after each; undefined when it failed. */
 export function useSpaceActions() {
   const client = useQueryClient();
+  const refresh = () =>
+    client.invalidateQueries({
+      queryKey: queryKeys.space,
+      predicate: (query) => !UNTOUCHED.includes(query.queryKey[1]),
+    });
   const run = async <T>(work: () => Promise<T>): Promise<T | undefined> => {
     try {
       return await work();
@@ -135,7 +197,7 @@ export function useSpaceActions() {
       toast(spaceErrorText(error), "error");
       return undefined;
     } finally {
-      await client.invalidateQueries({ queryKey: queryKeys.space });
+      await refresh();
     }
   };
   const saveTask = (id: string | null, input: SpaceTaskInput) => run(() => backend().saveSpaceTask(id, input));
@@ -172,18 +234,16 @@ export function useSpaceActions() {
       )
         toast(translate("space.result.undone"), "success");
     },
-    /** Switches the AI sorting of captured notes on or off. */
-    setAi: async (on: boolean) => {
-      const outcome = await backend()
-        .saveUserSettings({ [SPACE_AI_SETTING]: on })
-        .catch(() => ({ ok: false, type: "connection" }) as const);
-      if (!outcome.ok) toast(translate("space.error.generic"), "error");
-      await client.invalidateQueries({ queryKey: spaceAiKey });
+    /** Moves today's open tasks to tomorrow (the evening review's "move the rest"). */
+    moveToTomorrow: async () => {
+      const moved = await run(() => backend().moveSpaceTasksToTomorrow(null));
+      if (moved !== undefined) toast(translate("space.review.moved", { count: moved }), "success");
+      return moved;
     },
     saveTask,
     saveNote,
     saveJournal: (id: string | null, input: JournalInput) => run(() => backend().saveJournal(id, input)),
-    /** Deletes it; undo writes the same day, text and privacy again. */
+    /** Deletes it; undo writes the same day, text, privacy, mood, prompt and links again (not the photos). */
     removeJournal: async (entry: JournalEntry) => {
       if (
         (await run(() =>
@@ -196,7 +256,17 @@ export function useSpaceActions() {
       undoable(
         translate("space.journal.deleted"),
         () =>
-          void run(() => backend().saveJournal(null, { date: entry.date, text: entry.text, private: entry.private })),
+          void run(() =>
+            // Its photos went with it: the server deletes them with the entry.
+            backend().saveJournal(null, {
+              date: entry.date,
+              text: entry.text,
+              private: entry.private,
+              mood: entry.mood,
+              prompt: entry.prompt,
+              links: entry.links,
+            }),
+          ),
       );
     },
     /** Checks it off; it leaves the open lists, so with undo. */
@@ -227,6 +297,7 @@ export function useSpaceActions() {
             bucket: task.bucket,
             parentId: task.parentId,
             alert: task.alert,
+            links: task.links,
           }),
       );
     },
@@ -251,6 +322,7 @@ export function useSpaceActions() {
             text: note.text,
             tags: note.tags,
             pinned: note.pinned,
+            links: note.links,
           }),
       );
     },
@@ -268,7 +340,7 @@ export function useSpaceActions() {
       } catch {
         toast(translate("space.note.madeTaskNoteKept"), "error");
       } finally {
-        await client.invalidateQueries({ queryKey: queryKeys.space });
+        await refresh();
       }
     },
   };

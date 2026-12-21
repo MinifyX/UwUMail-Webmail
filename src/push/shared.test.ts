@@ -6,6 +6,9 @@ import {
   approvalNotification,
   approvalTarget,
   approvalUrl,
+  reviewNotification,
+  reviewTarget,
+  reviewUrl,
   deliveredTo,
   inQuietHours,
   messageTarget,
@@ -57,6 +60,25 @@ describe("what the server pushes", () => {
     expect(parsePayload({ ...request, approvalId: "../q17" })).toEqual({ kind: "unknown" });
     expect(parsePayload({ ...request, approvalId: 17 })).toEqual({ kind: "unknown" });
     expect(PUSH_TYPES).toContain("McpApprovalRequest");
+  });
+
+  it("reads the evening review, shows what was done when it came, and opens the review", () => {
+    const push = { "@type": "SpaceReview", accountId: "a1", date: "2026-12-21", doneCount: 2, left: 1 };
+    const payload = parsePayload({ ...push, done: ["Tax", "Dishes", 3] });
+    expect(payload).toEqual({ kind: "review", date: "2026-12-21", done: ["Tax", "Dishes"] });
+    expect(parsePayload({ ...push, date: "../x" })).toEqual({ kind: "unknown" });
+    expect(PUSH_TYPES).toContain("SpaceReview");
+    const spec = reviewNotification(payload as Extract<typeof payload, { kind: "review" }>, { texts: DEFAULT_TEXTS });
+    expect(spec).toEqual({
+      title: "What did you get done today?",
+      options: { tag: "uwumail-review-2026-12-21", body: "Tax, Dishes", data: { reviewDate: "2026-12-21" } },
+    });
+    // Unencrypted: no titles, no body.
+    const bare = parsePayload(push) as Extract<typeof payload, { kind: "review" }>;
+    expect(reviewNotification(bare, { texts: DEFAULT_TEXTS }).options).not.toHaveProperty("body");
+    expect(reviewTarget(spec.options.data)).toBe("2026-12-21");
+    expect(reviewTarget({ reviewDate: "x" })).toBeNull();
+    expect(reviewUrl("/mail/", "2026-12-21")).toBe("/mail/?review=2026-12-21");
   });
 
   it("reads a task's reminder and shows it with its title, or the generic one without", () => {

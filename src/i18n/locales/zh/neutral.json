@@ -391,7 +391,8 @@
     "mailboxesDesc": "侧边栏中邮箱的排列顺序。",
     "news": "新闻",
     "uwudocs": "UwUDocs",
-    "contacts": "联系人"
+    "contacts": "联系人",
+    "space": "Space"
   },
   "theme": {
     "system": "系统",
@@ -1169,7 +1170,8 @@
       "noSubject": "（无主题）",
       "hidden": "打开 {{brand}} 阅读。",
       "approval": "一个 AI 助手正在等待你的审批",
-      "reminder": "提醒"
+      "reminder": "提醒",
+      "review": "今天完成了什么？"
     }
   },
   "masked": {
@@ -3231,7 +3233,21 @@
       "empty": "还没有日记。",
       "taken": "这一天已经有日记了。",
       "delete": "删除日记",
-      "deleted": "条目已删除。"
+      "deleted": "条目已删除。",
+      "prompt": "提示：",
+      "mood": "心情",
+      "moods": {
+        "1": "糟糕",
+        "2": "不太好",
+        "3": "还行",
+        "4": "不错",
+        "5": "很棒"
+      },
+      "photos": "照片",
+      "photoAdd": "添加照片",
+      "photoOpen": "打开照片 {{n}}",
+      "photoRemove": "移除照片 {{n}}",
+      "photoSkipped": "仅限 {{mb}} MB 以内的图片，每篇最多 {{count}} 张。"
     },
     "planner": {
       "day": "日",
@@ -3281,12 +3297,71 @@
       "addEvent": "添加到日历"
     },
     "settings": {
-      "ai": "让 AI 整理笔记",
-      "aiHint": "助手会把你记下的内容变成任务、提醒、日程、笔记或日记。文本会发送给已设置的提供方。它从不读取私密日记。"
+      "preset": "预设",
+      "presets": {
+        "off": "安静：没有 AI、心情、照片或提示，也没有晚间回顾。",
+        "balanced": "平衡：AI 整理、心情、照片和列表中的每日提示。",
+        "on": "全部：还包括 AI 写的提示和晚间回顾。",
+        "custom": "你自己对下列设置的组合。"
+      },
+      "key": {
+        "space": {
+          "ai": "让 AI 整理笔记",
+          "journal": {
+            "mood": "日记中的心情",
+            "photos": "日记中的照片",
+            "review": "晚间回顾",
+            "prompts": "写作提示"
+          }
+        }
+      },
+      "hint": {
+        "space": {
+          "ai": "助手会把你记下的内容变成任务、提醒、日程、笔记或日记。文本会发送给已设置的提供方。它从不读取私密日记。",
+          "journal": {
+            "mood": "选择今天过得怎样，从 😞 到 😄。",
+            "photos": "为日记添加图片，在服务器上加密保存。",
+            "review": "每天一次通知询问你完成了什么，并可把剩下的移到明天。",
+            "prompts": "日记上方的一个问题帮你开始写。AI 写的提示会读取你最近三篇非私密日记。"
+          }
+        }
+      },
+      "reviewTime": "晚间回顾时间",
+      "prompts": {
+        "off": "关闭",
+        "list": "每日提示",
+        "ai": "由 AI 撰写"
+      }
     },
     "reminder": {
       "toast": "提醒：{{title}}",
       "open": "打开"
+    },
+    "links": {
+      "title": "关联",
+      "add": "关联",
+      "remove": "移除与 {{title}} 的关联",
+      "gone": "已删除",
+      "search": "搜索联系人、邮件、日程",
+      "untitled": "(无标题)",
+      "none": "未找到。",
+      "inSpace": "在 Space 中",
+      "journalOf": "{{date}} 的日记",
+      "accept": "关联 {{title}}"
+    },
+    "review": {
+      "title": "今天完成了什么？",
+      "open": "晚间回顾",
+      "done_one": "已完成（{{count}}）",
+      "done_other": "已完成（{{count}}）",
+      "noneDone": "今天没有勾选任何事。这也没关系。",
+      "left_one": "仍未完成（{{count}}）",
+      "left_other": "仍未完成（{{count}}）",
+      "allDone": "今天没有剩下的事了。",
+      "moveRest_one": "其余移到明天",
+      "moveRest_other": "其余移到明天",
+      "moved_one": "已将 {{count}} 个任务移到明天。",
+      "moved_other": "已将 {{count}} 个任务移到明天。"
     }
   }
 }

@@ -1,15 +1,32 @@
-import { Button, EmptyState, Field, Icon, IconButton, ICONS, TextArea, TextInput, Toggle } from "@uwusuite/design";
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  Field,
+  Icon,
+  IconButton,
+  ICONS,
+  Pill,
+  TextArea,
+  TextInput,
+  Toggle,
+  UploadButton,
+} from "@uwusuite/design";
+import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
+import { backend } from "@/backend/backend";
 import type { JournalEntry } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { addDays, todayKey } from "@/lib/calendarDates";
+import { queryKeys } from "@/lib/queries";
 import { SPACE_LIST_LIMIT } from "@/lib/space";
 import { toast } from "@/state/toasts";
 import { formatDayLong } from "../calendar/format";
+import { LinksField } from "./Links";
 import { useSpaceUi } from "./state";
-import { useJournal, useSpaceActions, useSpaceSupport } from "./useSpace";
+import { spaceErrorText, useJournal, useSpaceActions, useSpaceSetting, useSpaceSupport } from "./useSpace";
 
 /** One entry per day: the day picked on top, the earlier ones below. */
 export function JournalView() {
@@ -68,6 +85,11 @@ export function JournalView() {
                   )}
                 >
                   <span className="w-40 shrink-0 text-meta font-semibold">{formatDayLong(item.date)}</span>
+                  {item.mood !== null && (
+                    <span className="shrink-0" role="img" aria-label={t(`space.journal.moods.${item.mood}`)}>
+                      {MOODS[item.mood - 1]}
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1 truncate text-body">{item.text}</span>
                   {item.private && (
                     <Icon
@@ -90,34 +112,78 @@ export function JournalView() {
   );
 }
 
+/** The moods 1 (bad) to 5 (great), as they show. */
+export const MOODS = ["😞", "😕", "😐", "🙂", "😄"];
+
+type Draft = Pick<JournalEntry, "text" | "private" | "mood" | "photos" | "links">;
+const draftOf = (entry: JournalEntry | null): Draft => ({
+  text: entry?.text ?? "",
+  private: entry?.private ?? false,
+  mood: entry?.mood ?? null,
+  photos: entry?.photos ?? [],
+  links: entry?.links ?? [],
+});
+const sameDraft = (a: Draft, b: Draft) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The prompt of the day, unless the person switched prompts off. */
+function usePrompt(date: string, wanted: boolean) {
+  const { i18n } = useT();
+  return useQuery({
+    queryKey: [...queryKeys.space, "prompt", date, i18n.language],
+    queryFn: () => backend().spacePrompt(date, i18n.language),
+    enabled: wanted,
+    staleTime: Infinity,
+  });
+}
+
 /**
- * The day's entry. A newer version from the server (another device, a push) only replaces the
- * text while nothing is typed; leaving the day with unsaved text saves it.
+ * The day's entry: text, mood, photos, links and the private switch. A newer version from the
+ * server (another device, a push) only replaces the draft while nothing is changed; leaving the
+ * day with unsaved changes saves them.
  */
 function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null }) {
   const { t } = useT();
   const actions = useSpaceActions();
   const { data: support } = useSpaceSupport();
+  const moodOn = useSpaceSetting("space.journal.mood") === true;
+  const photosOn = useSpaceSetting("space.journal.photos") === true && (support?.maxPhotos ?? 0) > 0;
+  const promptsOn = useSpaceSetting("space.journal.prompts");
+  // An entry that answers a prompt keeps it; only a new one asks for the day's.
+  const { data: dayPrompt } = usePrompt(date, entry === null && promptsOn !== undefined && promptsOn !== "off");
+  const prompt = entry?.prompt ?? dayPrompt ?? null;
   const [base, setBase] = useState(entry);
-  const [text, setText] = useState(entry?.text ?? "");
-  const [isPrivate, setPrivate] = useState(entry?.private ?? false);
+  const [draft, setDraft] = useState(() => draftOf(entry));
   const [busy, setBusy] = useState(false);
-  const changed = text !== (base?.text ?? "") || isPrivate !== (base?.private ?? false);
-  const same = (other: JournalEntry | null) => text === (other?.text ?? "") && isPrivate === (other?.private ?? false);
-  if ((entry?.id !== base?.id || entry?.updatedAt !== base?.updatedAt) && (!changed || same(entry))) {
+  const change = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }));
+  // The draft last saved: the server's version after it wins even where it differs (new photos
+  // come back with the server's ids), unless something was changed since.
+  const [saved, setSaved] = useState<Draft | null>(null);
+  const changed = !sameDraft(draft, draftOf(base));
+  if (
+    (entry?.id !== base?.id || entry?.updatedAt !== base?.updatedAt) &&
+    (!changed || sameDraft(draft, draftOf(entry)) || (saved !== null && sameDraft(draft, saved)))
+  ) {
+    setSaved(null);
     setBase(entry);
-    setText(entry?.text ?? "");
-    setPrivate(entry?.private ?? false);
+    setDraft(draftOf(entry));
   }
   const save = async () => {
     setBusy(true);
-    const saved = await actions.saveJournal(entry?.id ?? null, { date, text, private: isPrivate });
+    const sent = draft;
+    const id = await actions.saveJournal(entry?.id ?? null, {
+      date,
+      ...sent,
+      // The prompt it was written to, as shown; an entry without text answers none.
+      prompt: sent.text.trim() ? prompt : (entry?.prompt ?? null),
+    });
+    if (id !== undefined) setSaved(sent);
     setBusy(false);
-    if (saved !== undefined) toast(t("space.journal.saved"), "success");
+    if (id !== undefined) toast(t("space.journal.saved"), "success");
   };
   // The latest unsaved state, for saving it when the editor goes (another day, another view).
   const pending = useRef<(() => void) | null>(null);
-  const unsaved = changed && (entry !== null || text.trim() !== "");
+  const empty = !draft.text.trim() && draft.mood === null && draft.photos.length === 0 && draft.links.length === 0;
+  const unsaved = changed && (entry !== null || !empty);
   useEffect(() => {
     pending.current = unsaved ? () => void save() : null;
   });
@@ -130,24 +196,39 @@ function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null
         void save();
       }}
     >
+      {moodOn && <MoodPicker value={draft.mood} onChange={(mood) => change({ mood })} />}
+      {prompt && (
+        <p className="rounded-card bg-accent-tint px-3 py-2 text-body text-accent-ink">
+          <span className="font-semibold">{t("space.journal.prompt")}</span> {prompt}
+        </p>
+      )}
       <Field label={formatDayLong(date)}>
         {(fieldId) => (
           <TextArea
             id={fieldId}
             rows={8}
             maxLength={support?.maxTextChars}
-            value={text}
+            value={draft.text}
             placeholder={t("space.journal.placeholder")}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => change({ text: event.target.value })}
             className="min-h-44 resize-y py-2.5"
           />
         )}
       </Field>
+      {photosOn && support && (
+        <Photos
+          photos={draft.photos}
+          max={support.maxPhotos}
+          maxBytes={support.maxPhotoBytes}
+          onChange={(photos) => change({ photos })}
+        />
+      )}
+      <LinksField links={draft.links} onChange={(links) => change({ links })} />
       <Toggle
         label={t("space.journal.private")}
         description={t("space.journal.privateHint")}
-        checked={isPrivate}
-        onChange={setPrivate}
+        checked={draft.private}
+        onChange={(isPrivate) => change({ private: isPrivate })}
       />
       <div className="flex justify-end gap-2">
         {entry && (
@@ -160,10 +241,127 @@ function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null
             {t("space.journal.delete")}
           </Button>
         )}
-        <Button variant="primary" type="submit" busy={busy} disabled={!changed || (!entry && !text.trim())}>
+        <Button variant="primary" type="submit" busy={busy} disabled={!changed || (!entry && empty)}>
           {t("common.save")}
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Five moods to pick one of; the picked one again takes it off. */
+function MoodPicker({ value, onChange }: { value: number | null; onChange: (mood: number | null) => void }) {
+  const { t } = useT();
+  return (
+    <div role="group" aria-label={t("space.journal.mood")} className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 text-meta font-semibold">{t("space.journal.mood")}</span>
+      {MOODS.map((emoji, index) => (
+        <Pill
+          key={emoji}
+          active={value === index + 1}
+          aria-pressed={value === index + 1}
+          aria-label={t(`space.journal.moods.${index + 1}`)}
+          title={t(`space.journal.moods.${index + 1}`)}
+          onClick={() => onChange(value === index + 1 ? null : index + 1)}
+          className="text-lg"
+        >
+          {emoji}
+        </Pill>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The entry's photos: each opens full size and can be taken off; new ones are uploaded at once and
+ * become the entry's when it is saved.
+ */
+function Photos({
+  photos,
+  max,
+  maxBytes,
+  onChange,
+}: {
+  photos: string[];
+  max: number;
+  maxBytes: number;
+  onChange: (photos: string[]) => void;
+}) {
+  const { t } = useT();
+  const [uploading, setUploading] = useState(false);
+  // Uploads not saved yet show from the device; the server's copy only exists after the save.
+  const [local, setLocal] = useState<Record<string, string>>({});
+  const urls = useRef<string[]>([]);
+  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const add = async (files: File[]) => {
+    const room = max - photos.length;
+    const fitting = files.filter((file) => file.type.startsWith("image/") && file.size <= maxBytes).slice(0, room);
+    if (fitting.length < files.length)
+      toast(t("space.journal.photoSkipped", { mb: Math.round(maxBytes / 1048576), count: max }), "error");
+    if (fitting.length === 0) return;
+    setUploading(true);
+    const added: string[] = [];
+    const made: Record<string, string> = {};
+    for (const file of fitting) {
+      try {
+        const id = await backend().uploadSpacePhoto(file);
+        added.push(id);
+        made[id] = URL.createObjectURL(file);
+      } catch (error) {
+        toast(spaceErrorText(error), "error");
+      }
+    }
+    setUploading(false);
+    urls.current.push(...Object.values(made));
+    setLocal((current) => ({ ...current, ...made }));
+    if (added.length > 0) onChange([...photos, ...added]);
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-meta font-semibold">{t("space.journal.photos")}</span>
+      {photos.length > 0 && (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
+          {photos.map((id, index) => {
+            const url = local[id] ?? backend().spacePhotoUrl(id);
+            return (
+              <li key={id} className="relative aspect-square overflow-hidden rounded-xl bg-accent-tint">
+                {/* In the app: the server sends blobs as downloads. */}
+                <button
+                  type="button"
+                  className="size-full"
+                  aria-label={t("space.journal.photoOpen", { n: index + 1 })}
+                  onClick={() => setViewing(url)}
+                >
+                  <img src={url} alt="" loading="lazy" className="size-full object-cover" />
+                </button>
+                <IconButton
+                  size="sm"
+                  icon={ICONS.close}
+                  label={t("space.journal.photoRemove", { n: index + 1 })}
+                  onClick={() => onChange(photos.filter((other) => other !== id))}
+                  className="absolute top-1 right-1 bg-surface/90"
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {photos.length < max && (
+        <UploadButton
+          onFiles={(files) => void add(files)}
+          status={uploading ? "uploading" : "idle"}
+          accept="image/*"
+          multiple
+          label={t("space.journal.photoAdd")}
+          className="self-start"
+        />
+      )}
+      {viewing && (
+        <Dialog open onClose={() => setViewing(null)} title={t("space.journal.photos")} width="lg">
+          <img src={viewing} alt="" className="mx-auto max-h-[75vh] w-auto px-6 pb-5" />
+        </Dialog>
+      )}
+    </div>
   );
 }

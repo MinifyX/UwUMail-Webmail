@@ -22,6 +22,7 @@ import {
   QUIET_TAG,
   approvalNotification,
   reminderNotification,
+  reviewNotification,
   deliveredTo,
   genericNotification,
   inQuietHours,
@@ -173,6 +174,11 @@ export async function handlePush(env: WorkerEnv, data: unknown): Promise<void> {
   const payload = parsePayload(data);
   if (payload.kind === "approval") {
     await announceApproval(env, config, payload);
+    return;
+  }
+  if (payload.kind === "review") {
+    // Like a reminder: the open webmail shows it itself.
+    if (!(await env.webmailInFront())) await env.showNotification(reviewNotification(payload, config));
     return;
   }
   if (payload.kind === "reminder") {

@@ -6,11 +6,12 @@ import { toast } from "@/state/toasts";
 import { CaptureDialog } from "./Capture";
 import { NoteEditorDialog } from "./Notes";
 import { SortWatcher } from "./Sorted";
-import { openCapture, openSpaceTask } from "./state";
+import { ReviewDialog } from "./Review";
+import { openCapture, openReview, openSpaceTask } from "./state";
 import { TaskEditorDialog } from "./Tasks";
 
 /**
- * Space's dialogs, the watch over notes being sorted, reminders while the webmail is open, and Q
+ * Space's dialogs, the watch over notes being sorted, reminders and the evening review while the webmail is open, and Q
  * for quick capture from anywhere in the app.
  */
 export function SpaceDialogs() {
@@ -18,6 +19,13 @@ export function SpaceDialogs() {
   useEffect(
     () =>
       backend().subscribe((event) => {
+        if (event.type === "space:review") {
+          toast(translate("space.review.title"), "info", undefined, {
+            duration: 60_000,
+            action: { label: translate("space.reminder.open"), run: () => openReview(event.date) },
+          });
+          return;
+        }
         if (event.type !== "space:reminder") return;
         // Stays until it is seen: a reminder that goes by unnoticed is no reminder.
         toast(
@@ -38,6 +46,7 @@ export function SpaceDialogs() {
       <TaskEditorDialog />
       <NoteEditorDialog />
       <SortWatcher />
+      <ReviewDialog />
     </>
   );
 }

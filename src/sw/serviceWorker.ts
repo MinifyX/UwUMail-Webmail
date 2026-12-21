@@ -10,11 +10,14 @@
 import {
   MESSAGE_OPEN,
   MESSAGE_OPEN_APPROVAL,
+  MESSAGE_OPEN_REVIEW,
   MESSAGE_OPEN_TASK,
   approvalTarget,
   approvalUrl,
   reminderTarget,
   reminderUrl,
+  reviewTarget,
+  reviewUrl,
   messageTarget,
   openUrl,
   type KeyValue,
@@ -140,8 +143,18 @@ async function replacement(
 async function openFromNotification(scope: ServiceWorkerScope, data: unknown): Promise<void> {
   const approvalId = approvalTarget(data);
   const taskId = reminderTarget(data);
-  const target = approvalId || taskId ? null : messageTarget(data);
+  const reviewDate = reviewTarget(data);
+  const target = approvalId || taskId || reviewDate ? null : messageTarget(data);
   const [open] = await webmailWindows(scope);
+  if (reviewDate) {
+    if (open) {
+      await open.focus();
+      open.postMessage({ type: MESSAGE_OPEN_REVIEW, reviewDate });
+    } else {
+      await scope.clients.openWindow(reviewUrl(basePath(scope), reviewDate));
+    }
+    return;
+  }
   if (taskId) {
     if (open) {
       await open.focus();

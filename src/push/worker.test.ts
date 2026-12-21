@@ -452,7 +452,7 @@ describe("the service worker", () => {
           url: "https://push.example.net/new",
           keys: { p256dh: "BNew", auth: "aNew" },
           expires: "2026-10-04T12:00:00Z",
-          types: ["EmailDelivery", "McpApprovalRequest", "SpaceReminder"],
+          types: ["EmailDelivery", "McpApprovalRequest", "SpaceReminder", "SpaceReview"],
         },
       },
     });

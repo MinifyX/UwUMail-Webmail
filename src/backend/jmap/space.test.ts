@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BackendError } from "../backend";
 import { JmapMethodError } from "./client";
-import { SPACE, SpaceApi, spaceReminder, spaceSupport, toSpaceResult, toSpaceTask } from "./space";
+import {
+  SPACE,
+  SpaceApi,
+  spaceReminder,
+  spaceReview,
+  spaceSupport,
+  toJournalEntry,
+  toSpaceResult,
+  toSpaceTask,
+} from "./space";
 
 const sent: { name: string; args: Record<string, unknown> }[] = [];
 let answers: Record<string, unknown> = {};
@@ -53,6 +62,14 @@ describe("JMAP space", () => {
       maxTitleChars: 1000,
       maxTags: 50,
       maxTagChars: 64,
+      maxPhotos: 0,
+      maxPhotoBytes: 0,
+      maxLinks: 0,
+      linkTypes: [],
+    });
+    expect(spaceSupport(session(true, { linkTypes: ["contact", "hologram", "email"], maxLinks: 50 }))).toMatchObject({
+      maxLinks: 50,
+      linkTypes: ["contact", "email"],
     });
   });
 
@@ -105,7 +122,19 @@ describe("JMAP space", () => {
   });
 
   it("reads results defensively and skips kinds it doesn't know", () => {
-    expect(toSpaceResult({ type: "SpaceTask", id: "st1" })).toEqual({ type: "SpaceTask", id: "st1", title: null });
+    expect(toSpaceResult({ type: "SpaceTask", id: "st1" })).toEqual({
+      type: "SpaceTask",
+      id: "st1",
+      title: null,
+      suggestedLinks: [],
+    });
+    expect(
+      toSpaceResult({
+        type: "SpaceTask",
+        id: "st1",
+        suggestedLinks: [{ type: "contact", id: "k1" }, { type: "fax", id: "x" }, { type: "email" }, "k2"],
+      }),
+    ).toMatchObject({ suggestedLinks: [{ type: "contact", id: "k1" }] });
     expect(toSpaceResult({ type: "EventSuggestion", start: "2026-12-21T09:00:00", people: ["Tom", 2] })).toEqual({
       type: "EventSuggestion",
       title: "",
@@ -113,6 +142,7 @@ describe("JMAP space", () => {
       start: "2026-12-21T09:00:00",
       end: null,
       people: ["Tom"],
+      suggestedLinks: [],
     });
     expect(toSpaceResult({ type: "Hologram", id: "x" })).toBeNull();
     expect(toSpaceResult({ type: "SpaceTask" })).toBeNull();
@@ -168,5 +198,91 @@ describe("JMAP space", () => {
     expect(spaceReminder({ accountId: "a2", spaceTaskId: "st4" }, "a1")).toBeNull();
     expect(spaceReminder({ accountId: "a1", spaceTaskId: "../st4" }, "a1")).toBeNull();
     expect(spaceReminder({ accountId: "a1" }, "a1")).toBeNull();
+  });
+
+  it("reads the evening review of the own account only", () => {
+    const push = {
+      "@type": "SpaceReview",
+      accountId: "a1",
+      date: "2026-12-21",
+      done: ["Tax", 3],
+      doneCount: 4,
+      left: 2,
+    };
+    expect(spaceReview(push, "a1")).toEqual({ date: "2026-12-21", done: ["Tax"], doneCount: 4, left: 2 });
+    // Unencrypted: no titles, the count still says how many.
+    expect(spaceReview({ ...push, done: undefined, doneCount: undefined }, "a1")).toMatchObject({ doneCount: 0 });
+    expect(spaceReview(push, "a2")).toBeNull();
+    expect(spaceReview({ ...push, "@type": "SpaceReminder" }, "a1")).toBeNull();
+  });
+
+  it("reads a journal entry's mood, prompt, photos and links defensively", () => {
+    expect(
+      toJournalEntry({
+        id: "sj1",
+        date: "2026-12-21",
+        mood: 7,
+        prompt: "Why?",
+        photos: ["J5", 2],
+        links: [{ type: "event", id: "v9" }],
+      }),
+    ).toMatchObject({ mood: null, prompt: "Why?", photos: ["J5"], links: [{ type: "event", id: "v9" }] });
+    expect(toJournalEntry({ id: "sj1", date: "2026-12-21", mood: 4 })).toMatchObject({
+      mood: 4,
+      photos: [],
+      links: [],
+    });
+  });
+
+  it("moves to tomorrow, asks for the prompt and counts what moved", async () => {
+    answers = { "SpaceTask/moveToTomorrow": { moved: { st1: {}, st2: {} }, notMoved: { st3: { type: "notFound" } } } };
+    expect(await api.moveToTomorrow(null)).toBe(2);
+    expect(sent.at(-1)).toEqual({ name: "SpaceTask/moveToTomorrow", args: { accountId: "a1", ids: null } });
+    answers = { "Space/prompt": { prompt: "Wofür bist du dankbar?", source: "list" } };
+    expect(await api.prompt("2026-12-21", "de")).toBe("Wofür bist du dankbar?");
+    answers = { "Space/prompt": { prompt: null, source: null } };
+    expect(await api.prompt("2026-12-21", "de")).toBeNull();
+  });
+
+  it("lists what links to a contact with titles, and skips items gone since", async () => {
+    answers = {
+      "Space/linksFor": {
+        items: [
+          { type: "SpaceTask", id: "st1" },
+          { type: "Journal", id: "sj1" },
+          { type: "SpaceNote", id: "gone" },
+          { type: "Other", id: "x" },
+        ],
+      },
+      "SpaceTask/get": { list: [{ id: "st1", title: "Call Leni" }] },
+      "Journal/get": { list: [{ id: "sj1", date: "2026-12-20" }] },
+      "SpaceNote/get": { list: [] },
+    };
+    expect(await api.linksFor({ type: "contact", id: "k1" })).toEqual([
+      { type: "SpaceTask", id: "st1", title: "Call Leni" },
+      { type: "Journal", id: "sj1", title: "2026-12-20" },
+    ]);
+    expect(sent[0]).toEqual({ name: "Space/linksFor", args: { accountId: "a1", contactId: "k1" } });
+  });
+
+  it("names links by their targets, and a gone one by null", async () => {
+    answers = {
+      "ContactCard/get": { list: [{ id: "k1", name: { full: "Leni Wanders" } }] },
+      "Email/get": { list: [{ id: "e1", subject: "Invoice" }] },
+      "CalendarEvent/get": { list: [] },
+    };
+    expect(
+      await api.linkInfo([
+        { type: "contact", id: "k1" },
+        { type: "email", id: "e1" },
+        { type: "event", id: "v1" },
+        { type: "document", id: "docs/7" },
+      ]),
+    ).toEqual([
+      { type: "contact", id: "k1", title: "Leni Wanders" },
+      { type: "email", id: "e1", title: "Invoice" },
+      { type: "event", id: "v1", title: null },
+      { type: "document", id: "docs/7", title: "docs/7" },
+    ]);
   });
 });

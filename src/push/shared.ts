@@ -14,9 +14,10 @@ export const WEBPUSH_VAPID = "urn:ietf:params:jmap:webpush-vapid";
  * The types the webmail asks to be pushed, each one something to show, since every push has to:
  * new mail, an AI assistant waiting for an approval (`McpApprovalRequest`, see the server's
  * docs/jmap-mcp.md; servers without assistants never send it), and a Space task's reminder
- * (`SpaceReminder`, docs/jmap-space.md; only for logins with calendars).
+ * (`SpaceReminder`, docs/jmap-space.md; only for logins with calendars) and the evening review
+ * (`SpaceReview`, which the server sends only to subscriptions that name it).
  */
-export const PUSH_TYPES = ["EmailDelivery", "McpApprovalRequest", "SpaceReminder"];
+export const PUSH_TYPES = ["EmailDelivery", "McpApprovalRequest", "SpaceReminder", "SpaceReview"];
 /** A week, which is what the server allows at most. */
 export const LIFETIME_MS = 7 * 24 * 3600 * 1000;
 
@@ -27,6 +28,8 @@ export const MESSAGE_VERIFIED = "uwumail-push-verified";
 export const MESSAGE_OPEN_APPROVAL = "uwumail-push-approval";
 /** A notification of a task's reminder was clicked: `{ type, spaceTaskId }`. */
 export const MESSAGE_OPEN_TASK = "uwumail-push-task";
+/** A notification of the evening review was clicked: `{ type, reviewDate }`. */
+export const MESSAGE_OPEN_REVIEW = "uwumail-push-review";
 
 /** Texts of the notifications, in the language and tone of the webmail when push was set up. */
 export interface PushTexts {
@@ -41,6 +44,8 @@ export interface PushTexts {
   approval?: string;
   /** Title of a task's reminder when the push hides it (missing in what older webmails left). */
   reminder?: string;
+  /** Title of the evening review (missing in what older webmails left). */
+  review?: string;
 }
 
 export const DEFAULT_TEXTS: PushTexts = {
@@ -50,6 +55,7 @@ export const DEFAULT_TEXTS: PushTexts = {
   hidden: "Open the webmail to read it.",
   approval: "An AI assistant is waiting for your approval",
   reminder: "Reminder",
+  review: "What did you get done today?",
 };
 
 /** What the page leaves for the service worker in IndexedDB. */
@@ -221,6 +227,7 @@ export type PushPayload =
   | { kind: "state"; changed: Record<string, Record<string, string>> }
   | { kind: "approval"; accountId: string | null; approvalId: string; summary: string }
   | { kind: "reminder"; spaceTaskId: string; alertId: string; title: string }
+  | { kind: "review"; date: string; done: string[] }
   | { kind: "unknown" };
 
 /** A JMAP Id (RFC 8620, 1.2), as an approval's has to be before it goes into an address. */
@@ -261,6 +268,13 @@ export function parsePayload(data: unknown): PushPayload {
       // Left out when the push isn't encrypted.
       title: typeof object.title === "string" ? object.title : "",
     };
+  }
+  if (object["@type"] === "SpaceReview" && typeof object.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(object.date)) {
+    // `done` is left out when the push isn't encrypted.
+    const done = Array.isArray(object.done)
+      ? object.done.filter((item): item is string => typeof item === "string")
+      : [];
+    return { kind: "review", date: object.date, done };
   }
   if (object["@type"] === "StateChange" && typeof object.changed === "object" && object.changed !== null) {
     return { kind: "state", changed: object.changed as Record<string, Record<string, string>> };
@@ -390,6 +404,30 @@ export function reminderTarget(data: unknown): string | null {
 /** Where a click on a reminder leads when the webmail is not open: `?task=st4`. */
 export function reminderUrl(base: string, spaceTaskId: string): string {
   return `${base}?${new URLSearchParams({ task: spaceTaskId }).toString()}`;
+}
+
+/** The evening review: "What did you get done today?" with what was ticked off; a click opens the review. */
+export function reviewNotification(
+  payload: Extract<PushPayload, { kind: "review" }>,
+  config: Pick<PushConfig, "texts">,
+): NotificationSpec {
+  const body = notificationText(payload.done.join(", "), MAX_SUMMARY);
+  return {
+    title: config.texts.review ?? DEFAULT_TEXTS.review!,
+    options: { tag: `uwumail-review-${payload.date}`, ...(body ? { body } : {}), data: { reviewDate: payload.date } },
+  };
+}
+
+/** The day a review notification was for, or null. */
+export function reviewTarget(data: unknown): string | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { reviewDate } = data as Record<string, unknown>;
+  return typeof reviewDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(reviewDate) ? reviewDate : null;
+}
+
+/** Where a click on the review leads when the webmail is not open: `?review=2026-12-21`. */
+export function reviewUrl(base: string, date: string): string {
+  return `${base}?${new URLSearchParams({ review: date }).toString()}`;
 }
 
 /** How many single notifications at most; more new mail than that becomes one summary. */
