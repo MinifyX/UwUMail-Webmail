@@ -225,6 +225,20 @@ describe("the service worker", () => {
     expect(inFront.shown).toEqual([]);
   });
 
+  it("offers the year review without asking the server, unless the webmail is in front", async () => {
+    const server = fakeServer([]);
+    const offer = { "@type": "SpaceYearReview", accountId: "a1", year: 2026 };
+    const { env, shown } = environment(memory({ [CONFIG_KEY]: CONFIG }), server.fetch);
+    await handlePush(env, offer);
+    expect(server.calls).toEqual([]);
+    expect(shown).toEqual([
+      { title: "Your year in review?", options: { tag: "uwumail-year-review-2026", data: { reviewYear: 2026 } } },
+    ]);
+    const inFront = environment(memory({ [CONFIG_KEY]: CONFIG }), server.fetch, true);
+    await handlePush(inFront.env, offer);
+    expect(inFront.shown).toEqual([]);
+  });
+
   it("sends the verification code back with the session's CSRF token", async () => {
     const server = fakeServer([]);
     const { env, posted } = environment(memory({ [CONFIG_KEY]: CONFIG }), server.fetch);
@@ -452,7 +466,7 @@ describe("the service worker", () => {
           url: "https://push.example.net/new",
           keys: { p256dh: "BNew", auth: "aNew" },
           expires: "2026-10-04T12:00:00Z",
-          types: ["EmailDelivery", "McpApprovalRequest", "SpaceReminder", "SpaceReview"],
+          types: ["EmailDelivery", "McpApprovalRequest", "SpaceReminder", "SpaceReview", "SpaceYearReview"],
         },
       },
     });

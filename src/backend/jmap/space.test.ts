@@ -7,6 +7,7 @@ import {
   spaceReminder,
   spaceReview,
   spaceSupport,
+  spaceYearReview,
   toJournalEntry,
   toSpaceResult,
   toSpaceTask,
@@ -232,6 +233,51 @@ describe("JMAP space", () => {
       photos: [],
       links: [],
     });
+  });
+
+  it("starts a year review, reads its result defensively, and explains a refusal", async () => {
+    answers = { "Space/review": { accountId: "a1", jobId: "sj40" } };
+    expect(await api.review([2025, 2026], "de")).toBe("sj40");
+    expect(sent.at(-1)).toEqual({
+      name: "Space/review",
+      args: { accountId: "a1", years: [2025, 2026], language: "de" },
+    });
+    answers = {
+      "Space/review": () => {
+        throw new JmapMethodError("not_found", "Nothing in 1999.", "nothingFound");
+      },
+    };
+    await expect(api.review([1999], "en")).rejects.toMatchObject({ name: "AssistError", type: "nothingFound" });
+    const entry = toJournalEntry({
+      id: "sj40",
+      date: "2026-12-21",
+      review: {
+        years: [2025, "x", 2026],
+        pending: false,
+        error: "weird",
+        counts: [{ year: 2025, done: 3 }, { done: 1 }],
+        summary: "A good year.",
+        themes: ["Moving", 4],
+        people: ["Nyu Example"],
+        highlights: [],
+        comparison: "",
+      },
+    });
+    expect(entry?.review).toEqual({
+      years: [2025, 2026],
+      pending: false,
+      error: null,
+      counts: [{ year: 2025, done: 3, notes: 0, entries: 0 }],
+      summary: "A good year.",
+      themes: ["Moving"],
+      people: ["Nyu Example"],
+      highlights: [],
+      comparison: null,
+    });
+    expect(toJournalEntry({ id: "sj1", date: "2026-12-21" })?.review).toBeNull();
+    expect(spaceYearReview({ "@type": "SpaceYearReview", accountId: "a1", year: 2026 }, "a1")).toEqual({ year: 2026 });
+    expect(spaceYearReview({ "@type": "SpaceYearReview", accountId: "a2", year: 2026 }, "a1")).toBeNull();
+    expect(spaceYearReview({ "@type": "SpaceYearReview", accountId: "a1", year: "2026" }, "a1")).toBeNull();
   });
 
   it("moves to tomorrow, asks for the prompt and counts what moved", async () => {
