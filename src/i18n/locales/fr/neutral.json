@@ -1235,7 +1235,7 @@
     "label": "Me prévenir des nouveaux messages quand la messagerie web est fermée",
     "description": "Votre navigateur signale les nouveaux messages de la boîte de réception même quand aucun onglet {{brand}} n'est ouvert. Seule l'information qu'il y a du nouveau passe par le service push de votre navigateur ; l'expéditeur et l'objet viennent directement de votre serveur.",
     "showContent": "Afficher l'expéditeur et l'objet",
-    "showContentDesc": "Si c'est désactivé, une notification indique seulement qu'un message est arrivé.",
+    "showContentDesc": "Si c'est désactivé, une notification indique seulement qu'un message est arrivé. Les rappels, bilans et validations n'affichent alors ni titres ni détails.",
     "enabled": "Les notifications sont activées",
     "problem": {
       "unsupported": "Ce navigateur ne peut pas afficher de notifications pour les sites web. Sur iPhone ou iPad, ajoutez d'abord la messagerie web à l'écran d'accueil et ouvrez-la depuis là.",

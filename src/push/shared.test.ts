@@ -70,14 +70,24 @@ describe("what the server pushes", () => {
     expect(payload).toEqual({ kind: "review", date: "2026-12-21", done: ["Tax", "Dishes"] });
     expect(parsePayload({ ...push, date: "../x" })).toEqual({ kind: "unknown" });
     expect(PUSH_TYPES).toContain("SpaceReview");
-    const spec = reviewNotification(payload as Extract<typeof payload, { kind: "review" }>, { texts: DEFAULT_TEXTS });
+    const spec = reviewNotification(payload as Extract<typeof payload, { kind: "review" }>, {
+      showContent: true,
+      texts: DEFAULT_TEXTS,
+    });
     expect(spec).toEqual({
       title: "What did you get done today?",
       options: { tag: "uwumail-review-2026-12-21", body: "Tax, Dishes", data: { reviewDate: "2026-12-21" } },
     });
     // Unencrypted: no titles, no body.
     const bare = parsePayload(push) as Extract<typeof payload, { kind: "review" }>;
-    expect(reviewNotification(bare, { texts: DEFAULT_TEXTS }).options).not.toHaveProperty("body");
+    expect(reviewNotification(bare, { showContent: true, texts: DEFAULT_TEXTS }).options).not.toHaveProperty("body");
+    // Content hidden: the lock screen shows no task titles.
+    const quiet = reviewNotification(payload as Extract<typeof payload, { kind: "review" }>, {
+      showContent: false,
+      texts: DEFAULT_TEXTS,
+    });
+    expect(quiet.title).toBe("What did you get done today?");
+    expect(quiet.options).not.toHaveProperty("body");
     expect(reviewTarget(spec.options.data)).toBe("2026-12-21");
     expect(reviewTarget({ reviewDate: "x" })).toBeNull();
     expect(reviewUrl("/mail/", "2026-12-21")).toBe("/mail/?review=2026-12-21");
@@ -101,6 +111,7 @@ describe("what the server pushes", () => {
     expect(parsePayload({ ...push, spaceTaskId: "../st4" })).toEqual({ kind: "unknown" });
     expect(PUSH_TYPES).toContain("SpaceReminder");
     const spec = reminderNotification(payload as Extract<typeof payload, { kind: "reminder" }>, {
+      showContent: true,
       texts: DEFAULT_TEXTS,
     });
     expect(spec).toEqual({
@@ -113,7 +124,14 @@ describe("what the server pushes", () => {
       },
     });
     const hidden = parsePayload(push) as Extract<typeof payload, { kind: "reminder" }>;
-    expect(reminderNotification(hidden, { texts: DEFAULT_TEXTS }).title).toBe("Reminder");
+    expect(reminderNotification(hidden, { showContent: true, texts: DEFAULT_TEXTS }).title).toBe("Reminder");
+    // Content hidden: the generic title, no task title anywhere.
+    const quiet = reminderNotification(payload as Extract<typeof payload, { kind: "reminder" }>, {
+      showContent: false,
+      texts: DEFAULT_TEXTS,
+    });
+    expect(quiet.title).toBe("Reminder");
+    expect(quiet.options).not.toHaveProperty("body");
     expect(reminderTarget({ spaceTaskId: "st4" })).toBe("st4");
     expect(reminderTarget({ spaceTaskId: "a/b" })).toBeNull();
     expect(reminderUrl("/mail/", "st4")).toBe("/mail/?task=st4");
@@ -126,7 +144,10 @@ describe("what the server pushes", () => {
       approvalId: "q17",
       summary: "Claude\u202e wants\n to send " + "x".repeat(400),
     };
-    const spec = approvalNotification(payload, { texts: { ...DEFAULT_TEXTS, approval: "Approval needed" } });
+    const spec = approvalNotification(payload, {
+      showContent: true,
+      texts: { ...DEFAULT_TEXTS, approval: "Approval needed" },
+    });
     expect(spec.title).toBe("Approval needed");
     expect(spec.options).toMatchObject({
       tag: "uwumail-approval-q17",
@@ -137,7 +158,11 @@ describe("what the server pushes", () => {
     expect([...spec.options.body!]).toHaveLength(300);
     // Texts left by an older webmail have no title for it.
     const old = { ...DEFAULT_TEXTS, approval: undefined };
-    expect(approvalNotification(payload, { texts: old }).title).toBe(DEFAULT_TEXTS.approval);
+    expect(approvalNotification(payload, { showContent: true, texts: old }).title).toBe(DEFAULT_TEXTS.approval);
+    // Content hidden: only that an approval waits, not what for.
+    expect(approvalNotification(payload, { showContent: false, texts: DEFAULT_TEXTS }).options).not.toHaveProperty(
+      "body",
+    );
   });
 
   it("leads a click to the approval", () => {

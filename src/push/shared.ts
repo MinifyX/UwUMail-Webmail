@@ -356,13 +356,14 @@ const MAX_SUMMARY = 300;
  */
 export function approvalNotification(
   payload: Extract<PushPayload, { kind: "approval" }>,
-  config: Pick<PushConfig, "texts">,
+  config: Pick<PushConfig, "showContent" | "texts">,
 ): NotificationSpec {
   return {
     title: config.texts.approval ?? DEFAULT_TEXTS.approval!,
     options: {
       tag: `uwumail-approval-${payload.approvalId}`,
-      body: notificationText(payload.summary, MAX_SUMMARY),
+      // With content hidden the lock screen only says that an approval waits.
+      ...(config.showContent ? { body: notificationText(payload.summary, MAX_SUMMARY) } : {}),
       requireInteraction: true,
       data: { approvalId: payload.approvalId },
     },
@@ -387,10 +388,10 @@ export function approvalUrl(base: string, approvalId: string): string {
  */
 export function reminderNotification(
   payload: Extract<PushPayload, { kind: "reminder" }>,
-  config: Pick<PushConfig, "texts">,
+  config: Pick<PushConfig, "showContent" | "texts">,
 ): NotificationSpec {
   const generic = config.texts.reminder ?? DEFAULT_TEXTS.reminder!;
-  const title = notificationText(payload.title, MAX_SUMMARY);
+  const title = config.showContent ? notificationText(payload.title, MAX_SUMMARY) : "";
   return {
     title: title || generic,
     options: {
@@ -417,9 +418,9 @@ export function reminderUrl(base: string, spaceTaskId: string): string {
 /** The evening review: "What did you get done today?" with what was ticked off; a click opens the review. */
 export function reviewNotification(
   payload: Extract<PushPayload, { kind: "review" }>,
-  config: Pick<PushConfig, "texts">,
+  config: Pick<PushConfig, "showContent" | "texts">,
 ): NotificationSpec {
-  const body = notificationText(payload.done.join(", "), MAX_SUMMARY);
+  const body = config.showContent ? notificationText(payload.done.join(", "), MAX_SUMMARY) : "";
   return {
     title: config.texts.review ?? DEFAULT_TEXTS.review!,
     options: { tag: `uwumail-review-${payload.date}`, ...(body ? { body } : {}), data: { reviewDate: payload.date } },

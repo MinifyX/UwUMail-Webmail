@@ -1197,7 +1197,7 @@
     "label": "Meld nieuwe mail, ook als de webmail gesloten is",
     "description": "Je browser toont nieuwe mail in de inbox, ook als er geen {{brand}}-tabblad open is. Via de pushdienst van je browser gaat alleen het bericht dat er iets veranderd is; afzender en onderwerp komen rechtstreeks van je server.",
     "showContent": "Afzender en onderwerp tonen",
-    "showContentDesc": "Staat dit uit, dan zegt een melding alleen dat er nieuwe mail is.",
+    "showContentDesc": "Staat dit uit, dan zegt een melding alleen dat er nieuwe mail is. Herinneringen, terugblikken en goedkeuringen tonen dan ook geen titels of details.",
     "enabled": "Meldingen staan aan",
     "problem": {
       "unsupported": "Deze browser kan geen meldingen van websites tonen. Zet de webmail op een iPhone of iPad eerst op je beginscherm en open hem vanaf daar.",

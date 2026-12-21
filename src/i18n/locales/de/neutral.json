@@ -1197,7 +1197,7 @@
     "label": "Bei neuen Mails benachrichtigen, auch wenn die Webmail geschlossen ist",
     "description": "Dein Browser zeigt neue Mails im Posteingang an, auch wenn kein {{brand}}-Tab offen ist. Über den Push-Dienst deines Browsers geht nur die Nachricht, dass sich etwas geändert hat; Absender und Betreff kommen direkt von deinem Server.",
     "showContent": "Absender und Betreff zeigen",
-    "showContentDesc": "Ist das aus, sagt eine Benachrichtigung nur, dass neue Post da ist.",
+    "showContentDesc": "Ist das aus, sagt eine Benachrichtigung nur, dass neue Post da ist. Erinnerungen, Rückblicke und Freigaben zeigen dann auch keine Titel oder Details.",
     "enabled": "Benachrichtigungen sind an",
     "problem": {
       "unsupported": "Dieser Browser kann für Websites keine Benachrichtigungen zeigen. Auf dem iPhone oder iPad lege die Webmail zuerst auf den Home-Bildschirm und öffne sie von dort.",
