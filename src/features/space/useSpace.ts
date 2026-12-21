@@ -170,7 +170,7 @@ export function useSpaceActions() {
         translate("space.note.deleted"),
         () =>
           void saveNote(null, {
-            state: note.state,
+            state: note.state === "inbox" ? "inbox" : "note",
             text: note.text,
             tags: note.tags,
             pinned: note.pinned,

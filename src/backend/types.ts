@@ -1513,6 +1513,8 @@ export type BackendEvent =
   | { type: "news:changed" }
   /** Space changed: notes, journal entries or tasks, here, in another app or over CalDAV. */
   | { type: "space:changed" }
+  /** A Space task's reminder rang (`SpaceReminder`), while the webmail is open. */
+  | { type: "space:reminder"; taskId: string; title: string }
   /** The own profile picture or its settings changed, here or elsewhere. */
   | { type: "profile:changed" }
   /** The AI assistant's providers, settings or labels changed, here or on another device. */
@@ -2456,18 +2458,40 @@ export type SpaceBucket = "inbox" | "today" | "soon" | "planned" | "someday";
 
 export interface SpaceNote {
   id: string;
-  /** "inbox": captured and not yet sorted. */
-  state: "inbox" | "note";
+  /** "inbox": captured and not yet sorted; "processed": the AI made something of it (server only). */
+  state: "inbox" | "note" | "processed";
   text: string;
   tags: string[];
   pinned: boolean;
-  /** The captured note an AI result came from (phase 2). */
+  /** The captured note an AI result came from. */
   sourceNoteId: string | null;
+  /** What the AI made of the note; empty unless processed. */
+  results: SpaceResult[];
+  /** Why the last sort made nothing; null when there was none or it worked. */
+  sortError: SpaceSortError | null;
   createdAt: string;
   updatedAt: string;
 }
 
-export type SpaceNoteInput = Partial<Pick<SpaceNote, "state" | "text" | "tags" | "pinned">>;
+export type SpaceSortError = "nothingFound" | "overQuota" | "unavailable" | "failed";
+
+/**
+ * One thing the AI made of a note. `title` is the made object's title (a note's first line, the
+ * text added to the journal) as far as it could be read; null when it is gone.
+ */
+export type SpaceResult =
+  | { type: "SpaceTask" | "CalendarEvent" | "SpaceNote" | "Journal"; id: string; title: string | null }
+  | {
+      type: "EventSuggestion";
+      title: string;
+      notes: string;
+      /** Local "YYYY-MM-DDTHH:MM:SS" (or a date) in the account's zone. */
+      start: string;
+      end: string | null;
+      people: string[];
+    };
+
+export type SpaceNoteInput = Partial<Pick<SpaceNote, "text" | "tags" | "pinned">> & { state?: "inbox" | "note" };
 
 export interface SpaceNoteFilter {
   state?: SpaceNote["state"];
@@ -2499,9 +2523,11 @@ export interface SpaceTask {
   order: number | null;
   /** The task this one belongs to, as a list of its sub-tasks. */
   parentId: string | null;
+  /** When it reminds: local "YYYY-MM-DDTHH:MM:SS" in the account's zone; null without. */
+  alert: string | null;
   updatedAt: string;
 }
 
 export type SpaceTaskInput = Partial<
-  Pick<SpaceTask, "title" | "notes" | "due" | "bucket" | "done" | "order" | "parentId">
+  Pick<SpaceTask, "title" | "notes" | "due" | "bucket" | "done" | "order" | "parentId" | "alert">
 >;

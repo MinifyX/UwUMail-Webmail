@@ -673,6 +673,14 @@ export class JmapBackend implements Backend {
       if (changed.UserSettings) {
         this.emit({ type: "settings:changed", accountId: this.accountId, state: changed.UserSettings });
       }
+    }, (object) => {
+      // A Space task's reminder (docs/jmap-space.md#reminders), of the own account only.
+      if (object.accountId !== this.accountId || typeof object.spaceTaskId !== "string") return;
+      this.emit({
+        type: "space:reminder",
+        taskId: object.spaceTaskId,
+        title: typeof object.title === "string" ? object.title : "",
+      });
     });
   }
 
@@ -3268,6 +3276,14 @@ export class JmapBackend implements Backend {
 
   removeSpaceNote(id: string): Promise<void> {
     return this.spaceChange((api) => api.removeNote(id));
+  }
+
+  processSpaceNotes(ids: string[]): Promise<string[]> {
+    return this.spaceChange((api) => api.process(ids));
+  }
+
+  undoSpaceNote(id: string): Promise<void> {
+    return this.spaceChange((api) => api.undo(id));
   }
 
   async journal(range: { after?: string; before?: string }): Promise<JournalEntry[]> {

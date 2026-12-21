@@ -566,6 +566,13 @@ export interface Backend {
   /** Creates (`id` null) or changes a note; returns its id. */
   saveSpaceNote(id: string | null, input: SpaceNoteInput): Promise<string>;
   removeSpaceNote(id: string): Promise<void>;
+  /**
+   * Has the AI sort these inbox notes in the background (`SpaceNote/process`); returns the ids it
+   * sorts. Throws `not_supported` when no assistant may be used.
+   */
+  processSpaceNotes(ids: string[]): Promise<string[]>;
+  /** Takes back what the AI made of a processed note; the note goes back to the inbox. */
+  undoSpaceNote(id: string): Promise<void>;
   /** The journal entries on days from `after` up to before `before` (both optional), newest first. */
   journal(range: { after?: string; before?: string }): Promise<JournalEntry[]>;
   /** Creates (`id` null) or changes an entry; throws `invalid_input` "alreadyExists" for a taken day. */
