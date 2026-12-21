@@ -1515,6 +1515,8 @@ export type BackendEvent =
   | { type: "space:changed" }
   /** A Space task's reminder rang (`SpaceReminder`), while the webmail is open. */
   | { type: "space:reminder"; taskId: string; title: string }
+  /** The evening review came (`SpaceReview`), while the webmail is open. */
+  | ({ type: "space:review" } & SpaceReview)
   /** The own profile picture or its settings changed, here or elsewhere. */
   | { type: "profile:changed" }
   /** The AI assistant's providers, settings or labels changed, here or on another device. */
@@ -2451,6 +2453,46 @@ export interface SpaceSupport {
   maxTitleChars: number;
   maxTags: number;
   maxTagChars: number;
+  /** Photos per journal entry and bytes per photo. */
+  maxPhotos: number;
+  maxPhotoBytes: number;
+  maxLinks: number;
+  /** The link types the server takes. */
+  linkTypes: SpaceLinkType[];
+}
+
+/** What a note, journal entry or task can be linked to (only by the person; the AI suggests). */
+export type SpaceLinkType = "contact" | "email" | "event" | "document";
+
+export interface SpaceLink {
+  type: SpaceLinkType;
+  /** A ContactCard, Email or CalendarEvent id; a document as `source/docId`. */
+  id: string;
+}
+
+/** A link with what the views show of it; `title` null when its target is gone. */
+export interface SpaceLinkInfo extends SpaceLink {
+  title: string | null;
+  /** An email's conversation, to open it. */
+  threadId?: string;
+  /** An event's start (local "YYYY-MM-DDTHH:MM:SS" or a date), to open its day. */
+  start?: string;
+}
+
+/** A Space item that links to something: what `linksFor` answers. */
+export interface SpaceLinkedItem {
+  type: "SpaceNote" | "Journal" | "SpaceTask";
+  id: string;
+  /** Its title, a note's first line, a journal entry's date; null when it is gone. */
+  title: string | null;
+}
+
+/** The evening review (`SpaceReview`): what was ticked off on `date`, and how many are left today. */
+export interface SpaceReview {
+  date: string;
+  done: string[];
+  doneCount: number;
+  left: number;
 }
 
 /** Where a task stands: unsorted, due today or earlier, this week, on a date, some day. */
@@ -2463,6 +2505,7 @@ export interface SpaceNote {
   text: string;
   tags: string[];
   pinned: boolean;
+  links: SpaceLink[];
   /** The captured note an AI result came from. */
   sourceNoteId: string | null;
   /** What the AI made of the note; empty unless processed. */
@@ -2480,7 +2523,8 @@ export type SpaceSortError = "nothingFound" | "overQuota" | "unavailable" | "fai
  * text added to the journal) as far as it could be read; null when it is gone.
  */
 export type SpaceResult =
-  | { type: "SpaceTask" | "CalendarEvent" | "SpaceNote" | "Journal"; id: string; title: string | null }
+  | { type: "SpaceTask"; id: string; title: string | null; suggestedLinks: SpaceLink[] }
+  | { type: "CalendarEvent" | "SpaceNote" | "Journal"; id: string; title: string | null }
   | {
       type: "EventSuggestion";
       title: string;
@@ -2489,9 +2533,10 @@ export type SpaceResult =
       start: string;
       end: string | null;
       people: string[];
+      suggestedLinks: SpaceLink[];
     };
 
-export type SpaceNoteInput = Partial<Pick<SpaceNote, "text" | "tags" | "pinned">> & { state?: "inbox" | "note" };
+export type SpaceNoteInput = Partial<Pick<SpaceNote, "text" | "tags" | "pinned" | "links">> & { state?: "inbox" | "note" };
 
 export interface SpaceNoteFilter {
   state?: SpaceNote["state"];
@@ -2506,11 +2551,20 @@ export interface JournalEntry {
   text: string;
   /** The AI never reads private entries. */
   private: boolean;
+  /** 1 (bad) to 5 (great); null without. */
+  mood: number | null;
+  /** The writing prompt the entry answers. */
+  prompt: string | null;
+  /** Blob ids of its photos. */
+  photos: string[];
+  links: SpaceLink[];
   createdAt: string;
   updatedAt: string;
 }
 
-export type JournalInput = Partial<Pick<JournalEntry, "date" | "text" | "private">>;
+export type JournalInput = Partial<
+  Pick<JournalEntry, "date" | "text" | "private" | "mood" | "prompt" | "photos" | "links">
+>;
 
 export interface SpaceTask {
   id: string;
@@ -2525,9 +2579,12 @@ export interface SpaceTask {
   parentId: string | null;
   /** When it reminds: local "YYYY-MM-DDTHH:MM:SS" in the account's zone; null without. */
   alert: string | null;
+  /** When it was ticked off (UTC); null while open. */
+  completedAt: string | null;
+  links: SpaceLink[];
   updatedAt: string;
 }
 
 export type SpaceTaskInput = Partial<
-  Pick<SpaceTask, "title" | "notes" | "due" | "bucket" | "done" | "order" | "parentId" | "alert">
+  Pick<SpaceTask, "title" | "notes" | "due" | "bucket" | "done" | "order" | "parentId" | "alert" | "links">
 >;

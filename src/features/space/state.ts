@@ -20,6 +20,10 @@ interface SpaceUiState {
   plannerMode: "day" | "week";
   plannerDate: DateKey;
   journalDate: DateKey;
+  /** The evening review's day while it shows. */
+  reviewDate: DateKey | null;
+  /** The item whose links are being picked. */
+  linking: LinkTarget | null;
   /**
    * Notes the AI is sorting, by id: the note's `updatedAt` when it started (null right after
    * capture) and when it was asked for; lists loaded before that say nothing about it yet.
@@ -38,11 +42,28 @@ export const useSpaceUi = create<SpaceUiState>((set) => ({
   plannerMode: "day",
   plannerDate: todayKey(),
   journalDate: todayKey(),
+  reviewDate: null,
+  linking: null,
   sorting: {},
   setView: (view) => set({ view }),
 }));
 
 export const openCapture = () => useSpaceUi.setState({ captureOpen: true });
+
+/** A Space item whose links the picker edits. */
+export type LinkTarget = { type: "SpaceNote" | "Journal" | "SpaceTask"; id: string };
+
+export const openLinks = (linking: LinkTarget) => useSpaceUi.setState({ linking });
+
+/** Shows the evening review of a day. */
+export const openReview = (date: DateKey) => useSpaceUi.setState({ reviewDate: date });
+
+/** Opens a Space item from a link to it (a contact's or a mail's "In Space"). */
+export function openSpaceItem(item: LinkTarget & { date?: string }) {
+  if (item.type === "SpaceTask") openSpaceTask(item.id);
+  else if (item.type === "SpaceNote") useSpaceUi.setState({ editingNote: item.id });
+  else if (item.date) useSpaceUi.setState({ view: "journal", journalDate: item.date });
+}
 
 /** Opens a task in Space, e.g. from its reminder. */
 export const openSpaceTask = (id: string) => useSpaceUi.setState({ editingTask: { id } });
@@ -54,15 +75,19 @@ export const openSpaceTask = (id: string) => useSpaceUi.setState({ editingTask: 
 export function openTaskFromAddress(location: Pick<Location, "search" | "pathname" | "hash"> = window.location) {
   const params = new URLSearchParams(location.search);
   const id = params.get("task");
-  if (id === null) return;
+  // `?review=2026-12-21`: a click on the evening review, the same way.
+  const review = params.get("review");
+  if (id === null && review === null) return;
   params.delete("task");
+  params.delete("review");
   const rest = params.toString();
   window.history.replaceState(
     window.history.state,
     "",
     `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`,
   );
-  if (JMAP_ID.test(id)) openSpaceTask(id);
+  if (id !== null && JMAP_ID.test(id)) openSpaceTask(id);
+  if (review !== null && /^\d{4}-\d{2}-\d{2}$/.test(review)) openReview(review);
 }
 
 /** Shows these notes as being sorted until they change; `at` is when the sort was asked for. */

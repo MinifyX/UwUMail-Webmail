@@ -87,6 +87,9 @@ import type {
   NewsCollectionInput,
   NewsFilter,
   JournalInput,
+  SpaceLink,
+  SpaceLinkInfo,
+  SpaceLinkType,
   SpaceNoteFilter,
   SpaceNoteInput,
   SpaceTaskInput,
@@ -1624,7 +1627,16 @@ export class DemoBackend implements Backend {
   private spaceStore = new DemoSpace(lang(), () => this.emit({ type: "space:changed" }));
 
   async spaceSupport() {
-    return { maxTextChars: 100_000, maxTitleChars: 1000, maxTags: 50, maxTagChars: 64 };
+    return {
+      maxTextChars: 100_000,
+      maxTitleChars: 1000,
+      maxTags: 50,
+      maxTagChars: 64,
+      maxPhotos: 20,
+      maxPhotoBytes: 15 * 1024 * 1024,
+      maxLinks: 50,
+      linkTypes: ["contact", "email", "event", "document"] satisfies SpaceLinkType[],
+    };
   }
 
   async spaceCapture(text: string) {
@@ -1682,6 +1694,47 @@ export class DemoBackend implements Backend {
 
   async removeSpaceTask(id: string) {
     this.spaceStore.removeTask(id);
+  }
+
+  async moveSpaceTasksToTomorrow(ids: string[] | null) {
+    await wait(60);
+    return this.spaceStore.moveToTomorrow(ids);
+  }
+
+  async spacePrompt(date: string, language: string) {
+    const choice = this.userSettings.values["space.journal.prompts"];
+    return choice === "off" ? null : this.spaceStore.prompt(date, language);
+  }
+
+  async uploadSpacePhoto(file: Blob) {
+    await wait(200);
+    return this.spaceStore.addPhoto(file);
+  }
+
+  spacePhotoUrl(blobId: string) {
+    return this.spaceStore.photoUrl(blobId);
+  }
+
+  async spaceLinkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]> {
+    const contacts = this.addressBook.contacts();
+    return links.map((link) => {
+      if (link.type === "contact")
+        return { ...link, title: contacts.find((c) => c.id === link.id)?.displayName ?? null };
+      if (link.type === "email") {
+        const message = this.messages.find((m) => m.id === link.id);
+        return { ...link, title: message?.subject ?? null, threadId: message?.threadId };
+      }
+      if (link.type === "event") {
+        const event = this.calendar.event(link.id);
+        return { ...link, title: event?.title ?? null, start: event?.start };
+      }
+      return { ...link, title: link.id };
+    });
+  }
+
+  async spaceLinksFor(link: SpaceLink) {
+    await wait(60);
+    return this.spaceStore.linksFor(link);
   }
 
   private newsStore = new DemoNews(lang(), () => this.emit({ type: "news:changed" }));

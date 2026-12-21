@@ -7,6 +7,8 @@ import type {
   JournalEntry,
   JournalInput,
   SpaceBucket,
+  SpaceLink,
+  SpaceLinkedItem,
   SpaceNote,
   SpaceNoteFilter,
   SpaceNoteInput,
@@ -22,11 +24,31 @@ type StoredTask = Omit<SpaceTask, "bucket"> & { kept: SpaceBucket | null };
 
 const now = () => new Date().toISOString();
 
+/** The demo's prompts of the day, like the server's built-in list (a few of its 30). */
+const PROMPTS = {
+  de: [
+    "Wofür bist du heute dankbar?",
+    "Was hat dich heute zum Lächeln gebracht?",
+    "Was hast du heute gelernt?",
+    "Wem möchtest du bald mal wieder schreiben?",
+    "Was würdest du morgen gern anders machen?",
+  ],
+  en: [
+    "What are you grateful for today?",
+    "What made you smile today?",
+    "What did you learn today?",
+    "Who would you like to write to again soon?",
+    "What would you like to do differently tomorrow?",
+  ],
+};
+
 export class DemoSpace {
   private notes: SpaceNote[];
   private entries: JournalEntry[];
   private tasks: StoredTask[];
   private next = 100;
+  /** Photos by blob id, as object URLs. */
+  private photos = new Map<string, string>();
 
   constructor(
     lang: Lang,
@@ -43,6 +65,7 @@ export class DemoSpace {
       text: "",
       tags: [],
       pinned: false,
+      links: [],
       sourceNoteId: null,
       results: [],
       sortError: null,
@@ -83,7 +106,12 @@ export class DemoSpace {
           : "Call mum about Christmas, cinema with Lea on Friday",
         createdAt: at(1.5),
         results: [
-          { type: "SpaceTask", id: "st9", title: de ? "Mama wegen Weihnachten anrufen" : "Call mum about Christmas" },
+          {
+            type: "SpaceTask",
+            id: "st9",
+            title: de ? "Mama wegen Weihnachten anrufen" : "Call mum about Christmas",
+            suggestedLinks: [{ type: "contact", id: "contact-mia" }],
+          },
           {
             type: "EventSuggestion",
             title: de ? "Kino mit Lea" : "Cinema with Lea",
@@ -91,6 +119,7 @@ export class DemoSpace {
             start: `${addDays(today, 2)}T20:00:00`,
             end: null,
             people: ["Lea"],
+            suggestedLinks: [],
           },
         ],
       }),
@@ -100,11 +129,15 @@ export class DemoSpace {
         createdAt: at(2),
       }),
     ];
-    const entry = (id: string, days: number, text: string, isPrivate = false): JournalEntry => ({
+    const entry = (id: string, days: number, text: string, isPrivate = false, mood: number | null = null): JournalEntry => ({
       id,
       date: addDays(today, -days),
       text,
       private: isPrivate,
+      mood,
+      prompt: null,
+      photos: [],
+      links: [],
       createdAt: at(days),
       updatedAt: at(days),
     });
@@ -113,12 +146,15 @@ export class DemoSpace {
         "sj1",
         1,
         de ? "Langer Spaziergang am Fluss, danach Pizza mit Lea." : "Long walk by the river, then pizza with Lea.",
+        false,
+        5,
       ),
       entry(
         "sj2",
         2,
         de ? "Viel geschafft, aber müde. Früh ins Bett." : "Got a lot done, but tired. Early night.",
         true,
+        3,
       ),
       entry("sj3", 5, de ? "Erster Schnee! Die Katze fand ihn unmöglich." : "First snow! The cat did not approve."),
     ];
@@ -132,6 +168,8 @@ export class DemoSpace {
       order: null,
       parentId: null,
       alert: null,
+      completedAt: null,
+      links: [],
       updatedAt: at(1),
       ...patch,
     });
@@ -153,7 +191,16 @@ export class DemoSpace {
         order: 9,
         alert: `${addDays(today, 1)}T18:00:00`,
       }),
+      task("st10", de ? "Steuererklärung abschicken" : "Send off the tax return", {
+        done: true,
+        completedAt: at(0.05),
+        order: 10,
+      }),
+      task("st11", de ? "Geschirr spülen" : "Do the dishes", { done: true, completedAt: at(0.1), order: 11 }),
     ];
+    // Something linked already, so a contact's and a mail's "In Space" have something to show.
+    this.tasks.find((t) => t.id === "st1")!.links = [{ type: "email", id: "msg-1" }];
+    this.notes.find((n) => n.id === "sn5")!.links = [{ type: "contact", id: "contact-leni" }];
   }
 
   private id(prefix: string) {
@@ -170,6 +217,7 @@ export class DemoSpace {
       text,
       tags: [],
       pinned: false,
+      links: [],
       sourceNoteId: null,
       results: [],
       sortError: null,
@@ -202,13 +250,18 @@ export class DemoSpace {
               date: today,
               text,
               private: false,
+              mood: null,
+              prompt: null,
+              photos: [],
+              links: [],
               createdAt: now(),
               updatedAt: now(),
             });
           result = { type: "Journal", id: (entry ?? this.entries.at(-1)!).id, title: text };
         } else {
           const title = [...text.split("\n")[0]!].slice(0, 200).join("");
-          result = { type: "SpaceTask", id: this.saveTask(null, { title, bucket: "soon" }), title };
+          const id = this.saveTask(null, { title, bucket: "soon" });
+          result = { type: "SpaceTask", id, title, suggestedLinks: [] };
         }
         Object.assign(note, { state: "processed", results: [result], sortError: null, updatedAt: now() });
       }
@@ -257,6 +310,7 @@ export class DemoSpace {
         text: "",
         tags: [],
         pinned: false,
+        links: [],
         sourceNoteId: null,
         results: [],
         sortError: null,
@@ -293,7 +347,19 @@ export class DemoSpace {
     if (id === null) {
       if (!date) throw new BackendError("invalid_input", "date");
       id = this.id("sj");
-      this.entries.push({ id, date, text: "", private: false, createdAt: now(), updatedAt: now(), ...input });
+      this.entries.push({
+        id,
+        date,
+        text: "",
+        private: false,
+        mood: null,
+        prompt: null,
+        photos: [],
+        links: [],
+        createdAt: now(),
+        updatedAt: now(),
+        ...input,
+      });
     } else {
       const entry = this.entries.find((e) => e.id === id);
       if (!entry) throw new BackendError("not_found", "notFound");
@@ -335,11 +401,14 @@ export class DemoSpace {
         order: Math.max(0, ...this.tasks.map((t) => t.order ?? 0)) + 1,
         parentId: null,
         alert: null,
+        completedAt: null,
+        links: [],
         updatedAt: now(),
       }),
       ...rest,
       updatedAt: now(),
     };
+    if (rest.done !== undefined) next.completedAt = rest.done ? now() : null;
     // Like the server: the bucket asked for has to be what the task then reads as.
     if (bucket !== undefined) {
       next.kept = bucket === "inbox" || bucket === "planned" ? null : bucket;
@@ -354,5 +423,50 @@ export class DemoSpace {
   removeTask(id: string) {
     this.tasks = this.tasks.filter((t) => t.id !== id && t.parentId !== id);
     this.changed();
+  }
+
+  /** Like the server: a due date or alert on or before today goes to tomorrow; done ones are refused. */
+  moveToTomorrow(ids: string[] | null): number {
+    const today = todayKey();
+    const tomorrow = addDays(today, 1);
+    const moving = this.tasks.filter((t) =>
+      ids ? ids.includes(t.id) && !t.done : !t.done && bucketOf(t.due, t.kept, today) === "today",
+    );
+    for (const task of moving) {
+      if (!task.due || task.due.slice(0, 10) <= today) task.due = task.due ? tomorrow + task.due.slice(10) : tomorrow;
+      if (task.alert && task.alert.slice(0, 10) <= today) task.alert = tomorrow + task.alert.slice(10);
+      if (task.kept === "today") task.kept = null;
+      task.updatedAt = now();
+    }
+    this.changed();
+    return moving.length;
+  }
+
+  /** The prompt of the day from the list, the same for everyone on a date. */
+  prompt(date: string, language: string): string {
+    const list = PROMPTS[language.startsWith("de") ? "de" : "en"];
+    return list[Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000) % list.length]!;
+  }
+
+  addPhoto(file: Blob): string {
+    const id = `J${this.id("")}`;
+    this.photos.set(id, URL.createObjectURL(file));
+    return id;
+  }
+
+  photoUrl(blobId: string): string {
+    return this.photos.get(blobId) ?? "";
+  }
+
+  /** What is linked to `link`, with titles like the server's `linksFor` plus their `/get`. */
+  linksFor(link: SpaceLink): SpaceLinkedItem[] {
+    const has = (links: SpaceLink[]) => links.some((l) => l.type === link.type && l.id === link.id);
+    return [
+      ...this.notes
+        .filter((n) => has(n.links))
+        .map((n) => ({ type: "SpaceNote" as const, id: n.id, title: n.text.split("\n")[0] ?? "" })),
+      ...this.entries.filter((e) => has(e.links)).map((e) => ({ type: "Journal" as const, id: e.id, title: e.date })),
+      ...this.tasks.filter((t) => has(t.links)).map((t) => ({ type: "SpaceTask" as const, id: t.id, title: t.title })),
+    ];
   }
 }

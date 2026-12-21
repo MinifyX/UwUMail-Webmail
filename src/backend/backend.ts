@@ -137,6 +137,9 @@ import type {
   JournalInput,
   SpaceNote,
   SpaceNoteFilter,
+  SpaceLink,
+  SpaceLinkedItem,
+  SpaceLinkInfo,
   SpaceNoteInput,
   SpaceSupport,
   SpaceTask,
@@ -583,6 +586,21 @@ export interface Backend {
   /** Creates (`id` null) or changes a task; returns its id. */
   saveSpaceTask(id: string | null, input: SpaceTaskInput): Promise<string>;
   removeSpaceTask(id: string): Promise<void>;
+  /**
+   * Moves these open tasks (every open one in today with null) to tomorrow
+   * (`SpaceTask/moveToTomorrow`); returns how many moved.
+   */
+  moveSpaceTasksToTomorrow(ids: string[] | null): Promise<number>;
+  /** The writing prompt of a day (`Space/prompt`); null when the person switched prompts off. */
+  spacePrompt(date: string, language: string): Promise<string | null>;
+  /** Uploads a photo for a journal entry; returns the blob id to put into `photos`. */
+  uploadSpacePhoto(file: Blob): Promise<string>;
+  /** Where a journal photo shows from. */
+  spacePhotoUrl(blobId: string): string;
+  /** What the links point to, with titles, for showing them. */
+  spaceLinkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]>;
+  /** The notes, journal entries and tasks linked to a contact, mail, event or document (`Space/linksFor`). */
+  spaceLinksFor(link: SpaceLink): Promise<SpaceLinkedItem[]>;
 
   /** Whether the person may search their own mail in the server's backups; false hides it. */
   backupsAvailable(): Promise<boolean>;

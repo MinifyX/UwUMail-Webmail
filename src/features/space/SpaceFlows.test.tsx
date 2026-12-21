@@ -278,7 +278,7 @@ describe("space flows", () => {
     renderSpace();
     await screen.findByText("Pay the power bill");
     // Cached from earlier: the note as it was sorted once, before an undo.
-    const stale: SpaceNote = { ...note, state: "processed", results: [{ type: "SpaceTask", id: "st1", title: "Old" }] };
+    const stale: SpaceNote = { ...note, state: "processed", results: [{ type: "SpaceTask", id: "st1", title: "Old", suggestedLinks: [] }] };
     client.setQueryData([...queryKeys.space, "notes", { state: "processed" }], [stale], { updatedAt: 1 });
     client.setQueryData([...queryKeys.space, "notes", { state: "inbox" }], [], { updatedAt: 1 });
     act(() => watchSorting([{ id, updatedAt: note.updatedAt }]));

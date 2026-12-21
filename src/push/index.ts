@@ -9,7 +9,7 @@ import { currentSession } from "@/backend/server";
 import { i18n } from "@/i18n";
 import { useBrand } from "@/state/brand";
 import { useSettings } from "@/state/settings";
-import { openSpaceTask } from "@/features/space/state";
+import { openReview, openSpaceTask } from "@/features/space/state";
 import { useUi } from "@/state/ui";
 import {
   PushError,
@@ -26,10 +26,12 @@ import {
   FILTER_KEY,
   MESSAGE_OPEN,
   MESSAGE_OPEN_APPROVAL,
+  MESSAGE_OPEN_REVIEW,
   MESSAGE_OPEN_TASK,
   MESSAGE_VERIFIED,
   approvalTarget,
   reminderTarget,
+  reviewTarget,
   WEBPUSH_VAPID,
   idbKeyValue,
   messageTarget,
@@ -106,6 +108,7 @@ function texts(): PushTexts {
     hidden: t("push.notification.hidden"),
     approval: t("push.notification.approval"),
     reminder: t("push.notification.reminder"),
+    review: t("push.notification.review"),
   };
 }
 
@@ -178,6 +181,9 @@ export function handleWorkerMessage(data: unknown): void {
   } else if (type === MESSAGE_OPEN_TASK) {
     const taskId = reminderTarget(data);
     if (taskId) openSpaceTask(taskId);
+  } else if (type === MESSAGE_OPEN_REVIEW) {
+    const date = reviewTarget(data);
+    if (date) openReview(date);
   }
 }
 

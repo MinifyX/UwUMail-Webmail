@@ -6,15 +6,21 @@
 import { SPACE_LIST_LIMIT } from "@/lib/space";
 import { JMAP_ID } from "@/push/shared";
 import { BackendError } from "../backend";
-import { CALENDARS, call, CORE, JmapMethodError, one, responseOf, type JmapSession } from "./client";
+import { CALENDARS, call, CONTACTS, CORE, JmapMethodError, MAIL, one, responseOf, type JmapSession } from "./client";
+import { toContactRecord, type JmapCard } from "./contacts";
 import type {
   JournalEntry,
   JournalInput,
   SpaceBucket,
+  SpaceLink,
+  SpaceLinkedItem,
+  SpaceLinkInfo,
+  SpaceLinkType,
   SpaceNote,
   SpaceNoteFilter,
   SpaceNoteInput,
   SpaceResult,
+  SpaceReview,
   SpaceSortError,
   SpaceSupport,
   SpaceTask,
@@ -46,6 +52,30 @@ const SORT_ERRORS: readonly SpaceSortError[] = ["nothingFound", "overQuota", "un
 const MADE = ["SpaceTask", "CalendarEvent", "SpaceNote", "Journal"] as const;
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+const LINK_TYPES: readonly SpaceLinkType[] = ["contact", "email", "event", "document"];
+
+/** `links` (or `suggestedLinks`): the known types with an id; the rest is left out. */
+export function toLinks(value: unknown): SpaceLink[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((link) => {
+    if (!isObject(link) || typeof link.id !== "string" || link.id === "") return [];
+    const type = LINK_TYPES.find((known) => known === link.type);
+    return type ? [{ type, id: link.id }] : [];
+  });
+}
+
+/** The evening review (docs/jmap-space.md#evening-review) of the own account only; null otherwise. */
+export function spaceReview(object: Json, accountId: string): SpaceReview | null {
+  if (object["@type"] !== "SpaceReview" || object.accountId !== accountId || typeof object.date !== "string")
+    return null;
+  const done = strings(object.done);
+  return {
+    date: object.date,
+    done,
+    doneCount: numberOr(object.doneCount, done.length),
+    left: numberOr(object.left, 0),
+  };
+}
 
 /** A pushed task reminder (docs/jmap-space.md#reminders) of the own account only; null otherwise. */
 export function spaceReminder(object: Json, accountId: string): { taskId: string; title: string } | null {
@@ -65,9 +95,12 @@ export function toSpaceResult(value: unknown): SpaceResult | null {
       start: value.start,
       end: textOrNull(value.end),
       people: strings(value.people),
+      suggestedLinks: toLinks(value.suggestedLinks),
     };
   const type = MADE.find((kind) => kind === value.type);
   if (!type || typeof value.id !== "string") return null;
+  if (type === "SpaceTask")
+    return { type, id: value.id, title: null, suggestedLinks: toLinks(value.suggestedLinks) };
   // The journal's result says the text it added; the others are looked up (`withTitles`).
   return { type, id: value.id, title: type === "Journal" ? textOrNull(value.text) : null };
 }
@@ -79,11 +112,17 @@ export function spaceSupport(
   if (!(SPACE in session.capabilities)) return null;
   const capability = session.accounts[session.accountId]?.accountCapabilities[SPACE];
   if (!isObject(capability)) return null;
+  const offered = strings(capability.linkTypes);
   return {
     maxTextChars: numberOr(capability.maxTextChars, 100_000),
     maxTitleChars: numberOr(capability.maxTitleChars, 1000),
     maxTags: numberOr(capability.maxTags, 50),
     maxTagChars: numberOr(capability.maxTagChars, 64),
+    maxPhotos: numberOr(capability.maxPhotos, 0),
+    maxPhotoBytes: numberOr(capability.maxPhotoBytes, 0),
+    maxLinks: numberOr(capability.maxLinks, 0),
+    // An older server (phase 2) takes no links: then nothing offers them.
+    linkTypes: LINK_TYPES.filter((type) => offered.includes(type)),
   };
 }
 
@@ -95,6 +134,7 @@ export function toSpaceNote(value: unknown): SpaceNote | null {
     text: text(value.text),
     tags: strings(value.tags),
     pinned: value.pinned === true,
+    links: toLinks(value.links),
     sourceNoteId: textOrNull(value.sourceNoteId),
     results: Array.isArray(value.results)
       ? value.results.map(toSpaceResult).filter((result): result is SpaceResult => result !== null)
@@ -112,6 +152,10 @@ export function toJournalEntry(value: unknown): JournalEntry | null {
     date: value.date,
     text: text(value.text),
     private: value.private === true,
+    mood: typeof value.mood === "number" && value.mood >= 1 && value.mood <= 5 ? value.mood : null,
+    prompt: textOrNull(value.prompt),
+    photos: strings(value.photos),
+    links: toLinks(value.links),
     createdAt: text(value.createdAt),
     updatedAt: text(value.updatedAt),
   };
@@ -129,6 +173,8 @@ export function toSpaceTask(value: unknown): SpaceTask | null {
     order: typeof value.order === "number" ? value.order : null,
     parentId: textOrNull(value.parentId),
     alert: textOrNull(value.alert),
+    completedAt: textOrNull(value.completedAt),
+    links: toLinks(value.links),
     updatedAt: text(value.updatedAt),
   };
 }
@@ -313,5 +359,97 @@ export class SpaceApi {
 
   removeTask(id: string): Promise<void> {
     return this.remove("SpaceTask", id);
+  }
+
+  /** `SpaceTask/moveToTomorrow`; how many moved. */
+  async moveToTomorrow(ids: string[] | null): Promise<number> {
+    const { moved } = await this.one<{ moved?: Json }>("SpaceTask/moveToTomorrow", {
+      ids: ids && ids.slice(0, MAX_OBJECTS),
+    });
+    return isObject(moved) ? Object.keys(moved).length : 0;
+  }
+
+  async prompt(date: string, language: string): Promise<string | null> {
+    return textOrNull((await this.one<{ prompt?: unknown }>("Space/prompt", { date, language })).prompt);
+  }
+
+  /** `Space/linksFor`, with each item's title in the same request's second round. */
+  async linksFor(link: SpaceLink): Promise<SpaceLinkedItem[]> {
+    const key = { contact: "contactId", email: "emailId", event: "eventId", document: "documentId" }[link.type];
+    const { items } = await this.one<{ items?: unknown }>("Space/linksFor", { [key]: link.id });
+    const found = (Array.isArray(items) ? items : []).flatMap((item): Omit<SpaceLinkedItem, "title">[] =>
+      isObject(item) &&
+      typeof item.id === "string" &&
+      (item.type === "SpaceNote" || item.type === "Journal" || item.type === "SpaceTask")
+        ? [{ type: item.type, id: item.id }]
+        : [],
+    );
+    if (found.length === 0) return [];
+    const accountId = this.accountId();
+    const kinds = ["SpaceNote", "Journal", "SpaceTask"] as const;
+    const properties = { SpaceNote: ["text"], Journal: ["date"], SpaceTask: ["title"] };
+    const body = await call(
+      kinds.map((type) => [
+        `${type}/get`,
+        { accountId, ids: found.filter((item) => item.type === type).map((item) => item.id), properties: properties[type] },
+        type,
+      ]),
+      USING,
+    );
+    const titles = new Map<string, string>();
+    for (const type of kinds)
+      for (const value of responseOf<{ list: unknown[] }>(body, type).list)
+        if (isObject(value) && typeof value.id === "string")
+          titles.set(
+            `${type}:${value.id}`,
+            type === "SpaceNote" ? firstLine(text(value.text)) : type === "Journal" ? text(value.date) : text(value.title),
+          );
+    // A link whose item is gone since (docs: "a client skips") is left out.
+    return found.flatMap((item) => {
+      const title = titles.get(`${item.type}:${item.id}`);
+      return title === undefined ? [] : [{ ...item, title }];
+    });
+  }
+
+  /** What each link points to, in one request: contacts by name, mails by subject, events by title. */
+  async linkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]> {
+    const ids = (type: SpaceLink["type"]) => [...new Set(links.filter((l) => l.type === type).map((l) => l.id))];
+    const accountId = this.accountId();
+    const asked: [string, Json, string][] = [];
+    const using = new Set(USING);
+    if (ids("contact").length) {
+      asked.push(["ContactCard/get", { accountId, ids: ids("contact") }, "contact"]);
+      using.add(CONTACTS);
+    }
+    if (ids("email").length) {
+      asked.push(["Email/get", { accountId, ids: ids("email"), properties: ["subject", "threadId"] }, "email"]);
+      using.add(MAIL);
+    }
+    if (ids("event").length) {
+      asked.push(["CalendarEvent/get", { accountId, ids: ids("event"), properties: ["title", "start"] }, "event"]);
+      using.add(CALENDARS);
+    }
+    const found = new Map<string, Omit<SpaceLinkInfo, "type" | "id">>();
+    if (asked.length > 0) {
+      try {
+        const body = await call(asked, [...using]);
+        for (const [, , type] of asked)
+          for (const value of responseOf<{ list: unknown[] }>(body, type).list) {
+            if (!isObject(value) || typeof value.id !== "string") continue;
+            if (type === "contact")
+              found.set(`contact:${value.id}`, { title: toContactRecord(value as JmapCard, accountId).displayName });
+            else if (type === "email")
+              found.set(`email:${value.id}`, { title: text(value.subject), threadId: text(value.threadId) });
+            else found.set(`event:${value.id}`, { title: text(value.title), start: text(value.start) });
+          }
+      } catch {
+        // Without titles the links still show, as gone.
+      }
+    }
+    return links.map((link) => ({
+      ...link,
+      // A document is shown by its id: this webmail has no UwUDocs view to look it up in.
+      ...(found.get(`${link.type}:${link.id}`) ?? { title: link.type === "document" ? link.id : null }),
+    }));
   }
 }
