@@ -2,9 +2,10 @@
 
 import { addDays, todayKey } from "@/lib/calendarDates";
 import { bucketOf } from "@/lib/space";
-import { BackendError } from "./backend";
+import { AssistError, BackendError } from "./backend";
 import type {
   JournalEntry,
+  JournalFilter,
   JournalInput,
   SpaceBucket,
   SpaceLink,
@@ -15,9 +16,26 @@ import type {
   SpaceResult,
   SpaceTask,
   SpaceTaskInput,
+  YearReview,
 } from "./types";
 
 type Lang = "de" | "en";
+
+/** The entry's text, the way the server puts a review together for reading. */
+function reviewText(review: YearReview, de: boolean): string {
+  const list = (items: string[]) => items.map((item) => `- ${item}`).join("\n");
+  return [
+    `${de ? "Rückblick" : "Review"} ${review.years.join(", ")}`,
+    review.summary,
+    review.counts.map((c) => (de ? `${c.year}: ${c.done} erledigt` : `${c.year}: ${c.done} done`)).join("\n"),
+    list(review.themes),
+    list(review.people),
+    list(review.highlights),
+    review.comparison ?? "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
 
 /** A task as the demo keeps it: the bucket it was given, besides the one it reads as. */
 type StoredTask = Omit<SpaceTask, "bucket"> & { kept: SpaceBucket | null };
@@ -51,7 +69,7 @@ export class DemoSpace {
   private photos = new Map<string, string>();
 
   constructor(
-    lang: Lang,
+    private readonly lang: Lang,
     private readonly changed: () => void = () => {},
     /** How long the stand-in AI takes. */
     private readonly sortDelay = 1200,
@@ -144,6 +162,7 @@ export class DemoSpace {
       prompt: null,
       photos: [],
       links: [],
+      review: null,
       createdAt: at(days),
       updatedAt: at(days),
     });
@@ -164,6 +183,16 @@ export class DemoSpace {
       ),
       entry("sj3", 5, de ? "Erster Schnee! Die Katze fand ihn unmöglich." : "First snow! The cat did not approve."),
     ];
+    // Last year's review, so the list of earlier ones has something.
+    const last = Number(today.slice(0, 4)) - 1;
+    this.entries.push({
+      ...entry("sj9", 0, ""),
+      date: `${last}-12-31`,
+      createdAt: `${last}-12-31T18:00:00Z`,
+      updatedAt: `${last}-12-31T18:00:00Z`,
+      review: this.demoReview([last], [{ year: last, done: 112, notes: 38, entries: 164 }]),
+    });
+    this.entries.at(-1)!.text = reviewText(this.entries.at(-1)!.review!, de);
     const task = (id: string, title: string, patch: Partial<StoredTask> = {}): StoredTask => ({
       id,
       title,
@@ -260,6 +289,7 @@ export class DemoSpace {
               prompt: null,
               photos: [],
               links: [],
+              review: null,
               createdAt: now(),
               updatedAt: now(),
             });
@@ -339,9 +369,14 @@ export class DemoSpace {
     this.changed();
   }
 
-  listJournal(range: { after?: string; before?: string }): JournalEntry[] {
+  listJournal(filter: JournalFilter): JournalEntry[] {
     return this.entries
-      .filter((e) => (!range.after || e.date >= range.after) && (!range.before || e.date < range.before))
+      .filter(
+        (e) =>
+          (!filter.after || e.date >= filter.after) &&
+          (!filter.before || e.date < filter.before) &&
+          (filter.review === undefined || (e.review !== null) === filter.review),
+      )
       .sort((a, b) => b.date.localeCompare(a.date))
       .map((e) => ({ ...e }));
   }
@@ -350,7 +385,8 @@ export class DemoSpace {
     const date = input.date;
     // Like the server, a saved upload becomes the entry's own photo with a new `J…` id.
     if (input.photos) input = { ...input, photos: input.photos.map((photo) => this.sealPhoto(photo)) };
-    if (date && this.entries.some((e) => e.date === date && e.id !== id))
+    // A year review may share its day with the day's entry.
+    if (date && this.entries.some((e) => e.date === date && e.id !== id && !e.review))
       throw new BackendError("invalid_input", "alreadyExists");
     if (id === null) {
       if (!date) throw new BackendError("invalid_input", "date");
@@ -364,6 +400,7 @@ export class DemoSpace {
         prompt: null,
         photos: [],
         links: [],
+        review: null,
         createdAt: now(),
         updatedAt: now(),
         ...input,
@@ -375,6 +412,86 @@ export class DemoSpace {
     }
     this.changed();
     return id;
+  }
+
+  /**
+   * The demo's stand-in for `Space/review`: counts what the years hold and, after the sort delay,
+   * writes a made-up review. Like the server, one at a time and nothing for empty years.
+   */
+  startReview(years: number[]): string {
+    years = [...new Set(years)].sort((a, b) => a - b);
+    if (this.entries.some((e) => e.review?.pending))
+      throw new AssistError("providerFailed", "A review is running.", { retryAfter: 60 });
+    const counts = years.map((year) => {
+      const inYear = (iso: string | null) => iso?.startsWith(String(year)) ?? false;
+      return {
+        year,
+        done: this.tasks.filter((t) => t.done && inYear(t.completedAt)).length,
+        notes: this.notes.filter((n) => inYear(n.createdAt)).length,
+        entries: this.entries.filter((e) => !e.private && !e.review && inYear(e.date)).length,
+      };
+    });
+    if (counts.every((c) => c.done + c.notes + c.entries === 0)) throw new AssistError("nothingFound");
+    const today = todayKey();
+    const id = this.id("sj");
+    const empty: YearReview = {
+      years,
+      pending: true,
+      error: null,
+      counts: [],
+      summary: "",
+      themes: [],
+      people: [],
+      highlights: [],
+      comparison: null,
+    };
+    this.entries.push({
+      id,
+      date: years.length === 1 && String(years[0]) < today.slice(0, 4) ? `${years[0]}-12-31` : today,
+      text: "",
+      private: false,
+      mood: null,
+      prompt: null,
+      photos: [],
+      links: [],
+      review: empty,
+      createdAt: now(),
+      updatedAt: now(),
+    });
+    this.changed();
+    setTimeout(() => {
+      const entry = this.entries.find((e) => e.id === id);
+      if (!entry) return;
+      entry.review = this.demoReview(years, counts);
+      entry.text = reviewText(entry.review, this.lang === "de");
+      entry.updatedAt = now();
+      this.changed();
+    }, this.sortDelay * 3);
+    return id;
+  }
+
+  private demoReview(years: number[], counts: YearReview["counts"]): YearReview {
+    const de = this.lang === "de";
+    return {
+      years,
+      pending: false,
+      error: null,
+      counts,
+      summary: de
+        ? "Ein Jahr mit viel Bewegung: Du hast den Umzug angepackt, bist oft am Fluss spazieren gegangen und hast dir zwischendurch Zeit für Freunde genommen. Die ruhigen Abende mit einem Buch kamen trotzdem nicht zu kurz."
+        : "A year with a lot going on: you took on the move, walked by the river often and made time for friends in between. The quiet evenings with a book still got their share.",
+      themes: de ? ["Umzug", "Spaziergänge", "Lesen", "Freunde"] : ["Moving", "Walks", "Reading", "Friends"],
+      people: ["Leni Wanders", "Mia Mood", "Lea"],
+      highlights: de
+        ? ["Erster Schnee, und die Katze fand ihn unmöglich.", "Pizza mit Lea nach dem langen Spaziergang."]
+        : ["First snow, and the cat did not approve.", "Pizza with Lea after the long walk."],
+      comparison:
+        years.length > 1
+          ? de
+            ? `Mehr erledigt als ${years[0]}, und öfter ins Journal geschrieben.`
+            : `More done than in ${years[0]}, and more often in the journal.`
+          : null,
+    };
   }
 
   removeJournal(id: string) {

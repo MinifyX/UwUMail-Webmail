@@ -15,9 +15,10 @@ export const WEBPUSH_VAPID = "urn:ietf:params:jmap:webpush-vapid";
  * new mail, an AI assistant waiting for an approval (`McpApprovalRequest`, see the server's
  * docs/jmap-mcp.md; servers without assistants never send it), and a Space task's reminder
  * (`SpaceReminder`, docs/jmap-space.md; only for logins with calendars) and the evening review
- * (`SpaceReview`, which the server sends only to subscriptions that name it).
+ * (`SpaceReview`) and the December offer of a year review (`SpaceYearReview`), both of which the
+ * server sends only to subscriptions that name them.
  */
-export const PUSH_TYPES = ["EmailDelivery", "McpApprovalRequest", "SpaceReminder", "SpaceReview"];
+export const PUSH_TYPES = ["EmailDelivery", "McpApprovalRequest", "SpaceReminder", "SpaceReview", "SpaceYearReview"];
 /** A week, which is what the server allows at most. */
 export const LIFETIME_MS = 7 * 24 * 3600 * 1000;
 
@@ -30,6 +31,8 @@ export const MESSAGE_OPEN_APPROVAL = "uwumail-push-approval";
 export const MESSAGE_OPEN_TASK = "uwumail-push-task";
 /** A notification of the evening review was clicked: `{ type, reviewDate }`. */
 export const MESSAGE_OPEN_REVIEW = "uwumail-push-review";
+/** A notification of the year review was clicked: `{ type, reviewYear }`. */
+export const MESSAGE_OPEN_YEAR_REVIEW = "uwumail-push-year-review";
 
 /** Texts of the notifications, in the language and tone of the webmail when push was set up. */
 export interface PushTexts {
@@ -46,6 +49,8 @@ export interface PushTexts {
   reminder?: string;
   /** Title of the evening review (missing in what older webmails left). */
   review?: string;
+  /** Title of the December offer of a year review (missing in what older webmails left). */
+  yearReview?: string;
 }
 
 export const DEFAULT_TEXTS: PushTexts = {
@@ -56,6 +61,7 @@ export const DEFAULT_TEXTS: PushTexts = {
   approval: "An AI assistant is waiting for your approval",
   reminder: "Reminder",
   review: "What did you get done today?",
+  yearReview: "Your year in review?",
 };
 
 /** What the page leaves for the service worker in IndexedDB. */
@@ -228,6 +234,7 @@ export type PushPayload =
   | { kind: "approval"; accountId: string | null; approvalId: string; summary: string }
   | { kind: "reminder"; spaceTaskId: string; alertId: string; title: string }
   | { kind: "review"; date: string; done: string[] }
+  | { kind: "yearReview"; year: number }
   | { kind: "unknown" };
 
 /** A JMAP Id (RFC 8620, 1.2), as an approval's has to be before it goes into an address. */
@@ -276,6 +283,7 @@ export function parsePayload(data: unknown): PushPayload {
       : [];
     return { kind: "review", date: object.date, done };
   }
+  if (object["@type"] === "SpaceYearReview" && isYear(object.year)) return { kind: "yearReview", year: object.year };
   if (object["@type"] === "StateChange" && typeof object.changed === "object" && object.changed !== null) {
     return { kind: "state", changed: object.changed as Record<string, Record<string, string>> };
   }
@@ -428,6 +436,33 @@ export function reviewTarget(data: unknown): string | null {
 /** Where a click on the review leads when the webmail is not open: `?review=2026-12-21`. */
 export function reviewUrl(base: string, date: string): string {
   return `${base}?${new URLSearchParams({ review: date }).toString()}`;
+}
+
+/** A year as a push or link may name it. */
+export const isYear = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1970 && value <= 9999;
+
+/** The December offer: "Your year in review?"; a click opens the review with that year picked. */
+export function yearReviewNotification(
+  payload: Extract<PushPayload, { kind: "yearReview" }>,
+  config: Pick<PushConfig, "texts">,
+): NotificationSpec {
+  return {
+    title: config.texts.yearReview ?? DEFAULT_TEXTS.yearReview!,
+    options: { tag: `uwumail-year-review-${payload.year}`, data: { reviewYear: payload.year } },
+  };
+}
+
+/** The year a year review notification was for, or null. */
+export function yearReviewTarget(data: unknown): number | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { reviewYear } = data as Record<string, unknown>;
+  return isYear(reviewYear) ? reviewYear : null;
+}
+
+/** Where a click on the year review leads when the webmail is not open: `?yearReview=2026`. */
+export function yearReviewUrl(base: string, year: number): string {
+  return `${base}?${new URLSearchParams({ yearReview: String(year) }).toString()}`;
 }
 
 /** How many single notifications at most; more new mail than that becomes one summary. */

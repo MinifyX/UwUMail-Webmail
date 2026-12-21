@@ -7,6 +7,7 @@ import {
   MESSAGE_OPEN,
   MESSAGE_OPEN_APPROVAL,
   MESSAGE_OPEN_TASK,
+  MESSAGE_OPEN_YEAR_REVIEW,
   MESSAGE_VERIFIED,
   type KeyValue,
   type PushConfig,
@@ -274,6 +275,18 @@ describe("the service worker's events", () => {
     const closed = started();
     await closed.fire("notificationclick", { notification: { data, close: () => {} } });
     expect(closed.opened).toEqual(["/mail/?task=st4"]);
+  });
+
+  it("opens the year review from its offer, in the open webmail or a new window", async () => {
+    const data = { reviewYear: 2025 };
+    const open = started([{ url: "https://mail.example.org/mail/", focused: true }]);
+    await open.fire("notificationclick", { notification: { data, close: () => {} } });
+    expect(open.messages[0]).toEqual([{ type: MESSAGE_OPEN_YEAR_REVIEW, reviewYear: 2025 }]);
+    expect(open.opened).toEqual([]);
+
+    const closed = started();
+    await closed.fire("notificationclick", { notification: { data, close: () => {} } });
+    expect(closed.opened).toEqual(["/mail/?yearReview=2025"]);
   });
 
   it("opens a new window on the message when the webmail is closed", async () => {

@@ -9,6 +9,8 @@ import {
   reviewNotification,
   reviewTarget,
   reviewUrl,
+  yearReviewTarget,
+  yearReviewUrl,
   deliveredTo,
   inQuietHours,
   messageTarget,
@@ -79,6 +81,17 @@ describe("what the server pushes", () => {
     expect(reviewTarget(spec.options.data)).toBe("2026-12-21");
     expect(reviewTarget({ reviewDate: "x" })).toBeNull();
     expect(reviewUrl("/mail/", "2026-12-21")).toBe("/mail/?review=2026-12-21");
+  });
+
+  it("reads the year review's offer, and only with a year it can use", () => {
+    const push = { "@type": "SpaceYearReview", accountId: "a1", year: 2026 };
+    expect(parsePayload(push)).toEqual({ kind: "yearReview", year: 2026 });
+    expect(parsePayload({ ...push, year: "2026" })).toEqual({ kind: "unknown" });
+    expect(parsePayload({ ...push, year: 26.5 })).toEqual({ kind: "unknown" });
+    expect(PUSH_TYPES).toContain("SpaceYearReview");
+    expect(yearReviewTarget({ reviewYear: 2026 })).toBe(2026);
+    expect(yearReviewTarget({ reviewYear: "../x" })).toBeNull();
+    expect(yearReviewUrl("/mail/", 2026)).toBe("/mail/?yearReview=2026");
   });
 
   it("reads a task's reminder and shows it with its title, or the generic one without", () => {

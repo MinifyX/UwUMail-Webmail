@@ -1212,7 +1212,8 @@
       "hidden": "Öffne {{brand}}, um sie zu lesen.",
       "approval": "Ein KI-Assistent wartet auf deine Freigabe",
       "reminder": "Erinnerung",
-      "review": "Was hast du heute geschafft?"
+      "review": "Was hast du heute geschafft?",
+      "yearReview": "Dein Jahr im Rückblick?"
     }
   },
   "masked": {
@@ -3276,7 +3277,8 @@
       "planner": "Planer",
       "journal": "Journal",
       "notes": "Notizen",
-      "processed": "Sortiert"
+      "processed": "Sortiert",
+      "yearReview": "Rückblick"
     },
     "empty": {
       "today": "Heute ist nichts fällig.",
@@ -3408,7 +3410,7 @@
     "settings": {
       "preset": "Voreinstellung",
       "presets": {
-        "off": "Ruhig: keine KI, keine Stimmung, Fotos oder Impulse, kein Abend-Rückblick.",
+        "off": "Ruhig: keine KI, keine Stimmung, Fotos oder Impulse, kein Abend- oder Jahresrückblick.",
         "balanced": "Ausgewogen: KI sortiert, Stimmung, Fotos und der Impuls des Tages aus der Liste.",
         "on": "Alles an: Impulse von der KI und der Abend-Rückblick dazu.",
         "custom": "Deine eigene Mischung der Einstellungen unten."
@@ -3421,6 +3423,9 @@
             "photos": "Fotos im Journal",
             "review": "Abend-Rückblick",
             "prompts": "Schreibimpulse"
+          },
+          "review": {
+            "december": "Jahresrückblick im Dezember"
           }
         }
       },
@@ -3432,6 +3437,9 @@
             "photos": "Bilder zu einem Eintrag. Sie liegen verschlüsselt auf dem Server.",
             "review": "Einmal am Tag fragt eine Mitteilung, was du geschafft hast, und bietet an, den Rest auf morgen zu schieben.",
             "prompts": "Eine Frage über dem Eintrag als Anstoß. Impulse von der KI lesen deine letzten drei Einträge, die nicht privat sind."
+          },
+          "review": {
+            "december": "Im Dezember fragt eine Mitteilung, ob die KI dein Jahr zusammenfassen soll. Erst wenn du zusagst, geht etwas an den Anbieter."
           }
         }
       },
@@ -3471,6 +3479,41 @@
       "moveRest_other": "Rest auf morgen",
       "moved_one": "{{count}} Aufgabe auf morgen verschoben.",
       "moved_other": "{{count}} Aufgaben auf morgen verschoben."
+    },
+    "yearReview": {
+      "earlier": "Frühere Rückblicke",
+      "empty": "Noch kein Rückblick.",
+      "titleFor": "Rückblick {{years}}",
+      "writing": "Wird geschrieben",
+      "failedTag": "Hat nicht geklappt",
+      "pick": "Auf welche Jahre willst du zurückblicken?",
+      "hint": "Der Assistent liest deine erledigten Aufgaben, Notizen und Journal-Einträge dieser Jahre. Private Einträge liest er nie.",
+      "start": "Rückblick schreiben",
+      "retry": "Nochmal versuchen",
+      "all": "Alle Rückblicke",
+      "delete": "Rückblick löschen",
+      "deleted": "Rückblick gelöscht.",
+      "deleteTitle": "Rückblick löschen?",
+      "deleteBody": "Der Rückblick ist dann weg. Ein neuer kostet wieder dein KI-Kontingent.",
+      "pending": "Dein Rückblick wird gerade geschrieben. Das kann ein, zwei Minuten dauern. Du kannst solange woanders weitermachen.",
+      "done": "Geschafft",
+      "doneIn": "Erledigte Aufgaben {{year}}",
+      "alsoWrote": "Notizen: {{notes}} · Journal: {{entries}}",
+      "themes": "Themen",
+      "people": "Menschen",
+      "openContact": "Kontakt {{name}} öffnen",
+      "highlights": "Höhepunkte",
+      "comparison": "Im Vergleich",
+      "badge": "Rückblick",
+      "offer": "Dein Jahr im Rückblick?",
+      "offerOpen": "Ansehen",
+      "error": {
+        "nothingFound": "In diesen Jahren gibt es nichts, worauf der Assistent zurückblicken könnte.",
+        "overQuota": "Das Tageslimit deines KI-Anbieters ist erreicht. Versuch es morgen nochmal.",
+        "unavailable": "Gerade ist kein KI-Anbieter erreichbar. Versuch es später nochmal.",
+        "failed": "Der Rückblick hat nicht geklappt. Versuch es nochmal.",
+        "running": "Es wird schon ein Rückblick geschrieben. Warte, bis er fertig ist."
+      }
     }
   }
 }

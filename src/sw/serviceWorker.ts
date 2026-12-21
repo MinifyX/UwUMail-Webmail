@@ -12,12 +12,15 @@ import {
   MESSAGE_OPEN_APPROVAL,
   MESSAGE_OPEN_REVIEW,
   MESSAGE_OPEN_TASK,
+  MESSAGE_OPEN_YEAR_REVIEW,
   approvalTarget,
   approvalUrl,
   reminderTarget,
   reminderUrl,
   reviewTarget,
   reviewUrl,
+  yearReviewTarget,
+  yearReviewUrl,
   messageTarget,
   openUrl,
   type KeyValue,
@@ -144,8 +147,18 @@ async function openFromNotification(scope: ServiceWorkerScope, data: unknown): P
   const approvalId = approvalTarget(data);
   const taskId = reminderTarget(data);
   const reviewDate = reviewTarget(data);
-  const target = approvalId || taskId || reviewDate ? null : messageTarget(data);
+  const reviewYear = yearReviewTarget(data);
+  const target = approvalId || taskId || reviewDate || reviewYear ? null : messageTarget(data);
   const [open] = await webmailWindows(scope);
+  if (reviewYear) {
+    if (open) {
+      await open.focus();
+      open.postMessage({ type: MESSAGE_OPEN_YEAR_REVIEW, reviewYear });
+    } else {
+      await scope.clients.openWindow(yearReviewUrl(basePath(scope), reviewYear));
+    }
+    return;
+  }
   if (reviewDate) {
     if (open) {
       await open.focus();

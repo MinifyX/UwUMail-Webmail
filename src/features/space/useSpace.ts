@@ -1,8 +1,9 @@
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
-import { backend, BackendError } from "@/backend/backend";
+import { AssistError, backend, BackendError } from "@/backend/backend";
 import { JmapMethodError } from "@/backend/jmap/client";
 import type {
   JournalEntry,
+  JournalFilter,
   JournalInput,
   SpaceNote,
   SpaceNoteFilter,
@@ -36,6 +37,7 @@ export const SPACE_PRESETS = {
   "space.journal.photos": [false, true, true],
   "space.journal.prompts": ["off", "list", "ai"],
   "space.journal.review": [false, false, true],
+  "space.review.december": [false, true, true],
 } as const;
 export type SpaceSettingKey = keyof typeof SPACE_PRESETS;
 
@@ -123,11 +125,11 @@ export function useSpaceTasks() {
   });
 }
 
-export function useJournal(range: { after?: string; before?: string }) {
+export function useJournal(filter: JournalFilter) {
   const { data: available = false } = useSpaceAvailable();
   return useQuery({
-    queryKey: [...queryKeys.space, "journal", range],
-    queryFn: () => backend().journal(range),
+    queryKey: [...queryKeys.space, "journal", filter],
+    queryFn: () => backend().journal(filter),
     enabled: available,
     placeholderData: (previous) => previous,
   });
@@ -160,6 +162,33 @@ export function useDoneTasks(enabled: boolean) {
     queryFn: () => backend().spaceTasks({ done: true }),
     enabled: available && enabled,
   });
+}
+
+/**
+ * The year reviews, newest first. While one is being written it asks again now and then: the push
+ * that it is done may come while the connection is away.
+ */
+export function useYearReviews() {
+  const { data: available = false } = useSpaceAvailable();
+  return useQuery({
+    queryKey: [...queryKeys.space, "journal", { review: true }],
+    queryFn: () => backend().journal({ review: true }),
+    enabled: available,
+    refetchInterval: (query) => (query.state.data?.some((entry) => entry.review?.pending) ? 15_000 : false),
+  });
+}
+
+/** Why a year review couldn't start, in the reader's language. */
+export function yearReviewErrorText(error: unknown): string {
+  if (error instanceof AssistError) {
+    if (error.type === "nothingFound") return translate("space.yearReview.error.nothingFound");
+    if (error.type === "assistUnavailable") return translate("space.error.noAi");
+    if (error.type === "overQuota") return translate("space.yearReview.error.overQuota");
+    // Only one review at a time.
+    if (error.type === "providerFailed" && error.retryAfter) return translate("space.yearReview.error.running");
+    if (error.type === "providerFailed") return translate("space.yearReview.error.failed");
+  }
+  return spaceErrorText(error);
 }
 
 /** What went wrong, in the reader's language. */
@@ -239,6 +268,26 @@ export function useSpaceActions() {
       const moved = await run(() => backend().moveSpaceTasksToTomorrow(null));
       if (moved !== undefined) toast(translate("space.review.moved", { count: moved }), "success");
       return moved;
+    },
+    /** Has the AI write a review of these years; the id of its journal entry. Throws: the view says why. */
+    startYearReview: async (years: number[], language: string) => {
+      try {
+        return await backend().startYearReview(years, language);
+      } finally {
+        await refresh();
+      }
+    },
+    /** Deletes a year review; no undo, since its contents are the server's own. `quiet`: no toast (a retry replaces it). */
+    removeYearReview: async (id: string, quiet = false) => {
+      if (
+        (await run(() =>
+          backend()
+            .removeJournal(id)
+            .then(() => true),
+        )) === true &&
+        !quiet
+      )
+        toast(translate("space.yearReview.deleted"), "success");
     },
     saveTask,
     saveNote,

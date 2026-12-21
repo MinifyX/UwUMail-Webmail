@@ -86,6 +86,7 @@ import type {
   ReceiptPatch,
   NewsCollectionInput,
   NewsFilter,
+  JournalFilter,
   JournalInput,
   SpaceLink,
   SpaceLinkInfo,
@@ -1670,9 +1671,14 @@ export class DemoBackend implements Backend {
     this.spaceStore.removeNote(id);
   }
 
-  async journal(range: { after?: string; before?: string }) {
+  async journal(filter: JournalFilter) {
     await wait(60);
-    return this.spaceStore.listJournal(range);
+    return this.spaceStore.listJournal(filter);
+  }
+
+  async startYearReview(years: number[]) {
+    await wait(120);
+    return this.spaceStore.startReview(years);
   }
 
   async saveJournal(id: string | null, input: JournalInput) {

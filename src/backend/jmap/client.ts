@@ -493,7 +493,7 @@ function watchWebSocket(
           changed?: Record<string, Record<string, string>>;
           pushState?: string;
         };
-        if (data["@type"] === "SpaceReminder" || data["@type"] === "SpaceReview")
+        if (["SpaceReminder", "SpaceReview", "SpaceYearReview"].includes(data["@type"] ?? ""))
           onObject(data as Record<string, unknown>);
         if (data["@type"] !== "StateChange") return;
         if (data.pushState) pushState = data.pushState;
@@ -541,7 +541,7 @@ function watchEventSource(onState: PushListener, onObject: PushObjectListener): 
       // A push we can't read is no reason to break the connection.
     }
   });
-  for (const name of ["spaceReminder", "spaceReview"])
+  for (const name of ["spaceReminder", "spaceReview", "spaceYearReview"])
     source.addEventListener(name, (event) => {
       try {
         const data: unknown = JSON.parse((event as MessageEvent<string>).data);

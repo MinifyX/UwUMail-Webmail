@@ -2,9 +2,12 @@ import "@/test/dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { AssistError } from "@/backend/backend";
 import { DemoSpace } from "@/backend/demo-space";
 import type {
   BackendEvent,
+  JournalFilter,
+  JournalEntry,
   JournalInput,
   SpaceNote,
   SpaceNoteFilter,
@@ -18,11 +21,12 @@ import { deviceTimeZone, todayKey } from "@/lib/calendarDates";
 import { queryKeys } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import { useToasts } from "@/state/toasts";
+import { useUi } from "@/state/ui";
 import { SpaceDialogs } from "./SpaceDialogs";
 import { SpaceShell } from "./SpaceShell";
 import { useCalendarUi } from "../calendar/state";
 import { useIsSorting } from "./Sorted";
-import { openReview, openTaskFromAddress, useSpaceUi, watchSorting } from "./state";
+import { openReview, openTaskFromAddress, openYearReview, useSpaceUi, watchSorting } from "./state";
 
 /** The demo's stand-in AI sorts at once; every change refreshes the views, like a push would. */
 const newStore = () => new DemoSpace("en", () => void client?.invalidateQueries(), 0);
@@ -46,7 +50,8 @@ const fake = {
   spaceNotes: vi.fn(async (filter: SpaceNoteFilter) => store.listNotes(filter)),
   saveSpaceNote: vi.fn(async (id: string | null, input: SpaceNoteInput) => store.saveNote(id, input)),
   removeSpaceNote: vi.fn(async (id: string) => store.removeNote(id)),
-  journal: vi.fn(async (range: { after?: string; before?: string }) => store.listJournal(range)),
+  journal: vi.fn(async (filter: JournalFilter) => store.listJournal(filter)),
+  startYearReview: vi.fn(async (years: number[], _language: string) => store.startReview(years)),
   saveJournal: vi.fn(async (id: string | null, input: JournalInput) => store.saveJournal(id, input)),
   removeJournal: vi.fn(async (id: string) => store.removeJournal(id)),
   spaceTasks: vi.fn(async (filter: { done?: boolean }) => store.listTasks(filter)),
@@ -115,6 +120,8 @@ describe("space flows", () => {
         editingNote: null,
         journalDate: todayKey(),
         sorting: {},
+        yearReviewYears: null,
+        yearReviewId: null,
       });
       useToasts.setState({ toasts: [] });
     });
@@ -383,6 +390,17 @@ describe("space flows", () => {
     expect(window.location.search).toBe("");
     expect(useSpaceUi.getState().reviewDate).toBe("2026-12-21");
     act(() => useSpaceUi.setState({ reviewDate: null }));
+
+    window.history.replaceState(null, "", "/?yearReview=2025");
+    openTaskFromAddress();
+    expect(window.location.search).toBe("");
+    expect(useSpaceUi.getState()).toMatchObject({ view: "yearReview", yearReviewYears: [2025] });
+    act(() => useSpaceUi.setState({ yearReviewYears: null }));
+
+    window.history.replaceState(null, "", "/?yearReview=1969");
+    openTaskFromAddress();
+    expect(window.location.search).toBe("");
+    expect(useSpaceUi.getState().yearReviewYears).toBeNull();
   });
 
   it("says so when a reminder's task isn't open any more", async () => {
@@ -415,6 +433,88 @@ describe("space flows", () => {
     expect(toast?.message).toBe("What did you get done today?");
     act(() => toast?.action?.run());
     expect(useSpaceUi.getState().reviewDate).toBe(todayKey());
+  });
+
+  it("writes a year review for the years picked, shows it when done, and opens a person's contact", async () => {
+    const year = Number(todayKey().slice(0, 4));
+    act(() => openYearReview());
+    renderSpace();
+    const lastYear = await screen.findByRole("button", { name: String(year - 1) });
+    expect(screen.getByRole("button", { name: String(year) }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(lastYear);
+    fireEvent.click(screen.getByRole("button", { name: "Write the review" }));
+    await waitFor(() => expect(fake.startYearReview).toHaveBeenCalledWith([year - 1, year], "en"));
+    // The demo writes it at once; the view follows the change.
+    expect(await screen.findByText(/A year with a lot going on/)).toBeTruthy();
+    expect(screen.getByText("Moving")).toBeTruthy();
+    expect(screen.getByText(`Tasks done in ${year}`)).toBeTruthy();
+    expect(screen.getByText(`More done than in ${year - 1}, and more often in the journal.`)).toBeTruthy();
+    // A name without a contact stays a plain label.
+    expect(screen.queryByRole("button", { name: "Open contact Lea" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Open contact Leni Wanders" }));
+    expect(useUi.getState().section).toBe("contacts");
+  });
+
+  it("says in plain words why a review can't start, and tries again", async () => {
+    fake.startYearReview.mockRejectedValueOnce(new AssistError("nothingFound"));
+    const year = Number(todayKey().slice(0, 4)) - 2;
+    act(() => openYearReview(year));
+    renderSpace();
+    fireEvent.click(await screen.findByRole("button", { name: "Write the review" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "These years hold nothing the assistant could look back on.",
+    );
+    expect(fake.startYearReview).toHaveBeenCalledWith([year], "en");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(fake.startYearReview).toHaveBeenCalledTimes(2));
+  });
+
+  it("offers the year review from its push, with that year picked", async () => {
+    renderSpace();
+    await waitFor(() => expect(listeners.length).toBeGreaterThan(0));
+    act(() => listeners.forEach((l) => l({ type: "space:yearReview", year: 2025 })));
+    const toast = useToasts.getState().toasts.at(-1);
+    expect(toast?.message).toBe("Your year in review?");
+    act(() => toast?.action?.run());
+    expect(useSpaceUi.getState()).toMatchObject({ view: "yearReview", yearReviewYears: [2025] });
+    expect((await screen.findByRole("button", { name: "2025" })).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("shows a review in the journal with its own badge, and opens it from there", async () => {
+    const last = Number(todayKey().slice(0, 4)) - 1;
+    act(() => useSpaceUi.getState().setView("journal"));
+    renderSpace();
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(`Review ${last}`) }));
+    expect(useSpaceUi.getState()).toMatchObject({ view: "yearReview", yearReviewId: "sj9" });
+    expect(await screen.findByRole("heading", { name: `Review ${last}` })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete review" }));
+    const ask = await screen.findByRole("dialog", { name: "Delete the review?" });
+    expect(fake.removeJournal).not.toHaveBeenCalled();
+    fireEvent.click(within(ask).getByRole("button", { name: "Delete review" }));
+    await waitFor(() => expect(fake.removeJournal).toHaveBeenCalledWith("sj9"));
+    expect(await screen.findByText("No review yet.")).toBeTruthy();
+  });
+
+  it("tries a failed review again: the old one goes quietly, the new one shows", async () => {
+    // This year: the demo has something to look back on there.
+    const year = Number(todayKey().slice(0, 4));
+    const failed = (store as unknown as { entries: JournalEntry[] }).entries.find((e) => e.id === "sj9")!;
+    failed.review = { ...failed.review!, years: [year], error: "failed" };
+    act(() => useSpaceUi.setState({ view: "yearReview", yearReviewId: "sj9" }));
+    renderSpace();
+    const before = useToasts.getState().toasts.length;
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(fake.startYearReview).toHaveBeenCalledWith([year], "en"));
+    await waitFor(() => expect(fake.removeJournal).toHaveBeenCalledWith("sj9"));
+    await waitFor(() => expect(useSpaceUi.getState().yearReviewId).not.toBe("sj9"));
+    expect(await screen.findByText(/A year with a lot going on/)).toBeTruthy();
+    expect(store.listJournal({ review: true }).map((e) => e.id)).not.toContain("sj9");
+    expect(
+      useToasts
+        .getState()
+        .toasts.slice(before)
+        .map((t) => t.message),
+    ).not.toContain("Review deleted.");
   });
 
   it("links a note to a contact", async () => {
