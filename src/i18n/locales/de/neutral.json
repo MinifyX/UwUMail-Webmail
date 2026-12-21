@@ -401,7 +401,8 @@
     "mailboxesDesc": "Die Reihenfolge deiner Postfächer in der Seitenleiste.",
     "news": "News",
     "uwudocs": "UwUDocs",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "space": "Space"
   },
   "theme": {
     "system": "System",
@@ -1210,7 +1211,8 @@
       "noSubject": "(kein Betreff)",
       "hidden": "Öffne {{brand}}, um sie zu lesen.",
       "approval": "Ein KI-Assistent wartet auf deine Freigabe",
-      "reminder": "Erinnerung"
+      "reminder": "Erinnerung",
+      "review": "Was hast du heute geschafft?"
     }
   },
   "masked": {
@@ -3340,7 +3342,21 @@
       "empty": "Noch keine Einträge.",
       "taken": "Für diesen Tag gibt es schon einen Eintrag.",
       "delete": "Eintrag löschen",
-      "deleted": "Eintrag gelöscht."
+      "deleted": "Eintrag gelöscht.",
+      "prompt": "Impuls:",
+      "mood": "Stimmung",
+      "moods": {
+        "1": "Schlecht",
+        "2": "Nicht so gut",
+        "3": "Okay",
+        "4": "Gut",
+        "5": "Super"
+      },
+      "photos": "Fotos",
+      "photoAdd": "Fotos hinzufügen",
+      "photoOpen": "Foto {{n}} öffnen",
+      "photoRemove": "Foto {{n}} entfernen",
+      "photoSkipped": "Nur Bilder bis {{mb}} MB, höchstens {{count}} je Eintrag."
     },
     "planner": {
       "day": "Tag",
@@ -3390,12 +3406,71 @@
       "addEvent": "In den Kalender"
     },
     "settings": {
-      "ai": "Notizen von der KI sortieren lassen",
-      "aiHint": "Was du schnell erfasst, macht der Assistent zu Aufgaben, Erinnerungen, Terminen, Notizen oder Journal-Einträgen. Dafür geht der Text an den eingestellten Anbieter. Private Journal-Einträge liest er nie."
+      "preset": "Voreinstellung",
+      "presets": {
+        "off": "Ruhig: keine KI, keine Stimmung, Fotos oder Impulse, kein Abend-Rückblick.",
+        "balanced": "Ausgewogen: KI sortiert, Stimmung, Fotos und der Impuls des Tages aus der Liste.",
+        "on": "Alles an: Impulse von der KI und der Abend-Rückblick dazu.",
+        "custom": "Deine eigene Mischung der Einstellungen unten."
+      },
+      "key": {
+        "space": {
+          "ai": "Notizen von der KI sortieren lassen",
+          "journal": {
+            "mood": "Stimmung im Journal",
+            "photos": "Fotos im Journal",
+            "review": "Abend-Rückblick",
+            "prompts": "Schreibimpulse"
+          }
+        }
+      },
+      "hint": {
+        "space": {
+          "ai": "Was du schnell erfasst, macht der Assistent zu Aufgaben, Erinnerungen, Terminen, Notizen oder Journal-Einträgen. Dafür geht der Text an den eingestellten Anbieter. Private Journal-Einträge liest er nie.",
+          "journal": {
+            "mood": "Wähle, wie dein Tag war, von 😞 bis 😄.",
+            "photos": "Bilder zu einem Eintrag. Sie liegen verschlüsselt auf dem Server.",
+            "review": "Einmal am Tag fragt eine Mitteilung, was du geschafft hast, und bietet an, den Rest auf morgen zu schieben.",
+            "prompts": "Eine Frage über dem Eintrag als Anstoß. Impulse von der KI lesen deine letzten drei Einträge, die nicht privat sind."
+          }
+        }
+      },
+      "reviewTime": "Uhrzeit des Abend-Rückblicks",
+      "prompts": {
+        "off": "Aus",
+        "list": "Impuls des Tages",
+        "ai": "Von der KI geschrieben"
+      }
     },
     "reminder": {
       "toast": "Erinnerung: {{title}}",
       "open": "Öffnen"
+    },
+    "links": {
+      "title": "Verknüpfungen",
+      "add": "Verknüpfen",
+      "remove": "Verknüpfung mit {{title}} entfernen",
+      "gone": "Gelöscht",
+      "search": "Kontakte, Mails, Termine suchen",
+      "untitled": "(ohne Titel)",
+      "none": "Nichts gefunden.",
+      "inSpace": "Im Space",
+      "journalOf": "Journal vom {{date}}",
+      "accept": "{{title}} verknüpfen"
+    },
+    "review": {
+      "title": "Was hast du heute geschafft?",
+      "open": "Abend-Rückblick",
+      "done_one": "Geschafft ({{count}})",
+      "done_other": "Geschafft ({{count}})",
+      "noneDone": "Heute nichts abgehakt. Ist auch okay.",
+      "left_one": "Noch offen ({{count}})",
+      "left_other": "Noch offen ({{count}})",
+      "allDone": "Für heute ist nichts mehr offen.",
+      "moveRest_one": "Rest auf morgen",
+      "moveRest_other": "Rest auf morgen",
+      "moved_one": "{{count}} Aufgabe auf morgen verschoben.",
+      "moved_other": "{{count}} Aufgaben auf morgen verschoben."
     }
   }
 }

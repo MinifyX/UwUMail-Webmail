@@ -10,6 +10,8 @@ import type {
   SpaceNoteFilter,
   SpaceNoteInput,
   SpaceTaskInput,
+  SpaceLink,
+  SpaceLinkType,
 } from "@/backend/types";
 import { i18n } from "@/i18n";
 import { deviceTimeZone, todayKey } from "@/lib/calendarDates";
@@ -20,7 +22,7 @@ import { SpaceDialogs } from "./SpaceDialogs";
 import { SpaceShell } from "./SpaceShell";
 import { useCalendarUi } from "../calendar/state";
 import { useIsSorting } from "./Sorted";
-import { openTaskFromAddress, useSpaceUi, watchSorting } from "./state";
+import { openReview, openTaskFromAddress, useSpaceUi, watchSorting } from "./state";
 
 /** The demo's stand-in AI sorts at once; every change refreshes the views, like a push would. */
 const newStore = () => new DemoSpace("en", () => void client?.invalidateQueries(), 0);
@@ -30,7 +32,16 @@ let provider: { providerId: string } | null = { providerId: "p1" };
 let listeners: ((event: BackendEvent) => void)[] = [];
 
 const fake = {
-  spaceSupport: vi.fn(async () => ({ maxTextChars: 100_000, maxTitleChars: 1000, maxTags: 50, maxTagChars: 64 })),
+  spaceSupport: vi.fn(async () => ({
+    maxTextChars: 100_000,
+    maxTitleChars: 1000,
+    maxTags: 50,
+    maxTagChars: 64,
+    maxPhotos: 20,
+    maxPhotoBytes: 1_000_000,
+    maxLinks: 50,
+    linkTypes: ["contact", "email", "event"] as SpaceLinkType[],
+  })),
   spaceCapture: vi.fn(async (text: string) => store.capture(text)),
   spaceNotes: vi.fn(async (filter: SpaceNoteFilter) => store.listNotes(filter)),
   saveSpaceNote: vi.fn(async (id: string | null, input: SpaceNoteInput) => store.saveNote(id, input)),
@@ -43,6 +54,17 @@ const fake = {
   removeSpaceTask: vi.fn(async (id: string) => store.removeTask(id)),
   processSpaceNotes: vi.fn(async (ids: string[]) => store.process(ids)),
   undoSpaceNote: vi.fn(async (id: string) => store.undo(id)),
+  moveSpaceTasksToTomorrow: vi.fn(async (ids: string[] | null) => store.moveToTomorrow(ids)),
+  spacePrompt: vi.fn(async (date: string, language: string) => store.prompt(date, language)),
+  spaceLinksFor: vi.fn(async (link: SpaceLink) => store.linksFor(link)),
+  spaceLinkInfo: vi.fn(async (links: SpaceLink[]) =>
+    links.map((link) => ({
+      ...link,
+      title: { "contact-leni": "Leni Wanders", "contact-mia": "Mia" }[link.id] ?? null,
+    })),
+  ),
+  contactsAvailable: vi.fn(async () => true),
+  contacts: vi.fn(async () => [{ id: "contact-leni", displayName: "Leni Wanders", emails: [] }]),
   loadUserSettings: vi.fn(async () => ({ state: "1", values: {} as Record<string, unknown> })),
   saveUserSettings: vi.fn(async () => ({ ok: true as const, state: "2" })),
   assistSettings: vi.fn(async () => ({ effective: { summarize: provider } })),
@@ -137,9 +159,21 @@ describe("space flows", () => {
     renderSpace();
     const field = await screen.findByPlaceholderText("How was your day?");
     fireEvent.change(field, { target: { value: "Snow again." } });
+    fireEvent.click(await screen.findByRole("button", { name: "Good" }));
+    // The prompt it answers goes with it.
+    const prompt = store.prompt(todayKey(), "en");
+    await screen.findByText(prompt);
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
-      expect(fake.saveJournal).toHaveBeenCalledWith(null, { date: todayKey(), text: "Snow again.", private: false }),
+      expect(fake.saveJournal).toHaveBeenCalledWith(null, {
+        date: todayKey(),
+        text: "Snow again.",
+        private: false,
+        mood: 4,
+        prompt,
+        photos: [],
+        links: [],
+      }),
     );
   });
 
@@ -191,11 +225,10 @@ describe("space flows", () => {
     expect(screen.getByDisplayValue("Morning. Then snow.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
-      expect(fake.saveJournal).toHaveBeenLastCalledWith(entry.id, {
-        date: todayKey(),
-        text: "Morning. Then snow.",
-        private: false,
-      }),
+      expect(fake.saveJournal).toHaveBeenLastCalledWith(
+        entry.id,
+        expect.objectContaining({ date: todayKey(), text: "Morning. Then snow.", private: false }),
+      ),
     );
     fake.journal.mockImplementation(async (range) => store.listJournal(range));
   });
@@ -278,7 +311,11 @@ describe("space flows", () => {
     renderSpace();
     await screen.findByText("Pay the power bill");
     // Cached from earlier: the note as it was sorted once, before an undo.
-    const stale: SpaceNote = { ...note, state: "processed", results: [{ type: "SpaceTask", id: "st1", title: "Old", suggestedLinks: [] }] };
+    const stale: SpaceNote = {
+      ...note,
+      state: "processed",
+      results: [{ type: "SpaceTask", id: "st1", title: "Old", suggestedLinks: [] }],
+    };
     client.setQueryData([...queryKeys.space, "notes", { state: "processed" }], [stale], { updatedAt: 1 });
     client.setQueryData([...queryKeys.space, "notes", { state: "inbox" }], [], { updatedAt: 1 });
     act(() => watchSorting([{ id, updatedAt: note.updatedAt }]));
@@ -317,6 +354,12 @@ describe("space flows", () => {
     openTaskFromAddress();
     expect(window.location.search).toBe("");
     expect(useSpaceUi.getState().editingTask).toBeNull();
+
+    window.history.replaceState(null, "", "/?review=2026-12-21");
+    openTaskFromAddress();
+    expect(window.location.search).toBe("");
+    expect(useSpaceUi.getState().reviewDate).toBe("2026-12-21");
+    act(() => useSpaceUi.setState({ reviewDate: null }));
   });
 
   it("says so when a reminder's task isn't open any more", async () => {
@@ -325,5 +368,59 @@ describe("space flows", () => {
     act(() => useSpaceUi.setState({ editingTask: { id: "st999" } }));
     await waitFor(() => expect(useSpaceUi.getState().editingTask).toBeNull());
     expect(useToasts.getState().toasts.at(-1)?.message).toBe("It's gone already.");
+  });
+
+  it("shows the evening review and moves the rest to tomorrow", async () => {
+    renderSpace();
+    act(() => openReview(todayKey()));
+    const dialog = await screen.findByRole("dialog", { name: "What did you get done today?" });
+    // Ticked off today in the demo: the tax return and the dishes.
+    expect(await within(dialog).findByText("Send off the tax return")).toBeTruthy();
+    expect(within(dialog).getByText("Do the dishes")).toBeTruthy();
+    expect(within(dialog).getByText("Pay the power bill")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Move the rest to tomorrow" }));
+    await waitFor(() => expect(fake.moveSpaceTasksToTomorrow).toHaveBeenCalledWith(null));
+    await waitFor(() => expect(within(dialog).getByText("Nothing left for today.")).toBeTruthy());
+    expect(store.listTasks({ done: false }).filter((t) => t.bucket === "today")).toEqual([]);
+  });
+
+  it("opens the review from its push while the webmail is open", async () => {
+    renderSpace();
+    await waitFor(() => expect(listeners.length).toBeGreaterThan(0));
+    act(() => listeners.forEach((l) => l({ type: "space:review", date: todayKey(), done: [], doneCount: 0, left: 1 })));
+    const toast = useToasts.getState().toasts.at(-1);
+    expect(toast?.message).toBe("What did you get done today?");
+    act(() => toast?.action?.run());
+    expect(useSpaceUi.getState().reviewDate).toBe(todayKey());
+  });
+
+  it("links a note to a contact", async () => {
+    act(() => useSpaceUi.setState({ editingNote: "sn4" }));
+    renderSpace();
+    const dialog = await screen.findByRole("dialog", { name: "Edit note" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Link" }));
+    fireEvent.change(within(dialog).getByRole("searchbox", { name: "Search contacts, mails, events" }), {
+      target: { value: "leni" },
+    });
+    fireEvent.click(await within(dialog).findByRole("button", { name: /Leni Wanders/ }));
+    expect(await within(dialog).findByRole("button", { name: "Remove link to Leni Wanders" })).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(fake.saveSpaceNote).toHaveBeenCalledWith(
+        "sn4",
+        expect.objectContaining({ links: [{ type: "contact", id: "contact-leni" }] }),
+      ),
+    );
+    expect(store.linksFor({ type: "contact", id: "contact-leni" }).map((item) => item.id)).toContain("sn4");
+  });
+
+  it("links the contact the AI suggests for a task with one click", async () => {
+    act(() => useSpaceUi.getState().setView("processed"));
+    renderSpace();
+    fireEvent.click(await screen.findByRole("button", { name: "Link Mia" }));
+    await waitFor(() =>
+      expect(fake.saveSpaceTask).toHaveBeenCalledWith("st9", { links: [{ type: "contact", id: "contact-mia" }] }),
+    );
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Link Mia" })).toBeNull());
   });
 });

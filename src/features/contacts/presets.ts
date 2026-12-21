@@ -25,22 +25,29 @@ export const CONTACT_PRESETS = {
 export type PrmSettingKey = keyof typeof CONTACT_PRESETS;
 const PRESETS: Preset[] = ["off", "balanced", "on"];
 
+/** A preset table: each setting with its value in off, balanced, on. */
+type Table = Record<string, readonly [unknown, unknown, unknown]>;
+
 /** The value a setting has: stored, else its balanced default. */
-export function settingValue(values: Record<string, unknown>, key: PrmSettingKey): unknown {
-  return key in values ? values[key] : CONTACT_PRESETS[key][1];
+export function tableValue<T extends Table>(table: T, values: Record<string, unknown>, key: keyof T & string): unknown {
+  return key in values ? values[key] : table[key]![1];
 }
 
 /** The preset the settings match, else "custom". */
-export function currentPreset(values: Record<string, unknown>): PresetState {
-  const keys = Object.keys(CONTACT_PRESETS) as PrmSettingKey[];
+export function tablePreset(table: Table, values: Record<string, unknown>): PresetState {
+  const keys = Object.keys(table);
   return (
-    PRESETS.find((_, index) => keys.every((key) => settingValue(values, key) === CONTACT_PRESETS[key][index])) ??
-    "custom"
+    PRESETS.find((_, index) => keys.every((key) => tableValue(table, values, key) === table[key]![index])) ?? "custom"
   );
 }
 
 /** Every write of a preset, in one patch. */
-export function presetPatch(preset: Preset): Record<string, unknown> {
+export function tablePatch(table: Table, preset: Preset): Record<string, unknown> {
   const index = PRESETS.indexOf(preset);
-  return Object.fromEntries(Object.entries(CONTACT_PRESETS).map(([key, values]) => [key, values[index]]));
+  return Object.fromEntries(Object.entries(table).map(([key, values]) => [key, values[index]]));
 }
+
+export const settingValue = (values: Record<string, unknown>, key: PrmSettingKey) =>
+  tableValue(CONTACT_PRESETS, values, key);
+export const currentPreset = (values: Record<string, unknown>) => tablePreset(CONTACT_PRESETS, values);
+export const presetPatch = (preset: Preset) => tablePatch(CONTACT_PRESETS, preset);

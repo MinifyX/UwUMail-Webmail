@@ -22,8 +22,6 @@ interface SpaceUiState {
   journalDate: DateKey;
   /** The evening review's day while it shows. */
   reviewDate: DateKey | null;
-  /** The item whose links are being picked. */
-  linking: LinkTarget | null;
   /**
    * Notes the AI is sorting, by id: the note's `updatedAt` when it started (null right after
    * capture) and when it was asked for; lists loaded before that say nothing about it yet.
@@ -43,17 +41,14 @@ export const useSpaceUi = create<SpaceUiState>((set) => ({
   plannerDate: todayKey(),
   journalDate: todayKey(),
   reviewDate: null,
-  linking: null,
   sorting: {},
   setView: (view) => set({ view }),
 }));
 
 export const openCapture = () => useSpaceUi.setState({ captureOpen: true });
 
-/** A Space item whose links the picker edits. */
+/** A Space item, as a link to it names it. */
 export type LinkTarget = { type: "SpaceNote" | "Journal" | "SpaceTask"; id: string };
-
-export const openLinks = (linking: LinkTarget) => useSpaceUi.setState({ linking });
 
 /** Shows the evening review of a day. */
 export const openReview = (date: DateKey) => useSpaceUi.setState({ reviewDate: date });

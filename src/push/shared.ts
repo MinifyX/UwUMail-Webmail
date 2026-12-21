@@ -271,7 +271,9 @@ export function parsePayload(data: unknown): PushPayload {
   }
   if (object["@type"] === "SpaceReview" && typeof object.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(object.date)) {
     // `done` is left out when the push isn't encrypted.
-    const done = Array.isArray(object.done) ? object.done.filter((item): item is string => typeof item === "string") : [];
+    const done = Array.isArray(object.done)
+      ? object.done.filter((item): item is string => typeof item === "string")
+      : [];
     return { kind: "review", date: object.date, done };
   }
   if (object["@type"] === "StateChange" && typeof object.changed === "object" && object.changed !== null) {

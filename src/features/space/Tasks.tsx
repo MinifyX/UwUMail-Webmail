@@ -20,8 +20,9 @@ import { clockOf } from "@/lib/calendarDates";
 import { dueDay, editPatch, movePatch, nestTasks, SPACE_LIST_LIMIT } from "@/lib/space";
 import { toast } from "@/state/toasts";
 import { formatDateMedium, formatTime } from "../calendar/format";
+import { LinksField } from "./Links";
 import { useIsSorting } from "./Sorted";
-import { TASK_VIEWS, useSpaceUi } from "./state";
+import { openReview, TASK_VIEWS, useSpaceUi } from "./state";
 import { useSpaceActions, useSpaceNotes, useSpaceSupport, useSpaceTasks, useSpaceToday } from "./useSpace";
 
 /** When a reminder rings that has a day and no time, like the server's AI reminders. */
@@ -46,6 +47,7 @@ export function TasksView({ bucket }: { bucket: SpaceBucket }) {
   return (
     <div className="flex flex-col gap-5">
       <AddTask bucket={bucket} />
+      {bucket === "today" && <ReviewButton />}
       {bucket === "inbox" && <CapturedNotes />}
       {query.isError ? (
         <p className="text-body text-muted">{t("space.loadFailed")}</p>
@@ -77,6 +79,17 @@ export function TasksView({ bucket }: { bucket: SpaceBucket }) {
         <p className="text-meta text-muted">{t("space.limitReached", { count: SPACE_LIST_LIMIT })}</p>
       )}
     </div>
+  );
+}
+
+/** Opens today's evening review, also before its push. */
+function ReviewButton() {
+  const { t } = useT();
+  const today = useSpaceToday();
+  return (
+    <Button size="sm" variant="ghost" icon={ICONS.done} className="self-start" onClick={() => openReview(today)}>
+      {t("space.review.open")}
+    </Button>
   );
 }
 
@@ -318,6 +331,7 @@ function TaskForm({
   const [parent, setParent] = useState(task?.parentId ?? parentId ?? "");
   const [alertDate, setAlertDate] = useState(dueDay(task?.alert ?? null) ?? "");
   const [alertTime, setAlertTime] = useState(task?.alert ? clockOf(task.alert) : "");
+  const [links, setLinks] = useState(task?.links ?? []);
   const [busy, setBusy] = useState(false);
   const formId = useId();
   const lists = tasks.filter((item) => item.parentId === null && item.id !== id);
@@ -334,6 +348,7 @@ function TaskForm({
     event.preventDefault();
     if (!title.trim()) return;
     const patch: SpaceTaskInput = { title: title.trim(), notes, parentId: parent || null, ...edit.patch };
+    if (JSON.stringify(links) !== JSON.stringify(task?.links ?? [])) patch.links = links;
     // Only a changed reminder is written: writing replaces every alarm a calendar app set.
     const alert = alertDate ? `${alertDate}T${alertTime || DEFAULT_ALERT_TIME}:00` : null;
     if (alert?.slice(0, 16) !== task?.alert?.slice(0, 16)) patch.alert = alert;
@@ -471,6 +486,7 @@ function TaskForm({
             )}
           </Field>
         </div>
+        <LinksField links={links} onChange={setLinks} />
       </form>
     </Dialog>
   );

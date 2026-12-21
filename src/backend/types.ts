@@ -2473,8 +2473,6 @@ export interface SpaceLink {
 /** A link with what the views show of it; `title` null when its target is gone. */
 export interface SpaceLinkInfo extends SpaceLink {
   title: string | null;
-  /** An email's conversation, to open it. */
-  threadId?: string;
   /** An event's start (local "YYYY-MM-DDTHH:MM:SS" or a date), to open its day. */
   start?: string;
 }
@@ -2536,7 +2534,9 @@ export type SpaceResult =
       suggestedLinks: SpaceLink[];
     };
 
-export type SpaceNoteInput = Partial<Pick<SpaceNote, "text" | "tags" | "pinned" | "links">> & { state?: "inbox" | "note" };
+export type SpaceNoteInput = Partial<Pick<SpaceNote, "text" | "tags" | "pinned" | "links">> & {
+  state?: "inbox" | "note";
+};
 
 export interface SpaceNoteFilter {
   state?: SpaceNote["state"];

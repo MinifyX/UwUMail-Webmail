@@ -401,7 +401,8 @@
     "mailboxesDesc": "The order of your mailboxes in the sidebar.",
     "news": "News",
     "uwudocs": "UwUDocs",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "space": "Space"
   },
   "theme": {
     "system": "System",
@@ -1210,7 +1211,8 @@
       "noSubject": "(no subject)",
       "hidden": "Open {{brand}} to read it.",
       "approval": "An AI assistant is waiting for your approval",
-      "reminder": "Reminder"
+      "reminder": "Reminder",
+      "review": "What did you get done today?"
     }
   },
   "masked": {
@@ -3340,7 +3342,21 @@
       "empty": "No entries yet.",
       "taken": "There is already an entry for this day.",
       "delete": "Delete entry",
-      "deleted": "Entry deleted."
+      "deleted": "Entry deleted.",
+      "prompt": "Prompt:",
+      "mood": "Mood",
+      "moods": {
+        "1": "Bad",
+        "2": "Not great",
+        "3": "Okay",
+        "4": "Good",
+        "5": "Great"
+      },
+      "photos": "Photos",
+      "photoAdd": "Add photos",
+      "photoOpen": "Open photo {{n}}",
+      "photoRemove": "Remove photo {{n}}",
+      "photoSkipped": "Only pictures up to {{mb}} MB, at most {{count}} per entry."
     },
     "planner": {
       "day": "Day",
@@ -3390,12 +3406,71 @@
       "addEvent": "Add to calendar"
     },
     "settings": {
-      "ai": "Let the AI sort notes",
-      "aiHint": "The assistant turns what you capture into tasks, reminders, events, notes or journal entries. The text goes to the provider that is set up. It never reads private journal entries."
+      "preset": "Preset",
+      "presets": {
+        "off": "Quiet: no AI, no mood, photos or prompts, no evening review.",
+        "balanced": "Balanced: AI sorting, mood, photos and the prompt of the day from the list.",
+        "on": "Everything: prompts written by the AI and the evening review too.",
+        "custom": "Your own mix of the settings below."
+      },
+      "key": {
+        "space": {
+          "ai": "Let the AI sort notes",
+          "journal": {
+            "mood": "Mood in the journal",
+            "photos": "Photos in the journal",
+            "review": "Evening review",
+            "prompts": "Writing prompts"
+          }
+        }
+      },
+      "hint": {
+        "space": {
+          "ai": "The assistant turns what you capture into tasks, reminders, events, notes or journal entries. The text goes to the provider that is set up. It never reads private journal entries.",
+          "journal": {
+            "mood": "Pick how your day was, from 😞 to 😄.",
+            "photos": "Add pictures to an entry. They are stored encrypted on the server.",
+            "review": "Once a day a notification asks what you got done and offers to move the rest to tomorrow.",
+            "prompts": "A question above the entry to get you writing. Prompts by the AI read your last three entries that aren't private."
+          }
+        }
+      },
+      "reviewTime": "Time of the evening review",
+      "prompts": {
+        "off": "Off",
+        "list": "Prompt of the day",
+        "ai": "Written by the AI"
+      }
     },
     "reminder": {
       "toast": "Reminder: {{title}}",
       "open": "Open"
+    },
+    "links": {
+      "title": "Links",
+      "add": "Link",
+      "remove": "Remove link to {{title}}",
+      "gone": "Deleted",
+      "search": "Search contacts, mails, events",
+      "untitled": "(no title)",
+      "none": "Nothing found.",
+      "inSpace": "In Space",
+      "journalOf": "Journal of {{date}}",
+      "accept": "Link {{title}}"
+    },
+    "review": {
+      "title": "What did you get done today?",
+      "open": "Evening review",
+      "done_one": "Done ({{count}})",
+      "done_other": "Done ({{count}})",
+      "noneDone": "Nothing ticked off today. That's okay too.",
+      "left_one": "Still open ({{count}})",
+      "left_other": "Still open ({{count}})",
+      "allDone": "Nothing left for today.",
+      "moveRest_one": "Move the rest to tomorrow",
+      "moveRest_other": "Move the rest to tomorrow",
+      "moved_one": "{{count}} task moved to tomorrow.",
+      "moved_other": "{{count}} tasks moved to tomorrow."
     }
   }
 }

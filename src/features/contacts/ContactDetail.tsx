@@ -1,4 +1,5 @@
 import { NyuScene } from "@/components/nyu/scenes";
+import { InSpace } from "../space/Links";
 import { Button, EmptyState, Icon, IconButton, ICONS } from "@uwusuite/design";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
@@ -244,6 +245,9 @@ export function ContactDetail({
         </div>
 
         <ContactInfo contact={contact} className="mx-auto max-w-[560px]" />
+        <div className="mx-auto mt-5 max-w-[560px]">
+          <InSpace link={{ type: "contact", id: contact.id }} />
+        </div>
         {contact.isGroup && <p className="mt-4 text-center text-meta text-muted">{t("contacts.groupReadOnly")}</p>}
       </div>
     </section>

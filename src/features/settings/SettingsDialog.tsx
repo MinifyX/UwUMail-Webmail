@@ -1,4 +1,6 @@
 import { AccentPicker, Button, Dialog, Icon, IconButton, ICONS, Segmented, Select, Toggle } from "@uwusuite/design";
+import { SpaceSettings } from "../space/SpaceSettings";
+import { useSpaceAvailable } from "../space/useSpace";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -63,6 +65,7 @@ const SECTIONS: { id: SettingsSection; icon: LucideIcon }[] = [
   { id: "assistant", icon: ICONS.ai },
   { id: "news", icon: ICONS.feed },
   { id: "contacts", icon: ICONS.contacts },
+  { id: "space", icon: ICONS.notebook },
   { id: "uwudocs", icon: ICONS.files },
   { id: "about", icon: ICONS.info },
 ];
@@ -406,6 +409,8 @@ export function SettingsDialog() {
   const prmChannels = usePrmSupport().data?.channels === true;
   // News only while the admin has it on.
   const { data: newsAvailable = false } = useNewsAvailable();
+  // Space only where the server has it for the account.
+  const { data: spaceAvailable = false } = useSpaceAvailable();
   // UwUDocs only where the server can file there.
   const { data: uwudocs } = useUwuDocs();
   const sections = SECTIONS.filter(
@@ -418,6 +423,7 @@ export function SettingsDialog() {
       (id !== "assistant" || Boolean(assistOptions)) &&
       (id !== "news" || newsAvailable) &&
       (id !== "contacts" || prmChannels) &&
+      (id !== "space" || spaceAvailable) &&
       (id !== "uwudocs" || Boolean(uwudocs)),
   );
 
@@ -477,6 +483,7 @@ export function SettingsDialog() {
             {section === "assistant" && <AssistantSettings />}
             {section === "news" && <NewsSetting />}
             {section === "contacts" && <PrmSettings />}
+            {section === "space" && <SpaceSettings />}
             {section === "uwudocs" && <UwuDocsSettings />}
             {section === "about" && <About />}
           </div>

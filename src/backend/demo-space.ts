@@ -129,7 +129,13 @@ export class DemoSpace {
         createdAt: at(2),
       }),
     ];
-    const entry = (id: string, days: number, text: string, isPrivate = false, mood: number | null = null): JournalEntry => ({
+    const entry = (
+      id: string,
+      days: number,
+      text: string,
+      isPrivate = false,
+      mood: number | null = null,
+    ): JournalEntry => ({
       id,
       date: addDays(today, -days),
       text,

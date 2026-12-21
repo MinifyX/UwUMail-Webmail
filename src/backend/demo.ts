@@ -1722,7 +1722,7 @@ export class DemoBackend implements Backend {
         return { ...link, title: contacts.find((c) => c.id === link.id)?.displayName ?? null };
       if (link.type === "email") {
         const message = this.messages.find((m) => m.id === link.id);
-        return { ...link, title: message?.subject ?? null, threadId: message?.threadId };
+        return { ...link, title: message?.subject ?? null };
       }
       if (link.type === "event") {
         const event = this.calendar.event(link.id);

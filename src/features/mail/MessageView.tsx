@@ -1,4 +1,5 @@
 import { Button, Icon, IconButton, ICONS, Menu, Tooltip } from "@uwusuite/design";
+import { InSpace } from "../space/Links";
 import clsx from "clsx";
 import { Fragment, useId, useMemo, useState } from "react";
 import type { Account, Message } from "@/backend/types";
@@ -396,6 +397,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       <ShipmentChip emailId={message.id} />
       <ReceiptMailCard emailId={message.id} />
       <EventsBar messageId={message.id} found={found} onAdd={addToCalendar} />
+      {!message.flags.draft && <InSpace link={{ type: "email", id: message.id }} />}
       {!message.flags.draft && <TeamsMeetingBar message={message} />}
 
       <div className="selectable">

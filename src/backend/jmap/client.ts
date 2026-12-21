@@ -493,7 +493,8 @@ function watchWebSocket(
           changed?: Record<string, Record<string, string>>;
           pushState?: string;
         };
-        if (data["@type"] === "SpaceReminder" || data["@type"] === "SpaceReview") onObject(data as Record<string, unknown>);
+        if (data["@type"] === "SpaceReminder" || data["@type"] === "SpaceReview")
+          onObject(data as Record<string, unknown>);
         if (data["@type"] !== "StateChange") return;
         if (data.pushState) pushState = data.pushState;
         if (data.changed) onState(data.changed);

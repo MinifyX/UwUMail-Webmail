@@ -99,8 +99,7 @@ export function toSpaceResult(value: unknown): SpaceResult | null {
     };
   const type = MADE.find((kind) => kind === value.type);
   if (!type || typeof value.id !== "string") return null;
-  if (type === "SpaceTask")
-    return { type, id: value.id, title: null, suggestedLinks: toLinks(value.suggestedLinks) };
+  if (type === "SpaceTask") return { type, id: value.id, title: null, suggestedLinks: toLinks(value.suggestedLinks) };
   // The journal's result says the text it added; the others are looked up (`withTitles`).
   return { type, id: value.id, title: type === "Journal" ? textOrNull(value.text) : null };
 }
@@ -391,7 +390,11 @@ export class SpaceApi {
     const body = await call(
       kinds.map((type) => [
         `${type}/get`,
-        { accountId, ids: found.filter((item) => item.type === type).map((item) => item.id), properties: properties[type] },
+        {
+          accountId,
+          ids: found.filter((item) => item.type === type).map((item) => item.id),
+          properties: properties[type],
+        },
         type,
       ]),
       USING,
@@ -402,7 +405,11 @@ export class SpaceApi {
         if (isObject(value) && typeof value.id === "string")
           titles.set(
             `${type}:${value.id}`,
-            type === "SpaceNote" ? firstLine(text(value.text)) : type === "Journal" ? text(value.date) : text(value.title),
+            type === "SpaceNote"
+              ? firstLine(text(value.text))
+              : type === "Journal"
+                ? text(value.date)
+                : text(value.title),
           );
     // A link whose item is gone since (docs: "a client skips") is left out.
     return found.flatMap((item) => {
@@ -422,7 +429,7 @@ export class SpaceApi {
       using.add(CONTACTS);
     }
     if (ids("email").length) {
-      asked.push(["Email/get", { accountId, ids: ids("email"), properties: ["subject", "threadId"] }, "email"]);
+      asked.push(["Email/get", { accountId, ids: ids("email"), properties: ["subject"] }, "email"]);
       using.add(MAIL);
     }
     if (ids("event").length) {
@@ -438,8 +445,7 @@ export class SpaceApi {
             if (!isObject(value) || typeof value.id !== "string") continue;
             if (type === "contact")
               found.set(`contact:${value.id}`, { title: toContactRecord(value as JmapCard, accountId).displayName });
-            else if (type === "email")
-              found.set(`email:${value.id}`, { title: text(value.subject), threadId: text(value.threadId) });
+            else if (type === "email") found.set(`email:${value.id}`, { title: text(value.subject) });
             else found.set(`event:${value.id}`, { title: text(value.title), start: text(value.start) });
           }
       } catch {

@@ -401,7 +401,8 @@
     "mailboxesDesc": "De volgorde van je mailboxen in de zijbalk.",
     "news": "Nieuws",
     "uwudocs": "UwUDocs",
-    "contacts": "Contacten"
+    "contacts": "Contacten",
+    "space": "Space"
   },
   "theme": {
     "system": "Systeem",
@@ -1210,7 +1211,8 @@
       "noSubject": "(geen onderwerp)",
       "hidden": "Open {{brand}} om hem te lezen.",
       "approval": "Een AI-assistent wacht op je goedkeuring",
-      "reminder": "Herinnering"
+      "reminder": "Herinnering",
+      "review": "Wat heb je vandaag gedaan?"
     }
   },
   "masked": {
@@ -3340,7 +3342,21 @@
       "empty": "Nog geen items.",
       "taken": "Voor deze dag is er al een item.",
       "delete": "Item verwijderen",
-      "deleted": "Notitie verwijderd."
+      "deleted": "Notitie verwijderd.",
+      "prompt": "Vraag:",
+      "mood": "Stemming",
+      "moods": {
+        "1": "Slecht",
+        "2": "Niet zo goed",
+        "3": "Oké",
+        "4": "Goed",
+        "5": "Super"
+      },
+      "photos": "Foto’s",
+      "photoAdd": "Foto’s toevoegen",
+      "photoOpen": "Foto {{n}} openen",
+      "photoRemove": "Foto {{n}} verwijderen",
+      "photoSkipped": "Alleen afbeeldingen tot {{mb}} MB, hooguit {{count}} per item."
     },
     "planner": {
       "day": "Dag",
@@ -3390,12 +3406,71 @@
       "addEvent": "In de agenda"
     },
     "settings": {
-      "ai": "Notities laten sorteren door de AI",
-      "aiHint": "De assistent maakt van wat je vastlegt taken, herinneringen, afspraken, notities of dagboekitems. De tekst gaat naar de ingestelde aanbieder. Privé-dagboekitems leest hij nooit."
+      "preset": "Voorinstelling",
+      "presets": {
+        "off": "Rustig: geen AI, geen stemming, foto’s of vragen, geen avondterugblik.",
+        "balanced": "Gebalanceerd: AI sorteert, stemming, foto’s en de vraag van de dag uit de lijst.",
+        "on": "Alles aan: vragen van de AI en de avondterugblik erbij.",
+        "custom": "Je eigen mix van de instellingen hieronder."
+      },
+      "key": {
+        "space": {
+          "ai": "Notities laten sorteren door de AI",
+          "journal": {
+            "mood": "Stemming in het dagboek",
+            "photos": "Foto’s in het dagboek",
+            "review": "Avondterugblik",
+            "prompts": "Schrijfvragen"
+          }
+        }
+      },
+      "hint": {
+        "space": {
+          "ai": "De assistent maakt van wat je vastlegt taken, herinneringen, afspraken, notities of dagboekitems. De tekst gaat naar de ingestelde aanbieder. Privé-dagboekitems leest hij nooit.",
+          "journal": {
+            "mood": "Kies hoe je dag was, van 😞 tot 😄.",
+            "photos": "Afbeeldingen bij een item, versleuteld opgeslagen op de server.",
+            "review": "Eén keer per dag vraagt een melding wat je gedaan hebt en biedt aan de rest naar morgen te schuiven.",
+            "prompts": "Een vraag boven het item om te beginnen. Vragen van de AI lezen je laatste drie items die niet privé zijn."
+          }
+        }
+      },
+      "reviewTime": "Tijd van de avondterugblik",
+      "prompts": {
+        "off": "Uit",
+        "list": "Vraag van de dag",
+        "ai": "Door de AI geschreven"
+      }
     },
     "reminder": {
       "toast": "Herinnering: {{title}}",
       "open": "Openen"
+    },
+    "links": {
+      "title": "Koppelingen",
+      "add": "Koppelen",
+      "remove": "Koppeling met {{title}} verwijderen",
+      "gone": "Verwijderd",
+      "search": "Contacten, mails, afspraken zoeken",
+      "untitled": "(geen titel)",
+      "none": "Niets gevonden.",
+      "inSpace": "In Space",
+      "journalOf": "Dagboek van {{date}}",
+      "accept": "{{title}} koppelen"
+    },
+    "review": {
+      "title": "Wat heb je vandaag gedaan?",
+      "open": "Avondterugblik",
+      "done_one": "Gedaan ({{count}})",
+      "done_other": "Gedaan ({{count}})",
+      "noneDone": "Vandaag niets afgevinkt. Ook goed.",
+      "left_one": "Nog open ({{count}})",
+      "left_other": "Nog open ({{count}})",
+      "allDone": "Niets meer open voor vandaag.",
+      "moveRest_one": "Rest naar morgen",
+      "moveRest_other": "Rest naar morgen",
+      "moved_one": "{{count}} taak naar morgen verplaatst.",
+      "moved_other": "{{count}} taken naar morgen verplaatst."
     }
   }
 }

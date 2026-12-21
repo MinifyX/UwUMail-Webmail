@@ -19,6 +19,7 @@ import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { SPACE_LIST_LIMIT } from "@/lib/space";
+import { LinksField } from "./Links";
 import { useSpaceUi } from "./state";
 import { useSpaceActions, useSpaceNotes, useSpaceSupport } from "./useSpace";
 
@@ -183,6 +184,7 @@ function NoteForm({ note, onClose }: { note: SpaceNote | undefined; onClose: () 
   const [text, setText] = useState(note?.text ?? "");
   const [tags, setTags] = useState(note?.tags.join(", ") ?? "");
   const [pinned, setPinned] = useState(note?.pinned ?? false);
+  const [links, setLinks] = useState(note?.links ?? []);
   const [busy, setBusy] = useState(false);
   const formId = useId();
   const tagsInvalid = tagsTooMany(parseTags(tags), support);
@@ -190,7 +192,7 @@ function NoteForm({ note, onClose }: { note: SpaceNote | undefined; onClose: () 
     event.preventDefault();
     if (!text.trim() || tagsInvalid) return;
     setBusy(true);
-    const saved = await actions.saveNote(id, { state: "note", text, tags: parseTags(tags), pinned });
+    const saved = await actions.saveNote(id, { state: "note", text, tags: parseTags(tags), pinned, links });
     setBusy(false);
     if (saved !== undefined) onClose();
   };
@@ -259,6 +261,7 @@ function NoteForm({ note, onClose }: { note: SpaceNote | undefined; onClose: () 
           )}
         </Field>
         <Toggle label={t("space.note.pin")} checked={pinned} onChange={setPinned} />
+        <LinksField links={links} onChange={setLinks} />
       </form>
     </Dialog>
   );
