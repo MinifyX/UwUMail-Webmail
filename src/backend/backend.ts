@@ -134,6 +134,7 @@ import type {
   UwuDocsStatus,
   UwuDocsTarget,
   JournalEntry,
+  JournalFilter,
   JournalInput,
   SpaceNote,
   SpaceNoteFilter,
@@ -576,8 +577,13 @@ export interface Backend {
   processSpaceNotes(ids: string[]): Promise<string[]>;
   /** Takes back what the AI made of a processed note; the note goes back to the inbox. */
   undoSpaceNote(id: string): Promise<void>;
-  /** The journal entries on days from `after` up to before `before` (both optional), newest first. */
-  journal(range: { after?: string; before?: string }): Promise<JournalEntry[]>;
+  /** The journal entries the filter picks, newest first. */
+  journal(filter: JournalFilter): Promise<JournalEntry[]>;
+  /**
+   * Has the AI write a review of these years (`Space/review`); returns the id of the journal entry
+   * it is written into. Throws an `AssistError` (`assistUnavailable`, `nothingFound`, `providerFailed`).
+   */
+  startYearReview(years: number[], language: string): Promise<string>;
   /** Creates (`id` null) or changes an entry; throws `invalid_input` "alreadyExists" for a taken day. */
   saveJournal(id: string | null, input: JournalInput): Promise<string>;
   removeJournal(id: string): Promise<void>;

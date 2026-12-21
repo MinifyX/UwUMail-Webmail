@@ -1212,7 +1212,8 @@
       "hidden": "Open {{brand}} to read it.",
       "approval": "An AI assistant is waiting for your approval",
       "reminder": "Reminder",
-      "review": "What did you get done today?"
+      "review": "What did you get done today?",
+      "yearReview": "Your year in review?"
     }
   },
   "masked": {
@@ -3276,7 +3277,8 @@
       "planner": "Planner",
       "journal": "Journal",
       "notes": "Notes",
-      "processed": "Sorted"
+      "processed": "Sorted",
+      "yearReview": "Year review"
     },
     "empty": {
       "today": "Nothing due today.",
@@ -3408,7 +3410,7 @@
     "settings": {
       "preset": "Preset",
       "presets": {
-        "off": "Quiet: no AI, no mood, photos or prompts, no evening review.",
+        "off": "Quiet: no AI, no mood, photos or prompts, no evening or year review.",
         "balanced": "Balanced: AI sorting, mood, photos and the prompt of the day from the list.",
         "on": "Everything: prompts written by the AI and the evening review too.",
         "custom": "Your own mix of the settings below."
@@ -3421,6 +3423,9 @@
             "photos": "Photos in the journal",
             "review": "Evening review",
             "prompts": "Writing prompts"
+          },
+          "review": {
+            "december": "Year review in December"
           }
         }
       },
@@ -3432,6 +3437,9 @@
             "photos": "Add pictures to an entry. They are stored encrypted on the server.",
             "review": "Once a day a notification asks what you got done and offers to move the rest to tomorrow.",
             "prompts": "A question above the entry to get you writing. Prompts by the AI read your last three entries that aren't private."
+          },
+          "review": {
+            "december": "In December a notification asks whether the AI should sum up your year. Nothing goes to the provider until you say yes."
           }
         }
       },
@@ -3471,6 +3479,39 @@
       "moveRest_other": "Move the rest to tomorrow",
       "moved_one": "{{count}} task moved to tomorrow.",
       "moved_other": "{{count}} tasks moved to tomorrow."
+    },
+    "yearReview": {
+      "earlier": "Earlier reviews",
+      "empty": "No review yet.",
+      "titleFor": "Review {{years}}",
+      "writing": "Being written",
+      "failedTag": "Didn't work",
+      "pick": "Which years do you want to look back on?",
+      "hint": "The assistant reads your done tasks, notes and journal entries of those years. It never reads private entries.",
+      "start": "Write the review",
+      "retry": "Try again",
+      "all": "All reviews",
+      "delete": "Delete review",
+      "deleted": "Review deleted.",
+      "pending": "Your review is being written. This can take a minute or two. Feel free to carry on elsewhere.",
+      "done": "Done",
+      "doneIn": "Tasks done in {{year}}",
+      "alsoWrote": "Notes: {{notes}} · Journal: {{entries}}",
+      "themes": "Themes",
+      "people": "People",
+      "openContact": "Open contact {{name}}",
+      "highlights": "Highlights",
+      "comparison": "Compared",
+      "badge": "Review",
+      "offer": "Your year in review?",
+      "offerOpen": "Look",
+      "error": {
+        "nothingFound": "These years hold nothing the assistant could look back on.",
+        "overQuota": "Your AI provider's daily limit is used up. Try again tomorrow.",
+        "unavailable": "No AI provider can be reached right now. Try again later.",
+        "failed": "The review didn't work. Try again.",
+        "running": "A review is already being written. Wait until it's done."
+      }
     }
   }
 }

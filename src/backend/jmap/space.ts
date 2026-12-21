@@ -6,10 +6,12 @@
 import { SPACE_LIST_LIMIT } from "@/lib/space";
 import { JMAP_ID } from "@/push/shared";
 import { BackendError } from "../backend";
+import { assistError } from "./assist";
 import { CALENDARS, call, CONTACTS, CORE, JmapMethodError, MAIL, one, responseOf, type JmapSession } from "./client";
 import { toContactRecord, type JmapCard } from "./contacts";
 import type {
   JournalEntry,
+  JournalFilter,
   JournalInput,
   SpaceBucket,
   SpaceLink,
@@ -25,6 +27,7 @@ import type {
   SpaceSupport,
   SpaceTask,
   SpaceTaskInput,
+  YearReview,
 } from "../types";
 
 export const SPACE = "urn:uwumail:jmap:space";
@@ -74,6 +77,43 @@ export function spaceReview(object: Json, accountId: string): SpaceReview | null
     done,
     doneCount: numberOr(object.doneCount, done.length),
     left: numberOr(object.left, 0),
+  };
+}
+
+/** The December offer of a year review (docs/jmap-space.md#year-review) of the own account only; null otherwise. */
+export function spaceYearReview(object: Json, accountId: string): { year: number } | null {
+  if (object["@type"] !== "SpaceYearReview" || object.accountId !== accountId || !isYear(object.year)) return null;
+  return { year: object.year };
+}
+
+export const isYear = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1970 && value <= 9999;
+
+/** A journal entry's `review`, as far as it can be read; null when it isn't one. */
+export function toYearReview(value: unknown): YearReview | null {
+  if (!isObject(value)) return null;
+  const years = Array.isArray(value.years) ? value.years.filter(isYear) : [];
+  return {
+    years,
+    pending: value.pending === true,
+    error: SORT_ERRORS.find((error) => error === value.error) ?? null,
+    counts: (Array.isArray(value.counts) ? value.counts : []).flatMap((count) =>
+      isObject(count) && isYear(count.year)
+        ? [
+            {
+              year: count.year,
+              done: numberOr(count.done, 0),
+              notes: numberOr(count.notes, 0),
+              entries: numberOr(count.entries, 0),
+            },
+          ]
+        : [],
+    ),
+    summary: text(value.summary),
+    themes: strings(value.themes),
+    people: strings(value.people),
+    highlights: strings(value.highlights),
+    comparison: textOrNull(value.comparison),
   };
 }
 
@@ -155,6 +195,7 @@ export function toJournalEntry(value: unknown): JournalEntry | null {
     prompt: textOrNull(value.prompt),
     photos: strings(value.photos),
     links: toLinks(value.links),
+    review: toYearReview(value.review),
     createdAt: text(value.createdAt),
     updatedAt: text(value.updatedAt),
   };
@@ -337,8 +378,17 @@ export class SpaceApi {
     return this.remove("SpaceNote", id);
   }
 
-  journal(range: { after?: string; before?: string }): Promise<JournalEntry[]> {
-    return this.list("Journal", { ...range }, [{ property: "date", isAscending: false }], toJournalEntry);
+  journal(filter: JournalFilter): Promise<JournalEntry[]> {
+    return this.list("Journal", { ...filter }, [{ property: "date", isAscending: false }], toJournalEntry);
+  }
+
+  /** `Space/review`; the id of the journal entry it is written into. Refusals come as `AssistError`. */
+  async review(years: number[], language: string): Promise<string> {
+    try {
+      return (await this.one<{ jobId: string }>("Space/review", { years, language })).jobId;
+    } catch (error) {
+      throw assistError(error);
+    }
   }
 
   saveJournal(id: string | null, input: JournalInput): Promise<string> {

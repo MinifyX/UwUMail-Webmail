@@ -7,7 +7,7 @@ import { CaptureDialog } from "./Capture";
 import { NoteEditorDialog } from "./Notes";
 import { SortWatcher } from "./Sorted";
 import { ReviewDialog } from "./Review";
-import { openCapture, openReview, openSpaceTask } from "./state";
+import { openCapture, openReview, openSpaceTask, openYearReview } from "./state";
 import { TaskEditorDialog } from "./Tasks";
 
 /**
@@ -23,6 +23,14 @@ export function SpaceDialogs() {
           toast(translate("space.review.title"), "info", undefined, {
             duration: 60_000,
             action: { label: translate("space.reminder.open"), run: () => openReview(event.date) },
+          });
+          return;
+        }
+        if (event.type === "space:yearReview") {
+          const year = event.year;
+          toast(translate("space.yearReview.offer"), "info", undefined, {
+            duration: 60_000,
+            action: { label: translate("space.yearReview.offerOpen"), run: () => openYearReview(year) },
           });
           return;
         }

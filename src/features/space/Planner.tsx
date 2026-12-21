@@ -60,7 +60,11 @@ function WithEvents({ days }: { days: DateKey[] }) {
 function Days({ days, events }: { days: DateKey[]; events: CalendarOccurrence[] }) {
   const { t } = useT();
   const { data: tasks = [] } = useSpaceTasks();
-  const { data: entries = [] } = useJournal({ after: days[0], before: addDays(days[days.length - 1]!, 1) });
+  const { data: entries = [] } = useJournal({
+    after: days[0],
+    before: addDays(days[days.length - 1]!, 1),
+    review: false,
+  });
   const { data: calendars = [] } = useCalendars();
   const today = useSpaceToday();
   return (

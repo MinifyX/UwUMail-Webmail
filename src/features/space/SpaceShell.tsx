@@ -12,6 +12,7 @@ import { PlannerView } from "./Planner";
 import { ProcessedView } from "./Sorted";
 import { openCapture, TASK_VIEWS, useSpaceUi, type SpaceView } from "./state";
 import { TasksView } from "./Tasks";
+import { YearReviewView } from "./YearReview";
 import { useSpaceNotes, useSpaceTasks } from "./useSpace";
 
 /** Wide enough for the sidebar beside the content. */
@@ -25,6 +26,7 @@ const ICON: Record<SpaceView, LucideIcon> = {
   someday: ICONS.cloud,
   planner: ICONS.agenda,
   journal: ICONS.notebook,
+  yearReview: ICONS.history,
   notes: ICONS.note,
   processed: ICONS.ai,
 };
@@ -40,7 +42,7 @@ function useCounts(): Partial<Record<SpaceView, number>> {
   }, [tasks, captured]);
 }
 
-/** Capture, the task buckets, then planner, journal and notes. */
+/** Capture, the task buckets, then planner, journal, year reviews and notes. */
 export function SpaceSidebar({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
   const { t } = useT();
   const view = useSpaceUi((s) => s.view);
@@ -52,6 +54,7 @@ export function SpaceSidebar({ className, onNavigate }: { className?: string; on
         aria-current={view === id ? "page" : undefined}
         onClick={() => {
           useSpaceUi.getState().setView(id);
+          if (id === "yearReview") useSpaceUi.setState({ yearReviewId: null });
           onNavigate?.();
         }}
         className={clsx(
@@ -82,7 +85,9 @@ export function SpaceSidebar({ className, onNavigate }: { className?: string; on
         <ul className="flex flex-col gap-0.5" aria-label={t("space.tasks")}>
           {TASK_VIEWS.map(entry)}
         </ul>
-        <ul className="flex flex-col gap-0.5">{(["planner", "journal", "notes", "processed"] as const).map(entry)}</ul>
+        <ul className="flex flex-col gap-0.5">
+          {(["planner", "journal", "yearReview", "notes", "processed"] as const).map(entry)}
+        </ul>
       </div>
     </nav>
   );
@@ -109,6 +114,8 @@ function Content({ onMenu }: { onMenu?: () => void }) {
             <PlannerView />
           ) : view === "journal" ? (
             <JournalView />
+          ) : view === "yearReview" ? (
+            <YearReviewView />
           ) : view === "notes" ? (
             <NotesView />
           ) : view === "processed" ? (

@@ -8,7 +8,7 @@ import { SPACE_PRESETS, useSaveSpaceSettings, useSpaceSettings, type SpaceSettin
 const SWITCHES: SpaceSettingKey[] = ["space.ai", "space.journal.mood", "space.journal.photos", "space.journal.review"];
 export const REVIEW_TIME = "space.journal.reviewTime";
 
-/** Settings → Space: the preset, the AI, the journal's extras and the evening review. */
+/** Settings → Space: the preset, the AI, the journal's extras, the evening review and the December offer. */
 export function SpaceSettings() {
   const { t } = useT();
   const { data: values } = useSpaceSettings();
@@ -17,6 +17,15 @@ export function SpaceSettings() {
   const timeId = useId();
   if (!values) return null;
   const value = (key: SpaceSettingKey) => tableValue(SPACE_PRESETS, values, key);
+  const switchRow = (key: SpaceSettingKey) => (
+    <Row key={key} label={t(`space.settings.key.${key}`)} description={t(`space.settings.hint.${key}`)}>
+      <Toggle
+        checked={value(key) === true}
+        onChange={(checked) => void save({ [key]: checked })}
+        label={value(key) === true ? t("prm2.settings.isOn") : t("prm2.settings.isOff")}
+      />
+    </Row>
+  );
   const reviewTime = typeof values[REVIEW_TIME] === "string" ? (values[REVIEW_TIME] as string) : "20:00";
   return (
     <>
@@ -33,15 +42,7 @@ export function SpaceSettings() {
           }}
         />
       </Row>
-      {SWITCHES.map((key) => (
-        <Row key={key} label={t(`space.settings.key.${key}`)} description={t(`space.settings.hint.${key}`)}>
-          <Toggle
-            checked={value(key) === true}
-            onChange={(checked) => void save({ [key]: checked })}
-            label={value(key) === true ? t("prm2.settings.isOn") : t("prm2.settings.isOff")}
-          />
-        </Row>
-      ))}
+      {SWITCHES.map(switchRow)}
       {value("space.journal.review") === true && (
         <Row label={<label htmlFor={timeId}>{t("space.settings.reviewTime")}</label>}>
           <TextInput
@@ -76,6 +77,7 @@ export function SpaceSettings() {
           ))}
         </Select>
       </Row>
+      {switchRow("space.review.december")}
     </>
   );
 }

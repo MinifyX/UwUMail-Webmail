@@ -110,6 +110,7 @@ import type {
   NewsSourcePatch,
   NewsSupport,
   JournalEntry,
+  JournalFilter,
   JournalInput,
   SpaceLink,
   SpaceLinkedItem,
@@ -334,7 +335,7 @@ import {
   trashedUntil,
 } from "./receipts";
 import { NewsApi, newsSupport } from "./news";
-import { SpaceApi, spaceReminder, spaceReview, spaceSupport } from "./space";
+import { SpaceApi, spaceReminder, spaceReview, spaceSupport, spaceYearReview } from "./space";
 import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
@@ -683,6 +684,8 @@ export class JmapBackend implements Backend {
         if (reminder) this.emit({ type: "space:reminder", ...reminder });
         const review = spaceReview(object, this.accountId);
         if (review) this.emit({ type: "space:review", ...review });
+        const yearReview = spaceYearReview(object, this.accountId);
+        if (yearReview) this.emit({ type: "space:yearReview", ...yearReview });
       },
     );
   }
@@ -3289,8 +3292,12 @@ export class JmapBackend implements Backend {
     return this.spaceChange((api) => api.undo(id));
   }
 
-  async journal(range: { after?: string; before?: string }): Promise<JournalEntry[]> {
-    return (await this.space()).journal(range);
+  async journal(filter: JournalFilter): Promise<JournalEntry[]> {
+    return (await this.space()).journal(filter);
+  }
+
+  startYearReview(years: number[], language: string): Promise<string> {
+    return this.spaceChange((api) => api.review(years, language));
   }
 
   saveJournal(id: string | null, input: JournalInput): Promise<string> {

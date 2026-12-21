@@ -1250,7 +1250,8 @@
       "hidden": "Ouvrez {{brand}} pour le lire.",
       "approval": "Un assistant IA attend votre validation",
       "reminder": "Rappel",
-      "review": "Qu’as-tu accompli aujourd’hui ?"
+      "review": "Qu’as-tu accompli aujourd’hui ?",
+      "yearReview": "Votre année en rétrospective ?"
     }
   },
   "masked": {
@@ -3355,7 +3356,8 @@
       "planner": "Agenda",
       "journal": "Journal",
       "notes": "Notes",
-      "processed": "Triées"
+      "processed": "Triées",
+      "yearReview": "Rétrospective"
     },
     "empty": {
       "today": "Rien à faire aujourd'hui.",
@@ -3487,7 +3489,7 @@
     "settings": {
       "preset": "Préréglage",
       "presets": {
-        "off": "Calme : ni IA, ni humeur, photos ou questions, pas de bilan du soir.",
+        "off": "Calme : ni IA, ni humeur, photos ou questions, ni bilan du soir ni rétrospective.",
         "balanced": "Équilibré : tri par l’IA, humeur, photos et la question du jour de la liste.",
         "on": "Tout : questions écrites par l’IA et bilan du soir en plus.",
         "custom": "Votre propre mélange des réglages ci-dessous."
@@ -3500,6 +3502,9 @@
             "photos": "Photos dans le journal",
             "review": "Bilan du soir",
             "prompts": "Questions d’écriture"
+          },
+          "review": {
+            "december": "Rétrospective de l’année en décembre"
           }
         }
       },
@@ -3511,6 +3516,9 @@
             "photos": "Des images pour une entrée, stockées chiffrées sur le serveur.",
             "review": "Une fois par jour, une notification demande ce que vous avez fait et propose de reporter le reste à demain.",
             "prompts": "Une question au-dessus de l’entrée pour se lancer. Les questions de l’IA lisent vos trois dernières entrées non privées."
+          },
+          "review": {
+            "december": "En décembre, une notification demande si l’IA doit résumer votre année. Rien n’est envoyé au fournisseur avant votre accord."
           }
         }
       },
@@ -3550,6 +3558,39 @@
       "moveRest_other": "Reporter le reste à demain",
       "moved_one": "{{count}} tâche reportée à demain.",
       "moved_other": "{{count}} tâches reportées à demain."
+    },
+    "yearReview": {
+      "earlier": "Rétrospectives précédentes",
+      "empty": "Pas encore de rétrospective.",
+      "titleFor": "Rétrospective {{years}}",
+      "writing": "En cours d’écriture",
+      "failedTag": "Échec",
+      "pick": "Sur quelles années voulez-vous revenir ?",
+      "hint": "L’assistant lit vos tâches faites, notes et entrées de journal de ces années. Il ne lit jamais les entrées privées.",
+      "start": "Écrire la rétrospective",
+      "retry": "Réessayer",
+      "all": "Toutes les rétrospectives",
+      "delete": "Supprimer la rétrospective",
+      "deleted": "Rétrospective supprimée.",
+      "pending": "Votre rétrospective est en cours d’écriture. Cela peut prendre une ou deux minutes. Vous pouvez continuer ailleurs.",
+      "done": "Accompli",
+      "doneIn": "Tâches faites en {{year}}",
+      "alsoWrote": "Notes : {{notes}} · Journal : {{entries}}",
+      "themes": "Thèmes",
+      "people": "Personnes",
+      "openContact": "Ouvrir le contact {{name}}",
+      "highlights": "Moments forts",
+      "comparison": "En comparaison",
+      "badge": "Rétrospective",
+      "offer": "Votre année en rétrospective ?",
+      "offerOpen": "Voir",
+      "error": {
+        "nothingFound": "Ces années ne contiennent rien sur quoi l’assistant pourrait revenir.",
+        "overQuota": "La limite quotidienne de votre fournisseur d’IA est atteinte. Réessayez demain.",
+        "unavailable": "Aucun fournisseur d’IA n’est joignable pour le moment. Réessayez plus tard.",
+        "failed": "La rétrospective a échoué. Réessayez.",
+        "running": "Une rétrospective est déjà en cours. Attendez qu’elle soit terminée."
+      }
     }
   }
 }

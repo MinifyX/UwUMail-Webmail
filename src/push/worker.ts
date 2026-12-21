@@ -23,6 +23,7 @@ import {
   approvalNotification,
   reminderNotification,
   reviewNotification,
+  yearReviewNotification,
   deliveredTo,
   genericNotification,
   inQuietHours,
@@ -174,6 +175,10 @@ export async function handlePush(env: WorkerEnv, data: unknown): Promise<void> {
   const payload = parsePayload(data);
   if (payload.kind === "approval") {
     await announceApproval(env, config, payload);
+    return;
+  }
+  if (payload.kind === "yearReview") {
+    if (!(await env.webmailInFront())) await env.showNotification(yearReviewNotification(payload, config));
     return;
   }
   if (payload.kind === "review") {

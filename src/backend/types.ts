@@ -1517,6 +1517,8 @@ export type BackendEvent =
   | { type: "space:reminder"; taskId: string; title: string }
   /** The evening review came (`SpaceReview`), while the webmail is open. */
   | ({ type: "space:review" } & SpaceReview)
+  /** The December offer of a year review came (`SpaceYearReview`), while the webmail is open. */
+  | { type: "space:yearReview"; year: number }
   /** The own profile picture or its settings changed, here or elsewhere. */
   | { type: "profile:changed" }
   /** The AI assistant's providers, settings or labels changed, here or on another device. */
@@ -2558,8 +2560,34 @@ export interface JournalEntry {
   /** Blob ids of its photos. */
   photos: string[];
   links: SpaceLink[];
+  /** A year review's result, set by the server only; null for every other entry. */
+  review: YearReview | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** A year review (`Space/review`), written by the person's AI into a journal entry of its own. */
+export interface YearReview {
+  years: number[];
+  /** True while the AI still writes it. */
+  pending: boolean;
+  error: SpaceSortError | null;
+  /** The server's own counts per year: done tasks, notes and journal entries that aren't private. */
+  counts: { year: number; done: number; notes: number; entries: number }[];
+  summary: string;
+  themes: string[];
+  /** Names of contacts, as they are in the data. */
+  people: string[];
+  highlights: string[];
+  /** Only for several years. */
+  comparison: string | null;
+}
+
+/** Which journal entries: days from `after` up to before `before`, and only (true) or no (false) year reviews. */
+export interface JournalFilter {
+  after?: string;
+  before?: string;
+  review?: boolean;
 }
 
 export type JournalInput = Partial<

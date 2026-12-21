@@ -1212,7 +1212,8 @@
       "hidden": "Open {{brand}} om hem te lezen.",
       "approval": "Een AI-assistent wacht op je goedkeuring",
       "reminder": "Herinnering",
-      "review": "Wat heb je vandaag gedaan?"
+      "review": "Wat heb je vandaag gedaan?",
+      "yearReview": "Je jaar in een terugblik?"
     }
   },
   "masked": {
@@ -3276,7 +3277,8 @@
       "planner": "Planner",
       "journal": "Dagboek",
       "notes": "Notities",
-      "processed": "Gesorteerd"
+      "processed": "Gesorteerd",
+      "yearReview": "Terugblik"
     },
     "empty": {
       "today": "Vandaag hoeft er niets.",
@@ -3408,7 +3410,7 @@
     "settings": {
       "preset": "Voorinstelling",
       "presets": {
-        "off": "Rustig: geen AI, geen stemming, foto’s of vragen, geen avondterugblik.",
+        "off": "Rustig: geen AI, geen stemming, foto’s of vragen, geen avond- of jaarterugblik.",
         "balanced": "Gebalanceerd: AI sorteert, stemming, foto’s en de vraag van de dag uit de lijst.",
         "on": "Alles aan: vragen van de AI en de avondterugblik erbij.",
         "custom": "Je eigen mix van de instellingen hieronder."
@@ -3421,6 +3423,9 @@
             "photos": "Foto’s in het dagboek",
             "review": "Avondterugblik",
             "prompts": "Schrijfvragen"
+          },
+          "review": {
+            "december": "Jaarterugblik in december"
           }
         }
       },
@@ -3432,6 +3437,9 @@
             "photos": "Afbeeldingen bij een item, versleuteld opgeslagen op de server.",
             "review": "Eén keer per dag vraagt een melding wat je gedaan hebt en biedt aan de rest naar morgen te schuiven.",
             "prompts": "Een vraag boven het item om te beginnen. Vragen van de AI lezen je laatste drie items die niet privé zijn."
+          },
+          "review": {
+            "december": "In december vraagt een melding of de AI je jaar moet samenvatten. Pas als je ja zegt, gaat er iets naar de aanbieder."
           }
         }
       },
@@ -3471,6 +3479,39 @@
       "moveRest_other": "Rest naar morgen",
       "moved_one": "{{count}} taak naar morgen verplaatst.",
       "moved_other": "{{count}} taken naar morgen verplaatst."
+    },
+    "yearReview": {
+      "earlier": "Eerdere terugblikken",
+      "empty": "Nog geen terugblik.",
+      "titleFor": "Terugblik {{years}}",
+      "writing": "Wordt geschreven",
+      "failedTag": "Mislukt",
+      "pick": "Op welke jaren wil je terugkijken?",
+      "hint": "De assistent leest je afgeronde taken, notities en dagboekitems van die jaren. Privé-items leest hij nooit.",
+      "start": "Terugblik schrijven",
+      "retry": "Opnieuw proberen",
+      "all": "Alle terugblikken",
+      "delete": "Terugblik verwijderen",
+      "deleted": "Terugblik verwijderd.",
+      "pending": "Je terugblik wordt geschreven. Dat kan een minuut of twee duren. Je kunt intussen verder met iets anders.",
+      "done": "Gedaan",
+      "doneIn": "Taken gedaan in {{year}}",
+      "alsoWrote": "Notities: {{notes}} · Dagboek: {{entries}}",
+      "themes": "Thema’s",
+      "people": "Mensen",
+      "openContact": "Contact {{name}} openen",
+      "highlights": "Hoogtepunten",
+      "comparison": "Vergeleken",
+      "badge": "Terugblik",
+      "offer": "Je jaar in een terugblik?",
+      "offerOpen": "Bekijken",
+      "error": {
+        "nothingFound": "In deze jaren is er niets waarop de assistent kan terugkijken.",
+        "overQuota": "De daglimiet van je AI-aanbieder is bereikt. Probeer het morgen opnieuw.",
+        "unavailable": "Er is nu geen AI-aanbieder bereikbaar. Probeer het later opnieuw.",
+        "failed": "De terugblik is mislukt. Probeer het opnieuw.",
+        "running": "Er wordt al een terugblik geschreven. Wacht tot die klaar is."
+      }
     }
   }
 }

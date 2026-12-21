@@ -2,9 +2,10 @@ import { create } from "zustand";
 import type { SpaceBucket } from "@/backend/types";
 import { todayKey, type DateKey } from "@/lib/calendarDates";
 import { JMAP_ID } from "@/push/shared";
+import { useUi } from "@/state/ui";
 
-/** What Space shows: a task bucket (the inbox with the captured notes), the planner, journal or notes. */
-export type SpaceView = SpaceBucket | "planner" | "journal" | "notes" | "processed";
+/** What Space shows: a task bucket (the inbox with the captured notes), the planner, journal, year reviews or notes. */
+export type SpaceView = SpaceBucket | "planner" | "journal" | "yearReview" | "notes" | "processed";
 
 export const TASK_VIEWS: SpaceBucket[] = ["inbox", "today", "soon", "planned", "someday"];
 
@@ -22,6 +23,10 @@ interface SpaceUiState {
   journalDate: DateKey;
   /** The evening review's day while it shows. */
   reviewDate: DateKey | null;
+  /** The years picked for a new year review; null for this year. */
+  yearReviewYears: number[] | null;
+  /** The year review shown (its journal entry's id); null for the start and the list. */
+  yearReviewId: string | null;
   /**
    * Notes the AI is sorting, by id: the note's `updatedAt` when it started (null right after
    * capture) and when it was asked for; lists loaded before that say nothing about it yet.
@@ -41,6 +46,8 @@ export const useSpaceUi = create<SpaceUiState>((set) => ({
   plannerDate: todayKey(),
   journalDate: todayKey(),
   reviewDate: null,
+  yearReviewYears: null,
+  yearReviewId: null,
   sorting: {},
   setView: (view) => set({ view }),
 }));
@@ -52,6 +59,12 @@ export type LinkTarget = { type: "SpaceNote" | "Journal" | "SpaceTask"; id: stri
 
 /** Shows the evening review of a day. */
 export const openReview = (date: DateKey) => useSpaceUi.setState({ reviewDate: date });
+
+/** Shows Space's year reviews; with a year (from the December offer) that year is picked. */
+export function openYearReview(year?: number) {
+  useUi.getState().setSection("space");
+  useSpaceUi.setState({ view: "yearReview", yearReviewYears: year ? [year] : null, yearReviewId: null });
+}
 
 /** Opens a Space item from a link to it (a contact's or a mail's "In Space"). */
 export function openSpaceItem(item: LinkTarget & { date?: string }) {
@@ -70,11 +83,13 @@ export const openSpaceTask = (id: string) => useSpaceUi.setState({ editingTask: 
 export function openTaskFromAddress(location: Pick<Location, "search" | "pathname" | "hash"> = window.location) {
   const params = new URLSearchParams(location.search);
   const id = params.get("task");
-  // `?review=2026-12-21`: a click on the evening review, the same way.
+  // `?review=2026-12-21`: a click on the evening review, the same way; `?yearReview=2026` the year's.
   const review = params.get("review");
-  if (id === null && review === null) return;
+  const year = params.get("yearReview");
+  if (id === null && review === null && year === null) return;
   params.delete("task");
   params.delete("review");
+  params.delete("yearReview");
   const rest = params.toString();
   window.history.replaceState(
     window.history.state,
@@ -83,6 +98,7 @@ export function openTaskFromAddress(location: Pick<Location, "search" | "pathnam
   );
   if (id !== null && JMAP_ID.test(id)) openSpaceTask(id);
   if (review !== null && /^\d{4}-\d{2}-\d{2}$/.test(review)) openReview(review);
+  if (year !== null && /^\d{4}$/.test(year) && Number(year) >= 1970) openYearReview(Number(year));
 }
 
 /** Shows these notes as being sorted until they change; `at` is when the sort was asked for. */

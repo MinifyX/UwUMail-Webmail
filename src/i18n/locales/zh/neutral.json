@@ -1171,7 +1171,8 @@
       "hidden": "打开 {{brand}} 阅读。",
       "approval": "一个 AI 助手正在等待你的审批",
       "reminder": "提醒",
-      "review": "今天完成了什么？"
+      "review": "今天完成了什么？",
+      "yearReview": "回顾你的这一年？"
     }
   },
   "masked": {
@@ -3167,7 +3168,8 @@
       "planner": "计划",
       "journal": "日记",
       "notes": "笔记",
-      "processed": "已整理"
+      "processed": "已整理",
+      "yearReview": "回顾"
     },
     "empty": {
       "today": "今天没有到期的任务。",
@@ -3299,7 +3301,7 @@
     "settings": {
       "preset": "预设",
       "presets": {
-        "off": "安静：没有 AI、心情、照片或提示，也没有晚间回顾。",
+        "off": "安静：无 AI、无心情、照片或提示，无晚间和年度回顾。",
         "balanced": "平衡：AI 整理、心情、照片和列表中的每日提示。",
         "on": "全部：还包括 AI 写的提示和晚间回顾。",
         "custom": "你自己对下列设置的组合。"
@@ -3312,6 +3314,9 @@
             "photos": "日记中的照片",
             "review": "晚间回顾",
             "prompts": "写作提示"
+          },
+          "review": {
+            "december": "十二月的年度回顾"
           }
         }
       },
@@ -3323,6 +3328,9 @@
             "photos": "为日记添加图片，在服务器上加密保存。",
             "review": "每天一次通知询问你完成了什么，并可把剩下的移到明天。",
             "prompts": "日记上方的一个问题帮你开始写。AI 写的提示会读取你最近三篇非私密日记。"
+          },
+          "review": {
+            "december": "十二月时，通知会询问是否让 AI 总结你的一年。在你同意之前，不会向提供商发送任何内容。"
           }
         }
       },
@@ -3362,6 +3370,39 @@
       "moveRest_other": "其余移到明天",
       "moved_one": "已将 {{count}} 个任务移到明天。",
       "moved_other": "已将 {{count}} 个任务移到明天。"
+    },
+    "yearReview": {
+      "earlier": "以前的回顾",
+      "empty": "还没有回顾。",
+      "titleFor": "回顾 {{years}}",
+      "writing": "正在撰写",
+      "failedTag": "未成功",
+      "pick": "你想回顾哪些年份？",
+      "hint": "助手会读取这些年份里已完成的任务、笔记和日记。它从不读取私密日记。",
+      "start": "撰写回顾",
+      "retry": "重试",
+      "all": "所有回顾",
+      "delete": "删除回顾",
+      "deleted": "回顾已删除。",
+      "pending": "正在撰写你的回顾，可能需要一两分钟。你可以先去做别的事。",
+      "done": "已完成",
+      "doneIn": "{{year}} 年完成的任务",
+      "alsoWrote": "笔记：{{notes}} · 日记：{{entries}}",
+      "themes": "主题",
+      "people": "人物",
+      "openContact": "打开联系人 {{name}}",
+      "highlights": "亮点",
+      "comparison": "对比",
+      "badge": "回顾",
+      "offer": "回顾你的这一年？",
+      "offerOpen": "查看",
+      "error": {
+        "nothingFound": "这些年份里没有可供助手回顾的内容。",
+        "overQuota": "你的 AI 提供商今日额度已用完，请明天再试。",
+        "unavailable": "目前无法连接 AI 提供商，请稍后再试。",
+        "failed": "回顾未能完成，请重试。",
+        "running": "已有一个回顾正在撰写，请等它完成。"
+      }
     }
   }
 }

@@ -7,6 +7,7 @@ import {
   IconButton,
   ICONS,
   Pill,
+  Tag,
   TextArea,
   TextInput,
   Toggle,
@@ -26,6 +27,7 @@ import { toast } from "@/state/toasts";
 import { formatDayLong } from "../calendar/format";
 import { LinksField } from "./Links";
 import { useSpaceUi } from "./state";
+import { reviewYears } from "./YearReview";
 import { spaceErrorText, useJournal, useSpaceActions, useSpaceSetting, useSpaceSupport } from "./useSpace";
 
 /** One entry per day: the day picked on top, the earlier ones below. */
@@ -33,7 +35,11 @@ export function JournalView() {
   const { t } = useT();
   const date = useSpaceUi((s) => s.journalDate);
   const setDate = (journalDate: string) => useSpaceUi.setState({ journalDate });
-  const { data: day, isPending, isPlaceholderData } = useJournal({ after: date, before: addDays(date, 1) });
+  const {
+    data: day,
+    isPending,
+    isPlaceholderData,
+  } = useJournal({ after: date, before: addDays(date, 1), review: false });
   const { data: entries = [] } = useJournal({});
   const entry = day?.find((item) => item.date === date) ?? null;
   return (
@@ -77,20 +83,31 @@ export function JournalView() {
               <li key={item.id}>
                 <button
                   type="button"
-                  aria-current={item.date === date ? "true" : undefined}
-                  onClick={() => setDate(item.date)}
+                  aria-current={item.date === date && !item.review ? "true" : undefined}
+                  onClick={() =>
+                    item.review
+                      ? useSpaceUi.setState({ view: "yearReview", yearReviewId: item.id })
+                      : setDate(item.date)
+                  }
                   className={clsx(
                     "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left",
-                    item.date === date ? "bg-accent-tint text-accent-ink" : "hover:bg-accent-tint/50",
+                    item.date === date && !item.review ? "bg-accent-tint text-accent-ink" : "hover:bg-accent-tint/50",
                   )}
                 >
                   <span className="w-40 shrink-0 text-meta font-semibold">{formatDayLong(item.date)}</span>
+                  {item.review && (
+                    <Tag tone="pink" className="shrink-0">
+                      {t("space.yearReview.badge")}
+                    </Tag>
+                  )}
                   {item.mood !== null && (
                     <span className="shrink-0" role="img" aria-label={t(`space.journal.moods.${item.mood}`)}>
                       {MOODS[item.mood - 1]}
                     </span>
                   )}
-                  <span className="min-w-0 flex-1 truncate text-body">{item.text}</span>
+                  <span className="min-w-0 flex-1 truncate text-body">
+                    {item.review ? t("space.yearReview.titleFor", { years: reviewYears(item.review) }) : item.text}
+                  </span>
                   {item.private && (
                     <Icon
                       icon={ICONS.locked}
