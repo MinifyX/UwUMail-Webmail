@@ -9,6 +9,7 @@ import { useUi } from "@/state/ui";
 import { JournalView } from "./Journal";
 import { NotesView } from "./Notes";
 import { PlannerView } from "./Planner";
+import { ProcessedView } from "./Sorted";
 import { openCapture, TASK_VIEWS, useSpaceUi, type SpaceView } from "./state";
 import { TasksView } from "./Tasks";
 import { useSpaceNotes, useSpaceTasks } from "./useSpace";
@@ -25,6 +26,7 @@ const ICON: Record<SpaceView, LucideIcon> = {
   planner: ICONS.agenda,
   journal: ICONS.notebook,
   notes: ICONS.note,
+  processed: ICONS.ai,
 };
 
 /** How many open tasks each bucket holds; the inbox counts the captured notes too. */
@@ -80,7 +82,7 @@ export function SpaceSidebar({ className, onNavigate }: { className?: string; on
         <ul className="flex flex-col gap-0.5" aria-label={t("space.tasks")}>
           {TASK_VIEWS.map(entry)}
         </ul>
-        <ul className="flex flex-col gap-0.5">{(["planner", "journal", "notes"] as const).map(entry)}</ul>
+        <ul className="flex flex-col gap-0.5">{(["planner", "journal", "notes", "processed"] as const).map(entry)}</ul>
       </div>
     </nav>
   );
@@ -109,6 +111,8 @@ function Content({ onMenu }: { onMenu?: () => void }) {
             <JournalView />
           ) : view === "notes" ? (
             <NotesView />
+          ) : view === "processed" ? (
+            <ProcessedView />
           ) : (
             <TasksView key={view} bucket={view} />
           )}

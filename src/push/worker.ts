@@ -21,6 +21,7 @@ import {
   PUSH_TYPES,
   QUIET_TAG,
   approvalNotification,
+  reminderNotification,
   deliveredTo,
   genericNotification,
   inQuietHours,
@@ -172,6 +173,12 @@ export async function handlePush(env: WorkerEnv, data: unknown): Promise<void> {
   const payload = parsePayload(data);
   if (payload.kind === "approval") {
     await announceApproval(env, config, payload);
+    return;
+  }
+  if (payload.kind === "reminder") {
+    // With the webmail in front a toast shows it (it hears the reminder itself). shortcut: lost if
+    // that tab's push connection is reconnecting right then, as for approvals; ack from the tab if that bites.
+    if (!(await env.webmailInFront())) await env.showNotification(reminderNotification(payload, config));
     return;
   }
   await withServer(env, config, async (server) => {

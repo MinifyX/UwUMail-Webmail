@@ -3,6 +3,7 @@ import {
   Dialog,
   EmptyState,
   Field,
+  Icon,
   IconButton,
   ICONS,
   Menu,
@@ -11,15 +12,20 @@ import {
   TextInput,
 } from "@uwusuite/design";
 import clsx from "clsx";
-import { useId, useMemo, useState, type FormEvent } from "react";
-import type { SpaceBucket, SpaceTask, SpaceTaskInput } from "@/backend/types";
+import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
+import type { SpaceBucket, SpaceNote, SpaceTask, SpaceTaskInput } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { clockOf } from "@/lib/calendarDates";
 import { dueDay, editPatch, movePatch, nestTasks, SPACE_LIST_LIMIT } from "@/lib/space";
+import { toast } from "@/state/toasts";
 import { formatDateMedium, formatTime } from "../calendar/format";
+import { useIsSorting } from "./Sorted";
 import { TASK_VIEWS, useSpaceUi } from "./state";
 import { useSpaceActions, useSpaceNotes, useSpaceSupport, useSpaceTasks, useSpaceToday } from "./useSpace";
+
+/** When a reminder rings that has a day and no time, like the server's AI reminders. */
+const DEFAULT_ALERT_TIME = "09:00";
 
 /** "Mon, 21 Dec" or "Mon, 21 Dec, 10:30": the due day, with the time when it has one. */
 export function formatDue(due: string): string {
@@ -135,9 +141,16 @@ export function TaskRow({ task }: { task: SpaceTask }) {
         className="flex min-w-0 flex-1 flex-col items-start py-1.5 text-left"
       >
         <span className="w-full truncate text-body">{task.title || t("space.task.untitled")}</span>
-        {(task.due || task.notes) && (
+        {(task.due || task.notes || task.alert) && (
           <span className="flex w-full gap-2 text-meta text-muted">
             {task.due && <span className={clsx("shrink-0", overdue && "text-danger")}>{formatDue(task.due)}</span>}
+            {task.alert && (
+              <span className="flex shrink-0 items-center gap-1">
+                <Icon icon={ICONS.reminder} size="sm" />
+                <span className="sr-only">{t("space.task.alert")}</span>
+                {formatDue(task.alert)}
+              </span>
+            )}
             {task.notes && <span className="truncate">{task.notes}</span>}
           </span>
         )}
@@ -184,36 +197,69 @@ export function TaskRow({ task }: { task: SpaceTask }) {
   );
 }
 
-/** What Space/capture stored and nobody sorted yet: keep it as a note, make it a task, or drop it. */
+/**
+ * What Space/capture stored and nobody sorted yet: the AI sorts it (again), or keep it as a note,
+ * make it a task, or drop it.
+ */
 function CapturedNotes() {
   const { t } = useT();
   const { data: notes = [] } = useSpaceNotes({ state: "inbox" });
+  const sorting = useSpaceUi((s) => s.sorting);
   const actions = useSpaceActions();
   if (notes.length === 0) return <EmptyState compact art={<NyuScene name="inbox" />} title={t("space.inboxEmpty")} />;
+  // A note the AI found nothing in is only sorted again on its own button.
+  const unsorted = notes.filter((note) => !sorting[note.id] && note.sortError !== "nothingFound");
   return (
     <section aria-labelledby="space-captured" className="flex flex-col gap-2">
-      <h2 id="space-captured" className="text-caption font-bold tracking-wide text-muted uppercase">
-        {t("space.capturedHeading")}
-      </h2>
+      <div className="flex min-h-9 items-center gap-2">
+        <h2 id="space-captured" className="flex-1 text-caption font-bold tracking-wide text-muted uppercase">
+          {t("space.capturedHeading")}
+        </h2>
+        {unsorted.length > 1 && (
+          <Button size="sm" variant="ghost" icon={ICONS.ai} onClick={() => void actions.process(unsorted)}>
+            {t("space.sortAll")}
+          </Button>
+        )}
+      </div>
       <ul className="flex flex-col gap-2">
         {notes.map((note) => (
-          <li key={note.id} className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
-            <p className="text-body whitespace-pre-wrap">{note.text}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" icon={ICONS.done} onClick={() => void actions.toTask(note)}>
-                {t("space.note.toTask")}
-              </Button>
-              <Button size="sm" icon={ICONS.note} onClick={() => void actions.saveNote(note.id, { state: "note" })}>
-                {t("space.note.keep")}
-              </Button>
-              <Button size="sm" variant="ghost" icon={ICONS.delete} onClick={() => void actions.removeNote(note)}>
-                {t("common.remove")}
-              </Button>
-            </div>
-          </li>
+          <CapturedNote key={note.id} note={note} />
         ))}
       </ul>
     </section>
+  );
+}
+
+function CapturedNote({ note }: { note: SpaceNote }) {
+  const { t } = useT();
+  const actions = useSpaceActions();
+  const sorting = useIsSorting(note);
+  return (
+    <li className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
+      <p className="text-body whitespace-pre-wrap">{note.text}</p>
+      <p className="text-meta text-muted" aria-live="polite">
+        {sorting ? t("space.sorting") : note.sortError ? t(`space.sortError.${note.sortError}`) : null}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" icon={ICONS.ai} busy={sorting} onClick={() => void actions.process([note])}>
+          {t(note.sortError ? "space.sortAgain" : "space.sort")}
+        </Button>
+        <Button size="sm" variant="secondary" icon={ICONS.done} onClick={() => void actions.toTask(note)}>
+          {t("space.note.toTask")}
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={ICONS.note}
+          onClick={() => void actions.saveNote(note.id, { state: "note" })}
+        >
+          {t("space.note.keep")}
+        </Button>
+        <Button size="sm" variant="ghost" icon={ICONS.delete} onClick={() => void actions.removeNote(note)}>
+          {t("common.remove")}
+        </Button>
+      </div>
+    </li>
   );
 }
 
@@ -233,6 +279,13 @@ export function TaskEditorDialog() {
 function TaskEditor({ id, parentId, onClose }: { id: string | null; parentId: string | null; onClose: () => void }) {
   const { data: tasks } = useSpaceTasks();
   const task = id ? tasks?.find((item) => item.id === id) : undefined;
+  // Done, deleted or past the list's limit: a reminder or link to it says so instead of nothing.
+  const missing = id !== null && tasks !== undefined && !task;
+  useEffect(() => {
+    if (!missing) return;
+    toast(translate("space.error.notFound"), "error");
+    onClose();
+  }, [missing, onClose]);
   if (id && !task) return null;
   return <TaskForm task={task} tasks={tasks ?? []} parentId={parentId} onClose={onClose} />;
 }
@@ -263,6 +316,8 @@ function TaskForm({
   const [time, setTime] = useState(task?.due && task.due.length > 10 ? clockOf(task.due) : "");
   const [bucket, setBucket] = useState<SpaceBucket>(startBucket);
   const [parent, setParent] = useState(task?.parentId ?? parentId ?? "");
+  const [alertDate, setAlertDate] = useState(dueDay(task?.alert ?? null) ?? "");
+  const [alertTime, setAlertTime] = useState(task?.alert ? clockOf(task.alert) : "");
   const [busy, setBusy] = useState(false);
   const formId = useId();
   const lists = tasks.filter((item) => item.parentId === null && item.id !== id);
@@ -279,6 +334,9 @@ function TaskForm({
     event.preventDefault();
     if (!title.trim()) return;
     const patch: SpaceTaskInput = { title: title.trim(), notes, parentId: parent || null, ...edit.patch };
+    // Only a changed reminder is written: writing replaces every alarm a calendar app set.
+    const alert = alertDate ? `${alertDate}T${alertTime || DEFAULT_ALERT_TIME}:00` : null;
+    if (alert?.slice(0, 16) !== task?.alert?.slice(0, 16)) patch.alert = alert;
     setBusy(true);
     const saved = await actions.saveTask(id, patch);
     setBusy(false);
@@ -354,6 +412,31 @@ function TaskForm({
                 value={time}
                 disabled={!date}
                 onChange={(event) => setTime(event.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t("space.task.alert")} hint={t("space.task.alertHint")}>
+            {(fieldId, describedBy) => (
+              <TextInput
+                id={fieldId}
+                aria-describedby={describedBy}
+                type="date"
+                value={alertDate}
+                onChange={(event) => setAlertDate(event.target.value)}
+              />
+            )}
+          </Field>
+          <Field label={t("space.task.alertTime")}>
+            {(fieldId) => (
+              <TextInput
+                id={fieldId}
+                type="time"
+                value={alertTime}
+                disabled={!alertDate}
+                placeholder={DEFAULT_ALERT_TIME}
+                onChange={(event) => setAlertTime(event.target.value)}
               />
             )}
           </Field>

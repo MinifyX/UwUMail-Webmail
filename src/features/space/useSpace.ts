@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend, BackendError } from "@/backend/backend";
 import { JmapMethodError } from "@/backend/jmap/client";
 import type {
@@ -7,6 +7,7 @@ import type {
   SpaceNote,
   SpaceNoteFilter,
   SpaceNoteInput,
+  SpaceResult,
   SpaceSupport,
   SpaceTask,
   SpaceTaskInput,
@@ -17,6 +18,44 @@ import { queryKeys } from "@/lib/queries";
 import { todayIn } from "@/lib/space";
 import { useCalendars } from "../calendar/useCalendarData";
 import { toast } from "@/state/toasts";
+import { stopSorting, watchSorting } from "./state";
+
+/** The user setting that lets the AI sort captured notes by itself; on unless set to false. */
+export const SPACE_AI_SETTING = "space.ai";
+const spaceAiKey = [...queryKeys.space, "ai"] as const;
+
+const loadSpaceAi = async () => (await backend().loadUserSettings()).values[SPACE_AI_SETTING] !== false;
+
+/**
+ * Whether the server sorts a captured note by itself: the person lets it (`space.ai`) and a
+ * provider may summarize for them. False when that can't be found out.
+ */
+async function sortsByItself(client: QueryClient): Promise<boolean> {
+  try {
+    const [ai, assist] = await Promise.all([
+      client.fetchQuery({ queryKey: spaceAiKey, queryFn: loadSpaceAi }),
+      client.fetchQuery({ queryKey: queryKeys.assistSettings, queryFn: () => backend().assistSettings() }),
+    ]);
+    return ai && assist.effective.summarize !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function useSpaceAi() {
+  const { data: available = false } = useSpaceAvailable();
+  return useQuery({
+    queryKey: spaceAiKey,
+    queryFn: loadSpaceAi,
+    enabled: available,
+  });
+}
+
+/** "Task “Call Tom”": one thing the AI made, by its kind and title. */
+export function resultLabel(result: SpaceResult): string {
+  const kind = translate(`space.result.kind.${result.type}`);
+  return result.title ? translate("space.result.item", { kind, title: result.title }) : kind;
+}
 
 /** What the server allows; null without Space (it needs CalDAV for the account). */
 export function useSpaceSupport() {
@@ -29,12 +68,12 @@ export function useSpaceAvailable() {
   return { data: data === undefined ? undefined : data !== null };
 }
 
-export function useSpaceNotes(filter: SpaceNoteFilter) {
+export function useSpaceNotes(filter: SpaceNoteFilter, enabled = true) {
   const { data: available = false } = useSpaceAvailable();
   return useQuery({
     queryKey: [...queryKeys.space, "notes", filter],
     queryFn: () => backend().spaceNotes(filter),
-    enabled: available,
+    enabled: available && enabled,
     placeholderData: (previous) => previous,
   });
 }
@@ -79,6 +118,7 @@ export function spaceErrorText(error: unknown): string {
   if (code === "invalid_input" && error instanceof BackendError && error.message.startsWith("done:"))
     return translate("space.task.repeating");
   if (code === "not_found") return translate("space.error.notFound");
+  if (code === "not_supported") return translate("space.error.noAi");
   if (code === "forbidden") return translate("space.error.quota");
   if (code === "invalid_input") return translate("space.error.invalid");
   if (code === "connection_failed") return translate("space.error.connection");
@@ -103,7 +143,43 @@ export function useSpaceActions() {
   const undoable = (message: string, undo: () => void) =>
     toast(message, "success", undefined, { action: { label: translate("space.undo"), run: undo } });
   return {
-    capture: (text: string) => run(() => backend().spaceCapture(text)),
+    /** Stores it; while the AI sorts by itself, the note shows as being sorted. */
+    capture: async (text: string) => {
+      const at = Date.now();
+      const id = await run(() => backend().spaceCapture(text));
+      if (id !== undefined && (await sortsByItself(client))) watchSorting([{ id, updatedAt: null }], at);
+      return id;
+    },
+    /** Has the AI sort these inbox notes ("Neu sortieren"), also with the switch off. */
+    process: async (notes: SpaceNote[]) => {
+      const at = Date.now();
+      const sorting = await run(() => backend().processSpaceNotes(notes.map((note) => note.id)));
+      if (sorting)
+        watchSorting(
+          notes.filter((note) => sorting.includes(note.id)),
+          at,
+        );
+    },
+    /** Takes back what the AI made of a note; it goes back to the inbox. */
+    undoSort: async (note: SpaceNote) => {
+      stopSorting([note.id]);
+      if (
+        (await run(() =>
+          backend()
+            .undoSpaceNote(note.id)
+            .then(() => true),
+        )) === true
+      )
+        toast(translate("space.result.undone"), "success");
+    },
+    /** Switches the AI sorting of captured notes on or off. */
+    setAi: async (on: boolean) => {
+      const outcome = await backend()
+        .saveUserSettings({ [SPACE_AI_SETTING]: on })
+        .catch(() => ({ ok: false, type: "connection" }) as const);
+      if (!outcome.ok) toast(translate("space.error.generic"), "error");
+      await client.invalidateQueries({ queryKey: spaceAiKey });
+    },
     saveTask,
     saveNote,
     saveJournal: (id: string | null, input: JournalInput) => run(() => backend().saveJournal(id, input)),
@@ -150,6 +226,7 @@ export function useSpaceActions() {
             due: task.due,
             bucket: task.bucket,
             parentId: task.parentId,
+            alert: task.alert,
           }),
       );
     },
@@ -170,7 +247,7 @@ export function useSpaceActions() {
         translate("space.note.deleted"),
         () =>
           void saveNote(null, {
-            state: note.state,
+            state: note.state === "inbox" ? "inbox" : "note",
             text: note.text,
             tags: note.tags,
             pinned: note.pinned,

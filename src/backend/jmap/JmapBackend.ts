@@ -331,7 +331,7 @@ import {
   trashedUntil,
 } from "./receipts";
 import { NewsApi, newsSupport } from "./news";
-import { SpaceApi, spaceSupport } from "./space";
+import { SpaceApi, spaceReminder, spaceSupport } from "./space";
 import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
@@ -643,37 +643,43 @@ export class JmapBackend implements Backend {
 
   private listenForPush(): void {
     this.stopPush?.();
-    this.stopPush = watchPush((all) => {
-      // Folders somebody shares: only their mail and folders, under their account.
-      for (const [accountId, types] of Object.entries(all)) {
-        if (accountId === this.accountId || !this.sharedIds().includes(accountId)) continue;
-        if (types.Mailbox) void this.loadFolders();
-        if (types.Email || types.Mailbox) this.emit({ type: "mail:changed", accountId });
-      }
-      const changed = all[this.accountId];
-      if (!changed) return;
-      if (changed.Mailbox) void this.loadFolders();
-      if (changed.Email || changed.Mailbox) this.emit({ type: "mail:changed", accountId: this.accountId });
-      if (changed.EmailSubmission) this.emit({ type: "scheduled:changed" });
-      if (changed.Calendar || changed.CalendarEvent) this.emit({ type: "calendar:changed" });
-      if (changed.AddressBook || changed.ContactCard || changed.ContactEntry) this.emit({ type: "contacts:changed" });
-      if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
-      if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
-      if (changed.Shipment) this.emit({ type: "shipments:changed" });
-      if (changed.Receipt) this.emit({ type: "receipts:changed" });
-      if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
-      if (changed.SpaceNote || changed.Journal || changed.SpaceTask) this.emit({ type: "space:changed" });
-      if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
-        this.emit({ type: "assist:changed" });
-      if (changed.McpApproval) this.emit({ type: "approvals:changed" });
-      if (changed.Identity) {
-        this.forgetIdentities();
-        this.emit({ type: "settings:changed", accountId: this.accountId });
-      }
-      if (changed.UserSettings) {
-        this.emit({ type: "settings:changed", accountId: this.accountId, state: changed.UserSettings });
-      }
-    });
+    this.stopPush = watchPush(
+      (all) => {
+        // Folders somebody shares: only their mail and folders, under their account.
+        for (const [accountId, types] of Object.entries(all)) {
+          if (accountId === this.accountId || !this.sharedIds().includes(accountId)) continue;
+          if (types.Mailbox) void this.loadFolders();
+          if (types.Email || types.Mailbox) this.emit({ type: "mail:changed", accountId });
+        }
+        const changed = all[this.accountId];
+        if (!changed) return;
+        if (changed.Mailbox) void this.loadFolders();
+        if (changed.Email || changed.Mailbox) this.emit({ type: "mail:changed", accountId: this.accountId });
+        if (changed.EmailSubmission) this.emit({ type: "scheduled:changed" });
+        if (changed.Calendar || changed.CalendarEvent) this.emit({ type: "calendar:changed" });
+        if (changed.AddressBook || changed.ContactCard || changed.ContactEntry) this.emit({ type: "contacts:changed" });
+        if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
+        if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
+        if (changed.Shipment) this.emit({ type: "shipments:changed" });
+        if (changed.Receipt) this.emit({ type: "receipts:changed" });
+        if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
+        if (changed.SpaceNote || changed.Journal || changed.SpaceTask) this.emit({ type: "space:changed" });
+        if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
+          this.emit({ type: "assist:changed" });
+        if (changed.McpApproval) this.emit({ type: "approvals:changed" });
+        if (changed.Identity) {
+          this.forgetIdentities();
+          this.emit({ type: "settings:changed", accountId: this.accountId });
+        }
+        if (changed.UserSettings) {
+          this.emit({ type: "settings:changed", accountId: this.accountId, state: changed.UserSettings });
+        }
+      },
+      (object) => {
+        const reminder = spaceReminder(object, this.accountId);
+        if (reminder) this.emit({ type: "space:reminder", ...reminder });
+      },
+    );
   }
 
   /** The ids of the accounts that share folders with this one. */
@@ -3268,6 +3274,14 @@ export class JmapBackend implements Backend {
 
   removeSpaceNote(id: string): Promise<void> {
     return this.spaceChange((api) => api.removeNote(id));
+  }
+
+  processSpaceNotes(ids: string[]): Promise<string[]> {
+    return this.spaceChange((api) => api.process(ids));
+  }
+
+  undoSpaceNote(id: string): Promise<void> {
+    return this.spaceChange((api) => api.undo(id));
   }
 
   async journal(range: { after?: string; before?: string }): Promise<JournalEntry[]> {

@@ -1209,7 +1209,8 @@
       "newMails": "{{count}} new messages",
       "noSubject": "(no subject)",
       "hidden": "Open {{brand}} to read it.",
-      "approval": "An AI assistant is waiting for your approval"
+      "approval": "An AI assistant is waiting for your approval",
+      "reminder": "Reminder"
     }
   },
   "masked": {
@@ -3272,7 +3273,8 @@
       "someday": "Someday",
       "planner": "Planner",
       "journal": "Journal",
-      "notes": "Notes"
+      "notes": "Notes",
+      "processed": "Sorted"
     },
     "empty": {
       "today": "Nothing due today.",
@@ -3301,7 +3303,10 @@
       "deleted": "Task deleted.",
       "repeating": "Repeating tasks are checked off in their calendar app.",
       "dateDropped": "This list keeps no date, so the date is removed.",
-      "readsAs": "With this date the task goes to {{bucket}}."
+      "readsAs": "With this date the task goes to {{bucket}}.",
+      "alert": "Remind on",
+      "alertTime": "At",
+      "alertHint": "Without a time at 9:00."
     },
     "note": {
       "new": "New note",
@@ -3353,8 +3358,44 @@
       "quota": "Space is full.",
       "notFound": "It's gone already.",
       "invalid": "The server didn't accept that.",
-      "connection": "No connection to the server."
+      "connection": "No connection to the server.",
+      "noAi": "No AI assistant is set up for this."
     },
-    "limitReached": "Showing the first {{count}}."
+    "limitReached": "Showing the first {{count}}.",
+    "sorting": "Sorting …",
+    "sort": "Sort",
+    "sortAgain": "Sort again",
+    "sortAll": "Sort all",
+    "sortError": {
+      "nothingFound": "The AI found nothing in it to add.",
+      "overQuota": "Today’s AI limit is reached.",
+      "unavailable": "No AI assistant is set up.",
+      "failed": "Sorting didn’t work."
+    },
+    "result": {
+      "kind": {
+        "SpaceTask": "Task",
+        "CalendarEvent": "Event",
+        "EventSuggestion": "Suggested event",
+        "SpaceNote": "Note",
+        "Journal": "Journal"
+      },
+      "item": "{{kind}} “{{title}}”",
+      "became": "This became: {{list}}",
+      "undone": "Back in the inbox.",
+      "empty": "Nothing sorted by the AI yet.",
+      "hint": "What the AI made of your notes. Undo puts a note back in the inbox.",
+      "made": "This became",
+      "undo": "Undo",
+      "addEvent": "Add to calendar"
+    },
+    "settings": {
+      "ai": "Let the AI sort notes",
+      "aiHint": "The assistant turns what you capture into tasks, reminders, events, notes or journal entries. The text goes to the provider that is set up. It never reads private journal entries."
+    },
+    "reminder": {
+      "toast": "Reminder: {{title}}",
+      "open": "Open"
+    }
   }
 }

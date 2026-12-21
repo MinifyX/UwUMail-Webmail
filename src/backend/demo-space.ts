@@ -10,6 +10,7 @@ import type {
   SpaceNote,
   SpaceNoteFilter,
   SpaceNoteInput,
+  SpaceResult,
   SpaceTask,
   SpaceTaskInput,
 } from "./types";
@@ -30,6 +31,8 @@ export class DemoSpace {
   constructor(
     lang: Lang,
     private readonly changed: () => void = () => {},
+    /** How long the stand-in AI takes. */
+    private readonly sortDelay = 1200,
   ) {
     const de = lang === "de";
     const today = todayKey();
@@ -41,6 +44,8 @@ export class DemoSpace {
       tags: [],
       pinned: false,
       sourceNoteId: null,
+      results: [],
+      sortError: null,
       createdAt: at(1),
       updatedAt: at(1),
       ...patch,
@@ -70,6 +75,24 @@ export class DemoSpace {
           : "Books: The Hobbit, Momo, The Neverending Story",
         tags: [de ? "lesen" : "reading"],
         createdAt: at(4),
+      }),
+      note("sn6", {
+        state: "processed",
+        text: de
+          ? "Mama wegen Weihnachten anrufen, Kino mit Lea am Freitag"
+          : "Call mum about Christmas, cinema with Lea on Friday",
+        createdAt: at(1.5),
+        results: [
+          { type: "SpaceTask", id: "st9", title: de ? "Mama wegen Weihnachten anrufen" : "Call mum about Christmas" },
+          {
+            type: "EventSuggestion",
+            title: de ? "Kino mit Lea" : "Cinema with Lea",
+            notes: "",
+            start: `${addDays(today, 2)}T20:00:00`,
+            end: null,
+            people: ["Lea"],
+          },
+        ],
       }),
       note("sn5", {
         text: de ? "Geschenkideen Mama: Teeset, Kalender mit Fotos" : "Gift ideas for mum: tea set, photo calendar",
@@ -108,6 +131,7 @@ export class DemoSpace {
       done: false,
       order: null,
       parentId: null,
+      alert: null,
       updatedAt: at(1),
       ...patch,
     });
@@ -124,6 +148,11 @@ export class DemoSpace {
       task("st6", de ? "Zahnarzt" : "Dentist", { due: `${addDays(today, 3)}T10:30:00`, order: 6 }),
       task("st7", de ? "Japanisch lernen" : "Learn Japanese", { kept: "someday", order: 7 }),
       task("st8", de ? "Fahrrad aufpumpen" : "Pump up the bike tyres", { order: 8 }),
+      task("st9", de ? "Mama wegen Weihnachten anrufen" : "Call mum about Christmas", {
+        kept: "soon",
+        order: 9,
+        alert: `${addDays(today, 1)}T18:00:00`,
+      }),
     ];
   }
 
@@ -142,11 +171,67 @@ export class DemoSpace {
       tags: [],
       pinned: false,
       sourceNoteId: null,
+      results: [],
+      sortError: null,
       createdAt: now(),
       updatedAt: now(),
     });
     this.changed();
     return id;
+  }
+
+  /**
+   * The demo's stand-in for the AI: a line about the day goes into today's journal, anything
+   * else becomes a task for this week. Notes no longer in the inbox are left alone.
+   */
+  process(ids: string[]): string[] {
+    const sorting = ids.filter((id) => this.notes.some((n) => n.id === id && n.state === "inbox"));
+    setTimeout(() => {
+      for (const id of sorting) {
+        const note = this.notes.find((n) => n.id === id && n.state === "inbox");
+        if (!note) continue;
+        const text = note.text.trim();
+        let result: SpaceResult;
+        if (/^(heute|today)\b/i.test(text)) {
+          const today = todayKey();
+          const entry = this.entries.find((e) => e.date === today);
+          if (entry) entry.text = entry.text ? `${entry.text}\n\n${text}` : text;
+          else
+            this.entries.push({
+              id: this.id("sj"),
+              date: today,
+              text,
+              private: false,
+              createdAt: now(),
+              updatedAt: now(),
+            });
+          result = { type: "Journal", id: (entry ?? this.entries.at(-1)!).id, title: text };
+        } else {
+          const title = [...text.split("\n")[0]!].slice(0, 200).join("");
+          result = { type: "SpaceTask", id: this.saveTask(null, { title, bucket: "soon" }), title };
+        }
+        Object.assign(note, { state: "processed", results: [result], sortError: null, updatedAt: now() });
+      }
+      this.changed();
+    }, this.sortDelay);
+    return sorting;
+  }
+
+  /** Takes back what `process` made; the note goes back to the inbox. */
+  undo(id: string) {
+    const note = this.notes.find((n) => n.id === id);
+    if (!note) throw new BackendError("not_found", "notFound");
+    if (note.state !== "processed") throw new BackendError("invalid_input", "invalidArguments");
+    for (const result of note.results) {
+      if (result.type === "SpaceTask") this.tasks = this.tasks.filter((t) => t.id !== result.id);
+      if (result.type === "SpaceNote") this.notes = this.notes.filter((n) => n.id !== result.id);
+      if (result.type === "Journal") {
+        const entry = this.entries.find((e) => e.id === result.id);
+        if (entry && result.title) entry.text = entry.text.replace(result.title, "").trim();
+      }
+    }
+    Object.assign(note, { state: "inbox", results: [], updatedAt: now() });
+    this.changed();
   }
 
   listNotes(filter: SpaceNoteFilter): SpaceNote[] {
@@ -173,6 +258,8 @@ export class DemoSpace {
         tags: [],
         pinned: false,
         sourceNoteId: null,
+        results: [],
+        sortError: null,
         createdAt: now(),
         updatedAt: now(),
         ...input,
@@ -247,6 +334,7 @@ export class DemoSpace {
         done: false,
         order: Math.max(0, ...this.tasks.map((t) => t.order ?? 0)) + 1,
         parentId: null,
+        alert: null,
         updatedAt: now(),
       }),
       ...rest,

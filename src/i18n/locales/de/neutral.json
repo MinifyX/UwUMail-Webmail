@@ -1209,7 +1209,8 @@
       "newMails": "{{count}} neue Nachrichten",
       "noSubject": "(kein Betreff)",
       "hidden": "Öffne {{brand}}, um sie zu lesen.",
-      "approval": "Ein KI-Assistent wartet auf deine Freigabe"
+      "approval": "Ein KI-Assistent wartet auf deine Freigabe",
+      "reminder": "Erinnerung"
     }
   },
   "masked": {
@@ -3272,7 +3273,8 @@
       "someday": "Irgendwann",
       "planner": "Planer",
       "journal": "Journal",
-      "notes": "Notizen"
+      "notes": "Notizen",
+      "processed": "Sortiert"
     },
     "empty": {
       "today": "Heute ist nichts fällig.",
@@ -3301,7 +3303,10 @@
       "deleted": "Aufgabe gelöscht.",
       "repeating": "Wiederkehrende Aufgaben hakst du in ihrer Kalender-App ab.",
       "dateDropped": "Diese Liste hat kein Datum, das Datum fällt weg.",
-      "readsAs": "Mit diesem Datum landet die Aufgabe in {{bucket}}."
+      "readsAs": "Mit diesem Datum landet die Aufgabe in {{bucket}}.",
+      "alert": "Erinnern am",
+      "alertTime": "Um",
+      "alertHint": "Ohne Uhrzeit um 9 Uhr."
     },
     "note": {
       "new": "Neue Notiz",
@@ -3353,8 +3358,44 @@
       "quota": "Space ist voll.",
       "notFound": "Das ist schon weg.",
       "invalid": "Der Server hat das nicht angenommen.",
-      "connection": "Keine Verbindung zum Server."
+      "connection": "Keine Verbindung zum Server.",
+      "noAi": "Dafür ist kein KI-Assistent eingerichtet."
     },
-    "limitReached": "Die ersten {{count}} werden gezeigt."
+    "limitReached": "Die ersten {{count}} werden gezeigt.",
+    "sorting": "Wird sortiert …",
+    "sort": "Sortieren",
+    "sortAgain": "Neu sortieren",
+    "sortAll": "Alle sortieren",
+    "sortError": {
+      "nothingFound": "Die KI hat darin nichts gefunden, was sie eintragen kann.",
+      "overQuota": "Das KI-Limit für heute ist erreicht.",
+      "unavailable": "Kein KI-Assistent eingerichtet.",
+      "failed": "Das Sortieren hat nicht geklappt."
+    },
+    "result": {
+      "kind": {
+        "SpaceTask": "Aufgabe",
+        "CalendarEvent": "Termin",
+        "EventSuggestion": "Terminvorschlag",
+        "SpaceNote": "Notiz",
+        "Journal": "Journal"
+      },
+      "item": "{{kind}} „{{title}}“",
+      "became": "Daraus wurde: {{list}}",
+      "undone": "Zurück im Eingang.",
+      "empty": "Noch nichts von der KI sortiert.",
+      "hint": "Was die KI aus deinen Notizen gemacht hat. Rückgängig bringt eine Notiz zurück in den Eingang.",
+      "made": "Daraus wurde",
+      "undo": "Rückgängig",
+      "addEvent": "In den Kalender"
+    },
+    "settings": {
+      "ai": "Notizen von der KI sortieren lassen",
+      "aiHint": "Was du schnell erfasst, macht der Assistent zu Aufgaben, Erinnerungen, Terminen, Notizen oder Journal-Einträgen. Dafür geht der Text an den eingestellten Anbieter. Private Journal-Einträge liest er nie."
+    },
+    "reminder": {
+      "toast": "Erinnerung: {{title}}",
+      "open": "Öffnen"
+    }
   }
 }

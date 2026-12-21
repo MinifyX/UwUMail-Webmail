@@ -27,6 +27,7 @@ import { NewsDialogs } from "../news/NewsDialogs";
 import { useNewsAvailable } from "../news/useNews";
 import { SpaceShell } from "../space/SpaceShell";
 import { SpaceDialogs } from "../space/SpaceDialogs";
+import { openTaskFromAddress } from "../space/state";
 import { useSpaceAvailable } from "../space/useSpace";
 import { DeleteContactQuestion } from "../contacts/DeleteContactQuestion";
 import { useContactsAvailable } from "../contacts/useContactsData";
@@ -128,6 +129,8 @@ export function MailShell() {
   useEffect(() => openLinkedMail(), []);
   // An approval of an AI assistant, as a notification click opens the webmail with (`?approval=`).
   useEffect(() => openApprovalFromAddress(), []);
+  // A task's reminder, as a notification click opens the webmail with (`?task=`).
+  useEffect(() => openTaskFromAddress(), []);
 
   const section = useUi((s) => s.section);
   const { data: calendarAvailable = false } = useCalendarsAvailable();

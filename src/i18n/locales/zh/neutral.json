@@ -1168,7 +1168,8 @@
       "newMails": "{{count}} 封新邮件",
       "noSubject": "（无主题）",
       "hidden": "打开 {{brand}} 阅读。",
-      "approval": "一个 AI 助手正在等待你的审批"
+      "approval": "一个 AI 助手正在等待你的审批",
+      "reminder": "提醒"
     }
   },
   "masked": {
@@ -3163,7 +3164,8 @@
       "someday": "将来",
       "planner": "计划",
       "journal": "日记",
-      "notes": "笔记"
+      "notes": "笔记",
+      "processed": "已整理"
     },
     "empty": {
       "today": "今天没有到期的任务。",
@@ -3192,7 +3194,10 @@
       "deleted": "任务已删除。",
       "repeating": "重复任务请在其日历应用中勾选完成。",
       "dateDropped": "此列表不保留日期，日期将被移除。",
-      "readsAs": "使用此日期，任务会进入{{bucket}}。"
+      "readsAs": "使用此日期，任务会进入{{bucket}}。",
+      "alert": "提醒日期",
+      "alertTime": "时间",
+      "alertHint": "没有时间则在 9:00。"
     },
     "note": {
       "new": "新笔记",
@@ -3244,8 +3249,44 @@
       "quota": "Space 已满。",
       "notFound": "已经不存在了。",
       "invalid": "服务器不接受。",
-      "connection": "无法连接服务器。"
+      "connection": "无法连接服务器。",
+      "noAi": "尚未为此设置 AI 助手。"
     },
-    "limitReached": "仅显示前 {{count}} 条。"
+    "limitReached": "仅显示前 {{count}} 条。",
+    "sorting": "正在整理…",
+    "sort": "整理",
+    "sortAgain": "重新整理",
+    "sortAll": "全部整理",
+    "sortError": {
+      "nothingFound": "AI 没有找到可以添加的内容。",
+      "overQuota": "今天的 AI 额度已用完。",
+      "unavailable": "尚未设置 AI 助手。",
+      "failed": "整理失败。"
+    },
+    "result": {
+      "kind": {
+        "SpaceTask": "任务",
+        "CalendarEvent": "日程",
+        "EventSuggestion": "日程建议",
+        "SpaceNote": "笔记",
+        "Journal": "日记"
+      },
+      "item": "{{kind}}“{{title}}”",
+      "became": "生成了：{{list}}",
+      "undone": "已放回收件箱。",
+      "empty": "AI 还没有整理任何内容。",
+      "hint": "AI 根据你的笔记生成的内容。撤销会把笔记放回收件箱。",
+      "made": "生成了",
+      "undo": "撤销",
+      "addEvent": "添加到日历"
+    },
+    "settings": {
+      "ai": "让 AI 整理笔记",
+      "aiHint": "助手会把你记下的内容变成任务、提醒、日程、笔记或日记。文本会发送给已设置的提供方。它从不读取私密日记。"
+    },
+    "reminder": {
+      "toast": "提醒：{{title}}",
+      "open": "打开"
+    }
   }
 }

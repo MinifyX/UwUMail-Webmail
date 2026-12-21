@@ -1168,7 +1168,8 @@
       "newMails": "新着メッセージ {{count}} 件",
       "noSubject": "（件名なし）",
       "hidden": "{{brand}} を開いて読んでください。",
-      "approval": "AIアシスタントが承認を待っています"
+      "approval": "AIアシスタントが承認を待っています",
+      "reminder": "リマインダー"
     }
   },
   "masked": {
@@ -3163,7 +3164,8 @@
       "someday": "いつか",
       "planner": "プランナー",
       "journal": "日記",
-      "notes": "ノート"
+      "notes": "ノート",
+      "processed": "整理済み"
     },
     "empty": {
       "today": "今日の期限はありません。",
@@ -3192,7 +3194,10 @@
       "deleted": "タスクを削除しました。",
       "repeating": "繰り返しのタスクはカレンダーアプリで完了にしてください。",
       "dateDropped": "このリストは日付を持たないため、日付は外れます。",
-      "readsAs": "この日付だとタスクは{{bucket}}に入ります。"
+      "readsAs": "この日付だとタスクは{{bucket}}に入ります。",
+      "alert": "通知日",
+      "alertTime": "時刻",
+      "alertHint": "時刻がなければ 9:00。"
     },
     "note": {
       "new": "新しいノート",
@@ -3244,8 +3249,44 @@
       "quota": "Space がいっぱいです。",
       "notFound": "すでにありません。",
       "invalid": "サーバーが受け付けませんでした。",
-      "connection": "サーバーに接続できません。"
+      "connection": "サーバーに接続できません。",
+      "noAi": "AI アシスタントが設定されていません。"
     },
-    "limitReached": "最初の{{count}}件を表示しています。"
+    "limitReached": "最初の{{count}}件を表示しています。",
+    "sorting": "整理中…",
+    "sort": "整理する",
+    "sortAgain": "もう一度整理",
+    "sortAll": "すべて整理",
+    "sortError": {
+      "nothingFound": "AI が追加できるものは見つかりませんでした。",
+      "overQuota": "今日の AI の上限に達しました。",
+      "unavailable": "AI アシスタントが設定されていません。",
+      "failed": "整理できませんでした。"
+    },
+    "result": {
+      "kind": {
+        "SpaceTask": "タスク",
+        "CalendarEvent": "予定",
+        "EventSuggestion": "予定の提案",
+        "SpaceNote": "メモ",
+        "Journal": "日記"
+      },
+      "item": "{{kind}}「{{title}}」",
+      "became": "作成されたもの: {{list}}",
+      "undone": "受信箱に戻しました。",
+      "empty": "AI が整理したものはまだありません。",
+      "hint": "AI がメモから作ったものです。元に戻すとメモは受信箱に戻ります。",
+      "made": "作成されたもの",
+      "undo": "元に戻す",
+      "addEvent": "カレンダーに追加"
+    },
+    "settings": {
+      "ai": "AI にメモを整理させる",
+      "aiHint": "書き留めた内容をアシスタントがタスク、リマインダー、予定、メモ、日記にします。テキストは設定されたプロバイダーに送られます。非公開の日記は読みません。"
+    },
+    "reminder": {
+      "toast": "リマインダー: {{title}}",
+      "open": "開く"
+    }
   }
 }

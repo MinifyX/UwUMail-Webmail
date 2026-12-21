@@ -1629,7 +1629,20 @@ export class DemoBackend implements Backend {
 
   async spaceCapture(text: string) {
     await wait(80);
-    return this.spaceStore.capture(text);
+    const id = this.spaceStore.capture(text);
+    // Like the server: the AI sorts it unless `space.ai` is off.
+    if (this.userSettings.values["space.ai"] !== false) this.spaceStore.process([id]);
+    return id;
+  }
+
+  async processSpaceNotes(ids: string[]) {
+    await wait(60);
+    return this.spaceStore.process(ids);
+  }
+
+  async undoSpaceNote(id: string) {
+    await wait(60);
+    this.spaceStore.undo(id);
   }
 
   async spaceNotes(filter: SpaceNoteFilter) {

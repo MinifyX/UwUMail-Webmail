@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BackendError } from "../backend";
-import { SPACE, SpaceApi, spaceSupport, toSpaceTask } from "./space";
+import { JmapMethodError } from "./client";
+import { SPACE, SpaceApi, spaceReminder, spaceSupport, toSpaceResult, toSpaceTask } from "./space";
 
 const sent: { name: string; args: Record<string, unknown> }[] = [];
 let answers: Record<string, unknown> = {};
@@ -9,7 +10,8 @@ vi.mock("./client", async (original) => {
   const actual = await original<typeof import("./client")>();
   const answer = (name: string, args: Record<string, unknown>) => {
     sent.push({ name, args });
-    return answers[name] ?? {};
+    const given = answers[name];
+    return typeof given === "function" ? (given as (args: Record<string, unknown>) => unknown)(args) : (given ?? {});
   };
   return {
     ...actual,
@@ -100,5 +102,71 @@ describe("JMAP space", () => {
     answers = { "Space/capture": { id: "sn7" } };
     expect(await api.capture("buy milk")).toBe("sn7");
     expect(sent.at(-1)).toEqual({ name: "Space/capture", args: { accountId: "a1", text: "buy milk" } });
+  });
+
+  it("reads results defensively and skips kinds it doesn't know", () => {
+    expect(toSpaceResult({ type: "SpaceTask", id: "st1" })).toEqual({ type: "SpaceTask", id: "st1", title: null });
+    expect(toSpaceResult({ type: "EventSuggestion", start: "2026-12-21T09:00:00", people: ["Tom", 2] })).toEqual({
+      type: "EventSuggestion",
+      title: "",
+      notes: "",
+      start: "2026-12-21T09:00:00",
+      end: null,
+      people: ["Tom"],
+    });
+    expect(toSpaceResult({ type: "Hologram", id: "x" })).toBeNull();
+    expect(toSpaceResult({ type: "SpaceTask" })).toBeNull();
+    expect(toSpaceResult({ type: "EventSuggestion" })).toBeNull();
+  });
+
+  it("fills in titles in pages of 500 ids, and keeps the results without them when that fails", async () => {
+    const results = Array.from({ length: 501 }, (_, i) => ({ type: "SpaceTask", id: `st${i}` }));
+    answers = {
+      "SpaceNote/query": { ids: ["sn1"] },
+      "SpaceNote/get": { list: [{ id: "sn1", text: "a", state: "processed", results }] },
+      "SpaceTask/get": (args: Record<string, unknown>) => ({
+        list: (args.ids as string[]).filter((id) => id !== "st3").map((id) => ({ id, title: `T ${id}` })),
+      }),
+    };
+    const [note] = await api.notes({ state: "processed" });
+    const gets = sent.filter((s) => s.name === "SpaceTask/get");
+    expect(gets.map((g) => (g.args.ids as string[]).length)).toEqual([500, 1]);
+    expect(note!.results[0]).toMatchObject({ id: "st0", title: "T st0" });
+    expect(note!.results[3]).toMatchObject({ id: "st3", title: null });
+    expect(note!.results[500]).toMatchObject({ id: "st500", title: "T st500" });
+
+    answers["SpaceTask/get"] = () => {
+      throw new Error("requestTooLarge");
+    };
+    const [bare] = await api.notes({ state: "processed" });
+    expect(bare!.results).toHaveLength(501);
+    expect(bare!.results[0]).toMatchObject({ title: null });
+  });
+
+  it("sends at most 500 notes to sort and says when no AI may sort", async () => {
+    answers = { "SpaceNote/process": { processing: ["sn1", 3] } };
+    const ids = Array.from({ length: 600 }, (_, i) => `sn${i}`);
+    expect(await api.process(ids)).toEqual(["sn1"]);
+    expect((sent[0]!.args.ids as string[]).length).toBe(500);
+
+    answers = {
+      "SpaceNote/process": () => {
+        throw new JmapMethodError("internal", "no", "assistUnavailable");
+      },
+    };
+    const error = await api.process(["sn1"]).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(BackendError);
+    expect((error as BackendError).code).toBe("not_supported");
+  });
+
+  it("takes a reminder of the own account only, with a task id it can use", () => {
+    expect(spaceReminder({ accountId: "a1", spaceTaskId: "st4", title: "Call Tom" }, "a1")).toEqual({
+      taskId: "st4",
+      title: "Call Tom",
+    });
+    expect(spaceReminder({ accountId: "a1", spaceTaskId: "st4" }, "a1")).toEqual({ taskId: "st4", title: "" });
+    expect(spaceReminder({ accountId: "a2", spaceTaskId: "st4" }, "a1")).toBeNull();
+    expect(spaceReminder({ accountId: "a1", spaceTaskId: "../st4" }, "a1")).toBeNull();
+    expect(spaceReminder({ accountId: "a1" }, "a1")).toBeNull();
   });
 });

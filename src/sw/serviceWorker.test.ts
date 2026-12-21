@@ -6,6 +6,7 @@ import {
   FILTER_KEY,
   MESSAGE_OPEN,
   MESSAGE_OPEN_APPROVAL,
+  MESSAGE_OPEN_TASK,
   MESSAGE_VERIFIED,
   type KeyValue,
   type PushConfig,
@@ -262,6 +263,17 @@ describe("the service worker's events", () => {
     const closed = started();
     await closed.fire("notificationclick", { notification: { data, close: () => {} } });
     expect(closed.opened).toEqual(["/mail/?approval=q17"]);
+  });
+
+  it("opens a task from its reminder, in the open webmail or a new window", async () => {
+    const data = { spaceTaskId: "st4" };
+    const open = started([{ url: "https://mail.example.org/mail/", focused: true }]);
+    await open.fire("notificationclick", { notification: { data, close: () => {} } });
+    expect(open.messages[0]).toEqual([{ type: MESSAGE_OPEN_TASK, spaceTaskId: "st4" }]);
+
+    const closed = started();
+    await closed.fire("notificationclick", { notification: { data, close: () => {} } });
+    expect(closed.opened).toEqual(["/mail/?task=st4"]);
   });
 
   it("opens a new window on the message when the webmail is closed", async () => {
