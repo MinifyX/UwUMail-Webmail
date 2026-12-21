@@ -3,7 +3,7 @@ import type { SpaceBucket } from "@/backend/types";
 import { todayKey, type DateKey } from "@/lib/calendarDates";
 
 /** What Space shows: a task bucket (the inbox with the captured notes), the planner, journal or notes. */
-export type SpaceView = SpaceBucket | "planner" | "journal" | "notes";
+export type SpaceView = SpaceBucket | "planner" | "journal" | "notes" | "processed";
 
 export const TASK_VIEWS: SpaceBucket[] = ["inbox", "today", "soon", "planned", "someday"];
 
@@ -19,6 +19,11 @@ interface SpaceUiState {
   plannerMode: "day" | "week";
   plannerDate: DateKey;
   journalDate: DateKey;
+  /**
+   * Notes the AI is sorting, by id: the note's `updatedAt` when it started (null right after
+   * capture) and the time, so a note that changes since is sorted.
+   */
+  sorting: Record<string, { updatedAt: string | null; at: number }>;
   setView: (view: SpaceView) => void;
 }
 
@@ -32,7 +37,43 @@ export const useSpaceUi = create<SpaceUiState>((set) => ({
   plannerMode: "day",
   plannerDate: todayKey(),
   journalDate: todayKey(),
+  sorting: {},
   setView: (view) => set({ view }),
 }));
 
 export const openCapture = () => useSpaceUi.setState({ captureOpen: true });
+
+/** Opens a task in Space, e.g. from its reminder. */
+export const openSpaceTask = (id: string) => useSpaceUi.setState({ editingTask: { id } });
+
+/**
+ * `?task=st4`: a click on a reminder opened the webmail. The parameter is spent at once, so a
+ * reload or going back doesn't open it again.
+ */
+export function openTaskFromAddress(location: Pick<Location, "search" | "pathname" | "hash"> = window.location) {
+  const params = new URLSearchParams(location.search);
+  const id = params.get("task");
+  if (id === null) return;
+  params.delete("task");
+  const rest = params.toString();
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`,
+  );
+  if (/^[A-Za-z0-9_-]{1,255}$/.test(id)) openSpaceTask(id);
+}
+
+/** Shows these notes as being sorted until they change. */
+export const watchSorting = (notes: { id: string; updatedAt: string | null }[]) =>
+  useSpaceUi.setState((state) => ({
+    sorting: {
+      ...state.sorting,
+      ...Object.fromEntries(notes.map((note) => [note.id, { updatedAt: note.updatedAt, at: Date.now() }])),
+    },
+  }));
+
+export const stopSorting = (ids: string[]) =>
+  useSpaceUi.setState((state) => ({
+    sorting: Object.fromEntries(Object.entries(state.sorting).filter(([id]) => !ids.includes(id))),
+  }));

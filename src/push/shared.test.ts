@@ -14,6 +14,9 @@ import {
   openUrl,
   parsePayload,
   readFilter,
+  reminderNotification,
+  reminderTarget,
+  reminderUrl,
 } from "./shared";
 
 describe("what the server pushes", () => {
@@ -54,6 +57,31 @@ describe("what the server pushes", () => {
     expect(parsePayload({ ...request, approvalId: "../q17" })).toEqual({ kind: "unknown" });
     expect(parsePayload({ ...request, approvalId: 17 })).toEqual({ kind: "unknown" });
     expect(PUSH_TYPES).toContain("McpApprovalRequest");
+  });
+
+  it("reads a task's reminder and shows it with its title, or the generic one without", () => {
+    const push = { "@type": "SpaceReminder", accountId: "a1", spaceTaskId: "st4", uid: "u@uwumail", alertId: "due" };
+    const payload = parsePayload({ ...push, title: "Call\u202e the dentist" });
+    expect(payload).toEqual({ kind: "reminder", spaceTaskId: "st4", alertId: "due", title: "Call\u202e the dentist" });
+    expect(parsePayload({ ...push, spaceTaskId: "../st4" })).toEqual({ kind: "unknown" });
+    expect(PUSH_TYPES).toContain("SpaceReminder");
+    const spec = reminderNotification(payload as Extract<typeof payload, { kind: "reminder" }>, {
+      texts: DEFAULT_TEXTS,
+    });
+    expect(spec).toEqual({
+      title: "Call the dentist",
+      options: {
+        tag: "uwumail-reminder-st4-due",
+        body: "Reminder",
+        requireInteraction: true,
+        data: { spaceTaskId: "st4" },
+      },
+    });
+    const hidden = parsePayload(push) as Extract<typeof payload, { kind: "reminder" }>;
+    expect(reminderNotification(hidden, { texts: DEFAULT_TEXTS }).title).toBe("Reminder");
+    expect(reminderTarget({ spaceTaskId: "st4" })).toBe("st4");
+    expect(reminderTarget({ spaceTaskId: "a/b" })).toBeNull();
+    expect(reminderUrl("/mail/", "st4")).toBe("/mail/?task=st4");
   });
 
   it("shows an approval as a notification that waits, with the server's sentence cleaned", () => {

@@ -31,6 +31,8 @@ export class DemoSpace {
   constructor(
     lang: Lang,
     private readonly changed: () => void = () => {},
+    /** How long the stand-in AI takes. */
+    private readonly sortDelay = 1200,
   ) {
     const de = lang === "de";
     const today = todayKey();
@@ -76,7 +78,9 @@ export class DemoSpace {
       }),
       note("sn6", {
         state: "processed",
-        text: de ? "Mama wegen Weihnachten anrufen, Kino mit Lea am Freitag" : "Call mum about Christmas, cinema with Lea on Friday",
+        text: de
+          ? "Mama wegen Weihnachten anrufen, Kino mit Lea am Freitag"
+          : "Call mum about Christmas, cinema with Lea on Friday",
         createdAt: at(1.5),
         results: [
           { type: "SpaceTask", id: "st9", title: de ? "Mama wegen Weihnachten anrufen" : "Call mum about Christmas" },
@@ -192,7 +196,15 @@ export class DemoSpace {
           const today = todayKey();
           const entry = this.entries.find((e) => e.date === today);
           if (entry) entry.text = entry.text ? `${entry.text}\n\n${text}` : text;
-          else this.entries.push({ id: this.id("sj"), date: today, text, private: false, createdAt: now(), updatedAt: now() });
+          else
+            this.entries.push({
+              id: this.id("sj"),
+              date: today,
+              text,
+              private: false,
+              createdAt: now(),
+              updatedAt: now(),
+            });
           result = { type: "Journal", id: (entry ?? this.entries.at(-1)!).id, title: text };
         } else {
           const title = [...text.split("\n")[0]!].slice(0, 200).join("");
@@ -201,7 +213,7 @@ export class DemoSpace {
         Object.assign(note, { state: "processed", results: [result], sortError: null, updatedAt: now() });
       }
       this.changed();
-    }, 1200);
+    }, this.sortDelay);
     return sorting;
   }
 

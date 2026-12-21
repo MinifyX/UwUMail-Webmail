@@ -10,8 +10,11 @@
 import {
   MESSAGE_OPEN,
   MESSAGE_OPEN_APPROVAL,
+  MESSAGE_OPEN_TASK,
   approvalTarget,
   approvalUrl,
+  reminderTarget,
+  reminderUrl,
   messageTarget,
   openUrl,
   type KeyValue,
@@ -131,13 +134,23 @@ async function replacement(
 }
 
 /**
- * Opens what a notification was for, a message or an approval of an AI assistant: in a webmail
+ * Opens what a notification was for, a message, an approval of an AI assistant or a Space task: in a webmail
  * window that is open, or in a new one.
  */
 async function openFromNotification(scope: ServiceWorkerScope, data: unknown): Promise<void> {
   const approvalId = approvalTarget(data);
-  const target = approvalId ? null : messageTarget(data);
+  const taskId = reminderTarget(data);
+  const target = approvalId || taskId ? null : messageTarget(data);
   const [open] = await webmailWindows(scope);
+  if (taskId) {
+    if (open) {
+      await open.focus();
+      open.postMessage({ type: MESSAGE_OPEN_TASK, spaceTaskId: taskId });
+    } else {
+      await scope.clients.openWindow(reminderUrl(basePath(scope), taskId));
+    }
+    return;
+  }
   if (approvalId) {
     if (open) {
       await open.focus();

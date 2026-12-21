@@ -220,11 +220,7 @@ export class SpaceApi {
     const titles = new Map<string, string>();
     try {
       const body = await call(
-        asked.map((type) => [
-          `${type}/get`,
-          { accountId, ids: [...ids[type]], properties: properties[type] },
-          type,
-        ]),
+        asked.map((type) => [`${type}/get`, { accountId, ids: [...ids[type]], properties: properties[type] }, type]),
         ids.CalendarEvent.size > 0 ? [...USING, CALENDARS] : USING,
       );
       for (const type of asked)

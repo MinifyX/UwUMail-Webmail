@@ -12,10 +12,11 @@ export const WEBPUSH_VAPID = "urn:ietf:params:jmap:webpush-vapid";
 
 /**
  * The types the webmail asks to be pushed, each one something to show, since every push has to:
- * new mail, and an AI assistant waiting for an approval (`McpApprovalRequest`, see the server's
- * docs/jmap-mcp.md; servers without assistants never send it).
+ * new mail, an AI assistant waiting for an approval (`McpApprovalRequest`, see the server's
+ * docs/jmap-mcp.md; servers without assistants never send it), and a Space task's reminder
+ * (`SpaceReminder`, docs/jmap-space.md; only for logins with calendars).
  */
-export const PUSH_TYPES = ["EmailDelivery", "McpApprovalRequest"];
+export const PUSH_TYPES = ["EmailDelivery", "McpApprovalRequest", "SpaceReminder"];
 /** A week, which is what the server allows at most. */
 export const LIFETIME_MS = 7 * 24 * 3600 * 1000;
 
@@ -24,6 +25,8 @@ export const MESSAGE_OPEN = "uwumail-push-open";
 export const MESSAGE_VERIFIED = "uwumail-push-verified";
 /** A notification of an approval was clicked: `{ type, approvalId }`. */
 export const MESSAGE_OPEN_APPROVAL = "uwumail-push-approval";
+/** A notification of a task's reminder was clicked: `{ type, spaceTaskId }`. */
+export const MESSAGE_OPEN_TASK = "uwumail-push-task";
 
 /** Texts of the notifications, in the language and tone of the webmail when push was set up. */
 export interface PushTexts {
@@ -36,6 +39,8 @@ export interface PushTexts {
   hidden: string;
   /** Title of an approval an AI assistant waits for (missing in what older webmails left). */
   approval?: string;
+  /** Title of a task's reminder when the push hides it (missing in what older webmails left). */
+  reminder?: string;
 }
 
 export const DEFAULT_TEXTS: PushTexts = {
@@ -44,6 +49,7 @@ export const DEFAULT_TEXTS: PushTexts = {
   noSubject: "(no subject)",
   hidden: "Open the webmail to read it.",
   approval: "An AI assistant is waiting for your approval",
+  reminder: "Reminder",
 };
 
 /** What the page leaves for the service worker in IndexedDB. */
@@ -214,6 +220,7 @@ export type PushPayload =
   | { kind: "verification"; subscriptionId: string; code: string }
   | { kind: "state"; changed: Record<string, Record<string, string>> }
   | { kind: "approval"; accountId: string | null; approvalId: string; summary: string }
+  | { kind: "reminder"; spaceTaskId: string; alertId: string; title: string }
   | { kind: "unknown" };
 
 /** A JMAP Id (RFC 8620, 1.2), as an approval's has to be before it goes into an address. */
@@ -240,6 +247,19 @@ export function parsePayload(data: unknown): PushPayload {
       accountId: typeof object.accountId === "string" ? object.accountId : null,
       approvalId: object.approvalId,
       summary: typeof object.summary === "string" ? object.summary : "",
+    };
+  }
+  if (
+    object["@type"] === "SpaceReminder" &&
+    typeof object.spaceTaskId === "string" &&
+    JMAP_ID.test(object.spaceTaskId)
+  ) {
+    return {
+      kind: "reminder",
+      spaceTaskId: object.spaceTaskId,
+      alertId: typeof object.alertId === "string" ? object.alertId : "",
+      // Left out when the push isn't encrypted.
+      title: typeof object.title === "string" ? object.title : "",
     };
   }
   if (object["@type"] === "StateChange" && typeof object.changed === "object" && object.changed !== null) {
@@ -301,7 +321,7 @@ export interface NewMail {
 
 export interface NotificationSpec {
   title: string;
-  options: NotificationOptions & { data: Partial<MessageTarget> & { approvalId?: string } };
+  options: NotificationOptions & { data: Partial<MessageTarget> & { approvalId?: string; spaceTaskId?: string } };
 }
 
 /** The longest text of an approval a notification shows. */
@@ -337,6 +357,39 @@ export function approvalTarget(data: unknown): string | null {
 /** Where a click on an approval's notification leads when the webmail is not open. */
 export function approvalUrl(base: string, approvalId: string): string {
   return `${base}?${new URLSearchParams({ approval: approvalId }).toString()}`;
+}
+
+/**
+ * A Space task's reminder: its title (the generic "Reminder" when the push left it out), and a
+ * click opens the task. One per task and alarm, so a reminder sent twice shows once.
+ */
+export function reminderNotification(
+  payload: Extract<PushPayload, { kind: "reminder" }>,
+  config: Pick<PushConfig, "texts">,
+): NotificationSpec {
+  const generic = config.texts.reminder ?? DEFAULT_TEXTS.reminder!;
+  const title = notificationText(payload.title, MAX_SUMMARY);
+  return {
+    title: title || generic,
+    options: {
+      tag: `uwumail-reminder-${payload.spaceTaskId}-${payload.alertId}`,
+      ...(title ? { body: generic } : {}),
+      requireInteraction: true,
+      data: { spaceTaskId: payload.spaceTaskId },
+    },
+  };
+}
+
+/** The task a notification was for, or null. */
+export function reminderTarget(data: unknown): string | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { spaceTaskId } = data as Record<string, unknown>;
+  return typeof spaceTaskId === "string" && JMAP_ID.test(spaceTaskId) ? spaceTaskId : null;
+}
+
+/** Where a click on a reminder leads when the webmail is not open: `?task=st4`. */
+export function reminderUrl(base: string, spaceTaskId: string): string {
+  return `${base}?${new URLSearchParams({ task: spaceTaskId }).toString()}`;
 }
 
 /** How many single notifications at most; more new mail than that becomes one summary. */

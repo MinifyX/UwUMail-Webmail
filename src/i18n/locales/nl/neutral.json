@@ -1209,7 +1209,8 @@
       "newMails": "{{count}} nieuwe berichten",
       "noSubject": "(geen onderwerp)",
       "hidden": "Open {{brand}} om hem te lezen.",
-      "approval": "Een AI-assistent wacht op je goedkeuring"
+      "approval": "Een AI-assistent wacht op je goedkeuring",
+      "reminder": "Herinnering"
     }
   },
   "masked": {
@@ -3272,7 +3273,8 @@
       "someday": "Ooit",
       "planner": "Planner",
       "journal": "Dagboek",
-      "notes": "Notities"
+      "notes": "Notities",
+      "processed": "Gesorteerd"
     },
     "empty": {
       "today": "Vandaag hoeft er niets.",
@@ -3301,7 +3303,10 @@
       "deleted": "Taak verwijderd.",
       "repeating": "Herhalende taken vink je af in hun agenda-app.",
       "dateDropped": "Deze lijst houdt geen datum, de datum vervalt.",
-      "readsAs": "Met deze datum komt de taak in {{bucket}}."
+      "readsAs": "Met deze datum komt de taak in {{bucket}}.",
+      "alert": "Herinneren op",
+      "alertTime": "Om",
+      "alertHint": "Zonder tijd om 9:00."
     },
     "note": {
       "new": "Nieuwe notitie",
@@ -3353,8 +3358,44 @@
       "quota": "Space is vol.",
       "notFound": "Het is al weg.",
       "invalid": "De server nam dat niet aan.",
-      "connection": "Geen verbinding met de server."
+      "connection": "Geen verbinding met de server.",
+      "noAi": "Hiervoor is geen AI-assistent ingesteld."
     },
-    "limitReached": "De eerste {{count}} worden getoond."
+    "limitReached": "De eerste {{count}} worden getoond.",
+    "sorting": "Wordt gesorteerd …",
+    "sort": "Sorteren",
+    "sortAgain": "Opnieuw sorteren",
+    "sortAll": "Alles sorteren",
+    "sortError": {
+      "nothingFound": "De AI vond er niets in om toe te voegen.",
+      "overQuota": "De AI-limiet voor vandaag is bereikt.",
+      "unavailable": "Er is geen AI-assistent ingesteld.",
+      "failed": "Sorteren is niet gelukt."
+    },
+    "result": {
+      "kind": {
+        "SpaceTask": "Taak",
+        "CalendarEvent": "Afspraak",
+        "EventSuggestion": "Voorgestelde afspraak",
+        "SpaceNote": "Notitie",
+        "Journal": "Dagboek"
+      },
+      "item": "{{kind}} ‘{{title}}’",
+      "became": "Dit werd: {{list}}",
+      "undone": "Terug in de inbox.",
+      "empty": "De AI heeft nog niets gesorteerd.",
+      "hint": "Wat de AI van je notities heeft gemaakt. Ongedaan maken zet een notitie terug in de inbox.",
+      "made": "Dit werd",
+      "undo": "Ongedaan maken",
+      "addEvent": "In de agenda"
+    },
+    "settings": {
+      "ai": "Notities laten sorteren door de AI",
+      "aiHint": "De assistent maakt van wat je vastlegt taken, herinneringen, afspraken, notities of dagboekitems. De tekst gaat naar de ingestelde aanbieder. Privé-dagboekitems leest hij nooit."
+    },
+    "reminder": {
+      "toast": "Herinnering: {{title}}",
+      "open": "Openen"
+    }
   }
 }

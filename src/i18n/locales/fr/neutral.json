@@ -1247,7 +1247,8 @@
       "newMails": "{{count}} nouveaux messages",
       "noSubject": "(sans objet)",
       "hidden": "Ouvrez {{brand}} pour le lire.",
-      "approval": "Un assistant IA attend votre validation"
+      "approval": "Un assistant IA attend votre validation",
+      "reminder": "Rappel"
     }
   },
   "masked": {
@@ -3351,7 +3352,8 @@
       "someday": "Un jour",
       "planner": "Agenda",
       "journal": "Journal",
-      "notes": "Notes"
+      "notes": "Notes",
+      "processed": "Triées"
     },
     "empty": {
       "today": "Rien à faire aujourd'hui.",
@@ -3380,7 +3382,10 @@
       "deleted": "Tâche supprimée.",
       "repeating": "Les tâches récurrentes se cochent dans leur application d'agenda.",
       "dateDropped": "Cette liste ne garde pas de date, la date est retirée.",
-      "readsAs": "Avec cette date, la tâche va dans {{bucket}}."
+      "readsAs": "Avec cette date, la tâche va dans {{bucket}}.",
+      "alert": "Rappeler le",
+      "alertTime": "À",
+      "alertHint": "Sans heure, à 9 h."
     },
     "note": {
       "new": "Nouvelle note",
@@ -3432,8 +3437,44 @@
       "quota": "Space est plein.",
       "notFound": "C'est déjà parti.",
       "invalid": "Le serveur ne l'a pas accepté.",
-      "connection": "Pas de connexion au serveur."
+      "connection": "Pas de connexion au serveur.",
+      "noAi": "Aucun assistant IA n’est configuré pour cela."
     },
-    "limitReached": "Les {{count}} premiers sont affichés."
+    "limitReached": "Les {{count}} premiers sont affichés.",
+    "sorting": "Tri en cours …",
+    "sort": "Trier",
+    "sortAgain": "Trier à nouveau",
+    "sortAll": "Tout trier",
+    "sortError": {
+      "nothingFound": "L’IA n’y a rien trouvé à ajouter.",
+      "overQuota": "La limite d’IA du jour est atteinte.",
+      "unavailable": "Aucun assistant IA n’est configuré.",
+      "failed": "Le tri n’a pas fonctionné."
+    },
+    "result": {
+      "kind": {
+        "SpaceTask": "Tâche",
+        "CalendarEvent": "Événement",
+        "EventSuggestion": "Événement suggéré",
+        "SpaceNote": "Note",
+        "Journal": "Journal"
+      },
+      "item": "{{kind}} « {{title}} »",
+      "became": "Résultat : {{list}}",
+      "undone": "De retour dans la boîte de réception.",
+      "empty": "L’IA n’a encore rien trié.",
+      "hint": "Ce que l’IA a fait de vos notes. Annuler remet une note dans la boîte de réception.",
+      "made": "Résultat",
+      "undo": "Annuler",
+      "addEvent": "Ajouter au calendrier"
+    },
+    "settings": {
+      "ai": "Laisser l’IA trier les notes",
+      "aiHint": "L’assistant transforme ce que vous notez en tâches, rappels, événements, notes ou entrées de journal. Le texte est envoyé au fournisseur configuré. Il ne lit jamais les entrées de journal privées."
+    },
+    "reminder": {
+      "toast": "Rappel : {{title}}",
+      "open": "Ouvrir"
+    }
   }
 }
