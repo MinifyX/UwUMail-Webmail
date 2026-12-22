@@ -103,6 +103,8 @@ interface UiState {
   checkedThreadIds: string[];
   /** Conversations dropped on a folder: the list leaves them out before the server answered. */
   hiddenThreadIds: string[];
+  /** Conversations on their way to the trash: left out until the server answered, whatever the lists load meanwhile. */
+  leavingThreadIds: string[];
   /** Where a Shift range starts: the conversation last clicked or opened. */
   selectionAnchor: string | null;
   /** Where a Shift range ends: the row Shift+↑/↓ last reached. */
@@ -141,6 +143,8 @@ interface UiState {
   hideThreads: (ids: string[]) => void;
   /** Shows hidden conversations again: the move failed or was undone, or they left the list. */
   showThreads: (ids: string[]) => void;
+  holdThreads: (ids: string[]) => void;
+  releaseThreads: (ids: string[]) => void;
   setSelectionAnchor: (id: string | null, cursor?: string | null) => void;
   /** Shift+↑/↓: grows or shrinks the ticked range from the anchor by one row. */
   extendSelection: (offset: 1 | -1) => void;
@@ -179,6 +183,7 @@ export const useUi = create<UiState>()((set, get) => ({
   shortcutsOpen: false,
   checkedThreadIds: [],
   hiddenThreadIds: [],
+  leavingThreadIds: [],
   selectionAnchor: null,
   selectionCursor: null,
   moving: null,
@@ -236,6 +241,9 @@ export const useUi = create<UiState>()((set, get) => ({
         ? { hiddenThreadIds: state.hiddenThreadIds.filter((id) => !ids.includes(id)) }
         : {},
     ),
+  holdThreads: (ids) => set((state) => ({ leavingThreadIds: [...new Set([...state.leavingThreadIds, ...ids])] })),
+  releaseThreads: (ids) =>
+    set((state) => ({ leavingThreadIds: state.leavingThreadIds.filter((id) => !ids.includes(id)) })),
   setSelectionAnchor: (id, cursor = null) => set({ selectionAnchor: id, selectionCursor: cursor }),
   extendSelection: (offset) => {
     const { visibleThreadIds, checkedThreadIds, selectionAnchor, selectionCursor, selectedThreadId } = get();
