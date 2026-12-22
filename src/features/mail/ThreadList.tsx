@@ -104,9 +104,13 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
 
   const query = useListThreads(view, filter, search);
   const hidden = useUi((s) => s.hiddenThreadIds);
+  const leaving = useUi((s) => s.leavingThreadIds);
   const everything = flattenThreads(query.data?.pages);
   // Mail dropped on a folder leaves at once; the server's answer follows.
-  const loaded = hidden.length > 0 ? everything.filter((thread) => !hidden.includes(thread.id)) : everything;
+  const loaded =
+    hidden.length > 0 || leaving.length > 0
+      ? everything.filter((thread) => !hidden.includes(thread.id) && !leaving.includes(thread.id))
+      : everything;
   useEffect(() => {
     if (hidden.length === 0) return;
     const there = new Set(everything.map((thread) => thread.id));

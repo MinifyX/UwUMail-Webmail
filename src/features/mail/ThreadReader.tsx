@@ -216,7 +216,9 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
           <IconButton
             icon={ICONS.delete}
             label={trashed ? t("reader.deleteForever") : t("reader.trash")}
-            onClick={() => void actions.trash(all).then((gone) => gone && selectThread(null))}
+            onClick={() =>
+              void actions.trash(all, { threadIds: [threadId] }).then((gone) => gone && selectThread(null))
+            }
           />
         )}
         {rights.remove && (

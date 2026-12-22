@@ -320,7 +320,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
           <BarButton
             icon={ICONS.delete}
             label={rights.shared ? t("reader.deleteForever") : t("reader.trash")}
-            onClick={() => void actions.trash(all).then((gone) => gone && back())}
+            onClick={() => void actions.trash(all, { threadIds: [threadId] }).then((gone) => gone && back())}
           />
         )}
       </nav>

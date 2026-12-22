@@ -75,7 +75,9 @@ export function MobileList() {
   }, [draftSearch, setSearch]);
 
   const query = useListThreads(view, filter, search);
-  const threads = flattenThreads(query.data?.pages);
+  // Mail on its way to the trash stays out even when the list loads anew before the server answered.
+  const leaving = useUi((s) => s.leavingThreadIds);
+  const threads = flattenThreads(query.data?.pages).filter((thread) => !leaving.includes(thread.id));
   const ids = threads.map((thread) => thread.id).join("|");
   useEffect(() => {
     setVisibleThreadIds(ids ? ids.split("|") : []);
