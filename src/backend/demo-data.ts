@@ -130,6 +130,20 @@ ${rows}
 </table></div>`;
 }
 
+/**
+ * Wider than a phone: a fixed 700px table, fixed line heights and a link too long to break. It
+ * must shrink to the reader's width rather than push the page sideways.
+ */
+function wideNewsletter(lang: Lang): string {
+  const de = lang === "de";
+  const link = `https://subtitles.example/newsletter/view-in-browser/2026-12-22/${"a1b2c3d4e5f6".repeat(6)}?utm_source=newsletter&utm_medium=email`;
+  return `<table width="700" cellpadding="0" cellspacing="0" role="presentation" style="width:700px;font-family:Arial,sans-serif;font-size:16px;line-height:22px;color:#222">
+<tr><td style="padding:24px;background:#1b3a5c;color:#ffffff"><h1 style="margin:0;font-size:28px;line-height:34px">${de ? "Untertitel der Woche" : "Subtitles of the week"}</h1></td></tr>
+<tr><td style="padding:24px">${de ? "Die meistgeladenen Untertitel dieser Woche, frisch synchronisiert und geprüft. Viel Spaß beim Schauen!" : "This week's most downloaded subtitles, freshly synced and checked. Enjoy watching!"}</td></tr>
+<tr><td style="padding:0 24px 24px">${de ? "Im Browser ansehen:" : "View in your browser:"} <a href="${link}">${link}</a></td></tr>
+</table>`;
+}
+
 /** A colorful promo made of big colored blocks: automatic dark mode should leave it light. */
 function promo(lang: Lang): string {
   const de = lang === "de";
@@ -424,6 +438,18 @@ export const SAMPLE_THREADS: SampleThread[] = [
           "Hi Mini,\n\nthe logo review is off, sorry.\n\nEmma",
         ),
         attachments: [{ filename: "logo-review-cancel.ics", mimeType: "text/calendar", size: 402, inline: false }],
+      },
+    ],
+  },
+  {
+    account: "private",
+    subject: p("Film-Newsletter: Untertitel der Woche", "Film newsletter: subtitles of the week"),
+    messages: [
+      {
+        from: { name: "Subtitle Weekly", email: "news@subtitles.example" },
+        minutesAgo: 5,
+        html: true,
+        body: p(wideNewsletter("de"), wideNewsletter("en")),
       },
     ],
   },

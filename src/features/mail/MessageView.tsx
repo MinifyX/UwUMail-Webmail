@@ -286,6 +286,14 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
   };
 
   const readerMenu = useContext(ReaderMenuContext);
+  const phone = readerMenu?.ownMenus === false;
+  // On the phone an HTML mail gets the whole width, like in Apple Mail; its header keeps the page's margin.
+  const edge = phone && shown.message.bodyHtml !== null;
+  const date = (
+    <time dateTime={message.date} className="text-meta text-muted">
+      {formatFullDate(message.date, i18n.language)}
+    </time>
+  );
   const onPrint = () => printMessage(shown.message, allowRemote, inlineImages.urls, imageProxy);
 
   // A folded mail still puts its actions in, so "Als Paket erkennen" reaches it from the reader's "…".
@@ -337,7 +345,12 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
   }
 
   return (
-    <article className="flex animate-fade flex-col gap-4 rounded-2xl border border-hairline bg-surface p-5">
+    <article
+      className={clsx(
+        "flex animate-fade flex-col gap-4 overflow-x-clip rounded-2xl border border-hairline bg-surface p-5",
+        edge && "-mx-2.5 rounded-none border-x-0 px-4",
+      )}
+    >
       <header className="flex items-start gap-3">
         <Avatar
           address={message.from}
@@ -376,8 +389,10 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                 />
               </button>
             </p>
+            {/* On the phone under the sender, where the chips beside it can't push it out. */}
+            {phone && date}
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-3">
+          <div className={clsx("ml-auto flex items-center gap-3", phone ? "min-w-0 flex-wrap" : "shrink-0")}>
             {message.flags.draft && (
               <>
                 <span className="rounded-full bg-danger-tint px-2 py-0.5 text-caption font-bold text-danger-ink">
@@ -405,9 +420,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
             {!message.flags.draft && readerMenu?.ownMenus !== false && (
               <MessageMenu message={message} accounts={accounts} onPrint={onPrint} />
             )}
-            <time dateTime={message.date} className="text-meta text-muted">
-              {formatFullDate(message.date, i18n.language)}
-            </time>
+            {!phone && date}
           </div>
         </div>
       </header>
@@ -434,8 +447,9 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       {!message.flags.draft && folder?.shared !== true && <InSpace link={{ type: "email", id: message.id }} />}
       {!message.flags.draft && <TeamsMeetingBar message={message} />}
 
-      <div className="selectable">
+      <div className={clsx("selectable", edge && "-mx-4")}>
         <MessageBody
+          phone={phone}
           message={shown.message}
           allowRemote={allowRemote}
           appearance={appearance}

@@ -126,6 +126,24 @@ describe("phone reader", () => {
     fireEvent.click(within(add).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(undo).toHaveBeenCalledWith(expect.any(String), true));
   });
+
+  it("shows an HTML mail edge to edge and the date under the sender, clear of the chips", async () => {
+    const page = await demo.listThreads({
+      view: { kind: "unified", role: "inbox" },
+      filter: "all",
+      conversations: true,
+      limit: 50,
+    });
+    const wide = page.threads.find((thread) => thread.subject.startsWith("Film newsletter"))!;
+    await openReader(wide.id);
+    const article = await screen.findByRole("article");
+    expect(article.className).toContain("rounded-none");
+    const frame = article.querySelector("iframe")!;
+    expect(frame.className).not.toContain("rounded");
+    // The date sits in the sender's column, not in the row of chips that can wrap.
+    const time = article.querySelector("time")!;
+    expect(time.parentElement).toBe(within(article).getByText("news@subtitles.example").closest("p")!.parentElement);
+  });
 });
 
 describe("desktop reader", () => {
@@ -139,5 +157,12 @@ describe("desktop reader", () => {
     const items = await openMenu();
     for (const name of ["Reply", "Reply all", "Forward", "Archive", "Move", "Spam"]) expect(items).toContain(name);
     expect(items.at(-1)).toBe("Delete");
+  });
+
+  it("keeps the mail in its card", async () => {
+    await openReader(undefined, true);
+    const article = (await screen.findAllByRole("article"))[0]!;
+    expect(article.className).not.toContain("rounded-none");
+    expect(article.querySelector("iframe")!.className).toContain("rounded-2xl");
   });
 });

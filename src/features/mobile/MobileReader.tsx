@@ -228,8 +228,10 @@ export function MobileReader({ threadId }: { threadId: string }) {
         {rights.shared && !rights.flag && !rights.remove && <span className="sr-only">{t("sharing.readOnly")}</span>}
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="flex flex-col gap-2.5 px-2.5 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+      {/* Only ever up and down: a mail wider than the phone is shrunk to fit (see fitAndZoom) and
+          only pans inside itself when zoomed. HTML mails reach past the side padding (MessageView). */}
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain overscroll-x-none">
+        <div className="flex flex-col gap-2.5 overflow-x-clip px-2.5 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))]">
           {(code || (data.thread.keywords?.length ?? 0) > 0) && (
             <div className="flex flex-wrap items-center gap-1.5 px-1.5">
               <ListLabelChips keywords={data.thread.keywords} />

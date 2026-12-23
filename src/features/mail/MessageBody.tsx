@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import DOMPurify from "dompurify";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ImageSizeProbe, Message } from "@/backend/types";
@@ -14,6 +15,7 @@ import type { MailAppearance } from "@/state/settings";
 import { hideLinkStatus, keepFrameOnMail, watchLinks } from "./linkEvents";
 import { darkenImages, type RemoteImageLoader } from "./darkImages";
 import { darkenDocument, decide, declaresDarkMode, forceColorSchemeQueries, measure } from "./darkMode";
+import { FIT_ID, fitAndZoom } from "./mailZoom";
 import { forwardFrameKeys } from "./readerKeys";
 import { useMailFonts } from "./useMailFonts";
 import { deferRemotePictures, loadRemotePictures, PICTURE_STYLES, type PictureProgress } from "./remotePictures";
@@ -215,7 +217,8 @@ const SYSTEM_FONTS: MailFonts = { font: "system", senderFonts: "replace", faces:
 /**
  * `dark` for plain text means app colors; for HTML it means the mail's own
  * dark mode styles (only used when the mail declares them). With `deferPictures`,
- * allowed remote `<img>`s start out as placeholders for `loadRemotePictures`.
+ * allowed remote `<img>`s start out as placeholders for `loadRemotePictures`. `phone` is the
+ * phone's reader: HTML mail goes edge to edge and is wrapped for `fitAndZoom`.
  */
 export function buildDocument(
   message: Message,
@@ -226,6 +229,7 @@ export function buildDocument(
   deferPictures = false,
   dateMarks: readonly Mark[] = [],
   fonts: MailFonts = SYSTEM_FONTS,
+  phone = false,
 ) {
   const isHtml = message.bodyHtml !== null;
   const dark = variant === "dark";
@@ -253,12 +257,15 @@ export function buildDocument(
   // would feed each other. The color-scheme must match the frame element's,
   // or the engine paints an opaque white canvas behind dark content.
   const frame = `${fonts.faces ? `${fonts.faces}\n` : ""}:root{color-scheme:${dark ? "dark" : "light"};${fontVariables(fonts.faces ? fonts.font : "system", fonts.senderFonts)}}
-html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:hidden!important}
-#${ROOT_ID}{display:flow-root;overflow-x:auto}${dateMarks.length > 0 ? `\n${DATE_STYLE}` : ""}`;
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:hidden!important${phone ? ";touch-action:pan-x pan-y" : ""}}
+#${ROOT_ID}{display:flow-root;overflow-x:auto}${phone ? `\n#${FIT_ID}{display:flow-root;width:fit-content;min-width:100%}` : ""}${dateMarks.length > 0 ? `\n${DATE_STYLE}` : ""}`;
   // HTML mail brings its own design: keep the sender's sizes and weights and only give it paper,
-  // some breathing room and a font where it names none (the engine's default would be Times).
+  // some breathing room and a font where it names none (the engine's default would be Times). On
+  // the phone it goes edge to edge, like in other mail apps. A long link in a table cell must not
+  // widen the mail: it would be shrunk to fit and its text drawn over its fixed line heights.
   const html = `body{background:${dark ? "#1c171f" : "#ffffff"};color:${dark ? "#f8f2f6" : "#1c1420"};font-family:var(--uwu-font)}
-#${ROOT_ID}{padding:16px}
+${phone ? "" : `#${ROOT_ID}{padding:16px}\n`}td,th{overflow-wrap:anywhere}
 a{color:${dark ? "#ff9dbf" : "#c8165f"}}`;
   const text = `body{color:${dark ? "#f8f2f6" : "#1c1420"};background:${dark ? "transparent" : "#ffffff"};font:15px/1.6 var(--uwu-font)}
 #${ROOT_ID}{overflow-wrap:break-word;${dark ? "" : "padding:16px"}}
@@ -273,7 +280,7 @@ details[open]>summary{margin-bottom:0}`;
   return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta charset="utf-8">
 <style>${frame}
-${isHtml ? html : text}${defer ? `\n${PICTURE_STYLES}` : ""}</style></head><body><div id="${ROOT_ID}">${body}</div></body></html>`;
+${isHtml ? html : text}${defer ? `\n${PICTURE_STYLES}` : ""}</style></head><body><div id="${ROOT_ID}">${phone ? `<div id="${FIT_ID}">${body}</div>` : body}</div></body></html>`;
 }
 
 export interface PrintLabels {
@@ -391,6 +398,8 @@ interface MessageBodyProps {
   dateMarks?: readonly Mark[];
   /** A found date was clicked or pressed (its mark's index), or somewhere else in the mail (null). */
   onDate?: (index: number | null, anchor: Anchor) => void;
+  /** The phone's reader: HTML edge to edge, a wide mail shrunk to fit and zoomed with two fingers. */
+  phone?: boolean;
 }
 
 const NO_MARKS: readonly Mark[] = [];
@@ -451,19 +460,20 @@ export function MessageBody({
   imageSizes = null,
   dateMarks = NO_MARKS,
   onDate,
+  phone = false,
 }: MessageBodyProps) {
   const { t } = useT();
   const [height, setHeight] = useState(120);
   const variant = appearance.kind === "dark" ? "dark" : "light";
   const fonts = useMailFonts();
   const html = useMemo(
-    () => buildDocument(message, allowRemote, variant, inlineImages, imageProxy, true, dateMarks, fonts),
-    [message, allowRemote, variant, inlineImages, imageProxy, dateMarks, fonts],
+    () => buildDocument(message, allowRemote, variant, inlineImages, imageProxy, true, dateMarks, fonts, phone),
+    [message, allowRemote, variant, inlineImages, imageProxy, dateMarks, fonts, phone],
   );
   // Remount the frame whenever the look changes: recoloring happens in the
   // loaded document, so an unchanged srcdoc alone wouldn't undo it. Embedded
   // images arriving count as a change too.
-  const signature = `${message.id}|${appearance.kind}|${allowRemote}|${inlineImages?.size ?? 0}|${darkImages}|${fonts.font}|${fonts.senderFonts}`;
+  const signature = `${message.id}|${appearance.kind}|${allowRemote}|${inlineImages?.size ?? 0}|${darkImages}|${fonts.font}|${fonts.senderFonts}|${phone}`;
   const needsPass = appearance.kind === "auto" || appearance.kind === "darken";
   const [finished, setFinished] = useState<{ signature: string; dark: boolean } | null>(null);
   const done = finished?.signature === signature ? finished : null;
@@ -557,6 +567,8 @@ export function MessageBody({
         setHeight(next);
       });
     };
+    // A zoom changes the height on purpose; that growth is no runaway layout.
+    if (phone) stops.push(fitAndZoom(doc, root, () => (growth.length = 0)));
     updateHeight();
     observer.observe(root);
     stops.push(() => {
@@ -644,7 +656,10 @@ export function MessageBody({
         srcDoc={html}
         onLoad={(event) => onLoad(event.currentTarget)}
         style={{ height, colorScheme: scheme, opacity: hidden ? 0 : 1 }}
-        className="block w-full rounded-2xl border-0 transition-opacity duration-150"
+        className={clsx(
+          "block w-full border-0 transition-opacity duration-150",
+          !(phone && message.bodyHtml !== null) && "rounded-2xl",
+        )}
       />
     </div>
   );
