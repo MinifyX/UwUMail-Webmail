@@ -320,8 +320,8 @@ export const SAMPLE_THREADS: SampleThread[] = [
         minutesAgo: 60 * 3,
         customFolder: "projects-uwumail-bugs",
         body: p(
-          "Wenn ich einen PDF-Anhang doppelt anklicke, passiert gar nichts. Kannst du dir das mal ansehen? Log: https://creates.example/logs/crash-2026-12-22-0123456789abcdef0123456789abcdef0123456789abcdef.txt",
-          "Double-clicking a PDF attachment does nothing at all. Could you take a look? Log: https://creates.example/logs/crash-2026-12-22-0123456789abcdef0123456789abcdef0123456789abcdef.txt",
+          "Wenn ich einen PDF-Anhang doppelt anklicke, passiert gar nichts. Kannst du dir das mal ansehen?",
+          "Double-clicking a PDF attachment does nothing at all. Could you take a look?",
         ),
       },
     ],
@@ -349,8 +349,8 @@ export const SAMPLE_THREADS: SampleThread[] = [
         seen: true,
         answered: true,
         body: p(
-          "Ich zieh natürlich nicht nach Island. Aber ein Urlaub dort wär schon was, oder? 😄",
-          "Of course I'm not moving to Iceland. But a holiday there would be something, right? 😄",
+          "Ich zieh natürlich nicht nach Island. Aber ein Urlaub dort wär schon was, oder? 😄 https://mood.example/island/reise-2027-0123456789abcdef0123456789abcdef0123456789abcdef?ref=mail",
+          "Of course I'm not moving to Iceland. But a holiday there would be something, right? 😄 https://mood.example/island/reise-2027-0123456789abcdef0123456789abcdef0123456789abcdef?ref=mail",
         ),
       },
     ],
