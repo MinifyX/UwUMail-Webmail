@@ -595,7 +595,9 @@
       "label": "Label",
       "previous": "Vorherige Mail",
       "next": "Nächste Mail",
-      "menu": "Alle Aktionen"
+      "menu": "Alle Aktionen",
+      "showLight": "Mail hell anzeigen",
+      "showDark": "Mail dunkel anzeigen"
     },
     "list": {
       "select": "Auswählen",

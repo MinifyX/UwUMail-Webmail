@@ -584,7 +584,9 @@
       "label": "ラベル",
       "previous": "前のメール",
       "next": "次のメール",
-      "menu": "すべての操作"
+      "menu": "すべての操作",
+      "showLight": "メールを明るく表示",
+      "showDark": "メールを暗く表示"
     },
     "list": {
       "select": "選択",

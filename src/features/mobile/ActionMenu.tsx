@@ -40,7 +40,8 @@ export function ActionMenu({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-40"
+      // Long menus: the glass menu starts 64 px down but may be as high as the window (Design follow-up).
+      className="fixed inset-0 z-40 [&_.uwu-menu]:max-h-[calc(100%-5rem-var(--uwu-safe-bottom))]"
       // The Android sheet doesn't close from beside it; a menu should (Design follow-up).
       onClick={(event) => (event.target as Element).classList.contains("uwu-scrim") && onClose()}
     >

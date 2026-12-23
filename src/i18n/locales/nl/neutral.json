@@ -595,7 +595,9 @@
       "label": "Label",
       "previous": "Vorige mail",
       "next": "Volgende mail",
-      "menu": "Alle acties"
+      "menu": "Alle acties",
+      "showLight": "Mail licht tonen",
+      "showDark": "Mail donker tonen"
     },
     "list": {
       "select": "Selecteren",

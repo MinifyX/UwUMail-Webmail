@@ -584,7 +584,9 @@
       "label": "标签",
       "previous": "上一封邮件",
       "next": "下一封邮件",
-      "menu": "全部操作"
+      "menu": "全部操作",
+      "showLight": "以浅色显示邮件",
+      "showDark": "以深色显示邮件"
     },
     "list": {
       "select": "选择",

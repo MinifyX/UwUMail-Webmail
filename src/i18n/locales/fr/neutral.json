@@ -605,7 +605,9 @@
       "label": "Étiquette",
       "previous": "Message précédent",
       "next": "Message suivant",
-      "menu": "Toutes les actions"
+      "menu": "Toutes les actions",
+      "showLight": "Afficher le message en clair",
+      "showDark": "Afficher le message en sombre"
     },
     "list": {
       "select": "Sélectionner",

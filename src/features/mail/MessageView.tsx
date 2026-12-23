@@ -716,7 +716,7 @@ function PublishMessageMenu({
           {
             id: "appearance",
             icon: dark ? ICONS.lightTheme : ICONS.darkTheme,
-            label: dark ? t("reader.appearanceShowLight") : t("reader.appearanceShowDark"),
+            label: dark ? t("mobile.reader.showLight") : t("mobile.reader.showDark"),
             onSelect: () => switchAppearance(message, dark),
           },
         ];
