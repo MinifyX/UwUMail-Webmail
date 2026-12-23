@@ -114,7 +114,7 @@ describe("space flows", () => {
     cleanup();
     act(() => {
       useSpaceUi.setState({
-        view: "today",
+        view: "home",
         captureOpen: false,
         editingTask: null,
         editingNote: null,
@@ -130,7 +130,8 @@ describe("space flows", () => {
   it("captures with Q and Enter, then makes the note a task", async () => {
     renderSpace();
     fireEvent.keyDown(window, { key: "q" });
-    const field = await screen.findByRole("textbox", { name: "Quick capture" });
+    const dialog = await screen.findByRole("dialog", { name: "Quick capture" });
+    const field = within(dialog).getByRole("textbox", { name: "Quick capture" });
     fireEvent.change(field, { target: { value: "Buy oat milk" } });
     fireEvent.keyDown(field, { key: "Enter" });
     await waitFor(() => expect(fake.spaceCapture).toHaveBeenCalledWith("Buy oat milk"));
@@ -146,9 +147,92 @@ describe("space flows", () => {
     expect(store.listNotes({ state: "inbox" }).some((n) => n.text === "Buy oat milk")).toBe(false);
   });
 
-  it("checks a task off with undo and moves one to someday", async () => {
+  it("opens on Heute and captures from its bar: Enter saves, Shift+Enter doesn't", async () => {
     renderSpace();
-    const done = await screen.findByRole("checkbox", { name: "Done: Pay the power bill" });
+    const due = await screen.findByRole("region", { name: "Due today" });
+    expect(await within(due).findByText("Pay the power bill")).toBeTruthy();
+    const field = screen.getByRole("textbox", { name: "Quick capture" });
+    fireEvent.change(field, { target: { value: "Ring the plumber" } });
+    fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
+    expect(fake.spaceCapture).not.toHaveBeenCalled();
+    fireEvent.keyDown(field, { key: "Enter" });
+    await waitFor(() => expect(fake.spaceCapture).toHaveBeenCalledWith("Ring the plumber"));
+    await waitFor(() => expect((field as HTMLTextAreaElement).value).toBe(""));
+    expect(useToasts.getState().toasts.at(-1)?.message).toBe("Saved to the inbox.");
+    const inbox = screen.getByRole("region", { name: "Inbox" });
+    expect(await within(inbox).findByText("Ring the plumber")).toBeTruthy();
+  });
+
+  it("shows a card that couldn't load with a retry and no Nyu, the others still there", async () => {
+    fake.spaceTasks.mockRejectedValueOnce(new Error("offline"));
+    renderSpace();
+    const due = await screen.findByRole("region", { name: "Due today" });
+    const retry = await within(due).findByRole("button", { name: "Try again" });
+    expect(due.querySelector("svg[class*=nyu], [class*=nyu]")).toBeNull();
+    expect(screen.getByRole("region", { name: "Journal" })).toBeTruthy();
+    fireEvent.click(retry);
+    expect(await within(due).findByText("Pay the power bill")).toBeTruthy();
+  });
+
+  it("shows on the inbox card which note the AI is sorting and which one failed", async () => {
+    const busy = store.capture("Buy oat milk");
+    const failed = store.capture("Call Tom");
+    (store as unknown as { notes: SpaceNote[] }).notes.find((n) => n.id === failed)!.sortError = "failed";
+    act(() => watchSorting([{ id: busy, updatedAt: null }]));
+    renderSpace();
+    const inbox = await screen.findByRole("region", { name: "Inbox" });
+    const row = (text: string) => within(inbox).getByText(text).closest("li")!;
+    await within(inbox).findByText("Buy oat milk");
+    expect(row("Buy oat milk").textContent).toContain("Sorting …");
+    expect(row("Call Tom").textContent).toContain("Sorting didn’t work.");
+    fireEvent.click(within(row("Call Tom")).getByRole("button", { name: "Sort again" }));
+    await waitFor(() => expect(fake.processSpaceNotes).toHaveBeenCalledWith([failed]));
+  });
+
+  it("captures through the + button: saves and closes", async () => {
+    renderSpace();
+    fireEvent.click(await screen.findByRole("button", { name: "Quick capture" }));
+    const dialog = await screen.findByRole("dialog", { name: "Quick capture" });
+    const field = within(dialog).getByRole("textbox", { name: "Quick capture" });
+    fireEvent.change(field, { target: { value: "Water the plants" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await waitFor(() => expect(fake.spaceCapture).toHaveBeenCalledWith("Water the plants"));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Quick capture" })).toBeNull());
+  });
+
+  it("writes today's mood from the journal card", async () => {
+    renderSpace();
+    const journal = await screen.findByRole("region", { name: "Journal" });
+    fireEvent.click(await within(journal).findByRole("button", { name: "Good" }));
+    await waitFor(() =>
+      expect(fake.saveJournal).toHaveBeenCalledWith(null, expect.objectContaining({ date: todayKey(), mood: 4 })),
+    );
+    expect(await within(journal).findByRole("img", { name: "Good" })).toBeTruthy();
+  });
+
+  it("switches areas with the segments on a phone and opens a task list from Aufgaben", async () => {
+    const wide = window.matchMedia;
+    window.matchMedia = (query: string) => ({ ...wide(query), matches: query === "(max-width: 699px)" });
+    try {
+      renderSpace();
+      const areas = await screen.findByRole("radiogroup", { name: "Space" });
+      fireEvent.click(within(areas).getByRole("radio", { name: "Tasks" }));
+      fireEvent.click(await screen.findByRole("button", { name: /^For today/ }));
+      expect(useSpaceUi.getState().view).toBe("today");
+      expect(await screen.findByRole("checkbox", { name: "Done: Pay the power bill" })).toBeTruthy();
+      // A list below Aufgaben: the segments make room, back goes up.
+      expect(screen.queryByRole("radiogroup", { name: "Space" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      expect(useSpaceUi.getState().view).toBe("tasks");
+    } finally {
+      window.matchMedia = wide;
+    }
+  });
+
+  it("checks a task off on Heute's due card with undo and moves one to someday", async () => {
+    renderSpace();
+    const due = await screen.findByRole("region", { name: "Due today" });
+    const done = await within(due).findByRole("checkbox", { name: "Done: Pay the power bill" });
     fireEvent.click(done);
     await waitFor(() => expect(fake.saveSpaceTask).toHaveBeenCalledWith("st1", { done: true }));
     const toast = useToasts.getState().toasts.at(-1);
@@ -318,7 +402,8 @@ describe("space flows", () => {
     renderSpace();
     const capture = async (text: string) => {
       fireEvent.keyDown(window, { key: "q" });
-      const field = await screen.findByRole("textbox", { name: "Quick capture" });
+      const dialog = await screen.findByRole("dialog", { name: "Quick capture" });
+      const field = within(dialog).getByRole("textbox", { name: "Quick capture" });
       fireEvent.change(field, { target: { value: text } });
       fireEvent.keyDown(field, { key: "Enter" });
       await waitFor(() => expect(fake.spaceCapture).toHaveBeenCalledWith(text));

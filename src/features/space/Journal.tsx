@@ -143,7 +143,7 @@ const draftOf = (entry: JournalEntry | null): Draft => ({
 const sameDraft = (a: Draft, b: Draft) => JSON.stringify(a) === JSON.stringify(b);
 
 /** The prompt of the day, unless the person switched prompts off. */
-function usePrompt(date: string, wanted: boolean) {
+export function usePrompt(date: string, wanted: boolean) {
   const { i18n } = useT();
   return useQuery({
     queryKey: [...queryKeys.space, "prompt", date, i18n.language],
@@ -267,11 +267,22 @@ function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null
 }
 
 /** Five moods to pick one of; the picked one again takes it off. */
-function MoodPicker({ value, onChange }: { value: number | null; onChange: (mood: number | null) => void }) {
+export function MoodPicker({
+  value,
+  onChange,
+  labelAbove = false,
+}: {
+  value: number | null;
+  onChange: (mood: number | null) => void;
+  /** In a narrow card: the label on its own line, so all five fit in one row. */
+  labelAbove?: boolean;
+}) {
   const { t } = useT();
   return (
     <div role="group" aria-label={t("space.journal.mood")} className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-meta font-semibold">{t("space.journal.mood")}</span>
+      <span className={clsx("mr-1 text-meta font-semibold", labelAbove && "basis-full")}>
+        {t("space.journal.mood")}
+      </span>
       {MOODS.map((emoji, index) => (
         <Pill
           key={emoji}

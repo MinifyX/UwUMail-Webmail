@@ -3147,11 +3147,9 @@
   },
   "space": {
     "title": "Space",
-    "menu": "Space メニュー",
     "tasks": "タスク",
     "capture": "クイックメモ",
     "capturePlaceholder": "何を考えていますか？",
-    "captureHint": "Enter で受信箱に保存、Shift+Enter で改行します。",
     "captured": "受信箱に保存しました。",
     "capturedHeading": "メモ",
     "inboxEmpty": "整理するものはありません。メモはここに届きます。",
@@ -3161,7 +3159,7 @@
     "loadFailed": "読み込めませんでした。",
     "view": {
       "inbox": "受信箱",
-      "today": "今日",
+      "today": "今日やること",
       "soon": "近日",
       "planned": "予定",
       "someday": "いつか",
@@ -3169,7 +3167,8 @@
       "journal": "日記",
       "notes": "ノート",
       "processed": "整理済み",
-      "yearReview": "振り返り"
+      "yearReview": "振り返り",
+      "home": "今日"
     },
     "empty": {
       "today": "今日の期限はありません。",
@@ -3405,6 +3404,23 @@
         "failed": "振り返りを作成できませんでした。もう一度お試しください。",
         "running": "すでに振り返りを作成中です。完了するまでお待ちください。"
       }
-    }
+    },
+    "top": {
+      "tasks": "タスク",
+      "more": "その他"
+    },
+    "home": {
+      "due": "今日が期限",
+      "inbox": "受信箱",
+      "journal": "日記",
+      "upcoming": "今後の予定",
+      "all": "すべて（{{count}}）",
+      "write": "書く",
+      "openPlanner": "プランナー",
+      "dayReview": "今日の振り返り",
+      "yearReview": "年間の振り返り"
+    },
+    "captureSend": "保存",
+    "captureSendHint": "Enterで保存、Shift+Enterで改行"
   }
 }
