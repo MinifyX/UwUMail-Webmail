@@ -15,7 +15,7 @@ interface RecognizeState {
   /** The mail "Als Paket erkennen" was chosen for, while its question shows. */
   asking: Message | null;
   /** Nothing found in it: the "Sendung hinzufügen" dialog, filled in from the mail. */
-  adding: { emailId: string; title: string; carrier: ShipmentCarrier | null } | null;
+  adding: { emailId: string; title: string; carrier: ShipmentCarrier | null; learned: boolean } | null;
 }
 
 const useRecognize = create<RecognizeState>()(() => ({ asking: null, adding: null }));
@@ -38,7 +38,12 @@ export async function runRecognize(message: Message, learnSender: boolean, refre
     await refresh();
     if (!result.shipmentId) {
       useRecognize.setState({
-        adding: { emailId: message.id, title: result.merchant ?? displayName(message.from), carrier: result.carrier },
+        adding: {
+          emailId: message.id,
+          title: result.merchant ?? displayName(message.from),
+          carrier: result.carrier,
+          learned: result.learnedSender !== null,
+        },
       });
       return;
     }
@@ -123,8 +128,18 @@ export function RecognizeParcelDialogs() {
           key={adding.emailId}
           open
           prefill={adding}
-          onClose={() => useRecognize.setState({ adding: null })}
+          onClose={() => {
+            // Cancelled: the sender was only learned for this parcel, so it is not kept either.
+            const cancelled = useRecognize.getState().adding;
+            useRecognize.setState({ adding: null });
+            if (cancelled?.learned)
+              void backend()
+                .undoDetectShipment(cancelled.emailId, true)
+                .then(refresh)
+                .catch((error: unknown) => toast(shipmentErrorText(error), "error"));
+          }}
           onAdded={(id) => {
+            useRecognize.setState({ adding: null });
             if (id)
               toast(t("shipments.recognize.added"), "success", undefined, {
                 action: { label: t("shipments.recognize.show"), run: () => showShipment(id) },

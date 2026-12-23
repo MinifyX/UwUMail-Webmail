@@ -6,6 +6,7 @@ import { DemoBackend } from "@/backend/demo";
 import { i18n } from "@/i18n";
 import { useSettings } from "@/state/settings";
 import { useUi } from "@/state/ui";
+import { ThreadReader } from "../mail/ThreadReader";
 import { RecognizeParcelDialogs } from "../shipments/RecognizeParcel";
 import { MobileReader } from "./MobileReader";
 
@@ -15,7 +16,7 @@ vi.mock("@/backend/backend", async (original) => ({
   backend: () => demo,
 }));
 
-async function openReader() {
+async function openReader(threadId?: string, desktop = false) {
   const page = await demo.listThreads({
     view: { kind: "unified", role: "inbox" },
     filter: "all",
@@ -23,11 +24,12 @@ async function openReader() {
     limit: 50,
   });
   const ids = page.threads.map((thread) => thread.id);
-  act(() => useUi.setState({ visibleThreadIds: ids, selectedThreadId: ids[0]! }));
+  const id = threadId ?? ids[0]!;
+  act(() => useUi.setState({ visibleThreadIds: ids, selectedThreadId: id }));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MobileReader threadId={ids[0]!} />
+      {desktop ? <ThreadReader variant="pro" /> : <MobileReader threadId={id} />}
       <RecognizeParcelDialogs />
     </QueryClientProvider>,
   );
@@ -36,11 +38,12 @@ async function openReader() {
 
 /** Opens the "…" menu once the mail and what the server offers have loaded. */
 async function openMenu() {
-  await screen.findByRole("article");
+  await screen.findAllByRole("article");
   let names: string[] = [];
   await waitFor(() => {
     if (screen.queryByRole("menu")) fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    // The reader's "…" in the toolbar; on the desktop each mail keeps its own "…" beside the date too.
+    fireEvent.click(screen.getAllByRole("button", { name: "More" })[0]!);
     names = within(screen.getByRole("menu"))
       .getAllByRole("menuitem")
       .map((item) => item.textContent ?? "");
@@ -97,5 +100,44 @@ describe("phone reader", () => {
     const detect = vi.spyOn(demo, "detectShipment");
     fireEvent.click(screen.getByRole("button", { name: "Recognize" }));
     await waitFor(() => expect(detect).toHaveBeenCalledWith(expect.any(String), true));
+  });
+
+  it("takes parcel and blocking from the mail that came in, also when one's own reply is the newest", async () => {
+    // thr-5: Lukas writes, the own answer comes last.
+    await openReader("thr-5");
+    const items = await openMenu();
+    expect(items.some((item) => item.includes("lukas@pixelstudio.example"))).toBe(true);
+  });
+
+  it("forgets the learned sender when the add dialog is cancelled", async () => {
+    await openReader();
+    vi.spyOn(demo, "detectShipment").mockResolvedValue({
+      shipmentId: null,
+      created: false,
+      learnedSender: "news@shop.example",
+      carrier: null,
+      merchant: "Shop",
+    });
+    const undo = vi.spyOn(demo, "undoDetectShipment");
+    await openMenu();
+    fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Recognize as parcel" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Recognize" }));
+    const add = await screen.findByRole("dialog", { name: "Add shipment" });
+    fireEvent.click(within(add).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(undo).toHaveBeenCalledWith(expect.any(String), true));
+  });
+});
+
+describe("desktop reader", () => {
+  beforeEach(() => {
+    demo = new DemoBackend();
+  });
+  afterEach(cleanup);
+
+  it("lists every action in the toolbar's …, delete last", async () => {
+    await openReader(undefined, true);
+    const items = await openMenu();
+    for (const name of ["Reply", "Reply all", "Forward", "Archive", "Move", "Spam"]) expect(items).toContain(name);
+    expect(items.at(-1)).toBe("Delete");
   });
 });

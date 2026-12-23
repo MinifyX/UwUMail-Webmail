@@ -11,7 +11,9 @@ import { ListLabelChips } from "../assist/LabelChips";
 import { ThreadAssistButton, ThreadSummary } from "../assist/ReaderAssist";
 import { codeForMessages, useVerificationCodes } from "../codes/codes";
 import { CodeHint } from "../codes/VerificationCodeBar";
-import { MessageView } from "./MessageView";
+import { MessageView, ReaderMenuContext } from "./MessageView";
+import { useReaderActions } from "./readerActions";
+import { menuEntries } from "../mobile/ActionMenu";
 import { mailRights } from "./rights";
 import { requestMove } from "./selection";
 import { requestSnooze, someSnoozed, useSnooze } from "./snooze";
@@ -42,6 +44,8 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
   const actions = useMessageActions();
   const codes = useVerificationCodes();
   const { unsnooze } = useSnooze();
+  const reader = useReaderActions(threadId, data, accounts);
+  const [menuOpen, setMenuOpen] = useState(false);
   const messages = data?.messages;
   const loadedThreadId = data?.thread.id;
   useNyuOnOpen(data);
@@ -129,6 +133,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
   const folder = folders.find((f) => f.id === latest.folderId);
   const code = codeForMessages(all, data.thread.id, codes);
   const snoozed = someSnoozed(all, folders);
+  // The toolbar's fast path for the rarer actions, where it has room; the "…" has them all.
   const secondary: (MenuItem & { id: string; icon: LucideIcon; label: string })[] = [
     // Snoozed mail waits in the account's own Snoozed folder.
     ...(rights.remove && !rights.shared
@@ -251,12 +256,14 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
           own={!rights.shared}
           mine={new Set(accounts.map((account) => account.email.toLowerCase()))}
         />
-        {/* Narrow readers keep the rarer actions behind "More", so the toolbar never overflows. */}
-        {secondary.length > 0 && (
+        {/* Every action of the page, also those the toolbar shows; built on opening, when the mails have put theirs in. */}
+        {reader && (
           <Menu
             align="end"
-            className="@min-[880px]:hidden"
-            items={secondary}
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            label={t("mobile.reader.menu")}
+            items={menuOpen ? menuEntries(reader.everything()) : []}
             trigger={({ toggle, ...aria }) => (
               <IconButton icon={ICONS.more} label={t("mobile.more")} onClick={toggle} {...aria} />
             )}
@@ -297,15 +304,17 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
               {t("reader.earlier", { count: hiddenCount })}
             </button>
           )}
-          {all.map((message) => (
-            <MessageView
-              key={message.id}
-              message={message}
-              accounts={accounts}
-              collapsed={!expanded.has(message.id)}
-              onExpand={() => expand([message.id])}
-            />
-          ))}
+          <ReaderMenuContext.Provider value={reader && { menus: reader.menus, ownMenus: true }}>
+            {all.map((message) => (
+              <MessageView
+                key={message.id}
+                message={message}
+                accounts={accounts}
+                collapsed={!expanded.has(message.id)}
+                onExpand={() => expand([message.id])}
+              />
+            ))}
+          </ReaderMenuContext.Provider>
         </div>
       </div>
     </section>

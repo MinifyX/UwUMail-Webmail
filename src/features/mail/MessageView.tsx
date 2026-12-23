@@ -288,35 +288,51 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
   const readerMenu = useContext(ReaderMenuContext);
   const onPrint = () => printMessage(shown.message, allowRemote, inlineImages.urls, imageProxy);
 
+  // A folded mail still puts its actions in, so "Als Paket erkennen" reaches it from the reader's "…".
+  const published = readerMenu && !message.flags.draft && (
+    <PublishMessageMenu
+      registry={readerMenu.menus}
+      message={message}
+      accounts={accounts}
+      onPrint={onPrint}
+      dark={undefined}
+    />
+  );
+
   if (collapsed) {
     return (
-      <button
-        type="button"
-        // A draft is continued in the composer rather than read.
-        onClick={message.flags.draft ? () => void openDraftMessage(message.id) : onExpand}
-        className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 text-left hover:bg-elevated"
-      >
-        <Avatar
-          address={message.from}
-          pictureAddress={message.pictureAddress}
-          messageId={message.id}
-          system={message.systemNotice}
-          size="sm"
-        />
-        <span className={clsx("w-36 shrink-0 truncate text-body", message.flags.seen ? "font-semibold" : "font-bold")}>
-          {message.flags.draft ? (
-            <span className="text-danger-ink">{t("reader.draft")}</span>
-          ) : (
-            displayName(message.from)
-          )}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-meta text-muted">{message.snippet}</span>
-        {message.flags.draft && message.aiDraft && <AiDraftNote draft={message.aiDraft} />}
-        {message.flags.draft && <Icon icon={ICONS.drafts} className="shrink-0 text-muted" />}
-        <span className="shrink-0 text-caption text-muted">
-          {formatListDate(message.date, i18n.language, t("common.yesterday"))}
-        </span>
-      </button>
+      <>
+        {published}
+        <button
+          type="button"
+          // A draft is continued in the composer rather than read.
+          onClick={message.flags.draft ? () => void openDraftMessage(message.id) : onExpand}
+          className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 text-left hover:bg-elevated"
+        >
+          <Avatar
+            address={message.from}
+            pictureAddress={message.pictureAddress}
+            messageId={message.id}
+            system={message.systemNotice}
+            size="sm"
+          />
+          <span
+            className={clsx("w-36 shrink-0 truncate text-body", message.flags.seen ? "font-semibold" : "font-bold")}
+          >
+            {message.flags.draft ? (
+              <span className="text-danger-ink">{t("reader.draft")}</span>
+            ) : (
+              displayName(message.from)
+            )}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-meta text-muted">{message.snippet}</span>
+          {message.flags.draft && message.aiDraft && <AiDraftNote draft={message.aiDraft} />}
+          {message.flags.draft && <Icon icon={ICONS.drafts} className="shrink-0 text-muted" />}
+          <span className="shrink-0 text-caption text-muted">
+            {formatListDate(message.date, i18n.language, t("common.yesterday"))}
+          </span>
+        </button>
+      </>
     );
   }
 
@@ -377,18 +393,18 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
               <UnsubscribeButton message={message} />
             )}
             {theme === "dark" && <AppearanceToggle message={message} appearance={appearance} autoDark={autoDark} />}
-            {!message.flags.draft &&
-              (readerMenu ? (
-                <PublishMessageMenu
-                  registry={readerMenu}
-                  message={message}
-                  accounts={accounts}
-                  onPrint={onPrint}
-                  dark={theme === "dark" ? shownDark(appearance, autoDark) : undefined}
-                />
-              ) : (
-                <MessageMenu message={message} accounts={accounts} onPrint={onPrint} />
-              ))}
+            {readerMenu && !message.flags.draft && (
+              <PublishMessageMenu
+                registry={readerMenu.menus}
+                message={message}
+                accounts={accounts}
+                onPrint={onPrint}
+                dark={theme === "dark" ? shownDark(appearance, autoDark) : undefined}
+              />
+            )}
+            {!message.flags.draft && readerMenu?.ownMenus !== false && (
+              <MessageMenu message={message} accounts={accounts} onPrint={onPrint} />
+            )}
             <time dateTime={message.date} className="text-meta text-muted">
               {formatFullDate(message.date, i18n.language)}
             </time>
@@ -545,10 +561,13 @@ export interface MessageMenuGroups {
 }
 
 /**
- * On the phone the reader has one "…" for everything; each open mail puts its own actions here
- * instead of showing a second "…" (`null`: every mail keeps its own menu, as on the desktop).
+ * The reader's one "…" lists every action of the page; each mail puts its own actions into `menus`
+ * for it. On the phone (`ownMenus: false`) the mails show no second "…"; on the desktop the "…"
+ * beside the date stays, with only that mail's actions.
  */
-export const ReaderMenuContext = createContext<Map<string, MessageMenuGroups> | null>(null);
+export const ReaderMenuContext = createContext<{ menus: Map<string, MessageMenuGroups>; ownMenus: boolean } | null>(
+  null,
+);
 
 /** Less common actions for one message: print, save, contacts, blocking, "Als Paket erkennen". */
 function useMessageMenu(message: Message, accounts: Account[], onPrint: () => void): MessageMenuGroups {
@@ -692,7 +711,7 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
   );
 }
 
-/** The phone: no menu of its own, its actions go into the reader's "…" (see ReaderMenuContext). */
+/** Puts this mail's actions into the reader's one "…" (see ReaderMenuContext); renders nothing. */
 function PublishMessageMenu({
   registry,
   message,

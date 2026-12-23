@@ -2,24 +2,20 @@ import { NyuScene } from "@/components/nyu/scenes";
 import { Button, EmptyState, Icon, IconButton, ICONS, useLongPress } from "@uwusuite/design";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import type { Message } from "@/backend/types";
 import { useT } from "@/i18n";
-import { inTrash, useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
+import { useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
 import { useUi } from "@/state/ui";
 import { ListLabelChips } from "../assist/LabelChips";
-import { ThreadSummary, useThreadAssistActions } from "../assist/ReaderAssist";
-import { useAssistOptions } from "../assist/useAssist";
-import { useMcpOptions } from "../approvals/useApprovals";
+import { ThreadSummary } from "../assist/ReaderAssist";
 import { codeForMessages, useVerificationCodes } from "../codes/codes";
 import { CodeHint } from "../codes/VerificationCodeBar";
-import { MessageView, ReaderMenuContext, type MessageMenuGroups } from "../mail/MessageView";
+import { MessageView, ReaderMenuContext } from "../mail/MessageView";
+import { useReaderActions } from "../mail/readerActions";
 import { ActionMenu, type PhoneAction } from "./ActionMenu";
-import { requestMove } from "../mail/selection";
-import { requestSnooze, someSnoozed, useSnooze } from "../mail/snooze";
 import { mailRights } from "../mail/rights";
 import { useNyuOnOpen } from "../mail/nyuOnOpen";
-import { replySource } from "@/features/compose/draft";
 
 /** Messages that start expanded: the newest one plus every unread one. */
 function initiallyExpanded(messages: Message[]) {
@@ -85,28 +81,19 @@ function BarButton({
 export function MobileReader({ threadId }: { threadId: string }) {
   const { t } = useT();
   const selectThread = useUi((s) => s.selectThread);
-  const openCompose = useUi((s) => s.openCompose);
   const visible = useUi((s) => s.visibleThreadIds);
   const { data, isPending, isError, refetch, isRefetching } = useThread(threadId);
   const { data: accounts = [] } = useAccounts();
   const { data: folders = [] } = useFolders();
-  const { data: assistOptions } = useAssistOptions();
-  const { data: mcpOptions } = useMcpOptions();
   const actions = useMessageActions();
   const codes = useVerificationCodes();
-  // Each open mail puts its own actions (print, block, parcel …) here for the one "…" menu.
-  const [messageMenus] = useState(() => new Map<string, MessageMenuGroups>());
+  const reader = useReaderActions(threadId, data, accounts);
   const [menu, setMenu] = useState<{ kind: "all" | "reply"; at: { x: number; y: number } } | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [focused, setFocused] = useState(0);
-  const [barHidden, setBarHidden] = useState(false);
-  const lastScroll = useRef(0);
   const messages = data?.messages;
   const loadedThreadId = data?.thread.id;
   useNyuOnOpen(data);
-  const mine = useMemo(() => new Set(accounts.map((account) => account.email.toLowerCase())), [accounts]);
-  const shared = (messages ?? []).some((m) => folders.find((f) => f.id === m.folderId)?.shared === true);
-  const assist = useThreadAssistActions({ threadId, messages: messages ?? [], own: !shared, mine });
 
   const initial = useMemo(
     () => (messages ? initiallyExpanded(messages) : new Set<string>()),
@@ -137,7 +124,6 @@ export function MobileReader({ threadId }: { threadId: string }) {
   }, [loadedThreadId]);
 
   const back = () => selectThread(null);
-  const { unsnooze } = useSnooze();
   // The previous and next conversation of the list the reader was opened from.
   const position = visible.indexOf(threadId);
   const previousId = position > 0 ? visible[position - 1] : undefined;
@@ -179,149 +165,10 @@ export function MobileReader({ threadId }: { threadId: string }) {
 
   const all = data.messages;
   const latest = all[all.length - 1]!;
-  const source = replySource(all);
   const ids = all.map((m) => m.id);
-  const flagged = data.thread.flagged;
   const hiddenCount = all.filter((m) => !expanded.has(m.id)).length;
-  const leaveAfter = (work: Promise<unknown>) => void work.then(back);
-  const inJunk = all.every((m) => folders.find((f) => f.id === m.folderId)?.role === "junk");
-  const rights = mailRights(
-    all.map((m) => m.folderId),
-    folders,
-  );
-  const trashed = inTrash(all, folders);
   const code = codeForMessages(all, data.thread.id, codes);
-  const labelsAvailable = Boolean(assistOptions) || Boolean(mcpOptions);
-
-  const replies: PhoneAction[] = [
-    {
-      id: "reply",
-      icon: ICONS.reply,
-      label: t("reader.reply"),
-      onSelect: () => openCompose({ mode: "reply", source }),
-    },
-    {
-      id: "replyAll",
-      icon: ICONS.replyAll,
-      label: t("reader.replyAll"),
-      onSelect: () => openCompose({ mode: "replyAll", source }),
-    },
-    {
-      id: "forward",
-      icon: ICONS.forward,
-      label: t("reader.forward"),
-      onSelect: () => openCompose({ mode: "forward", source }),
-    },
-  ];
-  const archive: PhoneAction[] = rights.archive
-    ? [
-        {
-          id: "archive",
-          icon: ICONS.archive,
-          label: t("reader.archive"),
-          onSelect: () => leaveAfter(actions.archive(ids)),
-        },
-      ]
-    : [];
-  const move: PhoneAction[] = rights.remove
-    ? [{ id: "move", icon: ICONS.move, label: t("reader.move"), onSelect: () => requestMove(all, back) }]
-    : [];
-  const remove: PhoneAction[] = rights.remove
-    ? [
-        {
-          id: "delete",
-          icon: ICONS.delete,
-          label: trashed || rights.shared ? t("reader.deleteForever") : t("reader.trash"),
-          danger: true,
-          onSelect: () => void actions.trash(all, { threadIds: [threadId] }).then((gone) => gone && back()),
-        },
-      ]
-    : [];
-
-  /** Every action of the page, in the order Lorin asked for; the bottom bar repeats four of them. */
-  const everything = (): PhoneAction[][] => {
-    // The newest open mail that put its actions in (drafts have none).
-    const own = [...all].reverse().find((m) => messageMenus.has(m.id));
-    const fromMail = own ? messageMenus.get(own.id)! : { parcel: [], more: [] };
-    return [
-      replies,
-      [
-        ...(rights.markSeen
-          ? [
-              {
-                id: "unread",
-                icon: ICONS.unread,
-                label: t("reader.markUnread"),
-                onSelect: () => leaveAfter(actions.setFlags([latest.id], { seen: false })),
-              },
-            ]
-          : []),
-        ...(rights.flag
-          ? [
-              {
-                id: "flag",
-                icon: ICONS.favorite,
-                label: flagged ? t("reader.unflag") : t("reader.flag"),
-                onSelect: () => void actions.setFlags(flagged ? ids : [latest.id], { flagged: !flagged }),
-              },
-            ]
-          : []),
-        ...(rights.flag && labelsAvailable
-          ? [
-              {
-                id: "label",
-                icon: ICONS.label,
-                label: t("mobile.reader.label"),
-                onSelect: () => useUi.getState().openLabelPicker([threadId]),
-              },
-            ]
-          : []),
-      ],
-      [
-        ...archive,
-        ...move,
-        ...(rights.spam
-          ? [
-              {
-                id: "spam",
-                icon: inJunk ? ICONS.notSpam : ICONS.spam,
-                label: inJunk ? t("reader.notSpam") : t("reader.spam"),
-                onSelect: () => leaveAfter(actions.spam(ids, !inJunk)),
-              },
-            ]
-          : []),
-        ...(rights.remove && !rights.shared
-          ? [
-              {
-                id: "snooze",
-                icon: ICONS.reminder,
-                label: t("snooze.action"),
-                onSelect: () => requestSnooze(all, back),
-              },
-            ]
-          : []),
-        ...(someSnoozed(all, folders)
-          ? [
-              {
-                id: "unsnooze",
-                icon: ICONS.inbox,
-                label: t("snooze.unsnooze"),
-                onSelect: () => leaveAfter(unsnooze(all, [data.thread.id])),
-              },
-            ]
-          : []),
-      ],
-      fromMail.parcel,
-      assist.map((action, index) => ({
-        id: `ai${index}`,
-        icon: action.icon,
-        label: action.text,
-        onSelect: action.onSelect,
-      })),
-      fromMail.more,
-      remove,
-    ];
-  };
+  const { menus, replies, archive, move, remove, everything, toggleFlag, flagged, rights } = reader!;
 
   const bar: { action: PhoneAction; popup?: boolean }[] = [
     ...remove.map((action) => ({ action })),
@@ -365,7 +212,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
             icon={ICONS.favorite}
             label={flagged ? t("reader.unflag") : t("reader.flag")}
             active={flagged}
-            onClick={() => void actions.setFlags(flagged ? ids : [latest.id], { flagged: !flagged })}
+            onClick={toggleFlag}
           />
         )}
         <IconButton
@@ -381,15 +228,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
         {rights.shared && !rights.flag && !rights.remove && <span className="sr-only">{t("sharing.readOnly")}</span>}
       </header>
 
-      <div
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        onScroll={(event) => {
-          const top = event.currentTarget.scrollTop;
-          const atBottom = top + event.currentTarget.clientHeight >= event.currentTarget.scrollHeight - 8;
-          if (Math.abs(top - lastScroll.current) > 8) setBarHidden(top > lastScroll.current && top > 40 && !atBottom);
-          lastScroll.current = top;
-        }}
-      >
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="flex flex-col gap-2.5 px-2.5 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))]">
           {(code || (data.thread.keywords?.length ?? 0) > 0) && (
             <div className="flex flex-wrap items-center gap-1.5 px-1.5">
@@ -415,7 +254,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
               {t("reader.earlier", { count: hiddenCount })}
             </button>
           )}
-          <ReaderMenuContext.Provider value={messageMenus}>
+          <ReaderMenuContext.Provider value={{ menus, ownMenus: false }}>
             {all.map((message) => (
               <MessageView
                 key={message.id}
@@ -441,10 +280,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
         role="toolbar"
         aria-label={t("mobile.actions")}
         onKeyDown={onBarKey}
-        className={clsx(
-          "fixed inset-x-0 bottom-0 z-10 flex justify-around gap-2 border-t border-hairline bg-surface/95 px-[max(0.75rem,env(safe-area-inset-left))] pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-200",
-          barHidden && "translate-y-full",
-        )}
+        className="fixed inset-x-0 bottom-0 z-10 flex justify-around gap-2 border-t border-hairline bg-surface/95 px-[max(0.75rem,env(safe-area-inset-left))] pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur"
       >
         {bar.map(({ action, popup }, index) => (
           <BarButton
