@@ -10,6 +10,7 @@ import {
   ROOT_ID,
 } from "./MessageBody";
 import { eventsInMail } from "@/lib/dates";
+import { FIT_ID } from "./mailZoom";
 import { loadRemotePictures } from "./remotePictures";
 
 function message(patch: Partial<Message>): Message {
@@ -66,8 +67,40 @@ describe("buildDocument", () => {
 
   it("does not force app typography onto HTML mail", () => {
     const doc = buildDocument(message({ bodyHtml: "<p>Hi</p>" }), false, "light");
-    expect(doc).not.toContain("overflow-wrap:anywhere");
+    expect(doc).not.toMatch(new RegExp(`#${ROOT_ID}\\{[^}]*overflow-wrap`));
     expect(doc).not.toContain("font:15px");
+  });
+
+  it("keeps a long link in a table cell from widening the mail, and iOS from enlarging its text", () => {
+    const doc = buildDocument(
+      message({ bodyHtml: "<table><tr><td>https://example.com/very/long</td></tr></table>" }),
+      false,
+      "light",
+    );
+    expect(doc).toContain("td,th{overflow-wrap:anywhere}");
+    expect(doc).toContain("html{-webkit-text-size-adjust:100%;text-size-adjust:100%}");
+    // Plain text wraps anyway and has its own font size; it gets the text size lock only.
+    const text = buildDocument(message({ bodyText: "Hi" }), false, "light");
+    expect(text).not.toContain("td,th{");
+    expect(text).toContain("text-size-adjust:100%");
+  });
+
+  it("puts HTML mail edge to edge on the phone, wrapped to be fitted, and keeps plain text's padding", () => {
+    const build = (patch: Partial<Message>, phone: boolean) =>
+      buildDocument(message(patch), false, "light", new Map(), null, false, [], undefined, phone);
+    const html = build({ bodyHtml: "<p>Hi</p>" }, true);
+    expect(html).not.toContain(`#${ROOT_ID}{padding:16px}`);
+    expect(html).toContain(`<div id="${ROOT_ID}"><div id="${FIT_ID}"><p>Hi</p></div></div>`);
+    expect(html).toContain("touch-action:pan-x pan-y");
+    // A long link outside a table wraps instead of widening the wrapper and shrinking the mail.
+    expect(html).toContain(`#${FIT_ID}{overflow-wrap:anywhere}`);
+    expect(build({ bodyHtml: "<p>Hi</p>" }, false)).toContain(`#${ROOT_ID}{padding:16px}`);
+    expect(build({ bodyHtml: "<p>Hi</p>" }, false)).not.toContain(FIT_ID);
+    const text = build({ bodyText: "Hi" }, true);
+    expect(text).toContain("padding:16px");
+    // Plain text is not fitted: it wraps at full size.
+    expect(text).not.toContain(FIT_ID);
+    expect(text).not.toContain("touch-action");
   });
 
   describe("fonts", () => {

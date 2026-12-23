@@ -579,7 +579,19 @@
     },
     "more": "その他",
     "actions": "操作",
-    "replyAllShort": "全員"
+    "replyAllShort": "全員",
+    "reader": {
+      "label": "ラベル",
+      "previous": "前のメール",
+      "next": "次のメール",
+      "menu": "すべての操作",
+      "showLight": "メールを明るく表示",
+      "showDark": "メールを暗く表示"
+    },
+    "list": {
+      "select": "選択",
+      "actionsFor": "{{subject}} の操作"
+    }
   },
   "move": {
     "title": "移動先…",
@@ -2252,6 +2264,24 @@
     "ignored": {
       "title": "無視する差出人",
       "hint": "これらの差出人からのメールは荷物として扱われません。",
+      "remove": "削除: {{sender}}"
+    },
+    "recognize": {
+      "action": "荷物として認識",
+      "title": "荷物として認識",
+      "body": "UwUMail がこのメールを読み直し、配送業者と追跡番号を探します。送信者が通常は配送元でなくても対象になります。",
+      "learn": "この送信者からの今後のメールも認識する",
+      "learnHint": "{{sender}} からのメールは常に荷物として確認されます。設定の「荷物」で解除できます。",
+      "start": "認識する",
+      "created": "荷物を認識しました",
+      "merged": "メールを荷物に追加しました",
+      "undone": "元に戻しました",
+      "added": "荷物を追加しました",
+      "show": "表示"
+    },
+    "learned": {
+      "title": "学習した配送元",
+      "hint": "これらの送信者からのメールは常に荷物として確認されます。",
       "remove": "削除: {{sender}}"
     }
   },

@@ -590,7 +590,19 @@
     },
     "more": "More",
     "actions": "Actions",
-    "replyAllShort": "All"
+    "replyAllShort": "All",
+    "reader": {
+      "label": "Label",
+      "previous": "Previous mail",
+      "next": "Next mail",
+      "menu": "All actions",
+      "showLight": "Show mail light",
+      "showDark": "Show mail dark"
+    },
+    "list": {
+      "select": "Select",
+      "actionsFor": "Actions for {{subject}}"
+    }
   },
   "move": {
     "title": "Move to …",
@@ -2331,6 +2343,24 @@
     "ignored": {
       "title": "Ignored senders",
       "hint": "Mail from these senders isn’t treated as a parcel.",
+      "remove": "Remove: {{sender}}"
+    },
+    "recognize": {
+      "action": "Recognize as parcel",
+      "title": "Recognize as parcel",
+      "body": "UwUMail reads this mail again and looks for the carrier and tracking number, even if the sender doesn’t usually count as a parcel sender.",
+      "learn": "Also recognize future mail from this sender",
+      "learnHint": "Mail from {{sender}} is then always checked for parcels. You can remove this in Settings under Parcels.",
+      "start": "Recognize",
+      "created": "Parcel recognized",
+      "merged": "Mail added to the parcel",
+      "undone": "Undone",
+      "added": "Parcel added",
+      "show": "Show"
+    },
+    "learned": {
+      "title": "Learned parcel senders",
+      "hint": "Mail from these senders is always checked for parcels.",
       "remove": "Remove: {{sender}}"
     }
   },

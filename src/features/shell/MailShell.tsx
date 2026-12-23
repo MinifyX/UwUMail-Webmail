@@ -41,6 +41,7 @@ import { openApprovalFromAddress } from "../approvals/open";
 import { useMcpOptions } from "../approvals/useApprovals";
 import { LabelPicker } from "../labels/LabelMenus";
 import { LabelSuggestDialog } from "../labels/LabelSuggest";
+import { RecognizeParcelDialogs } from "../shipments/RecognizeParcel";
 import { FolderDialogs } from "../mail/FolderDialogs";
 import { MailboxNav } from "../mail/MailboxNav";
 import { scrollReader, wantsTextSelectAll } from "../mail/readerKeys";
@@ -327,6 +328,7 @@ export function MailShell() {
       <ShortcutsDialog />
       <MoveDialog />
       <SnoozeDialog />
+      <RecognizeParcelDialogs />
       <FolderDialogs />
       {mcpOptions && <ApprovalsDialog />}
       {labelsAvailable && (

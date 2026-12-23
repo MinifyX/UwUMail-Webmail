@@ -48,6 +48,17 @@ export function useIgnoredSenders(enabled = true) {
   });
 }
 
+/** The senders whose mail counts as parcel mail because the person said so once ("Als Paket erkennen"). */
+export function useLearnedSenders(enabled = true) {
+  const { data } = useShipmentsSupport();
+  return useQuery({
+    queryKey: [...queryKeys.shipments, "learnedSenders"],
+    queryFn: () => backend().learnedSenders(),
+    enabled: data?.enabled === true && data.detect && enabled,
+    retry: false,
+  });
+}
+
 /** The card the mail's parcel chip leads to; the view scrolls to it and focuses it once. */
 export const useShipmentFocus = create<{ id: string | null; set: (id: string | null) => void }>()((set) => ({
   id: null,
@@ -97,7 +108,11 @@ export function useShipmentActions() {
   };
   const update = (id: string, patch: ShipmentPatch) => run(() => backend().updateShipment(id, patch));
   return {
-    add: (input: ShipmentInput) => run(() => backend().createShipment(input)),
+    /** The new parcel's id, or false when it failed (and said so). */
+    add: async (input: ShipmentInput): Promise<string | false> => {
+      const ids: string[] = [];
+      return (await run(async () => ids.push(await backend().createShipment(input)))) ? ids[0]! : false;
+    },
     rename: (id: string, title: string | null) => update(id, { title }),
     hide: async (id: string) => {
       if (!(await update(id, { hidden: true }))) return;
@@ -133,5 +148,6 @@ export function useShipmentActions() {
       }
     },
     unignore: (id: string) => run(() => backend().removeIgnoredSenders([id])),
+    unlearn: (id: string) => run(() => backend().removeLearnedSenders([id])),
   };
 }

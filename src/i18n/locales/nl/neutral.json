@@ -590,7 +590,19 @@
     },
     "more": "Meer",
     "actions": "Acties",
-    "replyAllShort": "Allen"
+    "replyAllShort": "Allen",
+    "reader": {
+      "label": "Label",
+      "previous": "Vorige mail",
+      "next": "Volgende mail",
+      "menu": "Alle acties",
+      "showLight": "Mail licht tonen",
+      "showDark": "Mail donker tonen"
+    },
+    "list": {
+      "select": "Selecteren",
+      "actionsFor": "Acties voor {{subject}}"
+    }
   },
   "move": {
     "title": "Verplaatsen naar …",
@@ -2331,6 +2343,24 @@
     "ignored": {
       "title": "Genegeerde afzenders",
       "hint": "Mails van deze afzenders worden niet als pakket herkend.",
+      "remove": "Verwijderen: {{sender}}"
+    },
+    "recognize": {
+      "action": "Als pakket herkennen",
+      "title": "Als pakket herkennen",
+      "body": "UwUMail leest deze mail opnieuw en zoekt de vervoerder en het trackingnummer, ook als de afzender normaal geen pakketafzender is.",
+      "learn": "Toekomstige mails van deze afzender ook herkennen",
+      "learnHint": "Mail van {{sender}} wordt dan altijd op pakketten gecontroleerd. Je kunt dit verwijderen in Instellingen onder Pakketten.",
+      "start": "Herkennen",
+      "created": "Pakket herkend",
+      "merged": "Mail aan het pakket toegevoegd",
+      "undone": "Ongedaan gemaakt",
+      "added": "Pakket toegevoegd",
+      "show": "Tonen"
+    },
+    "learned": {
+      "title": "Geleerde pakketafzenders",
+      "hint": "Mail van deze afzenders wordt altijd op pakketten gecontroleerd.",
       "remove": "Verwijderen: {{sender}}"
     }
   },

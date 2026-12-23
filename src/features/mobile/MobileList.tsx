@@ -2,7 +2,8 @@ import { NyuScene } from "@/components/nyu/scenes";
 import { EmptyState, Icon, IconButton, ICONS, Pill } from "@uwusuite/design";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
-import type { ListFilter } from "@/backend/types";
+import type { ListFilter, ThreadSummary } from "@/backend/types";
+import { ActionMenu, type PhoneAction } from "./ActionMenu";
 import type { SceneName } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { codeForThread, useVerificationCodes } from "../codes/codes";
@@ -112,6 +113,77 @@ export function MobileList() {
   const runOnSelection = (action: "read" | "archive" | "trash" | "flag") => {
     void threadActions.run(action, chosen);
     setSelected(new Set());
+  };
+  // A long press opens every action a swipe or the selection bar has, and "Select" to start one.
+  const [pressed, setPressed] = useState<ThreadSummary | null>(null);
+  const rowActions = (thread: ThreadSummary): PhoneAction[][] => {
+    const run = (action: Exclude<SwipeAction, "none">) => () => void threadActions.run(action, [thread], info.isJunk);
+    const can = (action: SwipeAction) => swipeAllowed(action, info.rights);
+    const unread = thread.unreadCount > 0;
+    return [
+      [
+        ...(can("read")
+          ? [
+              {
+                id: "read",
+                icon: unread ? ICONS.notSpam : ICONS.unread,
+                label: unread ? t("mobile.swipe.read") : t("reader.markUnread"),
+                onSelect: run("read"),
+              },
+            ]
+          : []),
+        ...(can("flag")
+          ? [
+              {
+                id: "flag",
+                icon: ICONS.favorite,
+                label: thread.flagged ? t("reader.unflag") : t("reader.flag"),
+                onSelect: run("flag"),
+              },
+            ]
+          : []),
+        { id: "select", icon: ICONS.done, label: t("mobile.list.select"), onSelect: () => toggle(thread.id) },
+      ],
+      [
+        ...(can("archive")
+          ? [{ id: "archive", icon: ICONS.archive, label: t("reader.archive"), onSelect: run("archive") }]
+          : []),
+        ...(info.rights.remove
+          ? [
+              {
+                id: "move",
+                icon: ICONS.move,
+                label: t("reader.move"),
+                onSelect: () => void selectionActions.move([thread.id]),
+              },
+            ]
+          : []),
+        ...(can("spam")
+          ? [
+              {
+                id: "spam",
+                icon: info.isJunk ? ICONS.notSpam : ICONS.spam,
+                label: info.isJunk ? t("reader.notSpam") : t("reader.spam"),
+                onSelect: run("spam"),
+              },
+            ]
+          : []),
+        ...(can("snooze")
+          ? [{ id: "snooze", icon: ICONS.reminder, label: t("snooze.action"), onSelect: run("snooze") }]
+          : []),
+      ],
+      can("trash")
+        ? [
+            {
+              id: "trash",
+              icon: ICONS.delete,
+              label: info.isTrash ? t("reader.deleteForever") : t("reader.trash"),
+              danger: true,
+              onSelect: run("trash"),
+            },
+          ]
+        : [],
+    ];
   };
   const moveSelection = () => {
     void selectionActions.move(chosen.map((thread) => thread.id));
@@ -255,7 +327,7 @@ export function MobileList() {
                       selecting={selecting}
                       inJunk={info.isJunk}
                       onSwipe={(action) => void threadActions.run(action, [thread], info.isJunk)}
-                      onLongPress={() => toggle(thread.id)}
+                      onLongPress={() => (selecting ? toggle(thread.id) : setPressed(thread))}
                     >
                       <div className="relative">
                         <ThreadRow
@@ -303,6 +375,12 @@ export function MobileList() {
           )}
         </div>
       </PullToRefresh>
+      <ActionMenu
+        open={pressed !== null}
+        onClose={() => setPressed(null)}
+        groups={pressed ? rowActions(pressed) : []}
+        label={pressed ? t("mobile.list.actionsFor", { subject: pressed.subject || t("reader.noSubject") }) : ""}
+      />
     </section>
   );
 }

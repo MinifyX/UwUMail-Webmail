@@ -1,7 +1,8 @@
-import { Button, Icon, IconButton, ICONS, Menu, Tooltip } from "@uwusuite/design";
+import { Button, Icon, IconButton, ICONS, Menu, Tooltip, type MenuEntry } from "@uwusuite/design";
+import type { LucideIcon } from "lucide-react";
 import { InSpace } from "../space/Links";
 import clsx from "clsx";
-import { Fragment, useId, useMemo, useState } from "react";
+import { createContext, Fragment, useContext, useEffect, useId, useMemo, useState } from "react";
 import type { Account, Message } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { translate, useT } from "@/i18n";
@@ -46,6 +47,7 @@ import { openInCalendar } from "../dates/addToCalendar";
 import { DatePopover, EventsBar } from "../dates/EventsBar";
 import { useMailEvents } from "../dates/useMailEvents";
 import { ShipmentChip } from "../shipments/ShipmentChip";
+import { recognizeParcel, useCanRecognizeParcel } from "../shipments/RecognizeParcel";
 import { ReceiptMailCard } from "../receipts/ReceiptMailCard";
 import { useNewsAvailable } from "../news/useNews";
 import { useNewsUi } from "../news/state";
@@ -58,13 +60,23 @@ interface AppearanceToggleProps {
 }
 
 /** "☀ Hell" / "☾ Dunkel" in the message header. Only rendered in the dark app theme. */
+/** Whether the mail shows dark now; undefined while the automatic decision is still out. */
+function shownDark(appearance: Appearance, autoDark: boolean | undefined): boolean | undefined {
+  if (appearance.kind === "auto") return autoDark;
+  return appearance.kind === "dark" || appearance.kind === "darken";
+}
+
+/** Remembers the other look for this sender and says so. */
+function switchAppearance(message: Message, isDark: boolean) {
+  useSettings.getState().rememberAppearance(message.from.email, isDark ? "light" : "dark");
+  toast(translate("reader.appearanceRemembered", { email: message.from.email }), "info");
+}
+
 function AppearanceToggle({ message, appearance, autoDark }: AppearanceToggleProps) {
   const { t } = useT();
-  const rememberAppearance = useSettings((s) => s.rememberAppearance);
-  const isDark =
-    appearance.kind === "dark" || appearance.kind === "darken" || (appearance.kind === "auto" && autoDark === true);
+  const isDark = shownDark(appearance, autoDark);
   // Wait for the automatic decision so the label doesn't flip.
-  if (appearance.kind === "auto" && autoDark === undefined) return null;
+  if (isDark === undefined) return null;
 
   const why =
     appearance.kind === "auto"
@@ -82,10 +94,7 @@ function AppearanceToggle({ message, appearance, autoDark }: AppearanceTogglePro
       type="button"
       title={why ? `${why} ${action}` : action}
       aria-label={action}
-      onClick={() => {
-        rememberAppearance(message.from.email, isDark ? "light" : "dark");
-        toast(t("reader.appearanceRemembered", { email: message.from.email }), "info");
-      }}
+      onClick={() => switchAppearance(message, isDark)}
       className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-caption font-semibold text-muted transition-colors hover:border-accent hover:bg-accent-tint hover:text-accent-ink"
     >
       <Icon icon={Glyph} size="xs" />
@@ -276,40 +285,72 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
     );
   };
 
+  const readerMenu = useContext(ReaderMenuContext);
+  const phone = readerMenu?.ownMenus === false;
+  // On the phone an HTML mail gets the whole width, like in Apple Mail; its header keeps the page's margin.
+  const edge = phone && shown.message.bodyHtml !== null;
+  const date = (
+    <time dateTime={message.date} className="text-meta text-muted">
+      {formatFullDate(message.date, i18n.language)}
+    </time>
+  );
+  const onPrint = () => printMessage(shown.message, allowRemote, inlineImages.urls, imageProxy);
+
+  // A folded mail still puts its actions in, so "Als Paket erkennen" reaches it from the reader's "…".
+  const published = readerMenu && !message.flags.draft && (
+    <PublishMessageMenu
+      registry={readerMenu.menus}
+      message={message}
+      accounts={accounts}
+      onPrint={onPrint}
+      dark={undefined}
+    />
+  );
+
   if (collapsed) {
     return (
-      <button
-        type="button"
-        // A draft is continued in the composer rather than read.
-        onClick={message.flags.draft ? () => void openDraftMessage(message.id) : onExpand}
-        className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 text-left hover:bg-elevated"
-      >
-        <Avatar
-          address={message.from}
-          pictureAddress={message.pictureAddress}
-          messageId={message.id}
-          system={message.systemNotice}
-          size="sm"
-        />
-        <span className={clsx("w-36 shrink-0 truncate text-body", message.flags.seen ? "font-semibold" : "font-bold")}>
-          {message.flags.draft ? (
-            <span className="text-danger-ink">{t("reader.draft")}</span>
-          ) : (
-            displayName(message.from)
-          )}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-meta text-muted">{message.snippet}</span>
-        {message.flags.draft && message.aiDraft && <AiDraftNote draft={message.aiDraft} />}
-        {message.flags.draft && <Icon icon={ICONS.drafts} className="shrink-0 text-muted" />}
-        <span className="shrink-0 text-caption text-muted">
-          {formatListDate(message.date, i18n.language, t("common.yesterday"))}
-        </span>
-      </button>
+      <>
+        {published}
+        <button
+          type="button"
+          // A draft is continued in the composer rather than read.
+          onClick={message.flags.draft ? () => void openDraftMessage(message.id) : onExpand}
+          className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 text-left hover:bg-elevated"
+        >
+          <Avatar
+            address={message.from}
+            pictureAddress={message.pictureAddress}
+            messageId={message.id}
+            system={message.systemNotice}
+            size="sm"
+          />
+          <span
+            className={clsx("w-36 shrink-0 truncate text-body", message.flags.seen ? "font-semibold" : "font-bold")}
+          >
+            {message.flags.draft ? (
+              <span className="text-danger-ink">{t("reader.draft")}</span>
+            ) : (
+              displayName(message.from)
+            )}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-meta text-muted">{message.snippet}</span>
+          {message.flags.draft && message.aiDraft && <AiDraftNote draft={message.aiDraft} />}
+          {message.flags.draft && <Icon icon={ICONS.drafts} className="shrink-0 text-muted" />}
+          <span className="shrink-0 text-caption text-muted">
+            {formatListDate(message.date, i18n.language, t("common.yesterday"))}
+          </span>
+        </button>
+      </>
     );
   }
 
   return (
-    <article className="flex animate-fade flex-col gap-4 rounded-2xl border border-hairline bg-surface p-5">
+    <article
+      className={clsx(
+        "flex animate-fade flex-col gap-4 overflow-x-clip rounded-2xl border border-hairline bg-surface p-5",
+        edge && "-mx-2.5 rounded-none border-x-0 px-4",
+      )}
+    >
       <header className="flex items-start gap-3">
         <Avatar
           address={message.from}
@@ -348,8 +389,10 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                 />
               </button>
             </p>
+            {/* On the phone under the sender, where the chips beside it can't push it out. */}
+            {phone && date}
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-3">
+          <div className={clsx("ml-auto flex items-center gap-3", phone ? "min-w-0 flex-wrap" : "shrink-0")}>
             {message.flags.draft && (
               <>
                 <span className="rounded-full bg-danger-tint px-2 py-0.5 text-caption font-bold text-danger-ink">
@@ -365,16 +408,19 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
               <UnsubscribeButton message={message} />
             )}
             {theme === "dark" && <AppearanceToggle message={message} appearance={appearance} autoDark={autoDark} />}
-            {!message.flags.draft && (
-              <MessageMenu
+            {readerMenu && !message.flags.draft && (
+              <PublishMessageMenu
+                registry={readerMenu.menus}
                 message={message}
                 accounts={accounts}
-                onPrint={() => printMessage(shown.message, allowRemote, inlineImages.urls, imageProxy)}
+                onPrint={onPrint}
+                dark={theme === "dark" ? shownDark(appearance, autoDark) : undefined}
               />
             )}
-            <time dateTime={message.date} className="text-meta text-muted">
-              {formatFullDate(message.date, i18n.language)}
-            </time>
+            {!message.flags.draft && readerMenu?.ownMenus !== false && (
+              <MessageMenu message={message} accounts={accounts} onPrint={onPrint} />
+            )}
+            {!phone && date}
           </div>
         </div>
       </header>
@@ -401,8 +447,9 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       {!message.flags.draft && folder?.shared !== true && <InSpace link={{ type: "email", id: message.id }} />}
       {!message.flags.draft && <TeamsMeetingBar message={message} />}
 
-      <div className="selectable">
+      <div className={clsx("selectable", edge && "-mx-4")}>
         <MessageBody
+          phone={phone}
           message={shown.message}
           allowRemote={allowRemote}
           appearance={appearance}
@@ -512,8 +559,32 @@ function AddressDetails({ id, message }: { id: string; message: Message }) {
   );
 }
 
-/** Less common actions for one message. */
-function MessageMenu({ message, accounts, onPrint }: { message: Message; accounts: Account[]; onPrint: () => void }) {
+/** One action of a mail's menu, plain enough for the phone's menus too. */
+export interface ReaderAction {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  onSelect: () => void;
+  danger?: boolean;
+}
+
+/** What a mail's own menu adds, for the phone reader's one "…" menu: by its group. */
+export interface MessageMenuGroups {
+  parcel: ReaderAction[];
+  more: ReaderAction[];
+}
+
+/**
+ * The reader's one "…" lists every action of the page; each mail puts its own actions into `menus`
+ * for it. On the phone (`ownMenus: false`) the mails show no second "…"; on the desktop the "…"
+ * beside the date stays, with only that mail's actions.
+ */
+export const ReaderMenuContext = createContext<{ menus: Map<string, MessageMenuGroups>; ownMenus: boolean } | null>(
+  null,
+);
+
+/** Less common actions for one message: print, save, contacts, blocking, "Als Paket erkennen". */
+function useMessageMenu(message: Message, accounts: Account[], onPrint: () => void): MessageMenuGroups {
   const { t } = useT();
   const client = useQueryClient();
   const email = message.from.email;
@@ -525,18 +596,20 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
   const refresh = () => client.invalidateQueries();
   const { data: folders = [] } = useFolders();
   const ownMail = folders.find((folder) => folder.id === message.folderId)?.shared !== true;
-  const assistItems = useMessageAssistItems(message, ownMail, own);
   const { data: newsAvailable = false } = useNewsAvailable();
   const { data: uwudocs } = useUwuDocs();
+  const canRecognize = useCanRecognizeParcel();
   const block = (entry: string) => {
     useUi.getState().selectThread(null);
     void blockSender(entry, message.accountId, [message.id], refresh);
   };
-  const items = [
+  const more: ReaderAction[] = [
     // Android's web view can't print; the system share sheet will do that later.
-    ...(nativeAndroid ? [] : [{ label: <MenuLabel icon={ICONS.print} text={t("reader.print")} />, onSelect: onPrint }]),
+    ...(nativeAndroid ? [] : [{ id: "print", icon: ICONS.print, label: t("reader.print"), onSelect: onPrint }]),
     {
-      label: <MenuLabel icon={ICONS.download} text={t("reader.saveMessage")} />,
+      id: "save",
+      icon: ICONS.download,
+      label: t("reader.saveMessage"),
       onSelect: () =>
         void backend()
           .saveMessage(message.id)
@@ -547,7 +620,9 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
     ...(uwudocs?.connected && ownMail
       ? [
           {
-            label: <MenuLabel icon={ICONS.files} text={t("uwudocs.file")} />,
+            id: "uwudocs",
+            icon: ICONS.files,
+            label: t("uwudocs.file"),
             onSelect: () => void fileInUwuDocs({ messageId: message.id }),
           },
         ]
@@ -558,7 +633,9 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
           ...(known
             ? [
                 {
-                  label: <MenuLabel icon={ICONS.contact} text={t("contacts.showContact")} />,
+                  id: "contact",
+                  icon: ICONS.contact,
+                  label: t("contacts.showContact"),
                   onSelect: () => {
                     useUi.getState().setSection("contacts");
                     useContactsUi.getState().select(known.id);
@@ -568,7 +645,9 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
             : contactsAvailable && email
               ? [
                   {
-                    label: <MenuLabel icon={ICONS.addContact} text={t("contacts.addSender")} />,
+                    id: "contact",
+                    icon: ICONS.addContact,
+                    label: t("contacts.addSender"),
                     onSelect: () => startNewContact(draftFromSender(message.from.name, email)),
                   },
                 ]
@@ -577,24 +656,54 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
           ...(newsAvailable && ownMail && email
             ? [
                 {
-                  label: <MenuLabel icon={ICONS.feed} text={t("news.fromMail.action")} />,
+                  id: "news",
+                  icon: ICONS.feed,
+                  label: t("news.fromMail.action"),
                   onSelect: () => useNewsUi.setState({ fromMail: message.id }),
                 },
               ]
             : []),
-          {
-            label: <MenuLabel icon={ICONS.block} text={t("reader.blockSender", { email })} />,
-            onSelect: () => block(email),
-          },
+          { id: "block", icon: ICONS.block, label: t("reader.blockSender", { email }), onSelect: () => block(email) },
           ...(domain
             ? [
                 {
-                  label: <MenuLabel icon={ICONS.block} text={t("reader.blockDomain", { domain })} />,
+                  id: "blockDomain",
+                  icon: ICONS.block,
+                  label: t("reader.blockDomain", { domain }),
                   onSelect: () => block(`@${domain}`),
                 },
               ]
             : []),
         ]),
+  ];
+  // Parcels are the own account's; the server reads only its mail.
+  const parcel: ReaderAction[] =
+    canRecognize && ownMail && !own
+      ? [
+          {
+            id: "parcel",
+            icon: ICONS.parcel,
+            label: t("shipments.recognize.action"),
+            onSelect: () => recognizeParcel(message),
+          },
+        ]
+      : [];
+  return { parcel, more };
+}
+
+/** The desktop's "…" beside the date. */
+function MessageMenu({ message, accounts, onPrint }: { message: Message; accounts: Account[]; onPrint: () => void }) {
+  const { t } = useT();
+  const { data: folders = [] } = useFolders();
+  const ownMail = folders.find((folder) => folder.id === message.folderId)?.shared !== true;
+  const own = accounts.some((account) => account.email.toLowerCase() === message.from.email.toLowerCase());
+  const assistItems = useMessageAssistItems(message, ownMail, own);
+  const { parcel, more } = useMessageMenu(message, accounts, onPrint);
+  const items: MenuEntry[] = [
+    ...[...more, ...parcel].map(({ label, icon, onSelect }) => ({
+      label: <MenuLabel icon={icon} text={label} />,
+      onSelect,
+    })),
     ...assistItems,
   ];
   return (
@@ -616,7 +725,43 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
   );
 }
 
-function MenuLabel({ icon: Glyph, text }: { icon: typeof ICONS.block; text: string }) {
+/** Puts this mail's actions into the reader's one "…" (see ReaderMenuContext); renders nothing. */
+function PublishMessageMenu({
+  registry,
+  message,
+  accounts,
+  onPrint,
+  dark,
+}: {
+  registry: Map<string, MessageMenuGroups>;
+  message: Message;
+  accounts: Account[];
+  onPrint: () => void;
+  /** The app is dark and the mail shows dark (true) or light (false). */
+  dark: boolean | undefined;
+}) {
+  const { t } = useT();
+  const groups = useMessageMenu(message, accounts, onPrint);
+  const look: ReaderAction[] =
+    dark === undefined
+      ? []
+      : [
+          {
+            id: "appearance",
+            icon: dark ? ICONS.lightTheme : ICONS.darkTheme,
+            label: dark ? t("mobile.reader.showLight") : t("mobile.reader.showDark"),
+            onSelect: () => switchAppearance(message, dark),
+          },
+        ];
+  const published = { parcel: groups.parcel, more: [...look, ...groups.more] };
+  useEffect(() => {
+    registry.set(message.id, published);
+  });
+  useEffect(() => () => void registry.delete(message.id), [registry, message.id]);
+  return null;
+}
+
+function MenuLabel({ icon: Glyph, text }: { icon: LucideIcon; text: string }) {
   return (
     <span className="flex items-center gap-2.5">
       <Icon icon={Glyph} className="shrink-0 text-muted" />

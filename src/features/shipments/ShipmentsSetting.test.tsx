@@ -7,7 +7,7 @@ import { i18n } from "@/i18n";
 import { useSettings } from "@/state/settings";
 import { ShipmentsSetting } from "./ShipmentsSetting";
 
-let support: ShipmentsSupport = { offered: true, enabled: true, lookupCarriers: [] };
+let support: ShipmentsSupport = { offered: true, enabled: true, lookupCarriers: [], detect: false };
 
 const fake = {
   kind: "jmap",
@@ -18,6 +18,8 @@ const fake = {
   loadUserSettings: vi.fn(async () => ({ state: "1", values: {} })),
   saveUserSettings: vi.fn(async () => ({ ok: true })),
   ignoredSenders: vi.fn(async () => []),
+  learnedSenders: vi.fn(async () => [{ id: "l1", sender: "paket@shop.example" }]),
+  removeLearnedSenders: vi.fn(async () => undefined),
 };
 
 vi.mock("@/backend/backend", async (original) => ({
@@ -43,12 +45,12 @@ describe("parcel detection setting", () => {
   });
   beforeEach(() => {
     vi.clearAllMocks();
-    support = { offered: true, enabled: true, lookupCarriers: [] };
+    support = { offered: true, enabled: true, lookupCarriers: [], detect: false };
   });
   afterEach(cleanup);
 
   it("isn't there when the admin switched parcels off", async () => {
-    support = { offered: false, enabled: false, lookupCarriers: [] };
+    support = { offered: false, enabled: false, lookupCarriers: [], detect: false };
     renderSetting();
     await waitFor(() => expect(fake.shipmentsSupport).toHaveBeenCalled());
     expect(screen.queryByRole("switch")).toBeNull();
@@ -76,10 +78,23 @@ describe("parcel detection setting", () => {
   });
 
   it("switches back on without asking", async () => {
-    support = { offered: true, enabled: false, lookupCarriers: [] };
+    support = { offered: true, enabled: false, lookupCarriers: [], detect: false };
     renderSetting();
     fireEvent.click(await toggle());
     await waitFor(() => expect(fake.setShipmentsEnabled).toHaveBeenCalledWith(true));
     expect(screen.queryByText("Switch off parcel detection?")).toBeNull();
+  });
+
+  it("lists the senders learned with 'Als Paket erkennen' and takes one off", async () => {
+    support = { offered: true, enabled: true, lookupCarriers: [], detect: true };
+    renderSetting();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove: paket@shop.example" }));
+    await waitFor(() => expect(fake.removeLearnedSenders).toHaveBeenCalledWith(["l1"]));
+  });
+
+  it("asks nothing about learned senders on older servers", async () => {
+    renderSetting();
+    await toggle();
+    expect(fake.learnedSenders).not.toHaveBeenCalled();
   });
 });

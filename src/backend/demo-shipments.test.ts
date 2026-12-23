@@ -88,4 +88,30 @@ describe("demo parcels", () => {
     expect(store.refresh(hermes.id, now)).toBe("notSupported");
     expect(store.refresh("gone", now)).toBe("notFound");
   });
+
+  it("recognizes a parcel in a mail on request, learns its sender and takes it all back", () => {
+    const store = new DemoShipments("en", null, () => undefined);
+    const mail = {
+      id: "m1",
+      text: "Ihre Sendung JJD000390012345678 ist unterwegs",
+      sender: "a@dhl.test",
+      merchant: "Shop",
+    };
+    const result = store.detect(mail, true);
+    expect(result).toMatchObject({ created: true, learnedSender: "a@dhl.test" });
+    expect(store.list().find((s) => s.id === result.shipmentId)).toMatchObject({
+      number: "JJD000390012345678",
+      emailIds: ["m1"],
+    });
+    expect(store.learnedSenders().map((s) => s.sender)).toEqual(["a@dhl.test"]);
+    // The same number from another mail goes into that parcel.
+    expect(store.detect({ ...mail, id: "m2" }, false)).toMatchObject({ shipmentId: result.shipmentId, created: false });
+    store.undo("m1");
+    expect(store.list().some((s) => s.id === result.shipmentId)).toBe(false);
+    expect(store.learnedSenders()).toEqual([]);
+    expect(store.detect({ ...mail, id: "m3", text: "Frohe Weihnachten" }, false)).toMatchObject({
+      shipmentId: null,
+      merchant: "Shop",
+    });
+  });
 });

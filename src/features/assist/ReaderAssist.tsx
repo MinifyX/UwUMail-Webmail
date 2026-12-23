@@ -124,8 +124,21 @@ interface ThreadAssistButtonProps {
   align?: "start" | "end";
 }
 
-/** ✨ in the reader's toolbar: summarize the conversation, or check its newest mail for spam. */
-export function ThreadAssistButton({ threadId, messages, own, mine, align }: ThreadAssistButtonProps) {
+/** One thing the assistant can do with a conversation: for a menu, with or without the cost note. */
+export interface ThreadAssistAction {
+  icon: LucideIcon;
+  text: string;
+  request: AssistEstimateRequest;
+  onSelect: () => void;
+}
+
+/** Summarize the conversation, find appointments, check the newest mail for spam, label again. */
+export function useThreadAssistActions({
+  threadId,
+  messages,
+  own,
+  mine,
+}: Omit<ThreadAssistButtonProps, "align">): ThreadAssistAction[] {
   const { t, i18n } = useT();
   const language = i18n.language;
   const can = useReaderAssist(own);
@@ -136,26 +149,23 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
   const newest = received[received.length - 1];
   // Appointments are looked for in the newest mail that came, or else in the newest one at all.
   const forEvents = newest ?? sent[sent.length - 1];
-  const items: MenuItem[] = [
-    ...(can.summarize
+  const first = messages[0];
+  return [
+    ...(can.summarize && first
       ? messages.length > 1
         ? [
             {
-              label: (
-                <EstimateLabel request={summarizeRequest({ threadId }, language)}>
-                  <ItemLabel icon={ICONS.ai} text={t("assist.summary.summarizeThread")} />
-                </EstimateLabel>
-              ),
+              icon: ICONS.ai,
+              text: t("assist.summary.summarizeThread"),
+              request: summarizeRequest({ threadId }, language),
               onSelect: () => showSummary(threadKey(threadId)),
             },
             ...(newest
               ? [
                   {
-                    label: (
-                      <EstimateLabel request={summarizeRequest({ emailId: newest.id }, language)}>
-                        <ItemLabel icon={ICONS.summary} text={t("assist.summary.summarizeLatest")} />
-                      </EstimateLabel>
-                    ),
+                    icon: ICONS.summary,
+                    text: t("assist.summary.summarizeLatest"),
+                    request: summarizeRequest({ emailId: newest.id }, language),
                     onSelect: () => showSummary(mailKey(newest.id)),
                   },
                 ]
@@ -163,23 +173,19 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
           ]
         : [
             {
-              label: (
-                <EstimateLabel request={summarizeRequest({ emailId: messages[0]!.id }, language)}>
-                  <ItemLabel icon={ICONS.ai} text={t("assist.summary.summarizeMail")} />
-                </EstimateLabel>
-              ),
-              onSelect: () => showSummary(mailKey(messages[0]!.id)),
+              icon: ICONS.ai,
+              text: t("assist.summary.summarizeMail"),
+              request: summarizeRequest({ emailId: first.id }, language),
+              onSelect: () => showSummary(mailKey(first.id)),
             },
           ]
       : []),
     ...(can.findEvents && forEvents
       ? [
           {
-            label: (
-              <EstimateLabel request={eventsRequest(forEvents)}>
-                <ItemLabel icon={ICONS.findEvent} text={t("dates.find")} />
-              </EstimateLabel>
-            ),
+            icon: ICONS.findEvent,
+            text: t("dates.find"),
+            request: eventsRequest(forEvents),
             onSelect: () => findEventsWithAssistant(forEvents.id),
           },
         ]
@@ -187,26 +193,39 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
     ...(can.spamCheck && newest
       ? [
           {
-            label: (
-              <EstimateLabel request={spamRequest(newest.id, language)}>
-                <ItemLabel icon={ICONS.spamCheck} text={t("assist.spam.check")} />
-              </EstimateLabel>
-            ),
+            icon: ICONS.spamCheck,
+            text: t("assist.spam.check"),
+            request: spamRequest(newest.id, language),
             onSelect: () => showSpamCheck(newest.id),
           },
         ]
       : []),
     ...(can.labelAgain && forEvents
       ? [
-          labelAgainItem(
-            forEvents.id,
-            language,
-            messages.length > 1 ? t("labels.suggest.menuLatest") : t("labels.suggest.menu"),
-          ),
+          {
+            icon: ICONS.labels,
+            text: messages.length > 1 ? t("labels.suggest.menuLatest") : t("labels.suggest.menu"),
+            request: suggestRequest(forEvents.id, language),
+            onSelect: () => useUi.getState().openLabelSuggest(forEvents.id),
+          },
         ]
       : []),
   ];
-  if (items.length === 0) return null;
+}
+
+/** ✨ in the reader's toolbar: summarize the conversation, or check its newest mail for spam. */
+export function ThreadAssistButton({ align, ...props }: ThreadAssistButtonProps) {
+  const { t } = useT();
+  const actions = useThreadAssistActions(props);
+  if (actions.length === 0) return null;
+  const items: MenuItem[] = actions.map((action) => ({
+    label: (
+      <EstimateLabel request={action.request}>
+        <ItemLabel icon={action.icon} text={action.text} />
+      </EstimateLabel>
+    ),
+    onSelect: action.onSelect,
+  }));
   return (
     <Menu
       align={align}

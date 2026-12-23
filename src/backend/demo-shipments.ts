@@ -6,6 +6,7 @@ import type {
   IgnoredSender,
   Shipment,
   ShipmentCarrier,
+  ShipmentDetected,
   ShipmentEvent,
   ShipmentInput,
   ShipmentNotRefreshed,
@@ -253,6 +254,9 @@ export class DemoShipments {
   /** Parcels merged into others, kept whole to take them out again. */
   private mergedAway = new Map<string, Shipment>();
   private ignored: IgnoredSender[] = [{ id: "1", sender: "newsletter@shop.example" }];
+  private learned: IgnoredSender[] = [];
+  /** What "Als Paket erkennen" did per mail, to take it back. */
+  private detected = new Map<string, { shipmentId: string | null; created: boolean; learnedId: string | null }>();
 
   constructor(
     lang: Lang,
@@ -294,7 +298,7 @@ export class DemoShipments {
       deliveredAt: null,
       pickup: null,
       hidden: false,
-      emailIds: [],
+      emailIds: input.emailId ? [input.emailId] : [],
       events: [
         {
           at: now,
@@ -303,7 +307,7 @@ export class DemoShipments {
           location: null,
           source: "client",
           clientName: "Webmail",
-          emailId: null,
+          emailId: input.emailId ?? null,
         },
       ],
       lookedUpAt: null,
@@ -387,6 +391,61 @@ export class DemoShipments {
     this.ignored = this.ignored.filter((s) => !ids.includes(s.id));
   }
 
+  /**
+   * Like `Shipment/detect`: looks for a parcel number in the mail's text whoever sent it, and puts
+   * the mail into the parcel with that number or a new one.
+   */
+  detect(mail: { id: string; text: string; sender: string; merchant: string }, learnSender: boolean): ShipmentDetected {
+    this.undo(mail.id);
+    let learnedId: string | null = null;
+    if (learnSender && !this.learned.some((s) => s.sender === mail.sender)) {
+      learnedId = `l${this.next++}`;
+      this.learned.push({ id: learnedId, sender: mail.sender });
+    }
+    const found = findParcelNumber(mail.text);
+    let shipmentId: string | null = null;
+    let created = false;
+    if (found) {
+      const same = this.items.find((s) => s.carrier === found.carrier && s.number === found.number);
+      if (same) {
+        if (!same.emailIds.includes(mail.id)) same.emailIds = [...same.emailIds, mail.id];
+        shipmentId = same.id;
+      } else {
+        shipmentId = this.create({ ...found, emailId: mail.id });
+        this.find(shipmentId).merchant = mail.merchant;
+        created = true;
+      }
+    }
+    this.detected.set(mail.id, { shipmentId, created, learnedId });
+    this.changed();
+    return {
+      shipmentId,
+      created,
+      learnedSender: learnedId ? mail.sender : null,
+      carrier: null,
+      merchant: shipmentId ? null : mail.merchant,
+    };
+  }
+
+  undo(emailId: string, forgetSender = true) {
+    const done = this.detected.get(emailId);
+    if (!done) return;
+    this.detected.delete(emailId);
+    if (forgetSender && done.learnedId) this.learned = this.learned.filter((s) => s.id !== done.learnedId);
+    const item = this.items.find((s) => s.id === done.shipmentId);
+    if (item && done.created) this.items = this.items.filter((s) => s !== item);
+    else if (item) item.emailIds = item.emailIds.filter((id) => id !== emailId);
+    this.changed();
+  }
+
+  learnedSenders(): IgnoredSender[] {
+    return structuredClone(this.learned);
+  }
+
+  removeLearned(ids: string[]) {
+    this.learned = this.learned.filter((s) => !ids.includes(s.id));
+  }
+
   /** Like `Shipment/refresh`: at most once in five minutes, only for the carriers "asked". */
   refresh(id: string, now = Date.now()): ShipmentNotRefreshed | null {
     const item = this.items.find((s) => s.id === id);
@@ -416,4 +475,19 @@ export class DemoShipments {
     if (!item) throw new BackendError("not_found", id);
     return item;
   }
+}
+
+/** The demo's stand-in for the server's extraction: a few well-known number shapes. */
+export function findParcelNumber(text: string): { carrier: ShipmentCarrier; number: string } | null {
+  const shapes: [ShipmentCarrier, RegExp][] = [
+    ["dhl", /\b(JJD\d{12,18}|00340\d{15})\b/],
+    ["ups", /\b(1Z[0-9A-Z]{16})\b/],
+    ["hermes", /\b(H\d{13})\b/],
+    ["dhl", /\b(\d{12})\b/],
+  ];
+  for (const [carrier, shape] of shapes) {
+    const number = shape.exec(text)?.[1];
+    if (number) return { carrier, number };
+  }
+  return null;
 }

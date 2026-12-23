@@ -6,7 +6,14 @@ import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
-import { setShipmentsEnabled, useIgnoredSenders, useShipmentActions, useShipmentsSupport } from "./useShipments";
+import {
+  setShipmentsEnabled,
+  useIgnoredSenders,
+  useLearnedSenders,
+  useShipmentActions,
+  useShipmentsSupport,
+} from "./useShipments";
+import type { IgnoredSender } from "@/backend/types";
 
 const ARCHIVE_SETTING = "shipmentArchive";
 
@@ -21,8 +28,8 @@ export function ShipmentsSetting() {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const titleId = useId();
-  const listId = useId();
   const { data: ignored = [] } = useIgnoredSenders(!!support?.enabled);
+  const { data: learned = [] } = useLearnedSenders();
   const actions = useShipmentActions();
   // Tracking mail is kept in the Archive once its parcel is gone unless switched off (server default on).
   const archiveKey = [...queryKeys.shipments, "archive"];
@@ -65,25 +72,23 @@ export function ShipmentsSetting() {
           />
         </div>
       )}
-      {support.enabled && ignored.length > 0 && (
-        <section aria-labelledby={listId} className="mt-3 flex flex-col gap-1.5">
-          <h3 id={listId} className="text-meta font-semibold">
-            {t("shipments.ignored.title")}
-          </h3>
-          <p className="text-meta text-muted">{t("shipments.ignored.hint")}</p>
-          <ul className="flex flex-col">
-            {ignored.map((entry) => (
-              <li key={entry.id} className="flex items-center gap-2">
-                <span className="selectable min-w-0 flex-1 truncate text-reading">{entry.sender}</span>
-                <IconButton
-                  icon={ICONS.close}
-                  label={t("shipments.ignored.remove", { sender: entry.sender })}
-                  onClick={() => void actions.unignore(entry.id)}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
+      {support.enabled && (
+        <SenderList
+          entries={learned}
+          title={t("shipments.learned.title")}
+          hint={t("shipments.learned.hint")}
+          removeLabel={(sender) => t("shipments.learned.remove", { sender })}
+          onRemove={(id) => void actions.unlearn(id)}
+        />
+      )}
+      {support.enabled && (
+        <SenderList
+          entries={ignored}
+          title={t("shipments.ignored.title")}
+          hint={t("shipments.ignored.hint")}
+          removeLabel={(sender) => t("shipments.ignored.remove", { sender })}
+          onRemove={(id) => void actions.unignore(id)}
+        />
       )}
       <Dialog open={asking} onClose={() => setAsking(false)} width="sm" labelledBy={titleId}>
         {asking && (
@@ -105,5 +110,39 @@ export function ShipmentsSetting() {
         )}
       </Dialog>
     </div>
+  );
+}
+
+/** Senders the person decided about once, each with a button to take it back. */
+function SenderList({
+  entries,
+  title,
+  hint,
+  removeLabel,
+  onRemove,
+}: {
+  entries: IgnoredSender[];
+  title: string;
+  hint: string;
+  removeLabel: (sender: string) => string;
+  onRemove: (id: string) => void;
+}) {
+  const listId = useId();
+  if (entries.length === 0) return null;
+  return (
+    <section aria-labelledby={listId} className="mt-3 flex flex-col gap-1.5">
+      <h3 id={listId} className="text-meta font-semibold">
+        {title}
+      </h3>
+      <p className="text-meta text-muted">{hint}</p>
+      <ul className="flex flex-col">
+        {entries.map((entry) => (
+          <li key={entry.id} className="flex items-center gap-2">
+            <span className="selectable min-w-0 flex-1 truncate text-reading">{entry.sender}</span>
+            <IconButton icon={ICONS.close} label={removeLabel(entry.sender)} onClick={() => onRemove(entry.id)} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -882,12 +882,23 @@ function RenameShipment({ shipment, onClose }: { shipment: Shipment; onClose: ()
   );
 }
 
-function AddShipment({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** `prefill`: from "Als Paket erkennen" when the mail named no number; the parcel links that mail. */
+export function AddShipment({
+  open,
+  onClose,
+  prefill,
+  onAdded,
+}: {
+  open: boolean;
+  onClose: () => void;
+  prefill?: { emailId: string; title: string; carrier: ShipmentCarrier | null };
+  onAdded?: (id: string | null) => void;
+}) {
   const { t } = useT();
   const actions = useShipmentActions();
-  const [carrier, setCarrier] = useState<ShipmentCarrier>("dhl");
+  const [carrier, setCarrier] = useState<ShipmentCarrier>(prefill?.carrier ?? "dhl");
   const [number, setNumber] = useState("");
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(prefill?.title ?? "");
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState(false);
   const formId = useId();
@@ -904,7 +915,11 @@ function AddShipment({ open, onClose }: { open: boolean; onClose: () => void }) 
       return;
     }
     setBusy(true);
-    if (await actions.add({ carrier, number, title })) close();
+    const added = await actions.add({ carrier, number, title, ...(prefill ? { emailId: prefill.emailId } : {}) });
+    if (added !== false) {
+      onAdded?.(added);
+      close();
+    }
     setBusy(false);
   };
   return (
