@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react";
 import { NyuScene, type SceneName } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 
-/** A card on Heute, in the Kontakte "Heute" look: icon, title, count and one action on top. */
+/** A card on Heute, in the Kontakte "Heute" look: icon, title and count on top, its actions at the end. */
 export function HomeCard({
   icon,
   title,
@@ -39,7 +39,6 @@ export function HomeCard({
           {title}
         </h2>
         {count ? <span className="text-meta text-muted tabular-nums">{count}</span> : null}
-        <div className="ml-auto flex shrink-0 items-center gap-1">{action}</div>
       </header>
       {onRetry ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -51,7 +50,10 @@ export function HomeCard({
       ) : loading ? (
         showSkeleton && <Skeleton lines={3} />
       ) : (
-        children
+        <>
+          {children}
+          {action && <div className="-mb-1 flex flex-wrap items-center justify-end gap-1">{action}</div>}
+        </>
       )}
     </section>
   );
@@ -61,9 +63,7 @@ export function HomeCard({
 export function EmptyRow({ scene, text }: { scene: SceneName; text: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden className="shrink-0">
-        <NyuScene name={scene} className="h-16 w-auto" />
-      </span>
+      <NyuScene name={scene} className="h-16 w-auto shrink-0" />
       <p className="text-body text-muted">{text}</p>
     </div>
   );

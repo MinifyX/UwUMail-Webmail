@@ -88,7 +88,7 @@ export function CaptureBar({
           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           void save();
         }}
-        className="[field-sizing:content] max-h-[6lh] min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2 text-body leading-5 outline-none placeholder:text-muted"
+        className="[field-sizing:content] max-h-[6lh] min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2 text-body leading-5 shadow-none outline-none placeholder:text-muted focus:shadow-none focus-visible:shadow-none focus-visible:outline-none"
       />
       {text.trim() && (
         <Button

@@ -5,7 +5,7 @@ import { useT } from "@/i18n";
 import { addDays, atMidnight, todayKey, type DateKey } from "@/lib/calendarDates";
 import { dueDay } from "@/lib/space";
 import { useUi } from "@/state/ui";
-import { formatDateMedium, formatTime, eventColor } from "../calendar/format";
+import { eventColor, formatDayLong, formatTime } from "../calendar/format";
 import { useCalendarUi } from "../calendar/state";
 import { useCalendars, useCalendarsAvailable, useOccurrences } from "../calendar/useCalendarData";
 import { CaptureBar } from "./CaptureBar";
@@ -121,16 +121,12 @@ function InboxCard() {
       {count === 0 ? (
         <EmptyRow scene="inbox" text={t("space.inboxEmpty")} />
       ) : (
-        <ul className="flex flex-col" aria-label={t("space.home.inbox")}>
+        <ul className="-mr-2 flex flex-col" aria-label={t("space.home.inbox")}>
           {shownNotes.map((note) => (
-            <CapturedNote
-              key={note.id}
-              note={note}
-              className="border-t border-hairline py-3 first:border-0 first:pt-0 last:pb-0"
-            />
+            <CapturedNote key={note.id} note={note} compact />
           ))}
           {shownTasks.map((task) => (
-            <li key={task.id} className="-mx-2">
+            <li key={task.id} className="-ml-2">
               <TaskRow task={task} />
             </li>
           ))}
@@ -262,8 +258,8 @@ function UpcomingList({ days, today, events }: { days: DateKey[]; today: DateKey
     >
       <div className="flex flex-col gap-2">
         {[...groups].map(([day, dayItems]) => (
-          <section key={day} aria-label={formatDateMedium(day)}>
-            <h3 className="text-meta font-semibold text-muted">{formatDateMedium(day)}</h3>
+          <section key={day} aria-label={formatDayLong(day)}>
+            <h3 className="text-meta font-semibold text-muted">{formatDayLong(day)}</h3>
             <ul className="-mx-2 flex flex-col">
               {dayItems.map((item) =>
                 "task" in item ? (
@@ -285,7 +281,7 @@ function UpcomingList({ days, today, events }: { days: DateKey[]; today: DateKey
                         style={{ background: eventColor(item.event, calendars) }}
                         aria-hidden
                       />
-                      <span className="ml-3 w-14 shrink-0 text-meta text-muted tabular-nums">
+                      <span className="ml-3 min-w-14 shrink-0 text-meta whitespace-nowrap text-muted tabular-nums">
                         {item.event.allDay ? t("space.planner.allDay") : formatTime(item.event.start)}
                       </span>
                       <span className="min-w-0 truncate">{item.event.title}</span>

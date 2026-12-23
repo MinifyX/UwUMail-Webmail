@@ -232,17 +232,67 @@ function CapturedNotes() {
   );
 }
 
-/** A captured note with what can be done with it; `className` replaces the card look (inside a card). */
-export function CapturedNote({ note, className }: { note: SpaceNote; className?: string }) {
+/**
+ * A captured note with what can be done with it. `compact` (a card on Heute): one row, sorting on
+ * its button and the rest in a menu.
+ */
+export function CapturedNote({ note, compact }: { note: SpaceNote; compact?: boolean }) {
   const { t } = useT();
   const actions = useSpaceActions();
   const sorting = useIsSorting(note);
+  const status = (
+    <p className="text-meta text-muted" aria-live="polite">
+      {sorting ? t("space.sorting") : note.sortError ? t(`space.sortError.${note.sortError}`) : null}
+    </p>
+  );
+  if (compact)
+    return (
+      <li className="flex min-h-11 items-start gap-1 border-t border-hairline py-1.5 first:border-0">
+        <div className="flex min-w-0 flex-1 flex-col py-1">
+          <p className="line-clamp-2 text-body whitespace-pre-wrap">{note.text}</p>
+          {status}
+        </div>
+        <IconButton
+          icon={ICONS.ai}
+          size="sm"
+          label={t(note.sortError ? "space.sortAgain" : "space.sort")}
+          disabled={sorting}
+          onClick={() => void actions.process([note])}
+        />
+        <Menu
+          align="end"
+          items={[
+            { label: t("space.note.toTask"), icon: ICONS.done, onSelect: () => void actions.toTask(note) },
+            {
+              label: t("space.note.keep"),
+              icon: ICONS.note,
+              onSelect: () => void actions.saveNote(note.id, { state: "note" }),
+            },
+            {
+              label: t("common.remove"),
+              icon: ICONS.delete,
+              danger: true,
+              onSelect: () => void actions.removeNote(note),
+            },
+          ]}
+          trigger={(menu) => (
+            <IconButton
+              icon={ICONS.more}
+              size="sm"
+              label={t("space.actionsFor", { name: note.text.split("\n")[0]! })}
+              onClick={menu.toggle}
+              aria-haspopup={menu["aria-haspopup"]}
+              aria-expanded={menu["aria-expanded"]}
+              aria-controls={menu["aria-controls"]}
+            />
+          )}
+        />
+      </li>
+    );
   return (
-    <li className={clsx("flex flex-col gap-2", className ?? "rounded-card border border-hairline bg-surface p-3")}>
+    <li className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
       <p className="text-body whitespace-pre-wrap">{note.text}</p>
-      <p className="text-meta text-muted" aria-live="polite">
-        {sorting ? t("space.sorting") : note.sortError ? t(`space.sortError.${note.sortError}`) : null}
-      </p>
+      {status}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" icon={ICONS.ai} busy={sorting} onClick={() => void actions.process([note])}>
           {t(note.sortError ? "space.sortAgain" : "space.sort")}
