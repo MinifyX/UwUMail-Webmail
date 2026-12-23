@@ -143,7 +143,7 @@ const draftOf = (entry: JournalEntry | null): Draft => ({
 const sameDraft = (a: Draft, b: Draft) => JSON.stringify(a) === JSON.stringify(b);
 
 /** The prompt of the day, unless the person switched prompts off. */
-function usePrompt(date: string, wanted: boolean) {
+export function usePrompt(date: string, wanted: boolean) {
   const { i18n } = useT();
   return useQuery({
     queryKey: [...queryKeys.space, "prompt", date, i18n.language],
@@ -267,7 +267,7 @@ function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null
 }
 
 /** Five moods to pick one of; the picked one again takes it off. */
-function MoodPicker({ value, onChange }: { value: number | null; onChange: (mood: number | null) => void }) {
+export function MoodPicker({ value, onChange }: { value: number | null; onChange: (mood: number | null) => void }) {
   const { t } = useT();
   return (
     <div role="group" aria-label={t("space.journal.mood")} className="flex flex-wrap items-center gap-1.5">

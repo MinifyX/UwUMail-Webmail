@@ -1,25 +1,14 @@
-import {
-  Button,
-  Dialog,
-  EmptyState,
-  Field,
-  Icon,
-  IconButton,
-  ICONS,
-  Menu,
-  Select,
-  TextArea,
-  TextInput,
-} from "@uwusuite/design";
+import { Button, Dialog, Field, Icon, IconButton, ICONS, Menu, Select, TextArea, TextInput } from "@uwusuite/design";
 import clsx from "clsx";
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import type { SpaceBucket, SpaceNote, SpaceTask, SpaceTaskInput } from "@/backend/types";
-import { NyuScene } from "@/components/nyu/scenes";
 import { translate, useT } from "@/i18n";
 import { clockOf } from "@/lib/calendarDates";
 import { dueDay, editPatch, movePatch, nestTasks, SPACE_LIST_LIMIT } from "@/lib/space";
 import { toast } from "@/state/toasts";
 import { formatDateMedium, formatTime } from "../calendar/format";
+import { CaptureBar } from "./CaptureBar";
+import { EmptyRow } from "./HomeCard";
 import { LinksField } from "./Links";
 import { useIsSorting } from "./Sorted";
 import { openReview, TASK_VIEWS, useSpaceUi } from "./state";
@@ -46,7 +35,7 @@ export function TasksView({ bucket }: { bucket: SpaceBucket }) {
   const nodes = useMemo(() => nestTasks(tasks), [tasks]);
   return (
     <div className="flex flex-col gap-5">
-      <AddTask bucket={bucket} />
+      {bucket === "inbox" ? <CaptureBar /> : <AddTask bucket={bucket} />}
       {bucket === "today" && <ReviewButton />}
       {bucket === "inbox" && <CapturedNotes />}
       {query.isError ? (
@@ -56,7 +45,7 @@ export function TasksView({ bucket }: { bucket: SpaceBucket }) {
           {t("space.loading")}
         </p>
       ) : nodes.length === 0 ? (
-        bucket !== "inbox" && <EmptyState compact art={<NyuScene name="done" />} title={t(`space.empty.${bucket}`)} />
+        bucket !== "inbox" && <EmptyRow scene="done" text={t(`space.empty.${bucket}`)} />
       ) : (
         <ul className="flex flex-col gap-0.5" aria-label={t("space.tasks")}>
           {nodes.map(({ task, children }) => (
@@ -219,7 +208,7 @@ function CapturedNotes() {
   const { data: notes = [] } = useSpaceNotes({ state: "inbox" });
   const sorting = useSpaceUi((s) => s.sorting);
   const actions = useSpaceActions();
-  if (notes.length === 0) return <EmptyState compact art={<NyuScene name="inbox" />} title={t("space.inboxEmpty")} />;
+  if (notes.length === 0) return <EmptyRow scene="inbox" text={t("space.inboxEmpty")} />;
   // A note the AI found nothing in is only sorted again on its own button.
   const unsorted = notes.filter((note) => !sorting[note.id] && note.sortError !== "nothingFound");
   return (
@@ -243,12 +232,13 @@ function CapturedNotes() {
   );
 }
 
-function CapturedNote({ note }: { note: SpaceNote }) {
+/** A captured note with what can be done with it; `className` replaces the card look (inside a card). */
+export function CapturedNote({ note, className }: { note: SpaceNote; className?: string }) {
   const { t } = useT();
   const actions = useSpaceActions();
   const sorting = useIsSorting(note);
   return (
-    <li className="flex flex-col gap-2 rounded-card border border-hairline bg-surface p-3">
+    <li className={clsx("flex flex-col gap-2", className ?? "rounded-card border border-hairline bg-surface p-3")}>
       <p className="text-body whitespace-pre-wrap">{note.text}</p>
       <p className="text-meta text-muted" aria-live="polite">
         {sorting ? t("space.sorting") : note.sortError ? t(`space.sortError.${note.sortError}`) : null}

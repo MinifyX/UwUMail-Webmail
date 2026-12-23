@@ -4,10 +4,27 @@ import { todayKey, type DateKey } from "@/lib/calendarDates";
 import { isYear, JMAP_ID } from "@/push/shared";
 import { useUi } from "@/state/ui";
 
-/** What Space shows: a task bucket (the inbox with the captured notes), the planner, journal, year reviews or notes. */
-export type SpaceView = SpaceBucket | "planner" | "journal" | "yearReview" | "notes" | "processed";
+/**
+ * What Space shows: the Heute overview, the list of task lists (narrow windows), a task bucket (the
+ * inbox with the captured notes), the planner, journal, year reviews or notes.
+ */
+export type SpaceView = "home" | "tasks" | SpaceBucket | "planner" | "journal" | "yearReview" | "notes" | "processed";
 
 export const TASK_VIEWS: SpaceBucket[] = ["inbox", "today", "soon", "planned", "someday"];
+
+/** Space's four areas, in the segments (narrow) and on top of the sidebar. */
+export const TOP_VIEWS = ["home", "tasks", "notes", "journal"] as const;
+export type SpaceTop = (typeof TOP_VIEWS)[number];
+/** Behind "Mehr": the list at the end of Heute, the sidebar's last group. */
+export const MORE_VIEWS = ["planner", "yearReview", "processed"] as const;
+
+/** The area a view belongs to; null for the "Mehr" pages. */
+export const topOf = (view: SpaceView): SpaceTop | null =>
+  view === "home" || view === "tasks" || view === "notes" || view === "journal"
+    ? view
+    : (TASK_VIEWS as string[]).includes(view)
+      ? "tasks"
+      : null;
 
 interface SpaceUiState {
   view: SpaceView;
@@ -36,7 +53,7 @@ interface SpaceUiState {
 }
 
 export const useSpaceUi = create<SpaceUiState>((set) => ({
-  view: "today",
+  view: "home",
   captureOpen: false,
   editingTask: null,
   editingNote: null,

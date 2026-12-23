@@ -3147,11 +3147,9 @@
   },
   "space": {
     "title": "Space",
-    "menu": "Space 菜单",
     "tasks": "任务",
     "capture": "快速记录",
     "capturePlaceholder": "你在想什么？",
-    "captureHint": "按 Enter 保存到收件箱，Shift+Enter 换行。",
     "captured": "已保存到收件箱。",
     "capturedHeading": "已记录",
     "inboxEmpty": "没有要整理的内容。记录的内容会出现在这里。",
@@ -3161,7 +3159,7 @@
     "loadFailed": "无法加载。",
     "view": {
       "inbox": "收件箱",
-      "today": "今天",
+      "today": "今日待办",
       "soon": "近期",
       "planned": "已计划",
       "someday": "将来",
@@ -3169,7 +3167,8 @@
       "journal": "日记",
       "notes": "笔记",
       "processed": "已整理",
-      "yearReview": "回顾"
+      "yearReview": "回顾",
+      "home": "今天"
     },
     "empty": {
       "today": "今天没有到期的任务。",
@@ -3405,6 +3404,22 @@
         "failed": "回顾未能完成，请重试。",
         "running": "已有一个回顾正在撰写，请等它完成。"
       }
-    }
+    },
+    "top": {
+      "tasks": "任务",
+      "more": "更多"
+    },
+    "home": {
+      "due": "今天到期",
+      "inbox": "收件箱",
+      "journal": "日记",
+      "upcoming": "即将到来",
+      "all": "全部（{{count}}）",
+      "write": "写",
+      "openPlanner": "计划",
+      "dayReview": "今日回顾"
+    },
+    "captureSend": "保存",
+    "captureSendHint": "Enter 保存，Shift+Enter 换行"
   }
 }

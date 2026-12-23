@@ -3256,11 +3256,9 @@
   },
   "space": {
     "title": "Space",
-    "menu": "Space-Menü",
     "tasks": "Aufgaben",
     "capture": "Schnell erfassen",
     "capturePlaceholder": "Was geht dir durch den Kopf?",
-    "captureHint": "Enter speichert in den Eingang, Umschalt+Enter macht eine neue Zeile.",
     "captured": "Im Eingang gespeichert.",
     "capturedHeading": "Erfasst",
     "inboxEmpty": "Nichts zu sortieren. Was du erfasst, landet hier.",
@@ -3270,7 +3268,7 @@
     "loadFailed": "Das ließ sich nicht laden.",
     "view": {
       "inbox": "Eingang",
-      "today": "Heute",
+      "today": "Für heute",
       "soon": "Bald",
       "planned": "Geplant",
       "someday": "Irgendwann",
@@ -3278,7 +3276,8 @@
       "journal": "Journal",
       "notes": "Notizen",
       "processed": "Sortiert",
-      "yearReview": "Rückblick"
+      "yearReview": "Rückblick",
+      "home": "Heute"
     },
     "empty": {
       "today": "Heute ist nichts fällig.",
@@ -3514,6 +3513,22 @@
         "failed": "Der Rückblick hat nicht geklappt. Versuch es nochmal.",
         "running": "Es wird schon ein Rückblick geschrieben. Warte, bis er fertig ist."
       }
-    }
+    },
+    "top": {
+      "tasks": "Aufgaben",
+      "more": "Mehr"
+    },
+    "home": {
+      "due": "Heute fällig",
+      "inbox": "Eingang",
+      "journal": "Journal",
+      "upcoming": "Demnächst",
+      "all": "Alle ({{count}})",
+      "write": "Schreiben",
+      "openPlanner": "Planer",
+      "dayReview": "Tagesrückblick"
+    },
+    "captureSend": "Speichern",
+    "captureSendHint": "Enter speichert, Umschalt+Enter neue Zeile"
   }
 }
