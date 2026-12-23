@@ -3286,11 +3286,9 @@
   },
   "space": {
     "title": "Space",
-    "menu": "Space-menu",
     "tasks": "Taken",
     "capture": "Snel vastleggen",
     "capturePlaceholder": "Wat speelt er in je hoofd?",
-    "captureHint": "Enter bewaart het in de inbox, Shift+Enter begint een nieuwe regel.",
     "captured": "In de inbox bewaard.",
     "capturedHeading": "Vastgelegd",
     "inboxEmpty": "Niets te sorteren. Wat je vastlegt, komt hier.",
@@ -3300,7 +3298,7 @@
     "loadFailed": "Dit kon niet worden geladen.",
     "view": {
       "inbox": "Inbox",
-      "today": "Vandaag",
+      "today": "Voor vandaag",
       "soon": "Binnenkort",
       "planned": "Gepland",
       "someday": "Ooit",
@@ -3308,7 +3306,8 @@
       "journal": "Dagboek",
       "notes": "Notities",
       "processed": "Gesorteerd",
-      "yearReview": "Terugblik"
+      "yearReview": "Terugblik",
+      "home": "Vandaag"
     },
     "empty": {
       "today": "Vandaag hoeft er niets.",
@@ -3544,6 +3543,23 @@
         "failed": "De terugblik is mislukt. Probeer het opnieuw.",
         "running": "Er wordt al een terugblik geschreven. Wacht tot die klaar is."
       }
-    }
+    },
+    "top": {
+      "tasks": "Taken",
+      "more": "Meer"
+    },
+    "home": {
+      "due": "Vandaag te doen",
+      "inbox": "Inbox",
+      "journal": "Dagboek",
+      "upcoming": "Binnenkort",
+      "all": "Alle ({{count}})",
+      "write": "Schrijven",
+      "openPlanner": "Planner",
+      "dayReview": "Dagterugblik",
+      "yearReview": "Jaaroverzicht"
+    },
+    "captureSend": "Opslaan",
+    "captureSendHint": "Enter slaat op, Shift+Enter nieuwe regel"
   }
 }

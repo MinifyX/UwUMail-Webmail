@@ -3286,11 +3286,9 @@
   },
   "space": {
     "title": "Space",
-    "menu": "Space menu",
     "tasks": "Tasks",
     "capture": "Quick capture",
     "capturePlaceholder": "What's on your mind?",
-    "captureHint": "Enter saves it to the inbox, Shift+Enter starts a new line.",
     "captured": "Saved to the inbox.",
     "capturedHeading": "Captured",
     "inboxEmpty": "Nothing to sort. What you capture lands here.",
@@ -3300,7 +3298,7 @@
     "loadFailed": "Couldn't load this.",
     "view": {
       "inbox": "Inbox",
-      "today": "Today",
+      "today": "For today",
       "soon": "Soon",
       "planned": "Planned",
       "someday": "Someday",
@@ -3308,7 +3306,8 @@
       "journal": "Journal",
       "notes": "Notes",
       "processed": "Sorted",
-      "yearReview": "Year review"
+      "yearReview": "Year review",
+      "home": "Today"
     },
     "empty": {
       "today": "Nothing due today.",
@@ -3544,6 +3543,23 @@
         "failed": "The review didn't work. Try again.",
         "running": "A review is already being written. Wait until it's done."
       }
-    }
+    },
+    "top": {
+      "tasks": "Tasks",
+      "more": "More"
+    },
+    "home": {
+      "due": "Due today",
+      "inbox": "Inbox",
+      "journal": "Journal",
+      "upcoming": "Coming up",
+      "all": "All ({{count}})",
+      "write": "Write",
+      "openPlanner": "Planner",
+      "dayReview": "Day review",
+      "yearReview": "Year review"
+    },
+    "captureSend": "Save",
+    "captureSendHint": "Enter saves, Shift+Enter new line"
   }
 }

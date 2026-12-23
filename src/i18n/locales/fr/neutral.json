@@ -3365,11 +3365,9 @@
   },
   "space": {
     "title": "Space",
-    "menu": "Menu Space",
     "tasks": "Tâches",
     "capture": "Saisie rapide",
     "capturePlaceholder": "Qu'avez-vous en tête ?",
-    "captureHint": "Entrée l'enregistre dans la boîte, Maj+Entrée ajoute une ligne.",
     "captured": "Enregistré dans la boîte.",
     "capturedHeading": "Saisi",
     "inboxEmpty": "Rien à trier. Ce que vous saisissez arrive ici.",
@@ -3379,7 +3377,7 @@
     "loadFailed": "Impossible de charger.",
     "view": {
       "inbox": "Boîte",
-      "today": "Aujourd'hui",
+      "today": "Pour aujourd’hui",
       "soon": "Bientôt",
       "planned": "Planifié",
       "someday": "Un jour",
@@ -3387,7 +3385,8 @@
       "journal": "Journal",
       "notes": "Notes",
       "processed": "Triées",
-      "yearReview": "Rétrospective"
+      "yearReview": "Rétrospective",
+      "home": "Aujourd’hui"
     },
     "empty": {
       "today": "Rien à faire aujourd'hui.",
@@ -3623,6 +3622,23 @@
         "failed": "La rétrospective a échoué. Réessayez.",
         "running": "Une rétrospective est déjà en cours. Attendez qu’elle soit terminée."
       }
-    }
+    },
+    "top": {
+      "tasks": "Tâches",
+      "more": "Plus"
+    },
+    "home": {
+      "due": "À faire aujourd’hui",
+      "inbox": "Boîte",
+      "journal": "Journal",
+      "upcoming": "À venir",
+      "all": "Tout ({{count}})",
+      "write": "Écrire",
+      "openPlanner": "Agenda",
+      "dayReview": "Bilan du jour",
+      "yearReview": "Bilan de l’année"
+    },
+    "captureSend": "Enregistrer",
+    "captureSendHint": "Entrée enregistre, Maj+Entrée nouvelle ligne"
   }
 }

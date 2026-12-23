@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@uwusuite/design/tailwind.css";
+/* GroupedList, ListRow and SidebarHeading (Space's task lists and "Mehr"). */
+@import "@uwusuite/design/mobile.css";
 @import "../components/nyu/nyu.css";
 
 /* Webmail-only names on top of the suite theme. */
