@@ -305,8 +305,8 @@ export const SAMPLE_THREADS: SampleThread[] = [
         seen: true,
         html: true,
         body: p(
-          '<div style="font-family:Georgia,serif"><h1 style="color:#8a4b2a">Hallo Herbst!</h1><p>Ab heute gibt es Kürbis-Zimtschnecken und unseren Chai Latte mit Hafermilch.</p><p>Bis bald in der Kuchenecke!</p></div>',
-          '<div style="font-family:Georgia,serif"><h1 style="color:#8a4b2a">Hello autumn!</h1><p>Starting today: pumpkin cinnamon rolls and our oat milk chai latte.</p><p>See you soon in the cake corner!</p></div>',
+          '<div style="font-family:Georgia,serif"><h1 style="color:#8a4b2a">Hallo Herbst!</h1><p>Ab heute gibt es Kürbis-Zimtschnecken und unseren Chai Latte mit Hafermilch.</p><p>Bis bald in der Kuchenecke!</p><p><a href="https://kaffeekuchen.example/r/herbstkarte-2026-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?utm_source=newsletter">https://kaffeekuchen.example/r/herbstkarte-2026-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?utm_source=newsletter</a></p></div>',
+          '<div style="font-family:Georgia,serif"><h1 style="color:#8a4b2a">Hello autumn!</h1><p>Starting today: pumpkin cinnamon rolls and our oat milk chai latte.</p><p>See you soon in the cake corner!</p><p><a href="https://kaffeekuchen.example/r/herbstkarte-2026-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?utm_source=newsletter">https://kaffeekuchen.example/r/herbstkarte-2026-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?utm_source=newsletter</a></p></div>',
         ),
       },
     ],
@@ -320,8 +320,8 @@ export const SAMPLE_THREADS: SampleThread[] = [
         minutesAgo: 60 * 3,
         customFolder: "projects-uwumail-bugs",
         body: p(
-          "Wenn ich einen PDF-Anhang doppelt anklicke, passiert gar nichts. Kannst du dir das mal ansehen?",
-          "Double-clicking a PDF attachment does nothing at all. Could you take a look?",
+          "Wenn ich einen PDF-Anhang doppelt anklicke, passiert gar nichts. Kannst du dir das mal ansehen? Log: https://creates.example/logs/crash-2026-12-22-0123456789abcdef0123456789abcdef0123456789abcdef.txt",
+          "Double-clicking a PDF attachment does nothing at all. Could you take a look? Log: https://creates.example/logs/crash-2026-12-22-0123456789abcdef0123456789abcdef0123456789abcdef.txt",
         ),
       },
     ],

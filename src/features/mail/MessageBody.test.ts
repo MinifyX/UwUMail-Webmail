@@ -92,9 +92,15 @@ describe("buildDocument", () => {
     expect(html).not.toContain(`#${ROOT_ID}{padding:16px}`);
     expect(html).toContain(`<div id="${ROOT_ID}"><div id="${FIT_ID}"><p>Hi</p></div></div>`);
     expect(html).toContain("touch-action:pan-x pan-y");
+    // A long link outside a table wraps instead of widening the wrapper and shrinking the mail.
+    expect(html).toContain(`#${FIT_ID}{overflow-wrap:anywhere}`);
     expect(build({ bodyHtml: "<p>Hi</p>" }, false)).toContain(`#${ROOT_ID}{padding:16px}`);
     expect(build({ bodyHtml: "<p>Hi</p>" }, false)).not.toContain(FIT_ID);
-    expect(build({ bodyText: "Hi" }, true)).toContain("padding:16px");
+    const text = build({ bodyText: "Hi" }, true);
+    expect(text).toContain("padding:16px");
+    // Plain text is not fitted: it wraps at full size.
+    expect(text).not.toContain(FIT_ID);
+    expect(text).not.toContain("touch-action");
   });
 
   describe("fonts", () => {

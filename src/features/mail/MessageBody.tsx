@@ -232,6 +232,8 @@ export function buildDocument(
   phone = false,
 ) {
   const isHtml = message.bodyHtml !== null;
+  // Only HTML mail is fitted: plain text wraps on its own and keeps its size.
+  const fit = phone && isHtml;
   const dark = variant === "dark";
   const defer = isHtml && allowRemote && deferPictures;
   // Found dates are wrapped first, in the same markup they were found in.
@@ -258,14 +260,15 @@ export function buildDocument(
   // or the engine paints an opaque white canvas behind dark content.
   const frame = `${fonts.faces ? `${fonts.faces}\n` : ""}:root{color-scheme:${dark ? "dark" : "light"};${fontVariables(fonts.faces ? fonts.font : "system", fonts.senderFonts)}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:hidden!important${phone ? ";touch-action:pan-x pan-y" : ""}}
-#${ROOT_ID}{display:flow-root;overflow-x:auto}${phone ? `\n#${FIT_ID}{display:flow-root;width:fit-content;min-width:100%}` : ""}${dateMarks.length > 0 ? `\n${DATE_STYLE}` : ""}`;
+html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:hidden!important${fit ? ";touch-action:pan-x pan-y" : ""}}
+#${ROOT_ID}{display:flow-root;overflow-x:auto}${fit ? `\n#${FIT_ID}{display:flow-root;width:fit-content;min-width:100%}` : ""}${dateMarks.length > 0 ? `\n${DATE_STYLE}` : ""}`;
   // HTML mail brings its own design: keep the sender's sizes and weights and only give it paper,
   // some breathing room and a font where it names none (the engine's default would be Times). On
-  // the phone it goes edge to edge, like in other mail apps. A long link in a table cell must not
-  // widen the mail: it would be shrunk to fit and its text drawn over its fixed line heights.
+  // the phone it goes edge to edge, like in other mail apps. A long link must not widen the mail
+  // (anywhere, unlike break-word, lowers min-content): it would be shrunk to fit instead of wrapping.
   const html = `body{background:${dark ? "#1c171f" : "#ffffff"};color:${dark ? "#f8f2f6" : "#1c1420"};font-family:var(--uwu-font)}
-${phone ? "" : `#${ROOT_ID}{padding:16px}\n`}td,th{overflow-wrap:anywhere}
+${phone ? `#${FIT_ID}{overflow-wrap:anywhere}` : `#${ROOT_ID}{padding:16px}`}
+td,th{overflow-wrap:anywhere}
 a{color:${dark ? "#ff9dbf" : "#c8165f"}}`;
   const text = `body{color:${dark ? "#f8f2f6" : "#1c1420"};background:${dark ? "transparent" : "#ffffff"};font:15px/1.6 var(--uwu-font)}
 #${ROOT_ID}{overflow-wrap:break-word;${dark ? "" : "padding:16px"}}
@@ -280,7 +283,7 @@ details[open]>summary{margin-bottom:0}`;
   return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta charset="utf-8">
 <style>${frame}
-${isHtml ? html : text}${defer ? `\n${PICTURE_STYLES}` : ""}</style></head><body><div id="${ROOT_ID}">${phone ? `<div id="${FIT_ID}">${body}</div>` : body}</div></body></html>`;
+${isHtml ? html : text}${defer ? `\n${PICTURE_STYLES}` : ""}</style></head><body><div id="${ROOT_ID}">${fit ? `<div id="${FIT_ID}">${body}</div>` : body}</div></body></html>`;
 }
 
 export interface PrintLabels {
@@ -568,7 +571,7 @@ export function MessageBody({
       });
     };
     // A zoom changes the height on purpose; that growth is no runaway layout.
-    if (phone) stops.push(fitAndZoom(doc, root, () => (growth.length = 0)));
+    if (phone && message.bodyHtml !== null) stops.push(fitAndZoom(doc, root, () => (growth.length = 0)));
     updateHeight();
     observer.observe(root);
     stops.push(() => {
