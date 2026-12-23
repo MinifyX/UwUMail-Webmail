@@ -1853,7 +1853,9 @@ export class DemoBackend implements Backend {
     await wait(500);
     const message = this.messages.find((m) => m.id === emailId);
     if (!message) throw new BackendError("not_found", emailId);
-    const text = [message.subject, message.bodyText ?? "", (message.bodyHtml ?? "").replace(/<[^>]*>/g, " ")].join("\n");
+    const text = [message.subject, message.bodyText ?? "", (message.bodyHtml ?? "").replace(/<[^>]*>/g, " ")].join(
+      "\n",
+    );
     return this.parcels.detect(
       {
         id: emailId,

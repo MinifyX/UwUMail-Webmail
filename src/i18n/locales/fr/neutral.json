@@ -600,7 +600,17 @@
     },
     "more": "Plus",
     "actions": "Actions",
-    "replyAllShort": "Tous"
+    "replyAllShort": "Tous",
+    "reader": {
+      "label": "Étiquette",
+      "previous": "Message précédent",
+      "next": "Message suivant",
+      "menu": "Toutes les actions"
+    },
+    "list": {
+      "select": "Sélectionner",
+      "actionsFor": "Actions pour {{subject}}"
+    }
   },
   "move": {
     "title": "Déplacer vers …",
@@ -2407,6 +2417,24 @@
     "ignored": {
       "title": "Expéditeurs ignorés",
       "hint": "Les e-mails de ces expéditeurs ne sont pas traités comme des colis.",
+      "remove": "Retirer : {{sender}}"
+    },
+    "recognize": {
+      "action": "Reconnaître comme colis",
+      "title": "Reconnaître comme colis",
+      "body": "UwUMail relit ce message et cherche le transporteur et le numéro de suivi, même si l’expéditeur n’est pas d’habitude un expéditeur de colis.",
+      "learn": "Reconnaître aussi les prochains messages de cet expéditeur",
+      "learnHint": "Les messages de {{sender}} seront toujours vérifiés. Vous pouvez retirer cela dans Réglages, sous Colis.",
+      "start": "Reconnaître",
+      "created": "Colis reconnu",
+      "merged": "Message ajouté au colis",
+      "undone": "Annulé",
+      "added": "Colis ajouté",
+      "show": "Afficher"
+    },
+    "learned": {
+      "title": "Expéditeurs de colis appris",
+      "hint": "Les messages de ces expéditeurs sont toujours vérifiés pour des colis.",
       "remove": "Retirer : {{sender}}"
     }
   },

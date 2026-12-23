@@ -42,17 +42,22 @@ export async function runRecognize(message: Message, learnSender: boolean, refre
       });
       return;
     }
-    toast(translate(result.created ? "shipments.recognize.created" : "shipments.recognize.merged"), "success", undefined, {
-      action: {
-        label: translate("shipments.undo"),
-        run: () =>
-          void backend()
-            .undoDetectShipment(message.id)
-            .then(refresh)
-            .then(() => toast(translate("shipments.recognize.undone"), "info"))
-            .catch((error: unknown) => toast(shipmentErrorText(error), "error")),
+    toast(
+      translate(result.created ? "shipments.recognize.created" : "shipments.recognize.merged"),
+      "success",
+      undefined,
+      {
+        action: {
+          label: translate("shipments.undo"),
+          run: () =>
+            void backend()
+              .undoDetectShipment(message.id)
+              .then(refresh)
+              .then(() => toast(translate("shipments.recognize.undone"), "info"))
+              .catch((error: unknown) => toast(shipmentErrorText(error), "error")),
+        },
       },
-    });
+    );
   } catch (error) {
     toast(shipmentErrorText(error), "error");
   }
@@ -120,9 +125,10 @@ export function RecognizeParcelDialogs() {
           prefill={adding}
           onClose={() => useRecognize.setState({ adding: null })}
           onAdded={(id) => {
-            if (id) toast(t("shipments.recognize.added"), "success", undefined, {
-              action: { label: t("shipments.recognize.show"), run: () => showShipment(id) },
-            });
+            if (id)
+              toast(t("shipments.recognize.added"), "success", undefined, {
+                action: { label: t("shipments.recognize.show"), run: () => showShipment(id) },
+              });
           }}
         />
       )}

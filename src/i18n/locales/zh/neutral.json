@@ -579,7 +579,17 @@
     },
     "more": "更多",
     "actions": "操作",
-    "replyAllShort": "全部"
+    "replyAllShort": "全部",
+    "reader": {
+      "label": "标签",
+      "previous": "上一封邮件",
+      "next": "下一封邮件",
+      "menu": "全部操作"
+    },
+    "list": {
+      "select": "选择",
+      "actionsFor": "{{subject}} 的操作"
+    }
   },
   "move": {
     "title": "移动到…",
@@ -2252,6 +2262,24 @@
     "ignored": {
       "title": "已忽略的发件人",
       "hint": "来自这些发件人的邮件不会被识别为包裹。",
+      "remove": "移除：{{sender}}"
+    },
+    "recognize": {
+      "action": "识别为包裹",
+      "title": "识别为包裹",
+      "body": "UwUMail 会重新读取这封邮件，查找快递公司和运单号，即使发件人通常不算包裹发件人。",
+      "learn": "以后也识别此发件人的邮件",
+      "learnHint": "来自 {{sender}} 的邮件将始终检查包裹。可在设置的“包裹”中移除。",
+      "start": "识别",
+      "created": "已识别包裹",
+      "merged": "邮件已加入包裹",
+      "undone": "已撤销",
+      "added": "已添加包裹",
+      "show": "查看"
+    },
+    "learned": {
+      "title": "已学习的包裹发件人",
+      "hint": "这些发件人的邮件将始终检查包裹。",
       "remove": "移除：{{sender}}"
     }
   },

@@ -30,9 +30,24 @@ function session(top: boolean, account: boolean, capability: unknown = {}) {
 
 describe("JMAP shipments", () => {
   it("is off when the admin switched it off, offered when only the account did, on with both", () => {
-    expect(shipmentsSupport(session(false, false))).toEqual({ offered: false, enabled: false, lookupCarriers: [], detect: false });
-    expect(shipmentsSupport(session(true, false))).toEqual({ offered: true, enabled: false, lookupCarriers: [], detect: false });
-    expect(shipmentsSupport(session(true, true))).toEqual({ offered: true, enabled: true, lookupCarriers: [], detect: false });
+    expect(shipmentsSupport(session(false, false))).toEqual({
+      offered: false,
+      enabled: false,
+      lookupCarriers: [],
+      detect: false,
+    });
+    expect(shipmentsSupport(session(true, false))).toEqual({
+      offered: true,
+      enabled: false,
+      lookupCarriers: [],
+      detect: false,
+    });
+    expect(shipmentsSupport(session(true, true))).toEqual({
+      offered: true,
+      enabled: true,
+      lookupCarriers: [],
+      detect: false,
+    });
     // The account alone doesn't count, nor does an account that isn't there.
     expect(shipmentsSupport(session(false, true)).enabled).toBe(false);
     expect(shipmentsSupport({ ...session(true, true), accountId: "gone" }).enabled).toBe(false);

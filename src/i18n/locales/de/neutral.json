@@ -590,7 +590,17 @@
     },
     "more": "Mehr",
     "actions": "Aktionen",
-    "replyAllShort": "Allen"
+    "replyAllShort": "Allen",
+    "reader": {
+      "label": "Label",
+      "previous": "Vorherige Mail",
+      "next": "Nächste Mail",
+      "menu": "Alle Aktionen"
+    },
+    "list": {
+      "select": "Auswählen",
+      "actionsFor": "Aktionen für {{subject}}"
+    }
   },
   "move": {
     "title": "Verschieben nach …",
@@ -2331,6 +2341,24 @@
     "ignored": {
       "title": "Ignorierte Absender",
       "hint": "Mails dieser Absender werden nicht als Paket erkannt.",
+      "remove": "Entfernen: {{sender}}"
+    },
+    "recognize": {
+      "action": "Als Paket erkennen",
+      "title": "Als Paket erkennen",
+      "body": "UwUMail liest diese Mail noch einmal und sucht Versanddienst und Sendungsnummer, auch wenn der Absender sonst nicht als Paketversender gilt.",
+      "learn": "Künftige Mails von diesem Absender auch erkennen",
+      "learnHint": "Mails von {{sender}} werden dann immer auf Pakete geprüft. Entfernen kannst du das in den Einstellungen unter Pakete.",
+      "start": "Erkennen",
+      "created": "Paket erkannt",
+      "merged": "Mail zum Paket hinzugefügt",
+      "undone": "Rückgängig gemacht",
+      "added": "Paket hinzugefügt",
+      "show": "Anzeigen"
+    },
+    "learned": {
+      "title": "Als Paketversender gelernt",
+      "hint": "Mails dieser Absender werden immer auf Pakete geprüft.",
       "remove": "Entfernen: {{sender}}"
     }
   },

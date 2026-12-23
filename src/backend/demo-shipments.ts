@@ -395,10 +395,7 @@ export class DemoShipments {
    * Like `Shipment/detect`: looks for a parcel number in the mail's text whoever sent it, and puts
    * the mail into the parcel with that number or a new one.
    */
-  detect(
-    mail: { id: string; text: string; sender: string; merchant: string },
-    learnSender: boolean,
-  ): ShipmentDetected {
+  detect(mail: { id: string; text: string; sender: string; merchant: string }, learnSender: boolean): ShipmentDetected {
     this.undo(mail.id);
     let learnedId: string | null = null;
     if (learnSender && !this.learned.some((s) => s.sender === mail.sender)) {
