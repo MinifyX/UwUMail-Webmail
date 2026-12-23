@@ -1561,7 +1561,7 @@ export class DemoBackend implements Backend {
 
   async shipmentsSupport() {
     const enabled = this.parcelsOn();
-    return { offered: true, enabled, lookupCarriers: enabled ? DEMO_LOOKUP_CARRIERS : [] };
+    return { offered: true, enabled, lookupCarriers: enabled ? DEMO_LOOKUP_CARRIERS : [], detect: true };
   }
 
   async setShipmentsEnabled(on: boolean) {
@@ -1847,6 +1847,37 @@ export class DemoBackend implements Backend {
   async refreshShipment(id: string) {
     await wait(400);
     return this.parcels.refresh(id);
+  }
+
+  async detectShipment(emailId: string, learnSender: boolean) {
+    await wait(500);
+    const message = this.messages.find((m) => m.id === emailId);
+    if (!message) throw new BackendError("not_found", emailId);
+    const text = [message.subject, message.bodyText ?? "", (message.bodyHtml ?? "").replace(/<[^>]*>/g, " ")].join("\n");
+    return this.parcels.detect(
+      {
+        id: emailId,
+        text,
+        sender: message.from.email.toLowerCase(),
+        merchant: message.from.name || message.from.email,
+      },
+      learnSender,
+    );
+  }
+
+  async undoDetectShipment(emailId: string) {
+    await wait(150);
+    this.parcels.undo(emailId);
+  }
+
+  async learnedSenders() {
+    await wait(80);
+    return this.parcels.learnedSenders();
+  }
+
+  async removeLearnedSenders(ids: string[]) {
+    await wait(80);
+    this.parcels.removeLearned(ids);
   }
 
   private backupStore = sampleBackupMails(lang());

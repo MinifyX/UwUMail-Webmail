@@ -87,6 +87,7 @@ import type {
   IgnoredSender,
   Shipment,
   ShipmentInput,
+  ShipmentDetected,
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
@@ -314,6 +315,7 @@ import {
   shipmentCalls,
   shipmentsSupport,
   ignoredSendersOf,
+  detectedOf,
   shipmentCreate,
   shipmentDestroy,
   shipmentSetError,
@@ -3090,6 +3092,37 @@ export class JmapBackend implements Backend {
     // What the carrier said may have changed the parcel; the push may come later or not at all.
     this.emit({ type: "shipments:changed" });
     return refreshOutcome(response, id);
+  }
+
+  /** Own account only, like `Shipment/ignored`; hidden in the apps without `detect` in the capability. */
+  async detectShipment(emailId: string, learnSender: boolean): Promise<ShipmentDetected> {
+    await this.start();
+    if (!shipmentsSupport(jmapSession()).detect)
+      throw new BackendError("not_supported", "This server can't read a mail for a parcel on request.");
+    const response = await one<Record<string, unknown>>("Shipment/detect", { emailId, learnSender }, [CORE, SHIPMENTS]);
+    this.emit({ type: "shipments:changed" });
+    return detectedOf(response);
+  }
+
+  async undoDetectShipment(emailId: string): Promise<void> {
+    await this.start();
+    await one("Shipment/detect", { emailId, undo: true }, [CORE, SHIPMENTS]);
+    this.emit({ type: "shipments:changed" });
+  }
+
+  private async shipmentLearned(remove: string[] = []): Promise<IgnoredSender[]> {
+    await this.start();
+    if (!shipmentsSupport(jmapSession()).detect) return [];
+    const args = remove.length ? { remove } : {};
+    return ignoredSendersOf(await one<{ list?: unknown }>("Shipment/learned", args, [CORE, SHIPMENTS]));
+  }
+
+  learnedSenders(): Promise<IgnoredSender[]> {
+    return this.shipmentLearned();
+  }
+
+  async removeLearnedSenders(ids: string[]): Promise<void> {
+    await this.shipmentLearned(ids);
   }
 
   async receiptsSupport(): Promise<ReceiptsSupport> {

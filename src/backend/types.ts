@@ -1135,6 +1135,20 @@ export interface ShipmentInput {
   carrier: ShipmentCarrier;
   number: string;
   title?: string | null;
+  /** The mail the parcel came in, added by hand from the reader ("Als Paket erkennen"). */
+  emailId?: string;
+}
+
+/** What "Als Paket erkennen" did with one mail (`Shipment/detect`). */
+export interface ShipmentDetected {
+  /** The parcel the mail now belongs to; null when it named no carrier and number. */
+  shipmentId: string | null;
+  /** A new parcel (else the mail went into one already there). */
+  created: boolean;
+  /** The sender learned for later mail, when asked to. */
+  learnedSender: string | null;
+  /** The shop or sender the mail came from, to name a parcel added by hand. */
+  merchant: string | null;
 }
 
 /** Whether parcels are there: the server offers them (`offered`), and this account kept them on (`enabled`). */
@@ -1143,6 +1157,8 @@ export interface ShipmentsSupport {
   enabled: boolean;
   /** The carriers the server asks itself for this account; empty while the lookup is off (or on older servers). */
   lookupCarriers: ShipmentCarrier[];
+  /** The server can read one mail again on request (`Shipment/detect`); older servers can't. */
+  detect: boolean;
 }
 
 /** An event set by hand, or one to take back: by its `at` and status, as it was sent. */

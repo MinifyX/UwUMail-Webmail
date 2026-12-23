@@ -9,6 +9,7 @@ import { BackendError } from "../backend";
 import type { JmapSession } from "./client";
 import { toShipmentReceipts } from "./receipts";
 import type {
+  ShipmentDetected,
   IgnoredSender,
   Shipment,
   ShipmentCarrier,
@@ -41,7 +42,8 @@ export function shipmentsSupport(
   const capability = enabled ? account?.accountCapabilities[SHIPMENTS] : null;
   const listed = isObject(capability) && Array.isArray(capability.lookupCarriers) ? capability.lookupCarriers : [];
   const lookupCarriers = listed.filter((c): c is ShipmentCarrier => CARRIERS.includes(c as ShipmentCarrier));
-  return { offered, enabled, lookupCarriers };
+  const detect = isObject(capability) && capability.detect === true;
+  return { offered, enabled, lookupCarriers, detect };
 }
 
 /** Parcels one list shows at most; the most recently changed ones. */
@@ -179,7 +181,23 @@ export function shipmentCalls(accountId: string, hidden = false): [string, Json,
 /** The create object: only carrier, number and an own name; the server fills in the rest. */
 export function shipmentCreate(input: ShipmentInput): Json {
   const title = input.title?.trim();
-  return { carrier: input.carrier, number: input.number.replace(/\s+/g, ""), ...(title ? { title } : {}) };
+  return {
+    carrier: input.carrier,
+    number: input.number.replace(/\s+/g, ""),
+    ...(title ? { title } : {}),
+    ...(input.emailId ? { emailId: input.emailId } : {}),
+  };
+}
+
+/** The answer of `Shipment/detect`; anything missing reads as "nothing found". */
+export function detectedOf(response: Record<string, unknown>): ShipmentDetected {
+  const text = (value: unknown) => (typeof value === "string" && value ? value : null);
+  return {
+    shipmentId: text(response.shipmentId),
+    created: response.created === true,
+    learnedSender: text(response.learnedSender),
+    merchant: text(response.merchant),
+  };
 }
 
 /** The update, with only what the patch names; an empty title goes back to the shop. */

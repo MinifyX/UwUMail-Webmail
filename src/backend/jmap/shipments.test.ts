@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  detectedOf,
   ignoredSendersOf,
   refreshOutcome,
   SHIPMENTS,
@@ -29,9 +30,9 @@ function session(top: boolean, account: boolean, capability: unknown = {}) {
 
 describe("JMAP shipments", () => {
   it("is off when the admin switched it off, offered when only the account did, on with both", () => {
-    expect(shipmentsSupport(session(false, false))).toEqual({ offered: false, enabled: false, lookupCarriers: [] });
-    expect(shipmentsSupport(session(true, false))).toEqual({ offered: true, enabled: false, lookupCarriers: [] });
-    expect(shipmentsSupport(session(true, true))).toEqual({ offered: true, enabled: true, lookupCarriers: [] });
+    expect(shipmentsSupport(session(false, false))).toEqual({ offered: false, enabled: false, lookupCarriers: [], detect: false });
+    expect(shipmentsSupport(session(true, false))).toEqual({ offered: true, enabled: false, lookupCarriers: [], detect: false });
+    expect(shipmentsSupport(session(true, true))).toEqual({ offered: true, enabled: true, lookupCarriers: [], detect: false });
     // The account alone doesn't count, nor does an account that isn't there.
     expect(shipmentsSupport(session(false, true)).enabled).toBe(false);
     expect(shipmentsSupport({ ...session(true, true), accountId: "gone" }).enabled).toBe(false);
@@ -41,6 +42,35 @@ describe("JMAP shipments", () => {
     const capability = { maxEvents: 200, lookupCarriers: ["dhl", "deutschePost", "pigeon", 7] };
     expect(shipmentsSupport(session(true, true, capability)).lookupCarriers).toEqual(["dhl", "deutschePost"]);
     expect(shipmentsSupport(session(true, true, { lookupCarriers: "dhl" })).lookupCarriers).toEqual([]);
+  });
+
+  it("offers 'Als Paket erkennen' only with detect in the account's capability", () => {
+    expect(shipmentsSupport(session(true, true, { detect: true })).detect).toBe(true);
+    expect(shipmentsSupport(session(true, true, { detect: "yes" })).detect).toBe(false);
+    expect(shipmentsSupport(session(true, false, { detect: true })).detect).toBe(false);
+  });
+
+  it("reads what Shipment/detect did, nothing found when the answer is missing parts", () => {
+    expect(detectedOf({ shipmentId: "s3", created: true, learnedSender: "a@shop.example", merchant: "Shop" })).toEqual({
+      shipmentId: "s3",
+      created: true,
+      learnedSender: "a@shop.example",
+      merchant: "Shop",
+    });
+    expect(detectedOf({ shipmentId: null })).toEqual({
+      shipmentId: null,
+      created: false,
+      learnedSender: null,
+      merchant: null,
+    });
+  });
+
+  it("links the mail when a parcel is added from it", () => {
+    expect(shipmentCreate({ carrier: "dhl", number: "JJD 1234", title: " ", emailId: "e1" })).toEqual({
+      carrier: "dhl",
+      number: "JJD1234",
+      emailId: "e1",
+    });
   });
 
   it("reads what Shipment/refresh did", () => {
