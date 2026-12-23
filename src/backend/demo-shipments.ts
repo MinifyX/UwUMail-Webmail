@@ -418,14 +418,20 @@ export class DemoShipments {
     }
     this.detected.set(mail.id, { shipmentId, created, learnedId });
     this.changed();
-    return { shipmentId, created, learnedSender: learnedId ? mail.sender : null, merchant: mail.merchant };
+    return {
+      shipmentId,
+      created,
+      learnedSender: learnedId ? mail.sender : null,
+      carrier: null,
+      merchant: shipmentId ? null : mail.merchant,
+    };
   }
 
-  undo(emailId: string) {
+  undo(emailId: string, forgetSender = true) {
     const done = this.detected.get(emailId);
     if (!done) return;
     this.detected.delete(emailId);
-    if (done.learnedId) this.learned = this.learned.filter((s) => s.id !== done.learnedId);
+    if (forgetSender && done.learnedId) this.learned = this.learned.filter((s) => s.id !== done.learnedId);
     const item = this.items.find((s) => s.id === done.shipmentId);
     if (item && done.created) this.items = this.items.filter((s) => s !== item);
     else if (item) item.emailIds = item.emailIds.filter((id) => id !== emailId);

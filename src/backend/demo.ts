@@ -1867,9 +1867,9 @@ export class DemoBackend implements Backend {
     );
   }
 
-  async undoDetectShipment(emailId: string) {
+  async undoDetectShipment(emailId: string, forgetSender: boolean) {
     await wait(150);
-    this.parcels.undo(emailId);
+    this.parcels.undo(emailId, forgetSender);
   }
 
   async learnedSenders() {

@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { create } from "zustand";
 import { backend } from "@/backend/backend";
-import type { Message } from "@/backend/types";
+import type { Message, ShipmentCarrier } from "@/backend/types";
 import { translate, useT } from "@/i18n";
 import { displayName } from "@/lib/format";
 import { queryKeys } from "@/lib/queries";
@@ -15,7 +15,7 @@ interface RecognizeState {
   /** The mail "Als Paket erkennen" was chosen for, while its question shows. */
   asking: Message | null;
   /** Nothing found in it: the "Sendung hinzufügen" dialog, filled in from the mail. */
-  adding: { emailId: string; title: string } | null;
+  adding: { emailId: string; title: string; carrier: ShipmentCarrier | null } | null;
 }
 
 const useRecognize = create<RecognizeState>()(() => ({ asking: null, adding: null }));
@@ -38,7 +38,7 @@ export async function runRecognize(message: Message, learnSender: boolean, refre
     await refresh();
     if (!result.shipmentId) {
       useRecognize.setState({
-        adding: { emailId: message.id, title: result.merchant ?? displayName(message.from) },
+        adding: { emailId: message.id, title: result.merchant ?? displayName(message.from), carrier: result.carrier },
       });
       return;
     }
@@ -51,7 +51,7 @@ export async function runRecognize(message: Message, learnSender: boolean, refre
           label: translate("shipments.undo"),
           run: () =>
             void backend()
-              .undoDetectShipment(message.id)
+              .undoDetectShipment(message.id, result.learnedSender !== null)
               .then(refresh)
               .then(() => toast(translate("shipments.recognize.undone"), "info"))
               .catch((error: unknown) => toast(shipmentErrorText(error), "error")),

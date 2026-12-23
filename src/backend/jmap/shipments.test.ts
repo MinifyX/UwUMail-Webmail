@@ -59,25 +59,41 @@ describe("JMAP shipments", () => {
     expect(shipmentsSupport(session(true, true, { lookupCarriers: "dhl" })).lookupCarriers).toEqual([]);
   });
 
-  it("offers 'Als Paket erkennen' only with detect in the account's capability", () => {
-    expect(shipmentsSupport(session(true, true, { detect: true })).detect).toBe(true);
-    expect(shipmentsSupport(session(true, true, { detect: "yes" })).detect).toBe(false);
-    expect(shipmentsSupport(session(true, false, { detect: true })).detect).toBe(false);
+  it("offers 'Als Paket erkennen' only with fromEmail in the account's capability", () => {
+    expect(shipmentsSupport(session(true, true, { fromEmail: true })).detect).toBe(true);
+    expect(shipmentsSupport(session(true, true, { fromEmail: "yes" })).detect).toBe(false);
+    expect(shipmentsSupport(session(true, false, { fromEmail: true })).detect).toBe(false);
   });
 
-  it("reads what Shipment/detect did, nothing found when the answer is missing parts", () => {
-    expect(detectedOf({ shipmentId: "s3", created: true, learnedSender: "a@shop.example", merchant: "Shop" })).toEqual({
-      shipmentId: "s3",
+  it("reads what Shipment/fromEmail did, nothing found when the answer is missing parts", () => {
+    const found = {
+      found: true,
+      created: true,
+      shipment: { id: "s7" },
+      suggestion: null,
+      learnedSender: "a@shop.example",
+    };
+    expect(detectedOf(found)).toEqual({
+      shipmentId: "s7",
       created: true,
       learnedSender: "a@shop.example",
-      merchant: "Shop",
+      carrier: null,
+      merchant: null,
     });
-    expect(detectedOf({ shipmentId: null })).toEqual({
+    const none = {
+      found: false,
+      created: false,
+      shipment: null,
+      suggestion: { carrier: "dhl", merchant: "Beispielshop" },
+    };
+    expect(detectedOf(none)).toEqual({
       shipmentId: null,
       created: false,
       learnedSender: null,
-      merchant: null,
+      carrier: "dhl",
+      merchant: "Beispielshop",
     });
+    expect(detectedOf({ found: false, suggestion: { carrier: "pigeon" } }).carrier).toBeNull();
   });
 
   it("links the mail when a parcel is added from it", () => {

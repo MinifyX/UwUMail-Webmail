@@ -3094,19 +3094,22 @@ export class JmapBackend implements Backend {
     return refreshOutcome(response, id);
   }
 
-  /** Own account only, like `Shipment/ignored`; hidden in the apps without `detect` in the capability. */
+  /** Own account only, like `Shipment/ignored`; hidden in the apps without `fromEmail` in the capability. */
   async detectShipment(emailId: string, learnSender: boolean): Promise<ShipmentDetected> {
     await this.start();
     if (!shipmentsSupport(jmapSession()).detect)
       throw new BackendError("not_supported", "This server can't read a mail for a parcel on request.");
-    const response = await one<Record<string, unknown>>("Shipment/detect", { emailId, learnSender }, [CORE, SHIPMENTS]);
+    const response = await one<Record<string, unknown>>("Shipment/fromEmail", { emailId, learnSender }, [
+      CORE,
+      SHIPMENTS,
+    ]);
     this.emit({ type: "shipments:changed" });
     return detectedOf(response);
   }
 
-  async undoDetectShipment(emailId: string): Promise<void> {
+  async undoDetectShipment(emailId: string, forgetSender: boolean): Promise<void> {
     await this.start();
-    await one("Shipment/detect", { emailId, undo: true }, [CORE, SHIPMENTS]);
+    await one("Shipment/fromEmail", { emailId, undo: true, forgetSender }, [CORE, SHIPMENTS]);
     this.emit({ type: "shipments:changed" });
   }
 

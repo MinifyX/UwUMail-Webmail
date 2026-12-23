@@ -1139,7 +1139,7 @@ export interface ShipmentInput {
   emailId?: string;
 }
 
-/** What "Als Paket erkennen" did with one mail (`Shipment/detect`). */
+/** What "Als Paket erkennen" did with one mail (`Shipment/fromEmail`). */
 export interface ShipmentDetected {
   /** The parcel the mail now belongs to; null when it named no carrier and number. */
   shipmentId: string | null;
@@ -1147,7 +1147,8 @@ export interface ShipmentDetected {
   created: boolean;
   /** The sender learned for later mail, when asked to. */
   learnedSender: string | null;
-  /** The shop or sender the mail came from, to name a parcel added by hand. */
+  /** Nothing found: the carrier and the shop or sender the server guessed, for the add dialog. */
+  carrier: ShipmentCarrier | null;
   merchant: string | null;
 }
 
@@ -1157,7 +1158,7 @@ export interface ShipmentsSupport {
   enabled: boolean;
   /** The carriers the server asks itself for this account; empty while the lookup is off (or on older servers). */
   lookupCarriers: ShipmentCarrier[];
-  /** The server can read one mail again on request (`Shipment/detect`); older servers can't. */
+  /** The server can read one mail again on request (`fromEmail` in the capability); older servers can't. */
   detect: boolean;
 }
 

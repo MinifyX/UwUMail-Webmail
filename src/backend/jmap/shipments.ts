@@ -42,7 +42,7 @@ export function shipmentsSupport(
   const capability = enabled ? account?.accountCapabilities[SHIPMENTS] : null;
   const listed = isObject(capability) && Array.isArray(capability.lookupCarriers) ? capability.lookupCarriers : [];
   const lookupCarriers = listed.filter((c): c is ShipmentCarrier => CARRIERS.includes(c as ShipmentCarrier));
-  const detect = isObject(capability) && capability.detect === true;
+  const detect = isObject(capability) && capability.fromEmail === true;
   return { offered, enabled, lookupCarriers, detect };
 }
 
@@ -189,14 +189,18 @@ export function shipmentCreate(input: ShipmentInput): Json {
   };
 }
 
-/** The answer of `Shipment/detect`; anything missing reads as "nothing found". */
+/** The answer of `Shipment/fromEmail`; anything missing reads as "nothing found". */
 export function detectedOf(response: Record<string, unknown>): ShipmentDetected {
   const text = (value: unknown) => (typeof value === "string" && value ? value : null);
+  const shipment = isObject(response.shipment) ? response.shipment : {};
+  const suggestion = isObject(response.suggestion) ? response.suggestion : {};
+  const carrier = text(suggestion.carrier);
   return {
-    shipmentId: text(response.shipmentId),
+    shipmentId: response.found === true ? text(shipment.id) : null,
     created: response.created === true,
     learnedSender: text(response.learnedSender),
-    merchant: text(response.merchant),
+    carrier: carrier && CARRIERS.includes(carrier as ShipmentCarrier) ? (carrier as ShipmentCarrier) : null,
+    merchant: text(suggestion.merchant),
   };
 }
 

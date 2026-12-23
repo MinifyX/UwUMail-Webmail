@@ -514,12 +514,12 @@ export interface Backend {
   /** Asks the carrier about it now (`Shipment/refresh`); null when asked, else why not. */
   refreshShipment(id: string): Promise<ShipmentNotRefreshed | null>;
   /**
-   * "Als Paket erkennen" (`Shipment/detect`): reads this one mail again past the sender and spam
+   * "Als Paket erkennen" (`Shipment/fromEmail`): reads this one mail again past the sender and spam
    * checks. `learnSender` lets later mail of its sender through those checks too.
    */
   detectShipment(emailId: string, learnSender: boolean): Promise<ShipmentDetected>;
-  /** Takes back what `detectShipment` did with that mail, the learned sender included. */
-  undoDetectShipment(emailId: string): Promise<void>;
+  /** Takes back what `detectShipment` did with that mail; `forgetSender` when it learned the sender. */
+  undoDetectShipment(emailId: string, forgetSender: boolean): Promise<void>;
   /** The senders learned that way (`Shipment/learned`, own account only). */
   learnedSenders(): Promise<IgnoredSender[]>;
   removeLearnedSenders(ids: string[]): Promise<void>;

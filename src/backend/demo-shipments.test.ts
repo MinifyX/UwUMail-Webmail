@@ -98,7 +98,7 @@ describe("demo parcels", () => {
       merchant: "Shop",
     };
     const result = store.detect(mail, true);
-    expect(result).toMatchObject({ created: true, learnedSender: "a@dhl.test", merchant: "Shop" });
+    expect(result).toMatchObject({ created: true, learnedSender: "a@dhl.test" });
     expect(store.list().find((s) => s.id === result.shipmentId)).toMatchObject({
       number: "JJD000390012345678",
       emailIds: ["m1"],
@@ -109,6 +109,9 @@ describe("demo parcels", () => {
     store.undo("m1");
     expect(store.list().some((s) => s.id === result.shipmentId)).toBe(false);
     expect(store.learnedSenders()).toEqual([]);
-    expect(store.detect({ ...mail, id: "m3", text: "Frohe Weihnachten" }, false).shipmentId).toBeNull();
+    expect(store.detect({ ...mail, id: "m3", text: "Frohe Weihnachten" }, false)).toMatchObject({
+      shipmentId: null,
+      merchant: "Shop",
+    });
   });
 });

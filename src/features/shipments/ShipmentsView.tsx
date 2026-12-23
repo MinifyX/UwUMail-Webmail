@@ -891,12 +891,12 @@ export function AddShipment({
 }: {
   open: boolean;
   onClose: () => void;
-  prefill?: { emailId: string; title: string };
+  prefill?: { emailId: string; title: string; carrier: ShipmentCarrier | null };
   onAdded?: (id: string | null) => void;
 }) {
   const { t } = useT();
   const actions = useShipmentActions();
-  const [carrier, setCarrier] = useState<ShipmentCarrier>("dhl");
+  const [carrier, setCarrier] = useState<ShipmentCarrier>(prefill?.carrier ?? "dhl");
   const [number, setNumber] = useState("");
   const [title, setTitle] = useState(prefill?.title ?? "");
   const [busy, setBusy] = useState(false);
