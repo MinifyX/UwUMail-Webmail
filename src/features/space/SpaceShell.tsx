@@ -55,7 +55,8 @@ const TONE: Record<SpaceBucket, RowTone> = {
   someday: "neutral",
 };
 
-const titleOf = (view: SpaceView) => (view === "tasks" ? "space.top.tasks" : `space.view.${view}`);
+const titleOf = (view: SpaceView) =>
+  view === "tasks" ? "space.top.tasks" : view === "yearReview" ? "space.home.yearReview" : `space.view.${view}`;
 
 /** How many open tasks each bucket holds; the inbox counts the captured notes too. */
 function useCounts(): Partial<Record<SpaceView, number>> {
@@ -174,7 +175,8 @@ function Content({ sidebar, phone }: { sidebar: boolean; phone: boolean }) {
           )}
           <div className="min-w-0 flex-1">
             <h1 id="space-view-title" className="truncate text-title leading-tight font-extrabold tracking-[-0.01em]">
-              {t(titleOf(view))}
+              {/* The phone's segments name the area; up top stays the tab's name, like Mail. */}
+              {t(phone && !parent ? "space.title" : titleOf(view))}
             </h1>
             {view === "home" && !phone && <p className="text-meta text-muted">{formatDayLong(today)}</p>}
           </div>

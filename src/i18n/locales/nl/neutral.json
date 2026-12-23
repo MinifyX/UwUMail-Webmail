@@ -3526,7 +3526,8 @@
       "all": "Alle ({{count}})",
       "write": "Schrijven",
       "openPlanner": "Planner",
-      "dayReview": "Dagterugblik"
+      "dayReview": "Dagterugblik",
+      "yearReview": "Jaaroverzicht"
     },
     "captureSend": "Opslaan",
     "captureSendHint": "Enter slaat op, Shift+Enter nieuwe regel"

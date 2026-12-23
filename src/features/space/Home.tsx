@@ -53,6 +53,8 @@ function DueCard() {
   const query = useSpaceTasks();
   const today = useSpaceToday();
   const due = useMemo(() => dueToday(query.data ?? [], today), [query.data, today]);
+  // "Alle" opens Für heute, which holds only the today bucket, not the tasks with an alert today.
+  const inToday = (query.data ?? []).filter((task) => task.bucket === "today").length;
   return (
     <HomeCard
       icon={ICONS.time}
@@ -65,7 +67,7 @@ function DueCard() {
           <Button size="sm" variant="ghost" icon={ICONS.review} onClick={() => openReview(today)}>
             {t("space.home.dayReview")}
           </Button>
-          {due.length > 0 && <AllButton count={due.length} view="today" />}
+          {inToday > 0 && <AllButton count={inToday} view="today" />}
         </>
       }
     >
@@ -191,6 +193,7 @@ function JournalCard() {
           )}
           {moodOn && (
             <MoodPicker
+              labelAbove
               value={null}
               onChange={(mood) =>
                 void actions.saveJournal(null, {
@@ -281,7 +284,7 @@ function UpcomingList({ days, today, events }: { days: DateKey[]; today: DateKey
                         style={{ background: eventColor(item.event, calendars) }}
                         aria-hidden
                       />
-                      <span className="ml-3 min-w-14 shrink-0 text-meta whitespace-nowrap text-muted tabular-nums">
+                      <span className="ml-3 w-20 shrink-0 truncate text-meta whitespace-nowrap text-muted tabular-nums">
                         {item.event.allDay ? t("space.planner.allDay") : formatTime(item.event.start)}
                       </span>
                       <span className="min-w-0 truncate">{item.event.title}</span>
@@ -313,7 +316,7 @@ function MoreList() {
           onClick={() => openReview(today)}
         />
         <ListRow
-          title={t("space.view.yearReview")}
+          title={t("space.home.yearReview")}
           icon={ICONS.history}
           iconTone="success"
           onClick={() => {

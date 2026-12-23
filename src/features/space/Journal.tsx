@@ -267,11 +267,22 @@ function EntryEditor({ date, entry }: { date: string; entry: JournalEntry | null
 }
 
 /** Five moods to pick one of; the picked one again takes it off. */
-export function MoodPicker({ value, onChange }: { value: number | null; onChange: (mood: number | null) => void }) {
+export function MoodPicker({
+  value,
+  onChange,
+  labelAbove = false,
+}: {
+  value: number | null;
+  onChange: (mood: number | null) => void;
+  /** In a narrow card: the label on its own line, so all five fit in one row. */
+  labelAbove?: boolean;
+}) {
   const { t } = useT();
   return (
     <div role="group" aria-label={t("space.journal.mood")} className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-meta font-semibold">{t("space.journal.mood")}</span>
+      <span className={clsx("mr-1 text-meta font-semibold", labelAbove && "basis-full")}>
+        {t("space.journal.mood")}
+      </span>
       {MOODS.map((emoji, index) => (
         <Pill
           key={emoji}

@@ -174,6 +174,32 @@ describe("space flows", () => {
     expect(await within(due).findByText("Pay the power bill")).toBeTruthy();
   });
 
+  it("shows on the inbox card which note the AI is sorting and which one failed", async () => {
+    const busy = store.capture("Buy oat milk");
+    const failed = store.capture("Call Tom");
+    (store as unknown as { notes: SpaceNote[] }).notes.find((n) => n.id === failed)!.sortError = "failed";
+    act(() => watchSorting([{ id: busy, updatedAt: null }]));
+    renderSpace();
+    const inbox = await screen.findByRole("region", { name: "Inbox" });
+    const row = (text: string) => within(inbox).getByText(text).closest("li")!;
+    await within(inbox).findByText("Buy oat milk");
+    expect(row("Buy oat milk").textContent).toContain("Sorting …");
+    expect(row("Call Tom").textContent).toContain("Sorting didn’t work.");
+    fireEvent.click(within(row("Call Tom")).getByRole("button", { name: "Sort again" }));
+    await waitFor(() => expect(fake.processSpaceNotes).toHaveBeenCalledWith([failed]));
+  });
+
+  it("captures through the + button: saves and closes", async () => {
+    renderSpace();
+    fireEvent.click(await screen.findByRole("button", { name: "Quick capture" }));
+    const dialog = await screen.findByRole("dialog", { name: "Quick capture" });
+    const field = within(dialog).getByRole("textbox", { name: "Quick capture" });
+    fireEvent.change(field, { target: { value: "Water the plants" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await waitFor(() => expect(fake.spaceCapture).toHaveBeenCalledWith("Water the plants"));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Quick capture" })).toBeNull());
+  });
+
   it("writes today's mood from the journal card", async () => {
     renderSpace();
     const journal = await screen.findByRole("region", { name: "Journal" });
@@ -203,9 +229,10 @@ describe("space flows", () => {
     }
   });
 
-  it("checks a task off with undo and moves one to someday", async () => {
+  it("checks a task off on Heute's due card with undo and moves one to someday", async () => {
     renderSpace();
-    const done = await screen.findByRole("checkbox", { name: "Done: Pay the power bill" });
+    const due = await screen.findByRole("region", { name: "Due today" });
+    const done = await within(due).findByRole("checkbox", { name: "Done: Pay the power bill" });
     fireEvent.click(done);
     await waitFor(() => expect(fake.saveSpaceTask).toHaveBeenCalledWith("st1", { done: true }));
     const toast = useToasts.getState().toasts.at(-1);

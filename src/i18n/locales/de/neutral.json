@@ -3526,7 +3526,8 @@
       "all": "Alle ({{count}})",
       "write": "Schreiben",
       "openPlanner": "Planer",
-      "dayReview": "Tagesrückblick"
+      "dayReview": "Tagesrückblick",
+      "yearReview": "Jahresrückblick"
     },
     "captureSend": "Speichern",
     "captureSendHint": "Enter speichert, Umschalt+Enter neue Zeile"

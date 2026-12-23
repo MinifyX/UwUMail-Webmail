@@ -3417,7 +3417,8 @@
       "all": "すべて（{{count}}）",
       "write": "書く",
       "openPlanner": "プランナー",
-      "dayReview": "今日の振り返り"
+      "dayReview": "今日の振り返り",
+      "yearReview": "年間の振り返り"
     },
     "captureSend": "保存",
     "captureSendHint": "Enterで保存、Shift+Enterで改行"

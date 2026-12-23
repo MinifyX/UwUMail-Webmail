@@ -3526,7 +3526,8 @@
       "all": "All ({{count}})",
       "write": "Write",
       "openPlanner": "Planner",
-      "dayReview": "Day review"
+      "dayReview": "Day review",
+      "yearReview": "Year review"
     },
     "captureSend": "Save",
     "captureSendHint": "Enter saves, Shift+Enter new line"

@@ -3417,7 +3417,8 @@
       "all": "全部（{{count}}）",
       "write": "写",
       "openPlanner": "计划",
-      "dayReview": "今日回顾"
+      "dayReview": "今日回顾",
+      "yearReview": "年度回顾"
     },
     "captureSend": "保存",
     "captureSendHint": "Enter 保存，Shift+Enter 换行"

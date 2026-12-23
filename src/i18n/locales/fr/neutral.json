@@ -3605,7 +3605,8 @@
       "all": "Tout ({{count}})",
       "write": "Écrire",
       "openPlanner": "Agenda",
-      "dayReview": "Bilan du jour"
+      "dayReview": "Bilan du jour",
+      "yearReview": "Bilan de l’année"
     },
     "captureSend": "Enregistrer",
     "captureSendHint": "Entrée enregistre, Maj+Entrée nouvelle ligne"
