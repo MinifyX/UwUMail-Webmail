@@ -98,12 +98,14 @@ choice made on one device holds on all of them.
   `has:attachment`, `is:unread`, `is:flagged`, `after:` and `before:` become a
   real server-side search; the ? next to the search field lists them.
 - **In UwUDocs ablegen.** With a server that offers `urn:uwumail:jmap:uwudocs`,
-  _Settings → UwUDocs_ pairs the account with UwUDocs by the code UwUDocs shows
-  under _Mit UwUMail verbinden_ (plus an optional other address, e.g. an
-  internal one). After that the message menu files the whole mail (as .eml)
-  and the attachment viewer the open attachment; a switch files recognised
-  receipts by themselves. The server sends the files sealed; UwUMail can only
-  add to UwUDocs, never read from it. Your own mail only, not shared folders.
+  _Settings → File documents_ connects the account with one service: UwUDocs by
+  the code it shows under _Mit UwUMail verbinden_ (plus an optional other
+  address, e.g. an internal one), or, where the server offers them,
+  Paperless-ngx and Papra by address and API token (Papra also needs the
+  organization ID). After that the message menu files the whole mail (as .eml)
+  and the attachment viewer the open attachment; the buttons name the connected
+  service. The server sends the files and never hands the token back. Your own
+  mail only, not shared folders.
 
 ## Writing
 
@@ -157,15 +159,6 @@ choice made on one device holds on all of them.
   company's logo; the server fetches them, never the browser. Without any, the
   sender gets a blob ([blobatar](https://blobatar.dev), MIT) drawn in the
   browser from the address, the same one as in the UwUMail app.
-- **People (PRM).** Favourite contacts open with three tabs. Overview holds
-  the people and pets around them, how you met, work, food, how to reach them
-  and pinned notes; History is one timeline of mails, activities and life
-  events; Plan holds reminders, tasks, gift ideas and debts with their sums.
-  "Stay in touch" sets a rhythm and lists who is due; private tags, nicknames,
-  pronouns and the department are kept in the card, the tags only for your own
-  account. A relationship to another contact shows on both cards. Activities
-  and reminders can go into a calendar of their own choice, where they show
-  read-only and open the contact.
 
 ## News
 
