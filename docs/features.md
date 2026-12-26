@@ -97,7 +97,7 @@ choice made on one device holds on all of them.
 - **Search operators.** `from:`, `to:`, `subject:`, `"exact words"`,
   `has:attachment`, `is:unread`, `is:flagged`, `after:` and `before:` become a
   real server-side search; the ? next to the search field lists them.
-- **In UwUDocs ablegen.** With a server that offers `urn:uwumail:jmap:uwudocs`,
+- **Filing documents.** With a server that offers `urn:uwumail:jmap:uwudocs`,
   _Settings → File documents_ connects the account with one service: UwUDocs by
   the code it shows under _Mit UwUMail verbinden_ (plus an optional other
   address, e.g. an internal one), or, where the server offers them,

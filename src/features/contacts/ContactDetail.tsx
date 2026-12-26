@@ -13,7 +13,7 @@ import { useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
 
 /** Writes to an address of a contact. */
-export function writeTo(contact: ContactRecord, email: string) {
+function writeTo(contact: ContactRecord, email: string) {
   useUi.getState().openCompose({ mode: "new", to: [{ name: contact.displayName || undefined, email }] });
 }
 

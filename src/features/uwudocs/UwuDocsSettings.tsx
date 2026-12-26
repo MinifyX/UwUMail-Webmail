@@ -152,7 +152,8 @@ function Field({
         {...input}
         id={id}
         onChange={(event) => onChange(event.target.value)}
-        autoComplete="off"
+        // Browsers ignore "off" on password fields and would fill in the mail login.
+        autoComplete={input.type === "password" ? "new-password" : "off"}
         autoCorrect="off"
         autoCapitalize="none"
         spellCheck={false}

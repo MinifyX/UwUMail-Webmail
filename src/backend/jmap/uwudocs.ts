@@ -1,6 +1,7 @@
 /**
- * Filing mail in a document service (UwUDocs, Paperless-ngx or Papra) over UwUMail's JMAP extension `urn:uwumail:jmap:uwudocs` (`UwUDocs/get`,
- * `/set`, `/send`). The server holds the link and sends the files; see its docs/jmap-uwudocs.md.
+ * Filing mail in a document service (UwUDocs, Paperless-ngx or Papra) over UwUMail's JMAP
+ * extension `urn:uwumail:jmap:uwudocs` (`UwUDocs/get`, `/set`, `/send`). The server holds the
+ * link and sends the files; see its docs/jmap-uwudocs.md.
  */
 
 import type { JmapSession } from "./client";

@@ -29,6 +29,7 @@ export const UNSUBSCRIBE = "urn:uwumail:jmap:unsubscribe";
 export const IMAGETEXT = "urn:uwumail:jmap:imagetext";
 /** Our own: birthday events of other calendars moved into the contacts (`Birthdays/scan`, `/import`). */
 export const BIRTHDAYS = "urn:uwumail:jmap:birthdays";
+
 /** An account of the session: the person's own, or one somebody shares folders from. */
 export interface JmapAccount {
   name: string;
@@ -254,12 +255,7 @@ export async function one<T>(name: string, args: Record<string, unknown>, using:
   return responseOf<T>(body, "0");
 }
 
-export function downloadPath(
-  blobId: string,
-  name: string,
-  account?: string,
-  type = "application/octet-stream",
-): string {
+function downloadPath(blobId: string, name: string, account?: string, type = "application/octet-stream"): string {
   const { downloadUrl, accountId: own } = jmapSession();
   const accountId = account ?? own;
   const filled = downloadUrl
@@ -402,6 +398,7 @@ export async function uploadBlob(data: Blob, type: string): Promise<UploadedBlob
 }
 
 export type PushListener = (changed: Record<string, Record<string, string>>) => void;
+
 /** RFC 8887: pushes over a WebSocket, where the server offers one. */
 export const WEBSOCKET = "urn:ietf:params:jmap:websocket";
 
