@@ -474,7 +474,8 @@
     "retry": "Try again",
     "yesterday": "Yesterday",
     "save": "Save",
-    "ok": "OK"
+    "ok": "OK",
+    "today": "Today"
   },
   "folder": {
     "inbox": "Inbox",

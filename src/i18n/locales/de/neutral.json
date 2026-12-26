@@ -474,7 +474,8 @@
     "retry": "Nochmal versuchen",
     "yesterday": "Gestern",
     "save": "Speichern",
-    "ok": "OK"
+    "ok": "OK",
+    "today": "Heute"
   },
   "folder": {
     "inbox": "Posteingang",

@@ -474,7 +474,8 @@
     "retry": "Opnieuw proberen",
     "yesterday": "Gisteren",
     "save": "Opslaan",
-    "ok": "OK"
+    "ok": "OK",
+    "today": "Vandaag"
   },
   "folder": {
     "inbox": "Inbox",

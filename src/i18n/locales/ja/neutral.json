@@ -464,7 +464,8 @@
     "retry": "再試行",
     "yesterday": "昨日",
     "save": "保存",
-    "ok": "OK"
+    "ok": "OK",
+    "today": "今日"
   },
   "folder": {
     "inbox": "受信トレイ",

@@ -464,7 +464,8 @@
     "retry": "重试",
     "yesterday": "昨天",
     "save": "保存",
-    "ok": "确定"
+    "ok": "确定",
+    "today": "今天"
   },
   "folder": {
     "inbox": "收件箱",

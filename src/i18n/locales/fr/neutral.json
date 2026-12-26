@@ -483,7 +483,8 @@
     "retry": "Réessayer",
     "yesterday": "Hier",
     "save": "Enregistrer",
-    "ok": "OK"
+    "ok": "OK",
+    "today": "Aujourd’hui"
   },
   "folder": {
     "inbox": "Boîte de réception",
