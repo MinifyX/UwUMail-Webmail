@@ -91,14 +91,6 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
-  Receipt,
-  ReceiptDocument,
-  ReceiptList,
-  ReceiptExportFile,
-  ReceiptExportInput,
-  ReceiptFilter,
-  ReceiptPatch,
-  ReceiptsSupport,
   NewsAddOutcome,
   NewsCollection,
   NewsCollectionInput,
@@ -110,18 +102,6 @@ import type {
   NewsSourceInput,
   NewsSourcePatch,
   NewsSupport,
-  JournalEntry,
-  JournalFilter,
-  JournalInput,
-  SpaceLink,
-  SpaceLinkedItem,
-  SpaceLinkInfo,
-  SpaceNote,
-  SpaceNoteFilter,
-  SpaceNoteInput,
-  SpaceSupport,
-  SpaceTask,
-  SpaceTaskInput,
   Message,
   MovedMessage,
   SnoozedMessage,
@@ -150,16 +130,6 @@ import type {
   VerificationCode,
   ImageSizeProbe,
   ImageTextResult,
-  ContactEntry,
-  ContactEntryInput,
-  ContactMailPage,
-  ContactPrivate,
-  PrmChannelInput,
-  PrmMessageFilter,
-  PrmPhotoSourceInput,
-  PrmSuggestionAccept,
-  PrmSuggestionDecision,
-  PrmSupport,
   McpApproval,
   McpDecision,
   McpOptions,
@@ -189,7 +159,6 @@ import {
 import { importEntries, importResultFrom, scanFrom } from "./birthdays";
 import {
   CARD_PROPERTIES,
-  PRM_CARD_PROPERTIES,
   cardFromInput,
   contactPhotoSource,
   contactSuggestions,
@@ -199,18 +168,6 @@ import {
   type JmapAddressBook,
   type JmapCard,
 } from "./contacts";
-import {
-  MAIL_PROPERTIES,
-  MAILS_PER_PAGE,
-  entryCreate,
-  entryPatch,
-  mailFilter,
-  toContactEntry,
-  toContactMail,
-  vcardFileName,
-  type PrmAccount,
-} from "./prm";
-import * as prm2 from "./prmChannels";
 import {
   BIRTHDAYS,
   CALENDARS,
@@ -244,10 +201,8 @@ import {
   supports,
   uploadBlob,
   watchPush,
-  PRM,
   type Invocation,
   type MethodResponse,
-  downloadPath,
 } from "./client";
 import {
   SETTINGS,
@@ -323,22 +278,8 @@ import {
   refreshOutcome,
   toShipment,
 } from "./shipments";
-import {
-  exportedBlob,
-  RECEIPTS,
-  receiptCalls,
-  receiptDestroyCalls,
-  receiptExportArgs,
-  receiptSetError,
-  pagedReceipts,
-  receiptsSupport,
-  receiptUpdate,
-  toReceipt,
-  trashedUntil,
-} from "./receipts";
 import { NewsApi, newsSupport } from "./news";
-import { SpaceApi, spaceReminder, spaceReview, spaceSupport, spaceYearReview } from "./space";
-import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
+import { UWUDOCS, filingKinds, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
   backupFilter,
@@ -649,47 +590,35 @@ export class JmapBackend implements Backend {
 
   private listenForPush(): void {
     this.stopPush?.();
-    this.stopPush = watchPush(
-      (all) => {
-        // Folders somebody shares: only their mail and folders, under their account.
-        for (const [accountId, types] of Object.entries(all)) {
-          if (accountId === this.accountId || !this.sharedIds().includes(accountId)) continue;
-          if (types.Mailbox) void this.loadFolders();
-          if (types.Email || types.Mailbox) this.emit({ type: "mail:changed", accountId });
-        }
-        const changed = all[this.accountId];
-        if (!changed) return;
-        if (changed.Mailbox) void this.loadFolders();
-        if (changed.Email || changed.Mailbox) this.emit({ type: "mail:changed", accountId: this.accountId });
-        if (changed.EmailSubmission) this.emit({ type: "scheduled:changed" });
-        if (changed.Calendar || changed.CalendarEvent) this.emit({ type: "calendar:changed" });
-        if (changed.AddressBook || changed.ContactCard || changed.ContactEntry) this.emit({ type: "contacts:changed" });
-        if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
-        if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
-        if (changed.Shipment) this.emit({ type: "shipments:changed" });
-        if (changed.Receipt) this.emit({ type: "receipts:changed" });
-        if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
-        if (changed.SpaceNote || changed.Journal || changed.SpaceTask) this.emit({ type: "space:changed" });
-        if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
-          this.emit({ type: "assist:changed" });
-        if (changed.McpApproval) this.emit({ type: "approvals:changed" });
-        if (changed.Identity) {
-          this.forgetIdentities();
-          this.emit({ type: "settings:changed", accountId: this.accountId });
-        }
-        if (changed.UserSettings) {
-          this.emit({ type: "settings:changed", accountId: this.accountId, state: changed.UserSettings });
-        }
-      },
-      (object) => {
-        const reminder = spaceReminder(object, this.accountId);
-        if (reminder) this.emit({ type: "space:reminder", ...reminder });
-        const review = spaceReview(object, this.accountId);
-        if (review) this.emit({ type: "space:review", ...review });
-        const yearReview = spaceYearReview(object, this.accountId);
-        if (yearReview) this.emit({ type: "space:yearReview", ...yearReview });
-      },
-    );
+    this.stopPush = watchPush((all) => {
+      // Folders somebody shares: only their mail and folders, under their account.
+      for (const [accountId, types] of Object.entries(all)) {
+        if (accountId === this.accountId || !this.sharedIds().includes(accountId)) continue;
+        if (types.Mailbox) void this.loadFolders();
+        if (types.Email || types.Mailbox) this.emit({ type: "mail:changed", accountId });
+      }
+      const changed = all[this.accountId];
+      if (!changed) return;
+      if (changed.Mailbox) void this.loadFolders();
+      if (changed.Email || changed.Mailbox) this.emit({ type: "mail:changed", accountId: this.accountId });
+      if (changed.EmailSubmission) this.emit({ type: "scheduled:changed" });
+      if (changed.Calendar || changed.CalendarEvent) this.emit({ type: "calendar:changed" });
+      if (changed.AddressBook || changed.ContactCard) this.emit({ type: "contacts:changed" });
+      if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
+      if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
+      if (changed.Shipment) this.emit({ type: "shipments:changed" });
+      if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
+      if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
+        this.emit({ type: "assist:changed" });
+      if (changed.McpApproval) this.emit({ type: "approvals:changed" });
+      if (changed.Identity) {
+        this.forgetIdentities();
+        this.emit({ type: "settings:changed", accountId: this.accountId });
+      }
+      if (changed.UserSettings) {
+        this.emit({ type: "settings:changed", accountId: this.accountId, state: changed.UserSettings });
+      }
+    });
   }
 
   /** The ids of the accounts that share folders with this one. */
@@ -840,12 +769,12 @@ export class JmapBackend implements Backend {
   async uwudocs(): Promise<UwuDocsStatus | null> {
     await this.start();
     if (!uwudocsSupported(jmapSession())) return null;
-    return toUwuDocsStatus(await one<unknown>("UwUDocs/get", {}, [CORE, UWUDOCS]));
+    return toUwuDocsStatus(await one<unknown>("UwUDocs/get", {}, [CORE, UWUDOCS]), filingKinds(jmapSession()));
   }
 
   async setUwuDocs(patch: UwuDocsPatch): Promise<UwuDocsStatus> {
     await this.start();
-    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file in UwUDocs.");
+    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file documents.");
     const accountId = this.accountId;
     const body = await call(
       [
@@ -854,20 +783,19 @@ export class JmapBackend implements Backend {
       ],
       [CORE, UWUDOCS],
     );
-    return toUwuDocsStatus(responseOf<unknown>(body, "g"));
+    return toUwuDocsStatus(responseOf<unknown>(body, "g"), filingKinds(jmapSession()));
   }
 
   async sendToUwuDocs(target: UwuDocsTarget): Promise<void> {
     await this.start();
-    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file in UwUDocs.");
+    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file documents.");
     const { emailId, blobId } =
       "attachmentId" in target
         ? this.splitAttachmentId(target.attachmentId)
         : { emailId: target.messageId, blobId: null };
     const mail = unscopeId(emailId, this.accountId);
     // The link belongs to the own account; mail of a shared mailbox isn't the server's to hand on from here.
-    if (mail.accountId !== this.accountId)
-      throw new BackendError("not_supported", "Only your own mail can go to UwUDocs.");
+    if (mail.accountId !== this.accountId) throw new BackendError("not_supported", "Only your own mail can be filed.");
     await one<unknown>("UwUDocs/send", { emailId: mail.id, ...(blobId ? { blobId } : {}) }, [CORE, UWUDOCS]);
   }
 
@@ -2345,7 +2273,6 @@ export class JmapBackend implements Backend {
   async calendarEvents(from: string, to: string, timeZone: string): Promise<CalendarOccurrence[]> {
     await this.start();
     const accountId = this.accountId;
-    const prm = this.prm() !== null;
     const body = await call(
       [
         ["Calendar/get", { accountId, ids: null, properties: CALENDAR_PROPERTIES }, "c"],
@@ -2366,13 +2293,13 @@ export class JmapBackend implements Backend {
           {
             accountId,
             "#ids": { resultOf: "q", name: "CalendarEvent/query", path: "/ids" },
-            properties: prm ? [...EVENT_PROPERTIES, "uwuPrm"] : EVENT_PROPERTIES,
+            properties: EVENT_PROPERTIES,
             timeZone,
           },
           "e",
         ],
       ],
-      prm ? [CORE, CALENDARS, PRM] : [CORE, CALENDARS],
+      [CORE, CALENDARS],
     );
     const calendars = new Map(
       responseOf<GetResponse<JmapCalendar>>(body, "c").list.map((calendar) => [
@@ -2655,21 +2582,7 @@ export class JmapBackend implements Backend {
   }
 
   private contactCall<T>(name: string, args: Record<string, unknown>): Promise<T> {
-    return one<T>(name, args, this.prm() ? [CORE, CONTACTS, PRM] : [CORE, CONTACTS]);
-  }
-
-  /** The PRM of the own account; the private card properties only exist with it. */
-  private prm(): PrmAccount | null {
-    return supports(PRM) ? accountCapability<PrmAccount>(PRM) : null;
-  }
-
-  private cardProperties(): string[] {
-    return this.prm() ? [...CARD_PROPERTIES, ...PRM_CARD_PROPERTIES] : CARD_PROPERTIES;
-  }
-
-  private entryCall<T>(name: string, args: Record<string, unknown>): Promise<T> {
-    if (!this.prm()) throw new BackendError("not_supported", "This server keeps no notes on contacts.");
-    return one<T>(name, args, [CORE, PRM]);
+    return one<T>(name, args, [CORE, CONTACTS]);
   }
 
   async addressBooks(): Promise<AddressBookInfo[]> {
@@ -2724,10 +2637,10 @@ export class JmapBackend implements Backend {
     const body = await call(
       pages.map((ids, index) => [
         "ContactCard/get",
-        { accountId: this.accountId, ids, properties: this.cardProperties() },
+        { accountId: this.accountId, ids, properties: CARD_PROPERTIES },
         `p${index}`,
       ]),
-      this.prm() ? [CORE, CONTACTS, PRM] : [CORE, CONTACTS],
+      [CORE, CONTACTS],
     );
     return pages.flatMap((_, index) =>
       responseOf<GetResponse<JmapCard>>(body, `p${index}`).list.map((card) => toContactRecord(card, this.accountId)),
@@ -2751,7 +2664,7 @@ export class JmapBackend implements Backend {
     await this.start();
     const current = await this.contactCall<GetResponse<JmapCard>>("ContactCard/get", {
       ids: [id],
-      properties: this.cardProperties(),
+      properties: CARD_PROPERTIES,
     });
     const card = current.list[0];
     if (!card) throw new BackendError("not_found", "This contact is gone.");
@@ -2765,200 +2678,6 @@ export class JmapBackend implements Backend {
     await this.start();
     throwOnError(await this.contactCall<SetResponse>("ContactCard/set", { destroy: [id] }));
     this.emit({ type: "contacts:changed" });
-  }
-
-  async prmSupport(): Promise<PrmSupport> {
-    await this.start();
-    const prm = this.prm();
-    return {
-      available: prm !== null,
-      calendars: prm?.calendars === true,
-      channels: prm !== null && prm2.channelsSupported(),
-    };
-  }
-
-  async openContactEntries(): Promise<ContactEntry[]> {
-    await this.start();
-    if (!this.prm()) return [];
-    const body = await call(
-      [
-        ["ContactEntry/query", { accountId: this.accountId, filter: { kind: ["task", "debt"] }, limit: 500 }, "q"],
-        [
-          "ContactEntry/get",
-          { accountId: this.accountId, "#ids": { resultOf: "q", name: "ContactEntry/query", path: "/ids" } },
-          "g",
-        ],
-      ],
-      [CORE, PRM],
-    );
-    return responseOf<GetResponse<Record<string, unknown>>>(body, "g")
-      .list.map(toContactEntry)
-      .filter((entry): entry is ContactEntry => entry !== null)
-      .filter((entry) => (entry.kind === "task" && !entry.done) || (entry.kind === "debt" && !entry.settled));
-  }
-
-  private async prm2<T>(work: () => Promise<T>, changed = false): Promise<T> {
-    await this.start();
-    const result = await work();
-    if (changed) this.emit({ type: "contacts:changed" });
-    return result;
-  }
-
-  prmChannels() {
-    return this.prm2(() => prm2.channels());
-  }
-  createPrmChannel(input: PrmChannelInput) {
-    return this.prm2(() => prm2.createChannel(input));
-  }
-  updatePrmChannel(id: string, patch: Partial<PrmChannelInput>) {
-    return this.prm2(() => prm2.updateChannel(id, patch));
-  }
-  rotatePrmToken(id: string) {
-    return this.prm2(() => prm2.rotateToken(id));
-  }
-  deletePrmChannel(id: string) {
-    return this.prm2(() => prm2.deleteChannel(id), true);
-  }
-  prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }) {
-    return this.prm2(() => prm2.handles(filter));
-  }
-  updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }) {
-    return this.prm2(() => prm2.updateHandle(id, patch), true);
-  }
-  prmMessages(filter: PrmMessageFilter, limit?: number) {
-    return this.prm2(() => prm2.messages(filter, limit));
-  }
-  prmSignals(contactId: string, after?: string) {
-    return this.prm2(() => prm2.signals(contactId, after));
-  }
-  prmCheckIn(contactIds: string[], channelId?: string) {
-    return this.prm2(() => prm2.checkIn(contactIds, channelId), true);
-  }
-  prmSuggestions() {
-    return this.prm2(() => prm2.suggestions());
-  }
-  decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept) {
-    return this.prm2(() => prm2.decideSuggestion(id, state, accept), true);
-  }
-  prmCapture(text: string, contactIds: string[]) {
-    return this.prm2(() => prm2.capture(text, contactIds));
-  }
-  prmCheatSheet(contactId: string) {
-    return this.prm2(() => prm2.cheatSheet(contactId));
-  }
-  prmPhotoSources() {
-    return this.prm2(() => prm2.photoSources());
-  }
-  createPrmPhotoSource(input: PrmPhotoSourceInput) {
-    return this.prm2(() => prm2.savePhotoSource(input));
-  }
-  deletePrmPhotoSource(id: string) {
-    return this.prm2(() => prm2.deletePhotoSource(id));
-  }
-  testPrmPhotoSource(id: string) {
-    return this.prm2(() => prm2.testPhotoSource(id));
-  }
-
-  async updateContactPrivate(
-    id: string,
-    patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>,
-  ): Promise<void> {
-    await this.start();
-    const update: Record<string, unknown> = {};
-    if (patch.favorite !== undefined) update.uwuFavorite = patch.favorite;
-    if (patch.archived !== undefined) update.uwuArchived = patch.archived;
-    if (patch.stayInTouchDays !== undefined) update.uwuStayInTouchDays = patch.stayInTouchDays;
-    if (Object.keys(update).length === 0) return;
-    throwOnContactError(await this.contactCall<SetResponse>("ContactCard/set", { update: { [id]: update } }));
-    this.emit({ type: "contacts:changed" });
-  }
-
-  async contactEntries(contactId: string): Promise<ContactEntry[]> {
-    await this.start();
-    if (!this.prm()) return [];
-    const body = await call(
-      [
-        // shortcut: one page = the server's maxObjectsInGet (500); page with position if people ever log more.
-        ["ContactEntry/query", { accountId: this.accountId, filter: { contactId }, limit: 500 }, "q"],
-        [
-          "ContactEntry/get",
-          { accountId: this.accountId, "#ids": { resultOf: "q", name: "ContactEntry/query", path: "/ids" } },
-          "g",
-        ],
-      ],
-      [CORE, PRM],
-    );
-    return responseOf<GetResponse<Record<string, unknown>>>(body, "g")
-      .list.map(toContactEntry)
-      .filter((entry): entry is ContactEntry => entry !== null);
-  }
-
-  async createContactEntry(input: ContactEntryInput): Promise<string> {
-    await this.start();
-    const response = await this.entryCall<SetResponse>("ContactEntry/set", { create: { new: entryCreate(input) } });
-    throwOnContactError(response);
-    const id = response.created?.new?.id;
-    if (!id) throw new BackendError("internal", "The server didn't save the entry.");
-    this.emit({ type: "contacts:changed" });
-    return id;
-  }
-
-  async updateContactEntry(before: ContactEntry, input: ContactEntryInput): Promise<void> {
-    await this.start();
-    const patch = entryPatch(before, input);
-    if (Object.keys(patch).length === 0) return;
-    throwOnContactError(await this.entryCall<SetResponse>("ContactEntry/set", { update: { [before.id]: patch } }));
-    this.emit({ type: "contacts:changed" });
-  }
-
-  async deleteContactEntry(id: string): Promise<void> {
-    await this.start();
-    throwOnError(await this.entryCall<SetResponse>("ContactEntry/set", { destroy: [id] }));
-    this.emit({ type: "contacts:changed" });
-  }
-
-  async contactMails(contactId: string, position: number): Promise<ContactMailPage> {
-    await this.start();
-    if (!this.prm()) return { mails: [], next: null };
-    const excluded = (["junk", "trash"] as const)
-      .map((role) => this.folderWithRole(role)?.id)
-      .filter((id): id is string => Boolean(id));
-    const accountId = this.accountId;
-    const body = await call(
-      [
-        [
-          "Email/query",
-          {
-            accountId,
-            filter: mailFilter(contactId, excluded),
-            sort: [{ property: "receivedAt", isAscending: false }],
-            collapseThreads: false,
-            position,
-            limit: MAILS_PER_PAGE,
-          },
-          "q",
-        ],
-        [
-          "Email/get",
-          {
-            accountId,
-            "#ids": { resultOf: "q", name: "Email/query", path: "/ids" },
-            properties: MAIL_PROPERTIES,
-          },
-          "g",
-        ],
-      ],
-      [CORE, MAIL, PRM],
-    );
-    const ids = responseOf<{ ids: string[] }>(body, "q").ids;
-    const mails = responseOf<GetResponse<Record<string, unknown>>>(body, "g").list.map(toContactMail);
-    return { mails, next: ids.length === MAILS_PER_PAGE ? position + MAILS_PER_PAGE : null };
-  }
-
-  contactVcardUrl(contact: ContactRecord): string | null {
-    const blobId = contact.prm?.vcardBlobId;
-    if (!blobId || contact.accountId !== this.accountId) return null;
-    return downloadPath(blobId, vcardFileName(contact.displayName), undefined, "text/vcard");
   }
 
   async maskedOptions(): Promise<MaskedOptions | null> {
@@ -3128,78 +2847,6 @@ export class JmapBackend implements Backend {
     await this.shipmentLearned(ids);
   }
 
-  async receiptsSupport(): Promise<ReceiptsSupport> {
-    await this.start();
-    return receiptsSupport(jmapSession());
-  }
-
-  private receiptsOn() {
-    if (!receiptsSupport(jmapSession()).enabled)
-      throw new BackendError("not_supported", "This server doesn't keep receipts.");
-  }
-
-  async receipts(filter: ReceiptFilter): Promise<ReceiptList> {
-    await this.start();
-    if (!receiptsSupport(jmapSession()).enabled) return { receipts: [], complete: true };
-    return pagedReceipts(async (position) => {
-      const body = await call(receiptCalls(this.accountId, filter, position), [CORE, RECEIPTS]);
-      const { ids, total } = responseOf<{ ids: string[]; total?: number }>(body, "q");
-      const byId = new Map(
-        responseOf<GetResponse<unknown>>(body, "g")
-          .list.map(toReceipt)
-          .filter((item): item is Receipt => item !== null)
-          .map((item) => [item.id, item]),
-      );
-      return {
-        receipts: ids.map((id) => byId.get(id)).filter((item): item is Receipt => item !== undefined),
-        asked: ids.length,
-        total,
-      };
-    });
-  }
-
-  async updateReceipt(id: string, patch: ReceiptPatch): Promise<void> {
-    await this.start();
-    this.receiptsOn();
-    const response = await one<SetResponse>("Receipt/set", { update: { [id]: receiptUpdate(patch) } }, [
-      CORE,
-      RECEIPTS,
-    ]);
-    const problem = response.notUpdated?.[id];
-    if (problem) throw receiptSetError(problem);
-    this.emit({ type: "receipts:changed" });
-  }
-
-  async deleteReceipt(id: string): Promise<string | null> {
-    await this.start();
-    this.receiptsOn();
-    const body = await call(receiptDestroyCalls(this.accountId, id), [CORE, RECEIPTS]);
-    const problem = responseOf<SetResponse>(body, "d").notDestroyed?.[id];
-    if (problem) throw receiptSetError(problem);
-    this.emit({ type: "receipts:changed" });
-    return trashedUntil(responseOf<{ list?: unknown }>(body, "g"), id);
-  }
-
-  receiptDocumentUrl(document: ReceiptDocument): string {
-    return downloadPath(document.blobId, document.name, undefined, document.type);
-  }
-
-  async exportReceipts(input: ReceiptExportInput): Promise<ReceiptExportFile> {
-    await this.start();
-    this.receiptsOn();
-    let response: unknown;
-    try {
-      response = await one<unknown>("Receipt/export", receiptExportArgs(input), [CORE, RECEIPTS]);
-    } catch (error) {
-      if (error instanceof JmapMethodError && error.type === "requestTooLarge") {
-        throw new BackendError("invalid_input", error.description ?? "Too many receipts for one file.");
-      }
-      throw error;
-    }
-    const blob = exportedBlob(response, input.format);
-    return { url: downloadPath(blob.blobId, blob.name, undefined, blob.type), name: blob.name };
-  }
-
   mailThreadId(emailId: string): string {
     return listThreadId(emailId, emailId, false);
   }
@@ -3283,102 +2930,6 @@ export class JmapBackend implements Backend {
 
   async exportNewsOpml(): Promise<Blob> {
     return (await this.news()).exportOpml();
-  }
-
-  private spaceApi = new SpaceApi(() => this.accountId);
-
-  /** Every Space call: only while the session offers it for this account. */
-  private async space(): Promise<SpaceApi> {
-    await this.start();
-    if (!spaceSupport(jmapSession())) throw new BackendError("not_supported", "Space is off for this account.");
-    return this.spaceApi;
-  }
-
-  // No "space:changed" here: the views refresh after each change themselves (useSpaceActions).
-  private async spaceChange<T>(work: (api: SpaceApi) => Promise<T>): Promise<T> {
-    return work(await this.space());
-  }
-
-  async spaceSupport(): Promise<SpaceSupport | null> {
-    await this.start();
-    return spaceSupport(jmapSession());
-  }
-
-  spaceCapture(text: string): Promise<string> {
-    return this.spaceChange((api) => api.capture(text));
-  }
-
-  async spaceNotes(filter: SpaceNoteFilter): Promise<SpaceNote[]> {
-    return (await this.space()).notes(filter);
-  }
-
-  saveSpaceNote(id: string | null, input: SpaceNoteInput): Promise<string> {
-    return this.spaceChange((api) => api.saveNote(id, input));
-  }
-
-  removeSpaceNote(id: string): Promise<void> {
-    return this.spaceChange((api) => api.removeNote(id));
-  }
-
-  processSpaceNotes(ids: string[]): Promise<string[]> {
-    return this.spaceChange((api) => api.process(ids));
-  }
-
-  undoSpaceNote(id: string): Promise<void> {
-    return this.spaceChange((api) => api.undo(id));
-  }
-
-  async journal(filter: JournalFilter): Promise<JournalEntry[]> {
-    return (await this.space()).journal(filter);
-  }
-
-  startYearReview(years: number[], language: string): Promise<string> {
-    return this.spaceChange((api) => api.review(years, language));
-  }
-
-  saveJournal(id: string | null, input: JournalInput): Promise<string> {
-    return this.spaceChange((api) => api.saveJournal(id, input));
-  }
-
-  removeJournal(id: string): Promise<void> {
-    return this.spaceChange((api) => api.removeJournal(id));
-  }
-
-  async spaceTasks(filter: { done?: boolean }): Promise<SpaceTask[]> {
-    return (await this.space()).tasks(filter);
-  }
-
-  saveSpaceTask(id: string | null, input: SpaceTaskInput): Promise<string> {
-    return this.spaceChange((api) => api.saveTask(id, input));
-  }
-
-  removeSpaceTask(id: string): Promise<void> {
-    return this.spaceChange((api) => api.removeTask(id));
-  }
-
-  moveSpaceTasksToTomorrow(ids: string[] | null): Promise<number> {
-    return this.spaceChange((api) => api.moveToTomorrow(ids));
-  }
-
-  async spacePrompt(date: string, language: string): Promise<string | null> {
-    return (await this.space()).prompt(date, language);
-  }
-
-  async uploadSpacePhoto(file: Blob): Promise<string> {
-    await this.space();
-    return (await uploadBlob(file, file.type)).blobId;
-  }
-
-  spacePhotoUrl(blobId: string): string {
-    return downloadPath(blobId, "photo");
-  }
-
-  async spaceLinkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]> {
-    return (await this.space()).linkInfo(links);
-  }
-
-  async spaceLinksFor(link: SpaceLink): Promise<SpaceLinkedItem[]> {
-    return (await this.space()).linksFor(link);
   }
 
   async backupsAvailable(): Promise<boolean> {

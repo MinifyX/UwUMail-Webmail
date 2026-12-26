@@ -29,9 +29,6 @@ export const UNSUBSCRIBE = "urn:uwumail:jmap:unsubscribe";
 export const IMAGETEXT = "urn:uwumail:jmap:imagetext";
 /** Our own: birthday events of other calendars moved into the contacts (`Birthdays/scan`, `/import`). */
 export const BIRTHDAYS = "urn:uwumail:jmap:birthdays";
-/** Private notes, relationships and plans on contacts (docs/plans/prm.md in the server). */
-export const PRM = "urn:uwumail:jmap:prm";
-
 /** An account of the session: the person's own, or one somebody shares folders from. */
 export interface JmapAccount {
   name: string;
@@ -405,9 +402,6 @@ export async function uploadBlob(data: Blob, type: string): Promise<UploadedBlob
 }
 
 export type PushListener = (changed: Record<string, Record<string, string>>) => void;
-/** A pushed object other than a StateChange, e.g. a `SpaceReminder`, as the server sent it. */
-export type PushObjectListener = (object: Record<string, unknown>) => void;
-
 /** RFC 8887: pushes over a WebSocket, where the server offers one. */
 export const WEBSOCKET = "urn:ietf:params:jmap:websocket";
 
@@ -418,12 +412,12 @@ export const WEBSOCKET = "urn:ietf:params:jmap:websocket";
  * Over the server's WebSocket where it offers one (RFC 8887), otherwise, or when that doesn't
  * connect, over the EventSource.
  */
-export function watchPush(onState: PushListener, onObject: PushObjectListener = () => {}): () => void {
+export function watchPush(onState: PushListener): () => void {
   const socketUrl = pushSocketUrl();
-  if (!socketUrl) return watchEventSource(onState, onObject);
+  if (!socketUrl) return watchEventSource(onState);
   let fallback: (() => void) | null = null;
-  const stopSocket = watchWebSocket(socketUrl, onState, onObject, () => {
-    fallback = watchEventSource(onState, onObject);
+  const stopSocket = watchWebSocket(socketUrl, onState, () => {
+    fallback = watchEventSource(onState);
   });
   return () => {
     stopSocket();
@@ -459,12 +453,7 @@ export function reconnectDelay(attempt: number): number {
  * Push over one WebSocket. Reconnects after a lost connection and asks for what changed meanwhile
  * (`pushState`); `onUnavailable` runs when the very first connection fails, for the EventSource.
  */
-function watchWebSocket(
-  url: string,
-  onState: PushListener,
-  onObject: PushObjectListener,
-  onUnavailable: () => void,
-): () => void {
+function watchWebSocket(url: string, onState: PushListener, onUnavailable: () => void): () => void {
   let socket: WebSocket | null = null;
   let stopped = false;
   let everOpen = false;
@@ -493,8 +482,6 @@ function watchWebSocket(
           changed?: Record<string, Record<string, string>>;
           pushState?: string;
         };
-        if (["SpaceReminder", "SpaceReview", "SpaceYearReview"].includes(data["@type"] ?? ""))
-          onObject(data as Record<string, unknown>);
         if (data["@type"] !== "StateChange") return;
         if (data.pushState) pushState = data.pushState;
         if (data.changed) onState(data.changed);
@@ -522,7 +509,7 @@ function watchWebSocket(
 }
 
 /** Push over EventSource. The browser reconnects on its own. */
-function watchEventSource(onState: PushListener, onObject: PushObjectListener): () => void {
+function watchEventSource(onState: PushListener): () => void {
   const { eventSourceUrl } = jmapSession();
   const url = eventSourceUrl.replaceAll("{types}", "*").replaceAll("{closeafter}", "no").replaceAll("{ping}", "300");
   let source: EventSource | null = null;
@@ -541,14 +528,5 @@ function watchEventSource(onState: PushListener, onObject: PushObjectListener): 
       // A push we can't read is no reason to break the connection.
     }
   });
-  for (const name of ["spaceReminder", "spaceReview", "spaceYearReview"])
-    source.addEventListener(name, (event) => {
-      try {
-        const data: unknown = JSON.parse((event as MessageEvent<string>).data);
-        if (typeof data === "object" && data !== null) onObject(data as Record<string, unknown>);
-      } catch {
-        // As above.
-      }
-    });
   return () => source?.close();
 }

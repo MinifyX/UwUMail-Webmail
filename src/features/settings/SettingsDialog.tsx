@@ -1,6 +1,4 @@
 import { AccentPicker, Button, Dialog, Icon, IconButton, ICONS, Segmented, Select, Toggle } from "@uwusuite/design";
-import { SpaceSettings } from "../space/SpaceSettings";
-import { useSpaceAvailable } from "../space/useSpace";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -25,8 +23,6 @@ import { useMaskedOptions } from "../masked/useMasked";
 import { MailRules } from "../rules/MailRules";
 import { ShipmentsSetting } from "../shipments/ShipmentsSetting";
 import { NewsSetting } from "../news/NewsSetting";
-import { PrmSettings } from "../contacts/PrmSettings";
-import { usePrmSupport } from "../contacts/usePrmData";
 import { useNewsAvailable } from "../news/useNews";
 import { useMailRulesAccounts } from "../rules/useMailRules";
 import { UwuDocsSettings } from "../uwudocs/UwuDocsSettings";
@@ -64,8 +60,6 @@ const SECTIONS: { id: SettingsSection; icon: LucideIcon }[] = [
   { id: "labels", icon: ICONS.labels },
   { id: "assistant", icon: ICONS.ai },
   { id: "news", icon: ICONS.feed },
-  { id: "contacts", icon: ICONS.contacts },
-  { id: "space", icon: ICONS.notebook },
   { id: "uwudocs", icon: ICONS.files },
   { id: "about", icon: ICONS.info },
 ];
@@ -405,13 +399,9 @@ export function SettingsDialog() {
   const { data: profileOptions } = useProfilePictureOptions();
   // The AI assistant only where the server has one for the account.
   const { data: assistOptions } = useAssistOptions();
-  // Contacts only where the server has the PRM switch (PRM 2).
-  const prmChannels = usePrmSupport().data?.channels === true;
   // News only while the admin has it on.
   const { data: newsAvailable = false } = useNewsAvailable();
-  // Space only where the server has it for the account.
-  const { data: spaceAvailable = false } = useSpaceAvailable();
-  // UwUDocs only where the server can file there.
+  // Filing documents only where the server can do it.
   const { data: uwudocs } = useUwuDocs();
   const sections = SECTIONS.filter(
     ({ id }) =>
@@ -422,8 +412,6 @@ export function SettingsDialog() {
       (id !== "labels" || Boolean(assistOptions)) &&
       (id !== "assistant" || Boolean(assistOptions)) &&
       (id !== "news" || newsAvailable) &&
-      (id !== "contacts" || prmChannels) &&
-      (id !== "space" || spaceAvailable) &&
       (id !== "uwudocs" || Boolean(uwudocs)),
   );
 
@@ -482,8 +470,6 @@ export function SettingsDialog() {
             {section === "labels" && <LabelsSettingsPage />}
             {section === "assistant" && <AssistantSettings />}
             {section === "news" && <NewsSetting />}
-            {section === "contacts" && <PrmSettings />}
-            {section === "space" && <SpaceSettings />}
             {section === "uwudocs" && <UwuDocsSettings />}
             {section === "about" && <About />}
           </div>

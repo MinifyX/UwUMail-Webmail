@@ -36,7 +36,7 @@ function renderSetting() {
   );
 }
 
-const toggle = () => screen.findByRole("switch", { name: /Parcels & receipts/ });
+const toggle = () => screen.findByRole("switch", { name: /Parcel detection/ });
 
 describe("parcel detection setting", () => {
   beforeAll(async () => {

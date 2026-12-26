@@ -34,7 +34,6 @@ import {
 } from "@/lib/shipments";
 import { useUi } from "@/state/ui";
 import { ThreadReader } from "../mail/ThreadReader";
-import { ShipmentReceipts } from "../receipts/ShipmentReceipts";
 import {
   useHiddenShipments,
   useShipmentActions,
@@ -640,7 +639,6 @@ function ShipmentCard({ shipment, detail = false }: { shipment: Shipment; detail
       </div>
 
       {!!shipment.merged?.length && <MergedList shipment={shipment} />}
-      <ShipmentReceipts receipts={shipment.receipts} />
 
       <ShipmentMails shipment={shipment} />
 

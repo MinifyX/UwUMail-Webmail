@@ -1,12 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import { JmapMethodError } from "@/backend/jmap/client";
-import type { UwuDocsTarget } from "@/backend/types";
+import type { FilingKind, UwuDocsTarget } from "@/backend/types";
 import { translate } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 
-/** The link to UwUDocs; null where the server can't file there. */
+/** The services by their own names, which no language translates. */
+export const FILING_NAMES: Record<FilingKind, string> = {
+  uwudocs: "UwUDocs",
+  paperless: "Paperless-ngx",
+  papra: "Papra",
+};
+
+/** The link to the document service; null where the server can't file there. */
 export function useUwuDocs() {
   return useQuery({ queryKey: queryKeys.uwudocs, queryFn: () => backend().uwudocs() });
 }
@@ -17,11 +24,12 @@ export function uwudocsErrorText(error: unknown): string {
 }
 
 /** Files a mail or an attachment and says how it went. */
-export async function fileInUwuDocs(target: UwuDocsTarget): Promise<void> {
+export async function fileInUwuDocs(kind: FilingKind, target: UwuDocsTarget): Promise<void> {
+  const service = FILING_NAMES[kind];
   try {
     await backend().sendToUwuDocs(target);
-    toast(translate("uwudocs.filed"), "success");
+    toast(translate("uwudocs.filed", { service }), "success");
   } catch (error) {
-    toast(translate("uwudocs.failed", { reason: uwudocsErrorText(error) }), "error");
+    toast(translate("uwudocs.failed", { service, reason: uwudocsErrorText(error) }), "error");
   }
 }

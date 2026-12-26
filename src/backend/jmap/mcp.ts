@@ -168,23 +168,6 @@ export function toDetails(kind: string, value: unknown): McpApprovalDetails {
         note: asString(raw.note),
         changes: eventChanges(raw.changes),
       };
-    case "prmDelete":
-      return {
-        kind: "prmDelete",
-        entries: asList(raw.entries).flatMap((entry) => {
-          const item = asObject(entry);
-          if (!item) return [];
-          return [
-            {
-              id: text(item.id),
-              kind: text(item.kind),
-              contactName: text(item.contactName),
-              title: text(item.title),
-              text: text(item.text),
-            },
-          ];
-        }),
-      };
     default:
       return { kind: "unknown" };
   }

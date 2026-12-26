@@ -12,7 +12,6 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { ThreadDetail } from "@/backend/types";
 import { startNewEvent } from "../calendar/CalendarSidebar";
 import { startNewContact } from "../contacts/state";
-import { openCapture } from "../space/state";
 import { markAllRead, viewScope } from "../mail/markAllRead";
 import { requestMove } from "../mail/selection";
 import { requestSnooze } from "../mail/snooze";
@@ -53,8 +52,7 @@ export function buildCommands(
     contacts = false,
     labels = false,
     approvals = false,
-    space = false,
-  }: { calendar?: boolean; contacts?: boolean; labels?: boolean; approvals?: boolean; space?: boolean } = {},
+  }: { calendar?: boolean; contacts?: boolean; labels?: boolean; approvals?: boolean } = {},
 ): Command[] {
   const ui = useUi.getState();
   const settings = useSettings.getState();
@@ -320,13 +318,6 @@ export function buildCommands(
               startNewContact();
             },
           },
-        ]
-      : []),
-    ...(space
-      ? [
-          { id: "goSpace", title: t("shortcuts.goSpace"), icon: ICONS.notebook, run: () => ui.setSection("space") },
-          // Q opens it too, from SpaceDialogs in every section.
-          { id: "capture", title: t("space.capture"), icon: ICONS.note, run: openCapture },
         ]
       : []),
     {

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@uwusuite/design/tailwind.css";
-/* GroupedList, ListRow and SidebarHeading (Space's task lists and "Mehr"). */
+/* GroupedList, ListRow and SidebarHeading. */
 @import "@uwusuite/design/mobile.css";
 @import "../components/nyu/nyu.css";
 

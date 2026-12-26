@@ -34,11 +34,6 @@ export const queryKeys = {
   calendarEvents: ["calendarEvents"] as const,
   addressBooks: ["addressBooks"] as const,
   contacts: ["contacts"] as const,
-  // Under `contacts`, so a change of the contacts reloads them too.
-  contactEntries: ["contacts", "entries"] as const,
-  contactMails: ["contacts", "mails"] as const,
-  prmSupport: ["prmSupport"] as const,
-  prmSettings: ["prmSettings"] as const,
   scheduled: ["scheduled"] as const,
   sharedAccounts: ["sharedAccounts"] as const,
   people: ["people"] as const,
@@ -49,13 +44,7 @@ export const queryKeys = {
   // Under `shipments`, so the same invalidation reloads it.
   hiddenShipments: ["shipments", "hidden"] as const,
   ignoredSenders: ["shipments", "ignoredSenders"] as const,
-  receiptsAvailable: ["receiptsAvailable"] as const,
-  // Every list and the card above a mail under `receipts`, so one invalidation reloads them all.
-  receipts: ["receipts"] as const,
   newsSupport: ["newsSupport"] as const,
-  spaceSupport: ["spaceSupport"] as const,
-  // Notes, journal and tasks under `space`, so one invalidation reloads them all.
-  space: ["space"] as const,
   uwudocs: ["uwudocs"] as const,
   // Everything else of News under `news`, so one invalidation reloads it all.
   news: ["news"] as const,
@@ -642,15 +631,11 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: ["trackerPolicy"] });
           // And whether parcels are on: the admin or the account may have switched them off.
           void client.invalidateQueries({ queryKey: queryKeys.shipmentsAvailable });
-          // Receipts come and go with parcels.
-          void client.invalidateQueries({ queryKey: queryKeys.receiptsAvailable });
           // And whether the admin has News on.
           void client.invalidateQueries({ queryKey: queryKeys.newsSupport });
-          // And whether Space is there (it needs CalDAV for the account).
-          void client.invalidateQueries({ queryKey: queryKeys.spaceSupport });
           // And whether AI assistants are allowed, which approving needs.
           void client.invalidateQueries({ queryKey: queryKeys.mcpOptions });
-          // And whether the server can file in UwUDocs.
+          // And whether the server can file documents.
           void client.invalidateQueries({ queryKey: queryKeys.uwudocs });
           break;
         case "scheduled:changed":
@@ -665,7 +650,6 @@ export function useBackendEvents() {
         case "settings:changed":
           void client.invalidateQueries({ queryKey: queryKeys.signatures });
           void client.invalidateQueries({ queryKey: queryKeys.identities });
-          void client.invalidateQueries({ queryKey: queryKeys.prmSettings });
           break;
         case "calendar:changed":
           void client.invalidateQueries({ queryKey: queryKeys.calendars });
@@ -690,14 +674,8 @@ export function useBackendEvents() {
         case "shipments:changed":
           void client.invalidateQueries({ queryKey: queryKeys.shipments });
           break;
-        case "receipts:changed":
-          void client.invalidateQueries({ queryKey: queryKeys.receipts });
-          break;
         case "news:changed":
           void client.invalidateQueries({ queryKey: queryKeys.news });
-          break;
-        case "space:changed":
-          void client.invalidateQueries({ queryKey: queryKeys.space });
           break;
         case "approvals:changed":
           void client.invalidateQueries({ queryKey: queryKeys.approvals });

@@ -2,17 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   imageSizesPath,
   loadJmapSession,
-  onOwnOrigin,
   pictureKind,
   pictureSource,
   reconnectDelay,
   remoteImagePath,
   senderPicturePath,
-  reloadJmapSession,
   socketUrlFor,
-  uploadBlob,
-  watchPush,
-  WEBSOCKET,
   withPictureOptions,
 } from "./client";
 
@@ -107,111 +102,5 @@ describe("push over the WebSocket", () => {
 
   it("waits longer after each lost connection, up to half a minute", () => {
     expect([0, 1, 2, 5, 10].map(reconnectDelay)).toEqual([1000, 2000, 4000, 30_000, 30_000]);
-  });
-});
-
-/** Something with addEventListener that the test sends events through. */
-class FakeSource {
-  static last: FakeSource | null = null;
-  readonly listeners = new Map<string, (event: unknown) => void>();
-  constructor() {
-    FakeSource.last = this;
-  }
-  addEventListener(name: string, listener: (event: unknown) => void) {
-    this.listeners.set(name, listener);
-  }
-  fire(name: string, data?: unknown) {
-    this.listeners.get(name)?.({ data: typeof data === "string" ? data : JSON.stringify(data) });
-  }
-  send() {}
-  close() {}
-}
-
-describe("pushed reminders", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  async function sessionWith(capabilities: Record<string, unknown>) {
-    const session = {
-      accounts: { a1: {} },
-      primaryAccounts: { "urn:ietf:params:jmap:mail": "a1" },
-      apiUrl: "https://mail.example.com/jmap/api",
-      downloadUrl: "https://mail.example.com/jmap/download/{accountId}/{blobId}/{name}",
-      uploadUrl: "https://mail.example.com/jmap/upload/{accountId}/",
-      eventSourceUrl: "https://mail.example.com/jmap/eventsource/?types={types}",
-      state: "1",
-      capabilities,
-    };
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify(session), { status: 200 })),
-    );
-    await reloadJmapSession();
-  }
-
-  it("come over the WebSocket next to the state changes", async () => {
-    await sessionWith({ [WEBSOCKET]: { url: "wss://mail.example.com/jmap/ws", supportsPush: true } });
-    vi.stubGlobal("WebSocket", FakeSource);
-    const onState = vi.fn();
-    const onObject = vi.fn();
-    const stop = watchPush(onState, onObject);
-    const socket = FakeSource.last!;
-    socket.fire("open");
-    const reminder = { "@type": "SpaceReminder", accountId: "a1", spaceTaskId: "st4", title: "Call Tom" };
-    socket.fire("message", reminder);
-    socket.fire("message", { "@type": "StateChange", changed: { a1: { SpaceTask: "s2" } } });
-    socket.fire("message", "not json");
-    expect(onObject).toHaveBeenCalledExactlyOnceWith(reminder);
-    expect(onState).toHaveBeenCalledExactlyOnceWith({ a1: { SpaceTask: "s2" } });
-    stop();
-  });
-
-  it("come over the EventSource as their own event", async () => {
-    await sessionWith({});
-    vi.stubGlobal("EventSource", FakeSource);
-    const onObject = vi.fn();
-    const stop = watchPush(vi.fn(), onObject);
-    FakeSource.last!.fire("spaceReminder", { accountId: "a1", spaceTaskId: "st4" });
-    FakeSource.last!.fire("spaceReminder", "{broken");
-    FakeSource.last!.fire("spaceReminder", "null");
-    expect(onObject).toHaveBeenCalledExactlyOnceWith({ accountId: "a1", spaceTaskId: "st4" });
-    stop();
-  });
-});
-
-describe("uploads", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("fill the account into the server's template before the URL is parsed", async () => {
-    const session = {
-      accounts: { a1: {} },
-      primaryAccounts: { "urn:ietf:params:jmap:mail": "a1" },
-      apiUrl: "https://mail.example.com/jmap/api",
-      downloadUrl: "https://mail.example.com/jmap/download/{accountId}/{blobId}/{name}?accept={type}",
-      uploadUrl: "https://mail.example.com/jmap/upload/{accountId}/",
-      eventSourceUrl: "https://mail.example.com/jmap/eventsource/?types={types}",
-      state: "1",
-      capabilities: {},
-    };
-    const fetchMock = vi.fn(async (url: string) =>
-      url.startsWith("/jmap/upload/")
-        ? new Response(JSON.stringify({ blobId: "b1", type: "application/sieve", size: 3 }), { status: 201 })
-        : new Response(JSON.stringify(session), { status: 200 }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-    await reloadJmapSession();
-
-    await expect(uploadBlob(new Blob(["abc"]), "application/sieve")).resolves.toMatchObject({ blobId: "b1" });
-    const [url, init] = fetchMock.mock.calls.at(-1) as unknown as [string, RequestInit];
-    expect(url).toBe("/jmap/upload/a1/");
-    expect((init.headers as Record<string, string>)["x-csrf-token"]).toBe("t0k");
-  });
-});
-
-describe("URLs the server announces", () => {
-  it("keep their path on our own origin and never name another host", () => {
-    expect(onOwnOrigin("https://mail.example.com/jmap/api?x=1")).toBe("/jmap/api?x=1");
-    expect(onOwnOrigin("https://mail.example.com//other.example/jmap")).toBe("/other.example/jmap");
-    expect(onOwnOrigin("/\\\\other.example/jmap")).toBe("/jmap");
-    expect(onOwnOrigin("//other.example/jmap")).toBe("/jmap");
   });
 });

@@ -16,19 +16,12 @@ import { DeleteScopeQuestion } from "../calendar/DeleteScopeQuestion";
 import { EventEditor } from "../calendar/EventEditor";
 import { openLinkedMail } from "../dates/mailLink";
 import { ContactEditor } from "../contacts/ContactEditor";
-import { EntrySheet } from "../contacts/EntrySheet";
 import { ContactsShell } from "../contacts/ContactsShell";
 import { ShipmentsView } from "../shipments/ShipmentsView";
-import { ReceiptsView } from "../receipts/ReceiptsView";
-import { useReceiptsAvailable } from "../receipts/useReceipts";
 import { useShipmentsAvailable } from "../shipments/useShipments";
 import { NewsShell } from "../news/NewsShell";
 import { NewsDialogs } from "../news/NewsDialogs";
 import { useNewsAvailable } from "../news/useNews";
-import { SpaceShell } from "../space/SpaceShell";
-import { SpaceDialogs } from "../space/SpaceDialogs";
-import { openTaskFromAddress } from "../space/state";
-import { useSpaceAvailable } from "../space/useSpace";
 import { DeleteContactQuestion } from "../contacts/DeleteContactQuestion";
 import { useContactsAvailable } from "../contacts/useContactsData";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
@@ -130,8 +123,6 @@ export function MailShell() {
   useEffect(() => openLinkedMail(), []);
   // An approval of an AI assistant, as a notification click opens the webmail with (`?approval=`).
   useEffect(() => openApprovalFromAddress(), []);
-  // A task's reminder, as a notification click opens the webmail with (`?task=`).
-  useEffect(() => openTaskFromAddress(), []);
 
   const section = useUi((s) => s.section);
   const { data: calendarAvailable = false } = useCalendarsAvailable();
@@ -142,22 +133,11 @@ export function MailShell() {
     if (section === "shipments" && shipmentsAvailable === false)
       useUi.getState().setView({ kind: "unified", role: "inbox" });
   }, [section, shipmentsAvailable]);
-  const { data: receiptsAvailable } = useReceiptsAvailable();
-  // Receipts switched off (they come and go with parcels) while they are open: back to the inbox.
-  useEffect(() => {
-    if (section === "receipts" && receiptsAvailable === false)
-      useUi.getState().setView({ kind: "unified", role: "inbox" });
-  }, [section, receiptsAvailable]);
   const { data: newsAvailable } = useNewsAvailable();
   // News switched off by the admin while it is open: back to the inbox.
   useEffect(() => {
     if (section === "news" && newsAvailable === false) useUi.getState().setView({ kind: "unified", role: "inbox" });
   }, [section, newsAvailable]);
-  const { data: spaceAvailable } = useSpaceAvailable();
-  // Space gone (CalDAV switched off) while it is open: back to the inbox.
-  useEffect(() => {
-    if (section === "space" && spaceAvailable === false) useUi.getState().setView({ kind: "unified", role: "inbox" });
-  }, [section, spaceAvailable]);
   const { data: assistOptions } = useAssistOptions();
   const { data: mcpOptions } = useMcpOptions();
   // "Not for AI" is a label too, also where the server has no label assistant.
@@ -169,9 +149,8 @@ export function MailShell() {
         contacts: contactsAvailable,
         labels: labelsAvailable,
         approvals: Boolean(mcpOptions),
-        space: Boolean(spaceAvailable),
       }),
-    [client, t, calendarAvailable, contactsAvailable, labelsAvailable, mcpOptions, spaceAvailable],
+    [client, t, calendarAvailable, contactsAvailable, labelsAvailable, mcpOptions],
   );
 
   const hotkeys = useMemo(() => {
@@ -238,12 +217,8 @@ export function MailShell() {
               <ContactsShell />
             ) : section === "shipments" && shipmentsAvailable ? (
               <ShipmentsView />
-            ) : section === "receipts" && receiptsAvailable ? (
-              <ReceiptsView />
             ) : section === "news" && newsAvailable ? (
               <NewsShell />
-            ) : section === "space" && spaceAvailable ? (
-              <SpaceShell />
             ) : (
               <MobileShell />
             )}
@@ -262,12 +237,8 @@ export function MailShell() {
                 <ContactsShell />
               ) : section === "shipments" && shipmentsAvailable ? (
                 <ShipmentsView />
-              ) : section === "receipts" && receiptsAvailable ? (
-                <ReceiptsView />
               ) : section === "news" && newsAvailable ? (
                 <NewsShell />
-              ) : section === "space" && spaceAvailable ? (
-                <SpaceShell />
               ) : (
                 <div
                   ref={shellRef}
@@ -338,9 +309,7 @@ export function MailShell() {
         </>
       )}
       {newsAvailable && <NewsDialogs />}
-      {spaceAvailable && <SpaceDialogs />}
       <ContactEditor />
-      <EntrySheet />
       <DeleteContactQuestion />
       {/* Also for appointments found in a mail, so outside the calendar too. */}
       {calendarAvailable && (

@@ -8,14 +8,14 @@ import { attachmentKind, isDangerous } from "@/lib/attachments";
 import { displayName, formatSize } from "@/lib/format";
 import { useAttachment } from "@/lib/queries";
 import { toast } from "@/state/toasts";
-import { fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
+import { FILING_NAMES, fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
 import { AttachmentPreview } from "./previews";
 
 interface AttachmentViewerProps {
   attachments: Attachment[];
   index: number | null;
   sender: Address;
-  /** Not from a shared folder: only the own account's mail can go to UwUDocs. */
+  /** Not from a shared folder: only the own account's mail can go to the document service. */
   ownMail?: boolean;
   onIndexChange: (index: number | null) => void;
 }
@@ -96,17 +96,17 @@ function ViewerBody({
         <Button icon={ICONS.download} size="sm" busy={busy === "save"} onClick={() => void run("save")}>
           {t("attachment.save")}
         </Button>
-        {uwudocs?.connected && ownMail && (
+        {uwudocs?.kind && ownMail && (
           <Button
             icon={ICONS.files}
             size="sm"
             busy={busy === "uwudocs"}
             onClick={() => {
               setBusy("uwudocs");
-              void fileInUwuDocs({ attachmentId: attachment.id }).finally(() => setBusy(null));
+              void fileInUwuDocs(uwudocs.kind!, { attachmentId: attachment.id }).finally(() => setBusy(null));
             }}
           >
-            {t("uwudocs.file")}
+            {t("uwudocs.file", { service: FILING_NAMES[uwudocs.kind] })}
           </Button>
         )}
         <IconButton icon={ICONS.close} label={t("common.close")} onClick={() => onIndexChange(null)} />

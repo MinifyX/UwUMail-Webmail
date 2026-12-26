@@ -6,17 +6,12 @@ import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import { demoAttachmentBlob } from "./demo-attachments";
 import { DemoCalendar } from "./demo-calendar";
 import { DemoContacts } from "./demo-contacts";
-import { DemoEntries, demoDay } from "./demo-prm";
-import { subtractAmount } from "@/features/contacts/prm";
-import { DemoPrm2 } from "./demo-prm2";
 import { DemoApprovals } from "./demo-approvals";
 import { DemoAssist } from "./demo-assist";
 import { sampleBackupMails, searchDemoBackups } from "./demo-backups";
 import { DemoMasked } from "./demo-masked";
-import { DEMO_GRACE_DAYS, DemoReceipts } from "./demo-receipts";
 import { DEMO_LOOKUP_CARRIERS, DemoShipments } from "./demo-shipments";
 import { DemoNews } from "./demo-news";
-import { DemoSpace } from "./demo-space";
 import { DemoSignatures } from "./demo-signatures";
 import type { DomainSignatureChange } from "@/lib/domainSignatures";
 import { rulesToSieve } from "@/lib/sieveRules";
@@ -59,9 +54,6 @@ import type {
   Address,
   BackendEvent,
   Contact,
-  ContactEntry,
-  ContactEntryInput,
-  Money,
   ContactInput,
   DraftContent,
   DraftSaveResult,
@@ -80,20 +72,8 @@ import type {
   MaskedAddressPatch,
   ShipmentInput,
   ShipmentPatch,
-  ReceiptDocument,
-  ReceiptExportInput,
-  ReceiptFilter,
-  ReceiptPatch,
   NewsCollectionInput,
   NewsFilter,
-  JournalFilter,
-  JournalInput,
-  SpaceLink,
-  SpaceLinkInfo,
-  SpaceLinkType,
-  SpaceNoteFilter,
-  SpaceNoteInput,
-  SpaceTaskInput,
   NewsSourceInput,
   NewsSourcePatch,
   MovedMessage,
@@ -125,12 +105,6 @@ import type {
   UnsubscribeOutcome,
   UwuDocsPatch,
   UwuDocsStatus,
-  PrmChannelInput,
-  PrmMessageFilter,
-  PrmPhotoSourceInput,
-  PrmSuggestion,
-  PrmSuggestionAccept,
-  PrmSuggestionDecision,
 } from "./types";
 
 const DEMO_FREEMAIL = new Set(["gmail.com", "gmx.de", "web.de", "outlook.com", "icloud.com", "posteo.de", "proton.me"]);
@@ -183,6 +157,16 @@ function demoInternalOnly(): boolean {
 }
 
 /** In-memory engine with sample data. Used by `pnpm dev` in a normal browser. */
+const NOT_FILING: UwuDocsStatus = {
+  kinds: ["uwudocs", "paperless", "papra"],
+  connected: false,
+  kind: null,
+  url: null,
+  organizationId: null,
+  lastError: null,
+  lastSentAt: null,
+};
+
 export class DemoBackend implements Backend {
   readonly kind = "demo";
 
@@ -275,11 +259,7 @@ export class DemoBackend implements Backend {
   }
 
   /** The demo plays a server with the settings extension, kept in memory like everything else. */
-  // The demo has PRM data, so its switch is on, like the server's migration does (PRM 2 §11.1).
-  private userSettings: { state: number; values: Record<string, unknown> } = {
-    state: 0,
-    values: { "prm.enabled": true },
-  };
+  private userSettings: { state: number; values: Record<string, unknown> } = { state: 0, values: {} };
 
   async userSettingsAvailable() {
     return true;
@@ -1300,200 +1280,7 @@ export class DemoBackend implements Backend {
 
   async deleteContact(id: string) {
     await wait(120);
-    this.entries.contactGone(id);
     this.addressBook.deleteContact(id);
-  }
-
-  private entries = new DemoEntries(lang(), this.addressBook, () => this.emit({ type: "contacts:changed" }));
-
-  async prmSupport() {
-    return { available: true, calendars: true, channels: true };
-  }
-
-  private prm2 = new DemoPrm2(lang(), this.addressBook, this.entries, () => this.emit({ type: "contacts:changed" }));
-
-  async openContactEntries() {
-    await wait(60);
-    return this.entries.open();
-  }
-  async prmChannels() {
-    await wait(60);
-    return this.prm2.list();
-  }
-  async createPrmChannel(input: PrmChannelInput) {
-    await wait(120);
-    return this.prm2.create(input);
-  }
-  async updatePrmChannel(id: string, patch: Partial<PrmChannelInput>) {
-    await wait(80);
-    this.prm2.update(id, patch);
-  }
-  async rotatePrmToken(id: string) {
-    await wait(80);
-    return this.prm2.rotate(id);
-  }
-  async deletePrmChannel(id: string) {
-    await wait(100);
-    this.prm2.remove(id);
-  }
-  async prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }) {
-    await wait(60);
-    return this.prm2.handlesWhere(filter);
-  }
-  async updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }) {
-    await wait(80);
-    this.prm2.updateHandle(id, patch);
-  }
-  async prmMessages(filter: PrmMessageFilter, limit?: number) {
-    await wait(60);
-    return this.prm2.messagesWhere(filter, limit);
-  }
-  async prmSignals(contactId: string, after?: string) {
-    await wait(60);
-    return this.prm2.signals(contactId, after);
-  }
-  async prmCheckIn(contactIds: string[], channelId?: string) {
-    await wait(80);
-    this.prm2.checkIn(contactIds, channelId);
-  }
-  async prmSuggestions() {
-    await wait(60);
-    return this.prm2.openSuggestions();
-  }
-  async decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept) {
-    await wait(60);
-    if (state === "accepted") this.applySuggestion(this.prm2.suggestion(id), accept ?? {});
-    this.prm2.decide(id, state);
-  }
-
-  /** What the server does on accept (PrmSuggestion/set, docs/jmap-prm-channels.md). */
-  private applySuggestion(suggestion: PrmSuggestion, accept: PrmSuggestionAccept) {
-    const { payload, contactId } = suggestion;
-    const paid = payload.amount as Money;
-    const debt = (id: string) => {
-      const found = this.entries.open().find((e) => e.id === id && e.kind === "debt");
-      if (!found || found.kind !== "debt") throw new BackendError("invalid_input", "That debt is gone.");
-      return found;
-    };
-    if (suggestion.kind === "payment" && "action" in accept) {
-      if (accept.action === "settle") {
-        const d = debt(accept.debtId);
-        this.entries.update(d, { ...d, settled: true });
-      } else if (accept.action === "subtract") {
-        const d = debt(accept.debtId);
-        const rest = subtractAmount(d.amount.amount, paid.amount);
-        if (rest.startsWith("-") || rest === "0") this.entries.update(d, { ...d, settled: true });
-        else {
-          this.entries.update(d, { ...d, amount: { ...d.amount, amount: rest } });
-          this.entries.create({ ...d, amount: paid, settled: true, date: demoDay() });
-        }
-      } else if (accept.action === "create") {
-        const card = accept.contactId ?? contactId;
-        if (!card) throw new BackendError("invalid_input", "Pick a contact.");
-        const note = typeof payload.note === "string" ? payload.note : "";
-        this.entries.create({
-          kind: "debt",
-          contactIds: [card],
-          title: accept.title ?? (note || "–"),
-          text: null,
-          date: demoDay(),
-          direction: payload.direction === "out" ? "owesMe" : "iOwe",
-          amount: paid,
-          settled: false,
-        });
-      }
-    } else if (suggestion.kind === "rhythm" && contactId && typeof payload.days === "number") {
-      this.addressBook.updatePrivate(contactId, { stayInTouchDays: payload.days });
-    } else if (suggestion.kind === "howWas") {
-      const ids = Array.isArray(payload.contactIds) ? (payload.contactIds as string[]) : [];
-      const text = "text" in accept && accept.text ? accept.text : null;
-      this.entries.create({
-        kind: "activity",
-        contactIds: ids,
-        title: String(payload.title ?? ""),
-        text,
-        date: String(payload.date ?? demoDay()),
-      } as ContactEntryInput);
-    } else if (typeof payload.entry === "object" && payload.entry !== null) {
-      this.entries.create(payload.entry as ContactEntryInput);
-    }
-  }
-  async prmCapture(text: string, contactIds: string[]) {
-    await wait(300);
-    return this.prm2.capture(text, contactIds);
-  }
-  async prmCheatSheet(contactId: string) {
-    await wait(40);
-    return this.prm2.cheatSheet(contactId);
-  }
-  async prmPhotoSources() {
-    await wait(60);
-    return this.prm2.photoSources();
-  }
-  async createPrmPhotoSource(input: PrmPhotoSourceInput) {
-    await wait(120);
-    this.prm2.addPhotoSource(input);
-  }
-  async deletePrmPhotoSource(id: string) {
-    await wait(80);
-    this.prm2.removePhotoSource(id);
-  }
-  async testPrmPhotoSource(id: string) {
-    await wait(300);
-    return this.prm2.testPhotoSource(id);
-  }
-
-  async updateContactPrivate(id: string, patch: Parameters<Backend["updateContactPrivate"]>[1]) {
-    await wait(80);
-    this.addressBook.updatePrivate(id, patch);
-  }
-
-  async contactEntries(contactId: string) {
-    await wait(80);
-    return this.entries.of(contactId);
-  }
-
-  async createContactEntry(input: ContactEntryInput) {
-    await wait(120);
-    return this.entries.create(input);
-  }
-
-  async updateContactEntry(before: ContactEntry, input: ContactEntryInput) {
-    await wait(120);
-    this.entries.update(before, input);
-  }
-
-  async deleteContactEntry(id: string) {
-    await wait(100);
-    this.entries.delete(id);
-  }
-
-  /** Mail to or from the contact's addresses, newest first, without junk and trash. */
-  async contactMails(contactId: string, position: number) {
-    await wait(100);
-    const contact = this.addressBook.contacts().find((c) => c.id === contactId);
-    const addresses = new Set(contact?.emails.map((e) => e.address.toLowerCase()) ?? []);
-    const mails = this.messages
-      .filter((m) => !/:(junk|trash)$/.test(m.folderId))
-      .filter((m) => [m.from, ...m.to, ...m.cc].some((a) => addresses.has(a.email.toLowerCase())))
-      .sort((a, b) => b.date.localeCompare(a.date));
-    const page = mails.slice(position, position + 50);
-    return {
-      mails: page.map((m) => ({
-        id: m.id,
-        threadId: m.threadId,
-        subject: m.subject,
-        from: m.from,
-        preview: m.snippet,
-        date: m.date,
-      })),
-      next: position + 50 < mails.length ? position + 50 : null,
-    };
-  }
-
-  contactVcardUrl() {
-    // shortcut: the demo has no vCard blobs, so the menu hides the export.
-    return null;
   }
 
   /** Only the demo's JMAP mailbox plays a server with mail rules; its script starts with examples. */
@@ -1544,16 +1331,6 @@ export class DemoBackend implements Backend {
 
   private parcels = this.newParcels();
 
-  private receiptStore = new DemoReceipts(
-    lang(),
-    this.messages.find((m) => m.from.email === "orders@pixelparts.example" && m.subject.includes("📦"))?.id ?? null,
-    () => {
-      this.emit({ type: "receipts:changed" });
-      // The parcels list their receipts.
-      this.emit({ type: "shipments:changed" });
-    },
-  );
-
   /** Like the server: the account's switch in its settings, on unless it says "off". */
   private parcelsOn() {
     return this.userSettings.values.shipments !== "off";
@@ -1566,7 +1343,6 @@ export class DemoBackend implements Backend {
 
   async setShipmentsEnabled(on: boolean) {
     // Off deletes what was found; back on, the mails are read again.
-    // Receipts stay: business receipts must not vanish by a setting.
     if (on && !this.parcelsOn()) this.parcels = this.newParcels();
     await this.saveUserSettings({ shipments: on ? "on" : "off" });
     this.emit({ type: "accounts:changed" });
@@ -1575,7 +1351,7 @@ export class DemoBackend implements Backend {
   async shipments(hidden = false) {
     await wait(120);
     if (!this.parcelsOn()) return [];
-    return this.parcels.list(hidden).map((s) => ({ ...s, receipts: this.receiptStore.forShipment(s.id) }));
+    return this.parcels.list(hidden);
   }
 
   async createShipment(input: ShipmentInput) {
@@ -1588,162 +1364,9 @@ export class DemoBackend implements Backend {
     this.parcels.update(id, patch);
   }
 
-  async receiptsSupport() {
-    return {
-      enabled: this.parcelsOn(),
-      graceDays: DEMO_GRACE_DAYS,
-      retentionYears: 10,
-      exportFormats: ["csv" as const, "zip" as const],
-    };
-  }
-
-  async receipts(filter: ReceiptFilter) {
-    await wait(120);
-    return { receipts: this.parcelsOn() ? this.receiptStore.list(filter) : [], complete: true };
-  }
-
-  async updateReceipt(id: string, patch: ReceiptPatch) {
-    await wait(100);
-    this.receiptStore.update(id, patch);
-  }
-
-  async deleteReceipt(id: string) {
-    await wait(150);
-    return this.receiptStore.destroy(id);
-  }
-
-  receiptDocumentUrl(document: ReceiptDocument) {
-    return this.receiptStore.documentUrl(document);
-  }
-
-  async exportReceipts(input: ReceiptExportInput) {
-    await wait(500);
-    return this.receiptStore.export(input);
-  }
-
   mailThreadId(emailId: string) {
     return `m:${emailId}`;
   }
-
-  private spaceStore = new DemoSpace(lang(), () => this.emit({ type: "space:changed" }));
-
-  async spaceSupport() {
-    return {
-      maxTextChars: 100_000,
-      maxTitleChars: 1000,
-      maxTags: 50,
-      maxTagChars: 64,
-      maxPhotos: 20,
-      maxPhotoBytes: 15 * 1024 * 1024,
-      maxLinks: 50,
-      linkTypes: ["contact", "email", "event", "document"] satisfies SpaceLinkType[],
-    };
-  }
-
-  async spaceCapture(text: string) {
-    await wait(80);
-    const id = this.spaceStore.capture(text);
-    // Like the server: the AI sorts it unless `space.ai` is off.
-    if (this.userSettings.values["space.ai"] !== false) this.spaceStore.process([id]);
-    return id;
-  }
-
-  async processSpaceNotes(ids: string[]) {
-    await wait(60);
-    return this.spaceStore.process(ids);
-  }
-
-  async undoSpaceNote(id: string) {
-    await wait(60);
-    this.spaceStore.undo(id);
-  }
-
-  async spaceNotes(filter: SpaceNoteFilter) {
-    await wait(60);
-    return this.spaceStore.listNotes(filter);
-  }
-
-  async saveSpaceNote(id: string | null, input: SpaceNoteInput) {
-    return this.spaceStore.saveNote(id, input);
-  }
-
-  async removeSpaceNote(id: string) {
-    this.spaceStore.removeNote(id);
-  }
-
-  async journal(filter: JournalFilter) {
-    await wait(60);
-    return this.spaceStore.listJournal(filter);
-  }
-
-  async startYearReview(years: number[]) {
-    await wait(120);
-    return this.spaceStore.startReview(years);
-  }
-
-  async saveJournal(id: string | null, input: JournalInput) {
-    return this.spaceStore.saveJournal(id, input);
-  }
-
-  async removeJournal(id: string) {
-    this.spaceStore.removeJournal(id);
-  }
-
-  async spaceTasks(filter: { done?: boolean }) {
-    await wait(60);
-    return this.spaceStore.listTasks(filter);
-  }
-
-  async saveSpaceTask(id: string | null, input: SpaceTaskInput) {
-    return this.spaceStore.saveTask(id, input);
-  }
-
-  async removeSpaceTask(id: string) {
-    this.spaceStore.removeTask(id);
-  }
-
-  async moveSpaceTasksToTomorrow(ids: string[] | null) {
-    await wait(60);
-    return this.spaceStore.moveToTomorrow(ids);
-  }
-
-  async spacePrompt(date: string, language: string) {
-    const choice = this.userSettings.values["space.journal.prompts"];
-    return choice === "off" ? null : this.spaceStore.prompt(date, language);
-  }
-
-  async uploadSpacePhoto(file: Blob) {
-    await wait(200);
-    return this.spaceStore.addPhoto(file);
-  }
-
-  spacePhotoUrl(blobId: string) {
-    return this.spaceStore.photoUrl(blobId);
-  }
-
-  async spaceLinkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]> {
-    const contacts = this.addressBook.contacts();
-    return links.map((link) => {
-      if (link.type === "contact")
-        return { ...link, title: contacts.find((c) => c.id === link.id)?.displayName ?? null };
-      if (link.type === "email") {
-        const message = this.messages.find((m) => m.id === link.id);
-        return { ...link, title: message?.subject ?? null };
-      }
-      if (link.type === "event") {
-        const event = this.calendar.event(link.id);
-        return { ...link, title: event?.title ?? null, start: event?.start };
-      }
-      return { ...link, title: link.id };
-    });
-  }
-
-  async spaceLinksFor(link: SpaceLink) {
-    await wait(60);
-    return this.spaceStore.linksFor(link);
-  }
-
-  private newsStore = new DemoNews(lang(), () => this.emit({ type: "news:changed" }));
 
   async newsSupport() {
     return {
@@ -1959,13 +1582,9 @@ export class DemoBackend implements Backend {
     return result;
   }
 
-  private uwudocsLink: UwuDocsStatus = {
-    connected: false,
-    url: null,
-    autoReceipts: false,
-    lastError: null,
-    lastSentAt: null,
-  };
+  private newsStore = new DemoNews(lang(), () => this.emit({ type: "news:changed" }));
+
+  private uwudocsLink: UwuDocsStatus = NOT_FILING;
 
   async uwudocs() {
     await wait(60);
@@ -1974,11 +1593,9 @@ export class DemoBackend implements Backend {
 
   async setUwuDocs(patch: UwuDocsPatch) {
     await wait(120);
-    if (patch.disconnect) {
-      this.uwudocsLink = { connected: false, url: null, autoReceipts: false, lastError: null, lastSentAt: null };
-      return { ...this.uwudocsLink };
-    }
-    if (patch.code !== undefined) {
+    if ("disconnect" in patch) {
+      this.uwudocsLink = NOT_FILING;
+    } else if ("code" in patch) {
       const code = patch.code.trim();
       if (!code.startsWith("uwudocs1:"))
         throw new BackendError("invalid_input", "Das ist kein Verbindungscode von UwUDocs.");
@@ -1990,18 +1607,24 @@ export class DemoBackend implements Backend {
       } catch {
         // A made-up code still connects in the demo.
       }
-      this.uwudocsLink = { ...this.uwudocsLink, connected: true, url };
+      this.uwudocsLink = { ...NOT_FILING, connected: true, kind: "uwudocs", url: patch.url || url };
+    } else if ("kind" in patch) {
+      const organizationId = patch.kind === "papra" ? patch.organizationId : null;
+      if (!URL.canParse(patch.url)) throw new BackendError("invalid_input", "Die Adresse ist ungültig.");
+      if (!patch.token) throw new BackendError("invalid_input", "Der API-Token fehlt.");
+      if (organizationId === "") throw new BackendError("invalid_input", "Die Organisations-ID fehlt.");
+      this.uwudocsLink = { ...NOT_FILING, connected: true, kind: patch.kind, url: patch.url, organizationId };
+    } else {
+      if (this.uwudocsLink.kind !== "uwudocs") throw new BackendError("invalid_input", "Nicht mit UwUDocs verbunden.");
+      this.uwudocsLink = { ...this.uwudocsLink, url: patch.url };
     }
-    if (!this.uwudocsLink.connected) throw new BackendError("invalid_input", "Nicht mit UwUDocs verbunden.");
-    if (patch.url) this.uwudocsLink.url = patch.url;
-    if (patch.autoReceipts !== undefined) this.uwudocsLink.autoReceipts = patch.autoReceipts;
     return { ...this.uwudocsLink };
   }
 
   async sendToUwuDocs() {
     await wait(300);
-    if (!this.uwudocsLink.connected) throw new BackendError("invalid_input", "Nicht mit UwUDocs verbunden.");
-    this.uwudocsLink.lastSentAt = new Date().toISOString();
+    if (!this.uwudocsLink.connected) throw new BackendError("invalid_input", "Kein Dokumentendienst verbunden.");
+    this.uwudocsLink = { ...this.uwudocsLink, lastSentAt: new Date().toISOString() };
   }
 
   private approvalStore = new DemoApprovals(lang(), () => this.emit({ type: "approvals:changed" }));
