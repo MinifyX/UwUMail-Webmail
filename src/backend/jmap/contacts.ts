@@ -293,17 +293,40 @@ function profileOf(card: Json): ContactProfile {
   };
 }
 
-const numbered = (prefix: string, list: Json[]): Json | null =>
-  list.length > 0 ? Object.fromEntries(list.map((entry, index) => [`${prefix}${index + 1}`, entry])) : null;
+/**
+ * The map holding `wanted`. The editor's plain values have no ids: each goes on from the entry with
+ * the same values, else from the one in its place, so its key and what the editor doesn't show stay.
+ */
+function matchedMap(original: unknown, wanted: Record<string, string>[], prefix: string): Json | null {
+  const before = entries(original);
+  const taken = new Set(before.map(([key]) => key));
+  const left = new Map(before);
+  const matches = wanted.map((item) => {
+    const same = [...left].find(([, entry]) =>
+      Object.entries(item).every(([name, value]) => text(entry[name]) === value),
+    );
+    if (same) left.delete(same[0]);
+    return same;
+  });
+  const shown = before.filter(([, entry]) => Object.keys(wanted[0] ?? {}).some((name) => text(entry[name])));
+  const out = wanted.map((item, index): [string, Json] => {
+    const place = shown[index];
+    const match = matches[index] ?? (place && left.delete(place[0]) ? place : undefined);
+    const merged = Object.entries({ ...match?.[1], ...item }).filter(([name, value]) => !(name in item) || value);
+    return [match?.[0] ?? freeKey(taken, prefix), Object.fromEntries(merged)];
+  });
+  return out.length > 0 ? Object.fromEntries(out) : null;
+}
 
 /** Nicknames, pronouns, profiles, websites and department into a create (`card` is {}) or a patch of `card`. */
 function profilePatch(patch: Json, card: Json, profile: ContactProfile) {
   const before = profileOf(card);
   const nicknames = profile.nicknames.map((name) => name.trim()).filter(Boolean);
   if (!same(nicknames, before.nicknames))
-    patch.nicknames = numbered(
-      "n",
+    patch.nicknames = matchedMap(
+      card.nicknames,
       nicknames.map((name) => ({ name })),
+      "n",
     );
   const pronouns = profile.pronouns?.trim() || null;
   if (pronouns !== before.pronouns) {
@@ -314,17 +337,13 @@ function profilePatch(patch: Json, card: Json, profile: ContactProfile) {
   const social = profile.socialProfiles
     .map((entry) => ({ service: entry.service.trim(), user: entry.user.trim(), uri: entry.uri.trim() }))
     .filter((entry) => entry.user || entry.uri);
-  if (!same(social, before.socialProfiles)) {
-    patch.onlineServices = numbered(
-      "s",
-      social.map((entry) => Object.fromEntries(Object.entries(entry).filter(([, value]) => value))),
-    );
-  }
+  if (!same(social, before.socialProfiles)) patch.onlineServices = matchedMap(card.onlineServices, social, "s");
   const websites = profile.websites.map((uri) => uri.trim()).filter(Boolean);
   if (!same(websites, before.websites))
-    patch.links = numbered(
-      "l",
+    patch.links = matchedMap(
+      card.links,
       websites.map((uri) => ({ uri })),
+      "l",
     );
   const department = profile.department?.trim() || null;
   if (department !== before.department) {
@@ -340,7 +359,14 @@ function profilePatch(patch: Json, card: Json, profile: ContactProfile) {
     } else if (org && patch[`organizations/${segment(org[0])}`] === null) {
       if (units) patch[`organizations/${segment(org[0])}`] = { units };
     } else if (org) {
-      patch[`organizations/${segment(org[0])}/units`] = units;
+      const key = `organizations/${segment(org[0])}`;
+      const name = `${key}/name` in patch ? patch[`${key}/name`] : org[1].name;
+      if (units || name) patch[`${key}/units`] = units;
+      else {
+        // Neither company nor department is left.
+        delete patch[`${key}/name`];
+        patch[key] = null;
+      }
     } else if (units) {
       patch.organizations = { o1: { units } };
     }
@@ -542,8 +568,12 @@ function singleText(patch: Json, card: Json, property: string, field: string, va
   const wanted = value.trim();
   if ((first?.value ?? "") === wanted) return;
   if (first && wanted) patch[`${property}/${segment(first.key)}/${field}`] = wanted;
-  else if (first) patch[`${property}/${segment(first.key)}`] = null;
-  else if (isObject(card[property])) patch[`${property}/${prefix}1`] = { [field]: wanted };
+  else if (first) {
+    // A department stays without its company.
+    const units = entries(card[property])[0]![1].units;
+    const only = Array.isArray(units) && units.length > 0 ? `/${field}` : "";
+    patch[`${property}/${segment(first.key)}${only}`] = null;
+  } else if (isObject(card[property])) patch[`${property}/${prefix}1`] = { [field]: wanted };
   else patch[property] = { [`${prefix}1`]: { [field]: wanted } };
 }
 

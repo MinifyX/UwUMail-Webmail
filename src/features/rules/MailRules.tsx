@@ -50,7 +50,7 @@ export function MailRules() {
 
 function AccountRules({ accountId }: { accountId: string }) {
   const { t } = useT();
-  const { query, saving, save, saveText } = useMailRules(accountId);
+  const { query, current, saving, save, saveText } = useMailRules(accountId);
   const [editing, setEditing] = useState<{ rule: MailRule; index: number | null } | null>(null);
   const [dirty, setDirty] = useState(false);
   const setSettingsFormDirty = useUi((s) => s.setSettingsFormDirty);
@@ -64,9 +64,7 @@ function AccountRules({ accountId }: { accountId: string }) {
   if (query.isError) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-meta text-danger-ink">
-          {t("rules.loadFailed", { reason: errorText(query.error) })}
-        </p>
+        <p className="text-meta text-danger-ink">{t("rules.loadFailed", { reason: errorText(query.error) })}</p>
         <Button size="sm" onClick={() => void query.refetch()}>
           {t("common.retry")}
         </Button>
@@ -104,7 +102,10 @@ function AccountRules({ accountId }: { accountId: string }) {
         onCancel={close}
         onSave={async (rule) => {
           const rules =
-            editing.index === null ? [...set.rules, rule] : set.rules.map((r, i) => (i === editing.index ? rule : r));
+            // By id: the list may have been read anew since, in another order or without the rule.
+            set.rules.some((r) => r.id === rule.id)
+              ? set.rules.map((r) => (r.id === rule.id ? rule : r))
+              : [...set.rules, rule];
           if (await save({ v: 1, rules })) {
             toast(t("rules.saved"), "success");
             close();
@@ -115,12 +116,19 @@ function AccountRules({ accountId }: { accountId: string }) {
   }
 
   const change = (rules: MailRule[]) => void save({ v: 1, rules });
+  // Only the deleted rule comes back: the others may have changed since.
+  const putBack = (rule: MailRule, index: number) => {
+    const now = current()?.parsed;
+    if (now?.kind !== "rules" || now.set.rules.some((r) => r.id === rule.id)) return;
+    const rules = [...now.set.rules];
+    rules.splice(index, 0, rule);
+    change(rules);
+  };
   const remove = async (index: number) => {
-    const before: RuleSet = set;
     const gone = set.rules[index]!;
     if (await save({ v: 1, rules: set.rules.filter((_, i) => i !== index) })) {
       toast(t("rules.deleted", { name: gone.name }), "success", undefined, {
-        action: { label: t("toast.undo"), run: () => void save(before) },
+        action: { label: t("toast.undo"), run: () => putBack(gone, index) },
       });
     }
   };
@@ -173,7 +181,7 @@ function AccountRules({ accountId }: { accountId: string }) {
                 type="button"
                 disabled={locked}
                 onClick={() => setEditing({ rule, index })}
-                className={clsx("min-w-0 flex-1 py-1 text-left", !rule.enabled && "opacity-60")}
+                className={clsx("min-w-0 flex-1 py-1 text-left", !rule.enabled && "text-muted")}
               >
                 <span className="block truncate text-body font-semibold">{rule.name}</span>
                 <RuleSummary rule={rule} />

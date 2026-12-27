@@ -371,8 +371,12 @@ export interface Backend {
    * which saving the rules would switch off.
    */
   mailRules(accountId?: string): Promise<{ script: string | null; active: boolean; otherActive?: string | null }>;
-  /** Stores the script as "UwUMail" and makes it the active one (a server runs only one). */
-  saveMailRules(script: string, accountId?: string): Promise<void>;
+  /**
+   * Stores the script as "UwUMail" and makes it the active one (a server runs only one). With
+   * `replaces`, the script the change was made to (null: none), it fails with `state_mismatch`
+   * when another one is stored by now.
+   */
+  saveMailRules(script: string, accountId?: string, replaces?: string | null): Promise<void>;
   /** The server's complaint about a script, or null when it would take it. */
   validateMailRules(script: string, accountId?: string): Promise<string | null>;
 

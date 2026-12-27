@@ -26,6 +26,8 @@ export function useMailRulesAccounts() {
 
 export interface MailRulesState {
   parsed: ParsedRules;
+  /** The stored text `parsed` was read from, null when there is none yet. */
+  script: string | null;
   /** False when the script exists but another one (or none) filters the mail. */
   active: boolean;
   exists: boolean;
@@ -46,6 +48,7 @@ export function useMailRules(accountId: string) {
       const { script, active, otherActive = null } = await backend().mailRules(accountId);
       return {
         parsed: script === null ? { kind: "rules", set: emptyRuleSet() } : parseRulesScript(script),
+        script,
         active,
         exists: script !== null,
         otherActive: active ? null : otherActive,
@@ -54,6 +57,9 @@ export function useMailRules(accountId: string) {
     retry: false,
   });
   const [saving, setSaving] = useState(false);
+
+  /** The rules as last read or stored, for what runs later than the render it came from. */
+  const current = () => client.getQueryData<MailRulesState>(key);
 
   /** Checks the script with the server, stores it and switches it on. Resolves whether it worked. */
   const saveScript = async (script: string, next: ParsedRules): Promise<boolean> => {
@@ -64,8 +70,8 @@ export function useMailRules(accountId: string) {
         toast(translate("rules.invalid", { reason: problem }), "error");
         return false;
       }
-      await backend().saveMailRules(script, accountId);
-      client.setQueryData<MailRulesState>(key, { parsed: next, active: true, exists: true, otherActive: null });
+      await backend().saveMailRules(script, accountId, current()?.script);
+      client.setQueryData<MailRulesState>(key, { parsed: next, script, active: true, exists: true, otherActive: null });
       return true;
     } catch (error) {
       toast(translate("rules.saveFailed", { reason: errorText(error) }), "error");
@@ -78,6 +84,7 @@ export function useMailRules(accountId: string) {
 
   return {
     query,
+    current,
     saving,
     save: (set: RuleSet) => saveScript(rulesToSieve(set), { kind: "rules", set }),
     saveText: (text: string) => saveScript(text, parseRulesScript(text)),

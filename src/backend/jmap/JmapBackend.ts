@@ -2602,26 +2602,24 @@ export class JmapBackend implements Backend {
     return supports(SIEVE);
   }
 
-  private async sieveScripts(): Promise<JmapSieveScript[]> {
-    const response = await one<GetResponse<JmapSieveScript>>("SieveScript/get", { ids: null }, [CORE, SIEVE]);
-    return response.list;
+  private async sieveScripts() {
+    const { list, state } = await one<GetResponse<JmapSieveScript>>("SieveScript/get", { ids: null }, [CORE, SIEVE]);
+    return { scripts: list, rules: list.find((script) => script.name === RULES_SCRIPT) ?? null, state };
   }
 
-  private async rulesScript(): Promise<JmapSieveScript | null> {
-    return (await this.sieveScripts()).find((script) => script.name === RULES_SCRIPT) ?? null;
+  private async scriptText(script: JmapSieveScript): Promise<string> {
+    return (await downloadBlob(script.blobId, `${RULES_SCRIPT}.sieve`)).text();
   }
 
   async mailRules(): Promise<{ script: string | null; active: boolean; otherActive: string | null }> {
     await this.start();
     if (!supports(SIEVE)) throw new BackendError("not_supported", "This server has no mail rules.");
-    const scripts = await this.sieveScripts();
-    const found = scripts.find((script) => script.name === RULES_SCRIPT) ?? null;
+    const { scripts, rules: found } = await this.sieveScripts();
     // Saving activates "UwUMail", and the server runs one script: say which one that would stop.
     const other = scripts.find((script) => script.isActive && script.name !== RULES_SCRIPT);
     const otherActive = other ? (other.name ?? "") : null;
     if (!found) return { script: null, active: false, otherActive };
-    const blob = await downloadBlob(found.blobId, `${RULES_SCRIPT}.sieve`);
-    return { script: await blob.text(), active: found.isActive, otherActive };
+    return { script: await this.scriptText(found), active: found.isActive, otherActive };
   }
 
   private async uploadScript(script: string): Promise<string> {
@@ -2640,23 +2638,40 @@ export class JmapBackend implements Backend {
     return response.error ? (response.error.description ?? response.error.type) : null;
   }
 
-  async saveMailRules(script: string): Promise<void> {
+  async saveMailRules(script: string, _accountId?: string, replaces?: string | null): Promise<void> {
     await this.start();
-    const blobId = await this.uploadScript(script);
-    const existing = await this.rulesScript();
-    const response = await one<SetResponse>(
-      "SieveScript/set",
-      existing
-        ? { update: { [existing.id]: { blobId } }, onSuccessActivateScript: existing.id }
-        : { create: { rules: { name: RULES_SCRIPT, blobId } }, onSuccessActivateScript: "#rules" },
-      [CORE, SIEVE],
-    );
+    const response = await this.setRulesScript(await this.uploadScript(script), replaces);
     const problem = Object.values(response.notCreated ?? {})[0] ?? Object.values(response.notUpdated ?? {})[0] ?? null;
     if (problem) {
       throw new BackendError(
         problem.type === "invalidSieve" || problem.type === "tooLarge" ? "invalid_input" : "internal",
         problem.description ?? problem.type,
       );
+    }
+  }
+
+  private async setRulesScript(blobId: string, replaces: string | null | undefined): Promise<SetResponse> {
+    for (let attempt = 1; ; attempt++) {
+      const { rules, state } = await this.sieveScripts();
+      const changed = new BackendError("state_mismatch", "The rules were changed elsewhere.");
+      if (replaces !== undefined && (rules ? await this.scriptText(rules) : null) !== replaces) throw changed;
+      try {
+        return await one<SetResponse>(
+          "SieveScript/set",
+          rules
+            ? { ifInState: state, update: { [rules.id]: { blobId } }, onSuccessActivateScript: rules.id }
+            : {
+                ifInState: state,
+                create: { rules: { name: RULES_SCRIPT, blobId } },
+                onSuccessActivateScript: "#rules",
+              },
+          [CORE, SIEVE],
+        );
+      } catch (error) {
+        // The state is the whole account's, so a mail arriving in between changes it too: look again.
+        if (!(error instanceof JmapMethodError) || error.type !== "stateMismatch") throw error;
+        if (attempt === 5) throw changed;
+      }
     }
   }
 

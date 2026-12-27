@@ -413,6 +413,40 @@ describe("profile of a card", () => {
     });
   });
 
+  it("keeps the department when only the company is emptied, and removes both together", () => {
+    const from = { ...inputOf(fullCard()), profile: toContactRecord(fullCard(), "a").profile, organization: "" };
+    expect(patchFromInput(fullCard(), from)).toEqual({ "organizations/o1/name": null });
+    expect(patchFromInput(fullCard(), { ...from, profile: { ...from.profile!, department: null } })).toEqual({
+      "organizations/o1": null,
+    });
+  });
+
+  it("keeps the key and the unseen fields of nicknames, profiles and websites", () => {
+    const home = { uri: "https://mina.example", contexts: { private: true } };
+    const work = { uri: "https://work.example", label: "Work" };
+    const before = () =>
+      card({
+        links: { a: home, b: work },
+        onlineServices: { x: { service: "Mastodon", user: "@mina@social.example", pref: 1 } },
+      });
+    const profile = toContactRecord(before(), "a").profile!;
+    const patch = patchFromInput(before(), {
+      ...inputOf(before()),
+      profile: {
+        ...profile,
+        websites: ["https://work.example", "https://new.example"],
+        socialProfiles: [{ service: "Mastodon", user: "@mina@other.example", uri: "" }],
+      },
+    });
+    expect(patch).toEqual({
+      links: { b: work, l1: { uri: "https://new.example" } },
+      onlineServices: { x: { service: "Mastodon", user: "@mina@other.example", pref: 1 } },
+    });
+    expect(patchFromInput(before(), { ...inputOf(before()), profile: { ...profile, websites: [] } })).toEqual({
+      links: null,
+    });
+  });
+
   it("creates a card with a profile", () => {
     const created = cardFromInput(
       input({

@@ -1296,8 +1296,10 @@ export class DemoBackend implements Backend {
     return demoSieveProblem(script);
   }
 
-  async saveMailRules(script: string, accountId?: string) {
+  async saveMailRules(script: string, accountId?: string, replaces?: string | null) {
     await wait(200);
+    if (replaces !== undefined && (this.sieveScripts.get(this.rulesAccount(accountId))?.script ?? null) !== replaces)
+      throw new BackendError("state_mismatch", "The rules were changed elsewhere.");
     const problem = demoSieveProblem(script);
     if (problem) throw new BackendError("invalid_input", problem);
     this.sieveScripts.set(this.rulesAccount(accountId), { script, active: true });
