@@ -66,7 +66,8 @@
     "filterGroup": "Filter",
     "viewGroup": "Weergave",
     "clearFilter": "Filter verwijderen",
-    "chosen": "geselecteerd"
+    "chosen": "geselecteerd",
+    "loadFailed": "De mails konden niet worden geladen."
   },
   "reader": {
     "empty": {
@@ -2355,7 +2356,8 @@
       "title": "Geleerde pakketafzenders",
       "hint": "Mail van deze afzenders wordt altijd op pakketten gecontroleerd.",
       "remove": "Verwijderen: {{sender}}"
-    }
+    },
+    "loadFailed": "De pakketten konden niet worden geladen."
   },
   "approvals": {
     "title": "Goedkeuringen voor AI-assistenten",
@@ -2602,7 +2604,8 @@
       "opmlDesc": "Bronnen uit een andere feedlezer overnemen of veiligstellen.",
       "import": "Importeren",
       "export": "Exporteren"
-    }
+    },
+    "sourcesFailed": "De bronnen konden niet worden geladen."
   },
   "uwudocs": {
     "intro": "Archiveer mails en bijlagen met één klik in je documentenarchief. UwUMail voegt daar alleen bestanden toe.",

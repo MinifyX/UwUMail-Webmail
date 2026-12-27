@@ -1,8 +1,8 @@
 import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { backend } from "@/backend/backend";
-import type { Message } from "@/backend/types";
+import type { AttachmentContent, Message } from "@/backend/types";
 import { isInlinePicture, normalizeContentId, referencedContentIds } from "@/lib/inlineImages";
+import { attachmentQuery } from "@/lib/queries";
 
 /**
  * The embedded images a mail's HTML points at, as blob URLs by Content-ID. Blob URLs are already
@@ -19,13 +19,10 @@ export function useInlineImages(message: Message) {
   );
   const results = useQueries({
     queries: inline.map((attachment) => ({
-      queryKey: ["inlineImage", attachment.id],
       // The file already comes as a blob URL. Reading it back with fetch made a second copy and
       // is refused where the page's policy only allows connections to its own origin.
-      queryFn: async () => (await backend().getAttachment(attachment.id)).url,
-      staleTime: Infinity,
-      gcTime: Infinity,
-      retry: false,
+      ...attachmentQuery(attachment.id),
+      select: (file: AttachmentContent) => file.url,
     })),
   });
 

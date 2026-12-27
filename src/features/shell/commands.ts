@@ -3,7 +3,7 @@ import { ICONS } from "@uwusuite/design";
 import type { LucideIcon } from "lucide-react";
 import { backend } from "@/backend/backend";
 import { i18n } from "@/i18n";
-import { closeThread, leaveThread, messageActions, queryKeys, trashMail } from "@/lib/queries";
+import { closeThread, leaveThread, messageActions, queryKeys, refreshLists, trashMail } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import { runLastUndo } from "@/state/undo";
 import { useUi } from "@/state/ui";
@@ -36,7 +36,7 @@ function currentThread(client: QueryClient): ThreadDetail | undefined {
 
 async function afterChange(client: QueryClient) {
   await Promise.all([
-    client.invalidateQueries({ queryKey: queryKeys.threads }),
+    refreshLists(client),
     client.invalidateQueries({ queryKey: queryKeys.thread }),
     client.invalidateQueries({ queryKey: queryKeys.folders }),
   ]);

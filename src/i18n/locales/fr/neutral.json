@@ -68,7 +68,8 @@
     "filterGroup": "Filtre",
     "viewGroup": "Affichage",
     "clearFilter": "Retirer le filtre",
-    "chosen": "sélectionné"
+    "chosen": "sélectionné",
+    "loadFailed": "Impossible de charger les mails."
   },
   "reader": {
     "empty": {
@@ -2431,7 +2432,8 @@
       "title": "Expéditeurs de colis appris",
       "hint": "Les messages de ces expéditeurs sont toujours vérifiés pour des colis.",
       "remove": "Retirer : {{sender}}"
-    }
+    },
+    "loadFailed": "Impossible de charger les colis."
   },
   "approvals": {
     "title": "Validations des assistants IA",
@@ -2678,7 +2680,8 @@
       "opmlDesc": "Reprendre ou sauvegarder les sources d’un autre lecteur de flux.",
       "import": "Importer",
       "export": "Exporter"
-    }
+    },
+    "sourcesFailed": "Impossible de charger les sources."
   },
   "uwudocs": {
     "intro": "Classez des e-mails et des pièces jointes dans vos archives en un clic. UwUMail y ajoute seulement des fichiers.",

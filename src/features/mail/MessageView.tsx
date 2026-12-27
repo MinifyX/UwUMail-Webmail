@@ -10,7 +10,7 @@ import { addressRows, fullAddress, type AddressRole } from "@/lib/addresses";
 import { displayName, formatFullDate, formatListDate, formatLongDate } from "@/lib/format";
 import type { ImageProxy } from "@/lib/remoteImages";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCompanyDomain, useFolders, useTrackerPolicy } from "@/lib/queries";
+import { refreshAll, useCompanyDomain, useFolders, useTrackerPolicy } from "@/lib/queries";
 import { useUi } from "@/state/ui";
 import { useResolvedTheme } from "@/lib/theme";
 import { domainEntry, isDomainEntry, matchingEntries } from "@/lib/trustedSenders";
@@ -589,7 +589,7 @@ function useMessageMenu(message: Message, accounts: Account[], onPrint: () => vo
   const { data: contactsAvailable = false } = useContactsAvailable();
   const { data: contacts = [] } = useContacts();
   const known = contactsAvailable ? contactWithEmail(contacts, email) : undefined;
-  const refresh = () => client.invalidateQueries();
+  const refresh = () => refreshAll(client);
   const { data: folders = [] } = useFolders();
   const ownMail = folders.find((folder) => folder.id === message.folderId)?.shared !== true;
   const { data: newsAvailable = false } = useNewsAvailable();

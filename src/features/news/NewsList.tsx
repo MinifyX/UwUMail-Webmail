@@ -2,6 +2,7 @@ import { Button, EmptyState, Icon, IconButton, ICONS } from "@uwusuite/design";
 import clsx from "clsx";
 import { useMemo, type ReactNode } from "react";
 import type { NewsItem } from "@/backend/types";
+import { LoadFailed } from "@/components/LoadFailed";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { formatListDate } from "@/lib/format";
@@ -96,12 +97,7 @@ export function NewsList({ header, className }: { header?: ReactNode; className?
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
         {query.isError && items.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 p-8 text-center">
-            <p className="text-body text-muted">{t("news.loadFailed")}</p>
-            <Button size="sm" onClick={() => void query.refetch()}>
-              {t("common.retry")}
-            </Button>
-          </div>
+          <LoadFailed text={t("news.loadFailed")} retry={query.refetch} />
         ) : query.isPending ? (
           <p className="p-6 text-center text-meta text-muted" aria-live="polite">
             {t("news.loading")}
@@ -132,8 +128,9 @@ export function NewsList({ header, className }: { header?: ReactNode; className?
 function Empty({ searching }: { searching: boolean }) {
   const { t } = useT();
   const view = useNewsUi((s) => s.view);
-  const { data: sources = [] } = useNewsSources();
+  const { data: sources = [], isError, refetch } = useNewsSources();
   if (searching) return <EmptyState compact art={<NyuScene name="search" />} title={t("news.noMatches")} />;
+  if (sources.length === 0 && isError) return <LoadFailed text={t("news.sourcesFailed")} retry={refetch} />;
   if (sources.length === 0)
     return (
       <EmptyState

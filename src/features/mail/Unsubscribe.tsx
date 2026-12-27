@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
 import type { Message, UnsubscribeFallback } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
+import { refreshAll } from "@/lib/queries";
 import { useT } from "@/i18n";
 import { errorText } from "@/lib/errorText";
 import { displayName } from "@/lib/format";
@@ -90,13 +91,13 @@ function UnsubscribeQuestion({ message, onDone }: { message: Message; onDone: ()
         if (ids.length > 0) {
           const moved = await backend().archive(ids);
           useUi.getState().selectThread(null);
-          announceMove(moved, t("toast.unsubscribeArchived", { count: ids.length }), () => client.invalidateQueries());
+          announceMove(moved, t("toast.unsubscribeArchived", { count: ids.length }), () => refreshAll(client));
         }
       }
     } catch (error) {
       toast(t("toast.unsubscribeArchiveFailed", { reason: errorText(error) }), "error");
     } finally {
-      await client.invalidateQueries();
+      await refreshAll(client);
     }
   };
 

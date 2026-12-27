@@ -64,7 +64,8 @@
     "filterGroup": "筛选",
     "viewGroup": "视图",
     "clearFilter": "移除筛选",
-    "chosen": "已选择"
+    "chosen": "已选择",
+    "loadFailed": "无法加载邮件。"
   },
   "reader": {
     "empty": {
@@ -2276,7 +2277,8 @@
       "title": "已学习的包裹发件人",
       "hint": "这些发件人的邮件将始终检查包裹。",
       "remove": "移除：{{sender}}"
-    }
+    },
+    "loadFailed": "无法加载包裹。"
   },
   "approvals": {
     "title": "AI 助手的审批",
@@ -2513,7 +2515,8 @@
       "opmlDesc": "从其他阅读器迁移或备份来源。",
       "import": "导入",
       "export": "导出"
-    }
+    },
+    "sourcesFailed": "无法加载来源。"
   },
   "uwudocs": {
     "intro": "一键将邮件和附件存入你的文档库。UwUMail 只会向其中添加文件。",

@@ -17,6 +17,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { backend } from "@/backend/backend";
 import type { Shipment, ShipmentCarrier, ShipmentEvent } from "@/backend/types";
 import { CARRIERS } from "@/backend/jmap/shipments";
+import { LoadFailed } from "@/components/LoadFailed";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { addDays, todayKey } from "@/lib/calendarDates";
@@ -115,12 +116,23 @@ const cardTitle = (shipment: Shipment, t: T) =>
 export function ShipmentsView() {
   const { t } = useT();
   const phone = useIsPhone();
-  const { data: shipments, isLoading } = useShipments();
+  const { data: shipments, isLoading, isError, refetch } = useShipments();
   const { data: hidden = [] } = useHiddenShipments();
   const [adding, setAdding] = useState(false);
   const [showHidden, setShowHidden] = useState(false);
   const groups = groupShipments(shipments ?? []);
   const empty = !isLoading && groups.today.length + groups.onTheWay.length + groups.delivered.length === 0;
+  // In place of the groups; `empty` alone would say "no parcels" where they only could not load.
+  const placeholder =
+    isError && !shipments ? (
+      <LoadFailed text={t("shipments.loadFailed")} retry={refetch} />
+    ) : empty ? (
+      <EmptyState
+        art={<NyuScene name="emptyFolder" />}
+        title={t("shipments.empty.title")}
+        body={t("shipments.empty.body")}
+      />
+    ) : null;
 
   const header = (
     <header className="flex items-center gap-2">
@@ -139,7 +151,7 @@ export function ShipmentsView() {
         header={header}
         groups={groups}
         hidden={hidden}
-        empty={empty}
+        placeholder={placeholder}
         adding={<AddShipment open={adding} onClose={() => setAdding(false)} />}
       />
     );
@@ -147,13 +159,7 @@ export function ShipmentsView() {
   const body = (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-4 pb-8 sm:px-6">
       {header}
-      {empty ? (
-        <EmptyState
-          art={<NyuScene name="emptyFolder" />}
-          title={t("shipments.empty.title")}
-          body={t("shipments.empty.body")}
-        />
-      ) : (
+      {placeholder ?? (
         <>
           <Group title={t("shipments.group.today")} items={groups.today} />
           <Group title={t("shipments.group.onTheWay")} items={groups.onTheWay} />
@@ -196,13 +202,13 @@ function Columns({
   header,
   groups,
   hidden,
-  empty,
+  placeholder,
   adding,
 }: {
   header: ReactNode;
   groups: Groups;
   hidden: Shipment[];
-  empty: boolean;
+  placeholder: ReactNode;
   adding: ReactNode;
 }) {
   const { t } = useT();
@@ -238,13 +244,7 @@ function Columns({
       >
         <div className="flex w-[22rem] shrink-0 flex-col gap-4 overflow-y-auto border-r border-hairline px-4 pt-4 pb-6">
           {header}
-          {empty ? (
-            <EmptyState
-              art={<NyuScene name="emptyFolder" />}
-              title={t("shipments.empty.title")}
-              body={t("shipments.empty.body")}
-            />
-          ) : (
+          {placeholder ?? (
             <>
               <RowGroup title={t("shipments.group.today")} items={groups.today} chosen={shipment} onChoose={choose} />
               <RowGroup

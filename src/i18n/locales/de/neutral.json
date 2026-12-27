@@ -66,7 +66,8 @@
     "filterGroup": "Filter",
     "viewGroup": "Ansicht",
     "clearFilter": "Filter entfernen",
-    "chosen": "ausgewählt"
+    "chosen": "ausgewählt",
+    "loadFailed": "Die Mails konnten nicht geladen werden."
   },
   "reader": {
     "empty": {
@@ -2355,7 +2356,8 @@
       "title": "Als Paketversender gelernt",
       "hint": "Mails dieser Absender werden immer auf Pakete geprüft.",
       "remove": "Entfernen: {{sender}}"
-    }
+    },
+    "loadFailed": "Die Pakete konnten nicht geladen werden."
   },
   "approvals": {
     "title": "Freigaben für KI-Assistenten",
@@ -2602,7 +2604,8 @@
       "opmlDesc": "Quellen aus einem anderen Feedreader übernehmen oder sichern.",
       "import": "Importieren",
       "export": "Exportieren"
-    }
+    },
+    "sourcesFailed": "Die Quellen konnten nicht geladen werden."
   },
   "uwudocs": {
     "intro": "Lege Mails und Anhänge mit einem Klick in deinem Dokumentenarchiv ab. UwUMail fügt dort nur Dateien hinzu.",

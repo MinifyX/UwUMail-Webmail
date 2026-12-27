@@ -64,7 +64,8 @@
     "filterGroup": "フィルター",
     "viewGroup": "表示",
     "clearFilter": "フィルターを解除",
-    "chosen": "選択中"
+    "chosen": "選択中",
+    "loadFailed": "メールを読み込めませんでした。"
   },
   "reader": {
     "empty": {
@@ -2276,7 +2277,8 @@
       "title": "学習した配送元",
       "hint": "これらの送信者からのメールは常に荷物として確認されます。",
       "remove": "削除: {{sender}}"
-    }
+    },
+    "loadFailed": "荷物を読み込めませんでした。"
   },
   "approvals": {
     "title": "AIアシスタントの承認",
@@ -2513,7 +2515,8 @@
       "opmlDesc": "他のフィードリーダーからソースを移行またはバックアップします。",
       "import": "読み込む",
       "export": "書き出す"
-    }
+    },
+    "sourcesFailed": "ソースを読み込めませんでした。"
   },
   "uwudocs": {
     "intro": "メールや添付ファイルをワンクリックで書類アーカイブに保管します。UwUMail はファイルを追加するだけです。",

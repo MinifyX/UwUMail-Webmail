@@ -1,3 +1,5 @@
+import { zonedToUtc } from "./calendarDates";
+
 // What UwUMail knows about attachment files, independent of where they come from.
 
 export type AttachmentKind =
@@ -181,9 +183,12 @@ function contentLines(text: string): { name: string; params: string; value: stri
     .replace(/\r?\n[ \t]/g, "")
     .split(/\r?\n/)
     .map((line) => {
-      const colon = line.indexOf(":");
+      // The first colon outside of quotes; a parameter like CN="Labs: Emma" may hold one.
+      const quoted = /^[^:"]*(?:"[^"]*"[^:"]*)*:/.exec(line);
+      const colon = quoted ? quoted[0].length - 1 : line.indexOf(":");
       if (colon < 0) return null;
-      const head = line.slice(0, colon);
+      // Apple's contacts group lines as `item1.EMAIL`.
+      const head = line.slice(0, colon).replace(/^[\w-]+\./, "");
       const semicolon = head.indexOf(";");
       return {
         name: (semicolon < 0 ? head : head.slice(0, semicolon)).toUpperCase(),
@@ -194,23 +199,39 @@ function contentLines(text: string): { name: string; params: string; value: stri
     .filter((line): line is { name: string; params: string; value: string } => line !== null);
 }
 
+// In one pass: `\\\\n` is a backslash and an n, not a line break.
 const unescape = (value: string) =>
-  value.replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+  value.replace(/\\([nN,;\\])/g, (_, char: string) => (char.toLowerCase() === "n" ? "\n" : char));
 
-/** `20260918T140000Z` or `20260918` to a Date. */
-export function parseIcalDate(value: string): { date: Date; allDay: boolean } | null {
+export interface IcalDate {
+  date: Date;
+  allDay: boolean;
+  /** The time zone it was written in, when this browser doesn't know it; `date` then shows its clock. */
+  unknownZone?: string;
+}
+
+/** `20260918T140000Z`, `20260918T140000` in the zone of `TZID=…` or on this clock, or `20260918` to a Date. */
+export function parseIcalDate(value: string, params = ""): IcalDate | null {
   const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(value.trim());
   if (!match) return null;
   const [, y, mo, d, h, mi, s, utc] = match;
   if (h === undefined) return { date: new Date(Number(y), Number(mo) - 1, Number(d)), allDay: true };
   const parts = [Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s)] as const;
-  return { date: utc ? new Date(Date.UTC(...parts)) : new Date(...parts), allDay: false };
+  if (utc) return { date: new Date(Date.UTC(...parts)), allDay: false };
+  const zone = /(?:^|;)TZID="?([^";]+)/i.exec(params)?.[1];
+  const local = { date: new Date(...parts), allDay: false };
+  if (!zone) return local;
+  try {
+    return { date: new Date(zonedToUtc(`${y}-${mo}-${d}T${h}:${mi}:${s}`, zone)), allDay: false };
+  } catch {
+    return { ...local, unknownZone: zone };
+  }
 }
 
 export interface CalendarEvent {
   summary: string;
-  start: { date: Date; allDay: boolean } | null;
-  end: { date: Date; allDay: boolean } | null;
+  start: IcalDate | null;
+  end: IcalDate | null;
   location?: string;
   organizer?: string;
   description?: string;
@@ -229,8 +250,8 @@ export function parseIcs(text: string): CalendarEvent[] {
       current = null;
     } else if (current) {
       if (name === "SUMMARY") current.summary = unescape(value);
-      if (name === "DTSTART") current.start = parseIcalDate(value);
-      if (name === "DTEND") current.end = parseIcalDate(value);
+      if (name === "DTSTART") current.start = parseIcalDate(value, params);
+      if (name === "DTEND") current.end = parseIcalDate(value, params);
       if (name === "LOCATION") current.location = unescape(value);
       if (name === "DESCRIPTION") current.description = unescape(value);
       if (name === "ORGANIZER") {
@@ -242,6 +263,20 @@ export function parseIcs(text: string): CalendarEvent[] {
   return events;
 }
 
+/** From when to when, with the second date only where it is another one. */
+export function eventTimes({ start, end }: CalendarEvent, language: string): string {
+  if (!start) return "";
+  const format = new Intl.DateTimeFormat(language, {
+    dateStyle: "full",
+    timeStyle: start.allDay ? undefined : "short",
+  });
+  // An all-day event ends before the day DTEND names.
+  const until = end && new Date(end.date);
+  if (until && end.allDay) until.setDate(until.getDate() - 1);
+  const text = until && until > start.date ? format.formatRange(start.date, until) : format.format(start.date);
+  return start.unknownZone ? `${text} (${start.unknownZone})` : text;
+}
+
 export interface ContactCard {
   name: string;
   emails: string[];
@@ -249,6 +284,8 @@ export interface ContactCard {
   organization?: string;
   title?: string;
 }
+
+const UNESCAPED_SEMICOLON = /(?<!\\);/;
 
 export function parseVcf(text: string): ContactCard[] {
   const cards: ContactCard[] = [];
@@ -260,10 +297,11 @@ export function parseVcf(text: string): ContactCard[] {
       current = null;
     } else if (current) {
       if (name === "FN") current.name = unescape(value);
-      if (name === "N" && !current.name) current.name = value.split(";").slice(0, 2).reverse().join(" ").trim();
+      if (name === "N" && !current.name)
+        current.name = unescape(value.split(UNESCAPED_SEMICOLON).slice(0, 2).reverse().join(" ").trim());
       if (name === "EMAIL") current.emails.push(value);
       if (name === "TEL") current.phones.push(value);
-      if (name === "ORG") current.organization = unescape(value.split(";")[0] ?? "");
+      if (name === "ORG") current.organization = unescape(value.split(UNESCAPED_SEMICOLON)[0] ?? "");
       if (name === "TITLE") current.title = unescape(value);
     }
   }

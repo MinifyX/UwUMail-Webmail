@@ -3,13 +3,13 @@ import { backend } from "@/backend/backend";
 import type { MailboxView, MarkReadScope } from "@/backend/types";
 import { translate } from "@/i18n";
 import { errorText } from "@/lib/errorText";
-import { listScopeNow, queryKeys } from "@/lib/queries";
+import { listScopeNow, queryKeys, refreshLists } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { rememberUndo } from "@/state/undo";
 
 function refresh(client: QueryClient) {
   return Promise.all([
-    client.invalidateQueries({ queryKey: queryKeys.threads }),
+    refreshLists(client),
     client.invalidateQueries({ queryKey: queryKeys.thread }),
     client.invalidateQueries({ queryKey: queryKeys.folders }),
   ]);

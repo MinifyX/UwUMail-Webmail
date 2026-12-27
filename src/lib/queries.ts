@@ -1,9 +1,17 @@
-import { useInfiniteQuery, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { backend } from "@/backend/backend";
 import { playNyu, type CameoName } from "@/components/nyu/cameo";
 import type {
   Account,
+  AttachmentContent,
   FlagChange,
   Folder,
   ListFilter,
@@ -11,6 +19,7 @@ import type {
   Message,
   MovedMessage,
   SharedAccount,
+  ThreadPage,
   ThreadSummary,
 } from "@/backend/types";
 import { scopeFor, type ListScope } from "@/lib/arrangement";
@@ -235,6 +244,30 @@ export function useFolders() {
 }
 
 const PAGE_SIZE = 50;
+/** How many conversations the server hands out at once. */
+const PAGE_MAX = 500;
+
+/** The pages of the loaded lists become one, so loading them anew is one request, not one per page. */
+function joinPages(client: QueryClient) {
+  client.setQueriesData<InfiniteData<ThreadPage, string | undefined>>({ queryKey: queryKeys.threads }, (data) => {
+    const last = data?.pages?.at(-1);
+    // Nothing given back leaves the query alone: one page, or not a list at all (the snooze times).
+    if (!last || data!.pages.length < 2) return undefined;
+    return { pages: [{ ...last, threads: flattenThreads(data!.pages) }], pageParams: [undefined] };
+  });
+}
+
+/** The mail lists load again, with as many rows as they show. */
+export function refreshLists(client: QueryClient) {
+  joinPages(client);
+  return client.invalidateQueries({ queryKey: queryKeys.threads });
+}
+
+/** Everything loads again. */
+export function refreshAll(client: QueryClient) {
+  joinPages(client);
+  return client.invalidateQueries();
+}
 
 /** The list's conversations; `labels` are keywords every mail must have (see features/labels). */
 export function useThreads(view: MailboxView, filter: ListFilter, search: string, labels: string[] = []) {
@@ -243,8 +276,11 @@ export function useThreads(view: MailboxView, filter: ListFilter, search: string
   return useInfiniteQuery({
     queryKey: [...queryKeys.threads, view, filter, search, labels, conversations, accountIds, includeFolderIds],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) =>
-      backend().listThreads({
+    queryFn: ({ pageParam, client, queryKey }) => {
+      const first = client.getQueryData<InfiniteData<ThreadPage>>(queryKey)?.pages[0]?.threads.length ?? 0;
+      // shortcut: of a list longer than PAGE_MAX the rest loads on scrolling, once somebody needs more, page through it here.
+      const loaded = Math.min(Math.max(Math.ceil(first / PAGE_SIZE), 1) * PAGE_SIZE, PAGE_MAX);
+      return backend().listThreads({
         view,
         filter,
         search,
@@ -253,8 +289,9 @@ export function useThreads(view: MailboxView, filter: ListFilter, search: string
         accountIds: accountIds ?? undefined,
         ...(includeFolderIds ? { includeFolderIds } : {}),
         cursor: pageParam,
-        limit: PAGE_SIZE,
-      }),
+        limit: pageParam === undefined ? loaded : PAGE_SIZE,
+      });
+    },
     getNextPageParam: (page) => page.nextCursor,
     placeholderData: (previous) => previous,
     // With workspaces on, the list waits for the mailboxes instead of briefly showing none.
@@ -262,14 +299,29 @@ export function useThreads(view: MailboxView, filter: ListFilter, search: string
   });
 }
 
-/** A downloaded attachment. Files stay cached for the whole session. */
-export function useAttachment(attachmentId: string | null) {
-  return useQuery({
+/** A downloaded attachment as a blob URL, which `releaseAttachments` frees once nobody shows it. */
+export function attachmentQuery(attachmentId: string | null) {
+  return queryOptions({
     queryKey: ["attachment", attachmentId],
-    queryFn: () => backend().getAttachment(attachmentId!),
+    // A file never changes: "everything loads again" must not fetch it twice, nor leave a second URL behind.
+    queryFn: async ({ client, queryKey }): Promise<AttachmentContent> =>
+      client.getQueryData<AttachmentContent>(queryKey) ?? (await backend().getAttachment(attachmentId!)),
     enabled: attachmentId !== null,
     staleTime: Infinity,
     retry: false,
+  });
+}
+
+export function useAttachment(attachmentId: string | null) {
+  return useQuery(attachmentQuery(attachmentId));
+}
+
+/** Frees a file's memory when its query leaves the cache. */
+export function releaseAttachments(client: QueryClient) {
+  return client.getQueryCache().subscribe(({ type, query }) => {
+    if (type !== "removed" || query.queryKey[0] !== "attachment") return;
+    const file = query.state.data as AttachmentContent | undefined;
+    if (file) URL.revokeObjectURL(file.url);
   });
 }
 
@@ -338,7 +390,7 @@ export function useThread(threadId: string | null) {
 /** Lists, conversations and folder counts load again after mail changed. */
 function invalidateMail(client: QueryClient) {
   return Promise.all([
-    client.invalidateQueries({ queryKey: queryKeys.threads }),
+    refreshLists(client),
     client.invalidateQueries({ queryKey: queryKeys.thread }),
     client.invalidateQueries({ queryKey: queryKeys.folders }),
     // Labels count their mail like folders do.
@@ -607,7 +659,7 @@ export function useBackendEvents() {
           void openMailto();
           break;
         case "mail:changed":
-          void client.invalidateQueries({ queryKey: queryKeys.threads });
+          void refreshLists(client);
           // The open conversation too: a reply or a draft may have joined it. Unchanged data keeps its objects.
           void client.invalidateQueries({ queryKey: queryKeys.thread });
           void client.invalidateQueries({ queryKey: queryKeys.folders });

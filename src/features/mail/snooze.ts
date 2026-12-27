@@ -4,7 +4,7 @@ import { backend } from "@/backend/backend";
 import type { Account, Folder, MailboxView, Message } from "@/backend/types";
 import { i18n, translate } from "@/i18n";
 import { errorText } from "@/lib/errorText";
-import { queryKeys, useAccounts, useFolders } from "@/lib/queries";
+import { queryKeys, refreshLists, useAccounts, useFolders } from "@/lib/queries";
 import { accountAddress, folderBySyncPath, syncFolderPath } from "@/lib/arrangement";
 import { dueSnoozes, findSnooze, isSnoozedFolder, newSnoozeId, snoozedUntil, toUtc } from "@/lib/snooze";
 import { type SnoozeEntry, useSettings } from "@/state/settings";
@@ -76,7 +76,7 @@ export function useSnooze() {
   const { data: folders = [] } = useFolders();
   const refresh = () =>
     Promise.all([
-      client.invalidateQueries({ queryKey: queryKeys.threads }),
+      refreshLists(client),
       client.invalidateQueries({ queryKey: queryKeys.thread }),
       client.invalidateQueries({ queryKey: queryKeys.folders }),
     ]);
@@ -221,10 +221,7 @@ export function useSnoozeRunner() {
       }
       withoutKeys(done, Object.fromEntries(due));
       if (done.length > 0) {
-        await Promise.all([
-          client.invalidateQueries({ queryKey: queryKeys.threads }),
-          client.invalidateQueries({ queryKey: queryKeys.folders }),
-        ]);
+        await Promise.all([refreshLists(client), client.invalidateQueries({ queryKey: queryKeys.folders })]);
       }
     })().finally(() => {
       busy.current = false;

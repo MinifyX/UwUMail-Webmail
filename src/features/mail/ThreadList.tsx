@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/LoadFailed";
 import { NyuScene } from "@/components/nyu/scenes";
 import {
   Button,
@@ -395,6 +396,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
       <div
         ref={listRef}
         data-thread-list
+        data-long-list
         className={clsx(
           "flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-4",
           density === "compact" ? "gap-px" : "gap-1",
@@ -403,6 +405,8 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
       >
         {query.isPending ? (
           <p className="px-6 py-10 text-center text-meta text-muted">{t("list.loading")}</p>
+        ) : query.isError && !query.data ? (
+          <LoadFailed text={t("list.loadFailed")} retry={query.refetch} className="min-h-full justify-center" />
         ) : threads.length === 0 ? (
           <EmptyState
             art={<NyuScene name={EMPTY_SCENES[empty]} />}

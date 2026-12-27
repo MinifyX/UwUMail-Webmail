@@ -66,7 +66,8 @@
     "filterGroup": "Filter",
     "viewGroup": "View",
     "clearFilter": "Remove filter",
-    "chosen": "selected"
+    "chosen": "selected",
+    "loadFailed": "The mails couldn't be loaded."
   },
   "reader": {
     "empty": {
@@ -2355,7 +2356,8 @@
       "title": "Learned parcel senders",
       "hint": "Mail from these senders is always checked for parcels.",
       "remove": "Remove: {{sender}}"
-    }
+    },
+    "loadFailed": "The parcels couldn't be loaded."
   },
   "approvals": {
     "title": "Approvals of AI assistants",
@@ -2602,7 +2604,8 @@
       "opmlDesc": "Bring over or back up sources from another feed reader.",
       "import": "Import",
       "export": "Export"
-    }
+    },
+    "sourcesFailed": "The sources couldn't be loaded."
   },
   "uwudocs": {
     "intro": "File mails and attachments in your document archive with one click. UwUMail only adds files there.",

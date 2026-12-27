@@ -192,7 +192,6 @@ export class DemoBackend implements Backend {
   ];
   private listeners = new Set<(event: BackendEvent) => void>();
   private nextId = 1000;
-  private attachmentUrls = new Map<string, string>();
   private mailtoTaken = false;
   /** Draft key → the demo message that holds the draft, and what the composer sent. */
   private drafts = new Map<string, { messageId: string; draft: OutgoingMessage }>();
@@ -939,13 +938,8 @@ export class DemoBackend implements Backend {
     await wait(250);
     const attachment = this.messages.flatMap((m) => m.attachments).find((a) => a.id === attachmentId);
     if (!attachment) throw new BackendError("not_found", "This attachment no longer exists.");
-    let url = this.attachmentUrls.get(attachmentId);
-    if (!url) {
-      url = URL.createObjectURL(demoAttachmentBlob(attachment.filename, attachment.mimeType));
-      this.attachmentUrls.set(attachmentId, url);
-    }
     return {
-      url,
+      url: URL.createObjectURL(demoAttachmentBlob(attachment.filename, attachment.mimeType)),
       filename: attachment.filename,
       mimeType: attachment.mimeType,
       size: attachment.size,

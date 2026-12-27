@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/LoadFailed";
 import { NyuScene } from "@/components/nyu/scenes";
 import { EmptyState, Icon, IconButton, ICONS, Pill } from "@uwusuite/design";
 import clsx from "clsx";
@@ -308,6 +309,8 @@ export function MobileList() {
         >
           {query.isPending ? (
             <p className="px-6 py-10 text-center text-meta text-muted">{t("list.loading")}</p>
+          ) : query.isError && !query.data ? (
+            <LoadFailed text={t("list.loadFailed")} retry={query.refetch} className="min-h-full justify-center" />
           ) : threads.length === 0 ? (
             <EmptyState
               art={<NyuScene name={EMPTY_SCENES[empty]} />}
@@ -316,7 +319,7 @@ export function MobileList() {
               className="min-h-full"
             />
           ) : (
-            <ul className={clsx("flex flex-col px-2", density === "compact" ? "gap-px" : "gap-1")}>
+            <ul data-long-list className={clsx("flex flex-col px-2", density === "compact" ? "gap-px" : "gap-1")}>
               {threads.map((thread) => {
                 const isSelected = selected.has(thread.id);
                 return (

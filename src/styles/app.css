@@ -18,3 +18,10 @@
     scrollbar-color: var(--uwu-border) transparent;
   }
 }
+
+/* A long list lays out and paints only the rows near the screen. The focused row stays whole, so
+   its ring is not cut off. */
+[data-long-list] > :is(li, [data-thread-id]):nth-child(n + 60):not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 84px;
+}
