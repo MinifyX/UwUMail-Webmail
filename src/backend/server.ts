@@ -64,20 +64,50 @@ function problem(status: number, body: unknown): BackendError {
   return new BackendError("internal", detail);
 }
 
+async function send(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(path, { ...init, credentials: "same-origin" });
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
+    throw new BackendError("connection_failed", "The server can't be reached.");
+  }
+}
+
+/**
+ * A request that changes something, with the session's CSRF token. After signing in again in another
+ * tab the token here is an old one and the server refuses it (403): it is read anew and the request
+ * repeated once, unless somebody else is signed in by now.
+ */
+export async function fetchSigned(path: string, init: RequestInit): Promise<Response> {
+  const used = currentSession();
+  const signed = (token: string) => {
+    const headers = new Headers(init.headers);
+    headers.set("x-csrf-token", token);
+    return send(path, { ...init, headers });
+  };
+  const response = await signed(used.csrfToken);
+  if (response.status !== 403) return response;
+  let now: ServerSession | null;
+  try {
+    now = await readSession();
+  } catch {
+    return response;
+  }
+  if (now?.account.id !== used.account.id) throw new BackendError("signed_out", "Somebody else is signed in.");
+  if (now.csrfToken === used.csrfToken) return response;
+  session = now;
+  return signed(now.csrfToken);
+}
+
 /** A call to the server's own JSON API (not JMAP). */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = init.method ?? "GET";
   const headers = new Headers(init.headers);
-  if (method !== "GET" && method !== "HEAD") {
-    headers.set("x-csrf-token", currentSession().csrfToken);
-    if (init.body !== undefined && !headers.has("content-type")) headers.set("content-type", "application/json");
+  const changes = method !== "GET" && method !== "HEAD";
+  if (changes && init.body !== undefined && !headers.has("content-type")) {
+    headers.set("content-type", "application/json");
   }
-  let response: Response;
-  try {
-    response = await fetch(path, { ...init, headers, credentials: "same-origin" });
-  } catch {
-    throw new BackendError("connection_failed", "The server can't be reached.");
-  }
+  const response = await (changes ? fetchSigned : send)(path, { ...init, headers });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw problem(response.status, body);
@@ -86,16 +116,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
+async function readSession(): Promise<ServerSession | null> {
+  const response = await send("/api/session", { headers: { accept: "application/json" } });
+  if (!response.ok) throw problem(response.status, await response.json().catch(() => null));
+  return (await response.json()) as ServerSession | null;
+}
+
 /** Reads who is signed in. Null means: send them to the portal's login page. */
 export async function loadSession(): Promise<ServerSession | null> {
-  let response: Response;
-  try {
-    response = await fetch("/api/session", { credentials: "same-origin", headers: { accept: "application/json" } });
-  } catch {
-    throw new BackendError("connection_failed", "The server can't be reached.");
-  }
-  if (!response.ok) throw problem(response.status, await response.json().catch(() => null));
-  const body = (await response.json()) as ServerSession | null;
+  const body = await readSession();
   session = body;
   // The server's name, logo, colour and whether Nyu comes along.
   if (body) useBrand.getState().apply(body.server?.brand);

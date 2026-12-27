@@ -4,6 +4,7 @@
  */
 
 import { readNdjson } from "@/lib/ndjson";
+import { fetchSigned } from "../server";
 import type { ImageText, ImageTextResult, RemoteImageSize } from "../types";
 
 /** The most addresses one request may ask about; the server refuses more. */
@@ -31,21 +32,15 @@ export function toRemoteImageSize(value: unknown): RemoteImageSize | null {
  */
 export async function probeImageSizes(
   path: string,
-  csrfToken: string,
   urls: string[],
   onSize: (size: RemoteImageSize) => void,
   signal: AbortSignal,
 ): Promise<void> {
   const asked = new Set(urls.slice(0, MAX_SIZE_URLS));
   if (asked.size === 0) return;
-  const response = await fetch(path, {
+  const response = await fetchSigned(path, {
     method: "POST",
-    credentials: "same-origin",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/x-ndjson",
-      "x-csrf-token": csrfToken,
-    },
+    headers: { "content-type": "application/json", accept: "application/x-ndjson" },
     body: JSON.stringify({ urls: [...asked] }),
     signal,
   });

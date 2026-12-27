@@ -7,7 +7,7 @@
  */
 
 import { BackendError, type BackendErrorCode } from "../backend";
-import { currentSession } from "../server";
+import { currentSession, fetchSigned } from "../server";
 
 export const CORE = "urn:ietf:params:jmap:core";
 export const MAIL = "urn:ietf:params:jmap:mail";
@@ -151,11 +151,6 @@ export function jmapSession(): JmapSession {
   return session;
 }
 
-/** The portal session's CSRF token, for requests made outside `call` (e.g. the assistant's stream). */
-export function csrfToken(): string {
-  return currentSession().csrfToken;
-}
-
 export function supports(capability: string): boolean {
   return capability in jmapSession().capabilities;
 }
@@ -211,21 +206,11 @@ function methodError(name: string, args: Record<string, unknown>): JmapMethodErr
 /** One JMAP request with as many method calls as fit; throws on a method-level error. */
 export async function call(methods: Invocation[], using: string[] = [CORE, MAIL]): Promise<MethodResponse> {
   const { apiUrl } = jmapSession();
-  let response: Response;
-  try {
-    response = await fetch(apiUrl, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "content-type": "application/json",
-        accept: "application/json",
-        "x-csrf-token": currentSession().csrfToken,
-      },
-      body: JSON.stringify({ using, methodCalls: methods }),
-    });
-  } catch {
-    throw new BackendError("connection_failed", "The mail server can't be reached.");
-  }
+  const response = await fetchSigned(apiUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ using, methodCalls: methods }),
+  });
   if (response.status === 401) throw new BackendError("signed_out", "The session ended.");
   if (response.status === 403) throw new BackendError("webmail_disabled", "The webmail is switched off here.");
   if (!response.ok) throw new BackendError("internal", `The mail server answered ${response.status}.`);
@@ -380,17 +365,11 @@ export interface UploadedBlob {
 export async function uploadBlob(data: Blob, type: string): Promise<UploadedBlob> {
   const { uploadUrl, accountId } = jmapSession();
   const url = onOwnOrigin(uploadUrl.replaceAll("{accountId}", encodeURIComponent(accountId)));
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": type || "application/octet-stream", "x-csrf-token": currentSession().csrfToken },
-      body: data,
-    });
-  } catch {
-    throw new BackendError("connection_failed", "The mail server can't be reached.");
-  }
+  const response = await fetchSigned(url, {
+    method: "POST",
+    headers: { "content-type": type || "application/octet-stream" },
+    body: data,
+  });
   if (response.status === 401) throw new BackendError("signed_out", "The session ended.");
   if (response.status === 413) throw new BackendError("invalid_input", "That attachment is too big for the server.");
   if (!response.ok) throw new BackendError("internal", `The upload answered ${response.status}.`);
@@ -460,7 +439,8 @@ function watchWebSocket(url: string, onState: PushListener, onUnavailable: () =>
 
   const connect = () => {
     try {
-      socket = new WebSocket(url, "jmap");
+      // Built anew each time: the CSRF token in it changes when somebody signs in again.
+      socket = new WebSocket(pushSocketUrl() ?? url, "jmap");
     } catch {
       if (!everOpen) onUnavailable();
       return;

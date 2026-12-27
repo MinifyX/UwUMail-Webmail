@@ -131,6 +131,11 @@ describe("reading an answer stream", () => {
   });
 });
 
+vi.mock("../server", async (original) => ({
+  ...(await original<typeof import("../server")>()),
+  fetchSigned: (path: string, init: RequestInit) => fetch(path, init),
+}));
+
 describe("posting to the stream endpoint", () => {
   const fetchMock = vi.fn();
   beforeEach(() => vi.stubGlobal("fetch", fetchMock));
@@ -139,7 +144,7 @@ describe("posting to the stream endpoint", () => {
     fetchMock.mockReset();
   });
 
-  it("sends the method with the session's login and the CSRF header", async () => {
+  it("sends the method", async () => {
     fetchMock.mockResolvedValueOnce(
       new Response(body(['event: done\ndata: {"summary":"Kurz."}\n\n']), {
         status: 200,
@@ -149,7 +154,6 @@ describe("posting to the stream endpoint", () => {
     const controller = new AbortController();
     const answer = await streamAssist(
       "/jmap/assist/stream",
-      "csrf-1",
       "Assist/summarize",
       { accountId: "a1", emailId: "e1" },
       { signal: controller.signal },
@@ -158,9 +162,8 @@ describe("posting to the stream endpoint", () => {
     const [url, init] = fetchMock.mock.calls[0]! as [string, RequestInit];
     expect(url).toBe("/jmap/assist/stream");
     expect(init.method).toBe("POST");
-    expect(init.credentials).toBe("same-origin");
     expect(init.signal).toBe(controller.signal);
-    expect(init.headers).toMatchObject({ "x-csrf-token": "csrf-1", accept: "text/event-stream" });
+    expect(init.headers).toMatchObject({ accept: "text/event-stream" });
     expect(JSON.parse(init.body as string)).toEqual({
       using: ["urn:ietf:params:jmap:core", ASSIST],
       method: "Assist/summarize",
@@ -170,16 +173,16 @@ describe("posting to the stream endpoint", () => {
 
   it("maps 401 and 400 to their errors", async () => {
     fetchMock.mockResolvedValueOnce(new Response("", { status: 401 }));
-    await expect(streamAssist("/s", "c", "Assist/compose", {})).rejects.toMatchObject({ code: "signed_out" });
+    await expect(streamAssist("/s", "Assist/compose", {})).rejects.toMatchObject({ code: "signed_out" });
     fetchMock.mockResolvedValueOnce(new Response("", { status: 400 }));
-    await expect(streamAssist("/s", "c", "Assist/compose", {})).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(streamAssist("/s", "Assist/compose", {})).rejects.toMatchObject({ code: "invalid_input" });
   });
 
   it("lets an abort through as it is", async () => {
     const controller = new AbortController();
     controller.abort();
     fetchMock.mockRejectedValueOnce(new DOMException("Aborted", "AbortError"));
-    await expect(streamAssist("/s", "c", "Assist/compose", {}, { signal: controller.signal })).rejects.toMatchObject({
+    await expect(streamAssist("/s", "Assist/compose", {}, { signal: controller.signal })).rejects.toMatchObject({
       name: "AbortError",
     });
   });
