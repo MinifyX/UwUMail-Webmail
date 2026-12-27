@@ -18,3 +18,9 @@ it("offers to file something again that was filed before", async () => {
   await vi.waitFor(() => expect(useToasts.getState().toasts.at(-1)?.tone).toBe("success"));
   expect(sendToUwuDocs).toHaveBeenLastCalledWith({ messageId: "e1", again: true });
 });
+
+it("does not offer it once more when the service itself refuses a second copy", async () => {
+  sendToUwuDocs.mockRejectedValueOnce(new JmapMethodError("internal", "filed", "alreadyFiled"));
+  await fileInUwuDocs("papra", { messageId: "e1", again: true });
+  expect(useToasts.getState().toasts.at(-1)).toMatchObject({ tone: "info", action: undefined });
+});

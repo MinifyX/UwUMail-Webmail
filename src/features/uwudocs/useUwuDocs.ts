@@ -32,8 +32,9 @@ export async function fileInUwuDocs(kind: FilingKind, target: UwuDocsTarget): Pr
   } catch (error) {
     if (error instanceof JmapMethodError && error.type === "alreadyFiled") {
       const run = () => void fileInUwuDocs(kind, { ...target, again: true });
+      // Refused even when asked for again: the service itself has it and takes no second copy.
       toast(translate("uwudocs.alreadyFiled", { service }), "info", undefined, {
-        action: { label: translate("uwudocs.fileAgain"), run },
+        action: target.again ? undefined : { label: translate("uwudocs.fileAgain"), run },
         duration: 8000,
       });
       return;
