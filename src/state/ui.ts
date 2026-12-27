@@ -32,6 +32,10 @@ export interface SavedDraft {
   inReplyTo?: string;
   /** Its Message-ID in the Drafts folder, once saved there. */
   draftKey?: string;
+  /** Its mail id there, for drafts of other apps that have no Message-ID. */
+  draftId?: string;
+  /** Which composer's copy on this device it is (see compose/localDraft). */
+  copyId?: string;
   /** The sender address when it isn't the mailbox's own. */
   fromEmail?: string;
   /** False while the newest text only exists on this device. */
@@ -45,7 +49,7 @@ export interface SavedDraft {
 
 /** Mail waiting for "Move to…". */
 export interface MoveRequest {
-  messageIds: string[];
+  messages: Message[];
   accountIds: string[];
   /** Runs once moved, e.g. to close the conversation. */
   onMoved?: () => void;
@@ -69,16 +73,11 @@ export type SettingsSection =
   | "labels"
   | "assistant"
   | "news"
-  | "contacts"
-  | "space"
   | "uwudocs"
-  | "templates"
-  | "security"
-  | "accounts"
   | "about";
 
 /** The parts of the app the switch at the top of the sidebar leads to. */
-export type AppSection = "mail" | "calendar" | "contacts" | "shipments" | "receipts" | "news" | "space";
+export type AppSection = "mail" | "calendar" | "contacts" | "shipments" | "news";
 
 interface UiState {
   section: AppSection;

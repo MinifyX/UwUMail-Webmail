@@ -18,7 +18,6 @@ import {
   toOccurrence,
   toRecurrence,
   type JmapCalendarEvent,
-  prmOf,
 } from "./calendar";
 
 const calendar: CalendarInfo = {
@@ -544,17 +543,5 @@ describe("invitations and shared calendars", () => {
       sharedBy: { email: "mini@example.org", name: "Mini" },
     });
     expect(info.sharedWith).toBeUndefined();
-  });
-});
-
-describe("PRM events", () => {
-  it("knows the contact an event was written from", () => {
-    expect(prmOf({ uwuPrm: { kind: "activity", contactIds: ["c1", "c2"] } })).toEqual({
-      kind: "activity",
-      contactId: "c1",
-    });
-    expect(prmOf({ uwuPrm: { kind: "stayInTouch" } })).toEqual({ kind: "stayInTouch", contactId: null });
-    expect(prmOf({ uwuPrm: { kind: "party" } })).toBeNull();
-    expect(prmOf({})).toBeNull();
   });
 });

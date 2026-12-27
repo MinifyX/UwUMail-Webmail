@@ -17,9 +17,7 @@
       "calendar": "Agenda",
       "contacts": "Contacten",
       "shipments": "Pakketten",
-      "news": "Nieuws",
-      "receipts": "Bonnen",
-      "space": "Space"
+      "news": "Nieuws"
     },
     "scheduled": "Gepland",
     "searchAll": "Zoeken in alle postvakken",
@@ -59,8 +57,6 @@
         "body": "Je mail verschijnt hier zodra de verbinding terug is."
       }
     },
-    "count_one": "{{count}} bericht",
-    "count_other": "{{count}} berichten",
     "selected_one": "{{count}} geselecteerd",
     "selected_other": "{{count}} geselecteerd",
     "clearSelection": "Selectie opheffen",
@@ -68,7 +64,8 @@
     "filterGroup": "Filter",
     "viewGroup": "Weergave",
     "clearFilter": "Filter verwijderen",
-    "chosen": "geselecteerd"
+    "chosen": "geselecteerd",
+    "loadFailed": "De mails konden niet worden geladen."
   },
   "reader": {
     "empty": {
@@ -98,11 +95,7 @@
     "remoteTrustDomain": "Van elk adres bij {{domain}}",
     "remoteTrustedAddress": "Afbeeldingen van {{email}} worden voortaan geladen",
     "remoteTrustedDomain": "Afbeeldingen van {{domain}} worden voortaan geladen",
-    "remoteLoadingAddress": "Afbeeldingen worden geladen omdat {{email}} op je lijst staat",
-    "remoteLoadingDomain": "Afbeeldingen worden geladen omdat {{domain}} op je lijst staat",
     "remoteUntrust": "Stoppen",
-    "remoteUntrustedAddress": "Afbeeldingen van {{email}} worden weer geblokkeerd",
-    "remoteUntrustedDomain": "Afbeeldingen van {{domain}} worden weer geblokkeerd",
     "showQuote": "Citaat tonen ({{count}} regels)",
     "remoteProgress": "Afbeeldingen laden {{done}}/{{total}}",
     "attachments_one": "{{count}} bijlage",
@@ -202,7 +195,9 @@
     },
     "companyFooter": "De server voegt bij verzenden de voettekst van je organisatie toe.",
     "attachFailed": "Het bestand kon niet worden gelezen, dus er is niets bijgevoegd.",
-    "attachTooBig": "{{name}} is groter dan de server toestaat ({{limit}})."
+    "attachTooBig": "{{name}} is groter dan de server toestaat ({{limit}}).",
+    "unfinishedRecipient": "In een ontvangersveld staat nog tekst die geen e-mailadres is. Maak die af of verwijder hem.",
+    "attachReading": "Bestanden worden nog toegevoegd…"
   },
   "toast": {
     "sent": "Bericht verzonden",
@@ -216,7 +211,6 @@
     "draftDiscarded": "Concept weggegooid",
     "draftOpenFailed": "Het concept kon niet worden geopend. {{reason}}",
     "draftGone": "Er is geen concept meer in dit gesprek.",
-    "open": "Openen",
     "movedCount_one": "{{count}} mail verplaatst naar “{{folder}}”",
     "movedCount_other": "{{count}} mails verplaatst naar “{{folder}}”",
     "markedSpam": "Gemarkeerd als spam",
@@ -238,7 +232,8 @@
     "undoTooLate": "Te laat — de mail is al onderweg.",
     "sending": "Mail verzenden …",
     "scheduled": "Wordt verzonden: {{time}}",
-    "undoFailed": "De mail kon niet worden teruggehaald. {{reason}}"
+    "undoFailed": "De mail kon niet worden teruggehaald. {{reason}}",
+    "unsubscribeArchiveFailed": "Afgemeld, maar archiveren is niet gelukt: {{reason}}"
   },
   "status": {
     "syncing": "Op mail controleren",
@@ -361,12 +356,12 @@
     "assistant": "AI-assistent",
     "detectEvents": "Afspraken in mails herkennen",
     "detectEventsDesc": "Datums zoals „vr 17 okt. om 19:30” of „6–9 okt.” worden onderstreept en voor je agenda aangeboden, ook uit de tekst in afbeeldingen. Dat gebeurt met vaste regels, zonder AI; de AI-assistent leest een mail alleen als je daarom vraagt.",
-    "shipments": "Pakketten & bonnen",
-    "shipmentsDesc": "Vindt pakketten in verzendmails en betalingen, facturen en terugbetalingen in betaalmails. Toont ze onder „Pakketten” en „Bonnen” en als melding boven de mail. Dat gebeurt op de server.",
+    "shipments": "Pakketherkenning",
+    "shipmentsDesc": "Vindt pakketten in verzendmails en toont ze onder „Pakketten” en als melding boven de mail. Dat gebeurt op de server.",
     "shipmentsArchive": "Verzendmails archiveren",
     "shipmentsArchiveDesc": "Verzendmails staan niet in de inbox maar bij het pakket. 30 dagen na bezorging blijven ze in het archief onder „Pakete”. Uit: dan gaan ze naar de prullenbak. Facturen blijven altijd.",
     "shipmentsOffTitle": "Pakketherkenning uitschakelen?",
-    "shipmentsOffBody": "De gevonden pakketten worden op de server verwijderd, ook voor andere apps zoals Home Assistant. Je mails blijven zoals ze zijn. Bonnen blijven bewaard en zijn terug zodra je het weer inschakelt.",
+    "shipmentsOffBody": "De gevonden pakketten worden op de server verwijderd, ook voor andere apps zoals Home Assistant. Je mails blijven zoals ze zijn.",
     "shipmentsOff": "Uitschakelen en verwijderen",
     "labels": "Labels",
     "font": "Lettertype",
@@ -400,9 +395,7 @@
     "mailboxes": "Mailboxen",
     "mailboxesDesc": "De volgorde van je mailboxen in de zijbalk.",
     "news": "Nieuws",
-    "uwudocs": "UwUDocs",
-    "contacts": "Contacten",
-    "space": "Space"
+    "uwudocs": "Documenten archiveren"
   },
   "theme": {
     "system": "Systeem",
@@ -466,9 +459,7 @@
     "contactsPrevious": "Vorig contact",
     "label": "Labelen",
     "markAllRead": "Alles als gelezen markeren",
-    "snooze": "Snoozen",
-    "capture": "Snel vastleggen",
-    "goSpace": "Naar Space"
+    "snooze": "Snoozen"
   },
   "palette": {
     "placeholder": "Typ een opdracht",
@@ -477,7 +468,6 @@
   "common": {
     "cancel": "Annuleren",
     "close": "Sluiten",
-    "remove": "Verwijderen",
     "retry": "Opnieuw proberen",
     "yesterday": "Gisteren",
     "save": "Opslaan",
@@ -590,7 +580,6 @@
     },
     "more": "Meer",
     "actions": "Acties",
-    "replyAllShort": "Allen",
     "reader": {
       "label": "Label",
       "previous": "Vorige mail",
@@ -916,7 +905,7 @@
       "times_other": "{{count}} keer"
     },
     "problem": {
-      "end": "Het einde moet na het begin liggen.",
+      "end": "Het einde mag niet vóór het begin liggen.",
       "repeat": "Controleer de herhaling: interval, dagen en einde.",
       "name": "Geef de agenda een naam."
     },
@@ -1000,17 +989,6 @@
       "done_one": "{{count}} verjaardag overgenomen",
       "done_other": "{{count}} verjaardagen overgenomen",
       "partly": "{{done}} overgenomen, {{failed}} niet. Hun afspraken staan er nog."
-    },
-    "prm": {
-      "title": "Agenda's voor mensen",
-      "auto": "Eigen agenda",
-      "off": "Niet in een agenda",
-      "activitiesCalendar": "Activiteiten gaan naar",
-      "remindersCalendar": "Herinneringen gaan naar",
-      "openContact": "Contact openen",
-      "activity": "Activiteit",
-      "reminder": "Herinnering",
-      "stayInTouch": "Contact houden"
     }
   },
   "contacts": {
@@ -1049,7 +1027,6 @@
     "locality": "Plaats",
     "country": "Land",
     "birthday": "Verjaardag",
-    "birthdayWithoutYear": "{{date}}, zonder jaar",
     "clearBirthday": "Verjaardag verwijderen",
     "addressBook": "Adresboek",
     "note": "Notitie",
@@ -1078,6 +1055,12 @@
     "nameless": "(Geen naam)",
     "pick": "Kies links een contact.",
     "groupReadOnly": "Dit is een groep. Groepen kunnen hier alleen worden bekeken.",
+    "export": "Exporteren als vCard",
+    "mails": {
+      "title": "E-mail met dit contact",
+      "empty": "Hier is nog geen e-mail van of aan dit contact.",
+      "failed": "De e-mail kon niet worden geladen."
+    },
     "showContact": "Contact tonen",
     "addSender": "Aan contacten toevoegen",
     "addCard": "Aan contacten toevoegen",
@@ -1090,6 +1073,7 @@
     "toast": {
       "created": "Contact opgeslagen",
       "saved": "Contact bijgewerkt",
+      "exported": "vCard opgeslagen",
       "deleted": "“{{name}}” verwijderd",
       "failed": "Dat is niet gelukt. {{reason}}",
       "show": "Tonen",
@@ -1121,7 +1105,17 @@
     "reminderWeekBefore": "1 week van tevoren",
     "reminderOther_one": "{{count}} dag van tevoren om {{time}}",
     "reminderOther_other": "{{count}} dagen van tevoren om {{time}}",
-    "remindersHint": "Ze gaan af op elk apparaat met de verjaardagsagenda."
+    "remindersHint": "Ze gaan af op elk apparaat met de verjaardagsagenda.",
+    "social": "Sociale profielen",
+    "website": "Websites",
+    "nicknames": "Bijnamen",
+    "nicknamesHint": "Scheid er meerdere met komma's",
+    "pronouns": "Voornaamwoorden",
+    "department": "Afdeling",
+    "addSocial": "Profiel toevoegen",
+    "service": "Dienst",
+    "profile": "Naam of link",
+    "addWebsite": "Website toevoegen"
   },
   "scheduled": {
     "title": "Geplande mail",
@@ -1209,7 +1203,7 @@
     "label": "Meld nieuwe mail, ook als de webmail gesloten is",
     "description": "Je browser toont nieuwe mail in de inbox, ook als er geen {{brand}}-tabblad open is. Via de pushdienst van je browser gaat alleen het bericht dat er iets veranderd is; afzender en onderwerp komen rechtstreeks van je server.",
     "showContent": "Afzender en onderwerp tonen",
-    "showContentDesc": "Staat dit uit, dan zegt een melding alleen dat er nieuwe mail is. Herinneringen, terugblikken en goedkeuringen tonen dan ook geen titels of details.",
+    "showContentDesc": "Staat dit uit, dan zegt een melding alleen dat er nieuwe mail is of dat er een goedkeuring wacht.",
     "enabled": "Meldingen staan aan",
     "problem": {
       "unsupported": "Deze browser kan geen meldingen van websites tonen. Zet de webmail op een iPhone of iPad eerst op je beginscherm en open hem vanaf daar.",
@@ -1222,10 +1216,7 @@
       "newMails": "{{count}} nieuwe berichten",
       "noSubject": "(geen onderwerp)",
       "hidden": "Open {{brand}} om hem te lezen.",
-      "approval": "Een AI-assistent wacht op je goedkeuring",
-      "reminder": "Herinnering",
-      "review": "Wat heb je vandaag gedaan?",
-      "yearReview": "Je jaar in een terugblik?"
+      "approval": "Een AI-assistent wacht op je goedkeuring"
     }
   },
   "masked": {
@@ -1804,7 +1795,6 @@
     },
     "group": {
       "on": "Groeperen op label",
-      "off": "Niet meer groeperen op label",
       "none": "Zonder label"
     },
     "quick": {
@@ -2161,7 +2151,8 @@
     "webmailDisabled": "De webmail is uitgeschakeld voor dit account.",
     "tooLate": "De mail is al onderweg en kan niet meer worden teruggehaald.",
     "internalOnly": "Dit account mag alleen naar adressen op de eigen server sturen.",
-    "stateMismatch": "Dat is intussen ergens anders gewijzigd. Probeer het opnieuw."
+    "stateMismatch": "Dat is intussen ergens anders gewijzigd. Probeer het opnieuw.",
+    "stoppedInSent": "Het verzenden is gestopt, maar de mail staat nog in Verzonden. Probeer het opnieuw."
   },
   "backups": {
     "open": "Zoeken in back-ups",
@@ -2362,229 +2353,8 @@
       "title": "Geleerde pakketafzenders",
       "hint": "Mail van deze afzenders wordt altijd op pakketten gecontroleerd.",
       "remove": "Verwijderen: {{sender}}"
-    }
-  },
-  "prm": {
-    "favorites": "Favorieten",
-    "favorite": "Favoriet",
-    "more": "Meer",
-    "exportVcard": "Exporteren als vCard",
-    "archiveIt": "Archiveren",
-    "unarchive": "Uit het archief halen",
-    "tabs": "Weergaven van het contact",
-    "tab": {
-      "overview": "Overzicht",
-      "history": "Geschiedenis",
-      "plan": "Planning"
     },
-    "filters": "Filters",
-    "onlyFavorites": "Favorieten",
-    "overdue": "Toe aan contact",
-    "archive": "Archief",
-    "sort": "Sorteren",
-    "favoritesFirst": "Favorieten eerst",
-    "noneOverdue": "Niemand wacht op een berichtje van je",
-    "dueSince_zero": "Vandaag aan de beurt",
-    "dueSince_one": "Al {{count}} dag aan de beurt",
-    "dueSince_other": "Al {{count}} dagen aan de beurt",
-    "dueOn": "Aan de beurt op {{date}}",
-    "logActivityFor": "Activiteit met {{name}} vastleggen",
-    "lastContact": "Laatste contact {{when}} ({{source}})",
-    "noContact": "Nog geen contact",
-    "source": {
-      "mail": "mail",
-      "event": "afspraak",
-      "activity": "activiteit"
-    },
-    "stayInTouch": "Contact houden",
-    "customDays": "Om de hoeveel dagen",
-    "every": {
-      "off": "Niet ingesteld",
-      "custom": "Eigen interval",
-      "d7": "Elke week",
-      "d14": "Elke 2 weken",
-      "d30": "Elke maand",
-      "d91": "Elke 3 maanden",
-      "d182": "Elke 6 maanden",
-      "d365": "Elk jaar"
-    },
-    "tags": "Tags",
-    "social": "Sociale profielen",
-    "website": "Websites",
-    "section": {
-      "relationships": "Mensen",
-      "pets": "Huisdieren",
-      "howMet": "Hoe jullie elkaar kennen",
-      "work": "Werk",
-      "food": "Eten",
-      "contactInfo": "Contactgegevens",
-      "addresses": "Adressen",
-      "notes": "Notities",
-      "reminders": "Herinneringen",
-      "tasks": "Taken",
-      "gifts": "Cadeaus",
-      "debts": "Schulden"
-    },
-    "none": "Nog niets",
-    "add": "Toevoegen",
-    "addKind": "{{kind}} toevoegen",
-    "editKind": "{{kind}} bewerken",
-    "openContact": "{{name}} openen",
-    "introducedBy": "Voorgesteld door {{name}}",
-    "pinned": "Vastgezet",
-    "kind": {
-      "note": "Notitie",
-      "relationship": "Relatie",
-      "pet": "Huisdier",
-      "lifeEvent": "Levensgebeurtenis",
-      "activity": "Activiteit",
-      "reminder": "Herinnering",
-      "task": "Taak",
-      "gift": "Cadeau",
-      "debt": "Schuld"
-    },
-    "relation": {
-      "partner": "Partner",
-      "spouse": "Echtgenoot",
-      "exPartner": "Ex-partner",
-      "parent": "Ouder",
-      "child": "Kind",
-      "sibling": "Broer of zus",
-      "grandparent": "Grootouder",
-      "grandchild": "Kleinkind",
-      "auntUncle": "Tante of oom",
-      "nieceNephew": "Nicht of neef",
-      "cousin": "Neef of nicht (kind van oom of tante)",
-      "inLaw": "Schoonfamilie",
-      "godparent": "Peet",
-      "godchild": "Petekind",
-      "friend": "Vriend",
-      "bestFriend": "Beste vriend",
-      "colleague": "Collega",
-      "boss": "Leidinggevende",
-      "report": "Medewerker",
-      "mentor": "Mentor",
-      "mentee": "Mentee",
-      "neighbor": "Buur",
-      "acquaintance": "Kennis",
-      "other": "Anders"
-    },
-    "species": {
-      "dog": "Hond",
-      "cat": "Kat",
-      "bird": "Vogel",
-      "fish": "Vis",
-      "rabbit": "Konijn",
-      "rodent": "Knaagdier",
-      "reptile": "Reptiel",
-      "horse": "Paard",
-      "other": "Anders"
-    },
-    "category": {
-      "work": "Werk",
-      "education": "Opleiding",
-      "family": "Familie",
-      "relationship": "Relatie",
-      "home": "Thuis",
-      "health": "Gezondheid",
-      "travel": "Reizen",
-      "achievement": "Prestatie",
-      "loss": "Verlies",
-      "other": "Anders"
-    },
-    "loading": "Laden…",
-    "noHistory": "Nog geen mails of activiteiten",
-    "noSubject": "(Geen onderwerp)",
-    "loadMore": "Oudere laden",
-    "repeats": "Herhaalt",
-    "past": "Voorbij",
-    "taskDone": "Klaar: {{title}}",
-    "doneCount_one": "{{count}} klaar",
-    "doneCount_other": "{{count}} klaar",
-    "settledCount_one": "{{count}} vereffend",
-    "settledCount_other": "{{count}} vereffend",
-    "gift": {
-      "idea": "Ideeën",
-      "given": "Gegeven",
-      "received": "Gekregen"
-    },
-    "debt": {
-      "iOwe": "Ik ben schuldig",
-      "owesMe": "Is mij schuldig"
-    },
-    "debtSum": {
-      "iOwe": "Je bent {{amount}} schuldig",
-      "owesMe": "Is je {{amount}} schuldig"
-    },
-    "field": {
-      "title": "Titel",
-      "titleOptional": "Titel (optioneel)",
-      "note": "Notitie",
-      "pinned": "Bovenaan vastzetten",
-      "relation": "Relatie",
-      "label": "Wat deze persoon voor hen is",
-      "person": "Persoon",
-      "nameOnly": "Niet in je contacten",
-      "name": "Naam",
-      "species": "Soort",
-      "birthday": "Verjaardag",
-      "category": "Categorie",
-      "date": "Datum",
-      "time": "Tijd",
-      "duration": "Duur in minuten",
-      "text": "Tekst",
-      "repeat": "Herhalen",
-      "interval": "Elke",
-      "emailAlert": "Ook per mail herinneren",
-      "due": "Uiterlijk",
-      "done": "Klaar",
-      "giftState": "Status",
-      "occasion": "Gelegenheid",
-      "url": "Link",
-      "amount": "Bedrag",
-      "currency": "Valuta",
-      "debtDirection": "Wie is wie schuldig",
-      "settled": "Vereffend",
-      "nicknames": "Bijnamen",
-      "nicknamesHint": "Scheid er meerdere met komma's",
-      "pronouns": "Voornaamwoorden",
-      "department": "Afdeling",
-      "addSocial": "Profiel toevoegen",
-      "addWebsite": "Website toevoegen",
-      "service": "Dienst",
-      "profile": "Naam of link",
-      "tagsHint": "Alleen jij ziet tags. Enter of een komma voegt er een toe.",
-      "removeTag": "{{tag}} verwijderen",
-      "when": "Wanneer",
-      "whenHint": "Een datum, een maand of een jaar",
-      "introducedBy": "Voorgesteld door",
-      "introducedByName": "Naam",
-      "context": "Waar of hoe"
-    },
-    "repeat": {
-      "none": "Eenmalig",
-      "week": "Wekelijks",
-      "month": "Maandelijks",
-      "year": "Jaarlijks"
-    },
-    "pairedHint": "Deze persoon is in beide richtingen gekoppeld; wijzigen kan op beide kaarten.",
-    "delete": "Verwijderen",
-    "reallyDelete": "Echt verwijderen",
-    "error": {
-      "required": "Vul dit in.",
-      "tooLong": "Dat is te lang.",
-      "url": "Voer een link in die begint met http:// of https://.",
-      "amount": "Voer een bedrag in zoals 12.50.",
-      "currency": "Voer een valutacode van drie letters in zoals EUR.",
-      "duration": "Voer hele minuten in.",
-      "interval": "Voer een heel getal vanaf 1 in."
-    },
-    "toast": {
-      "saved": "Opgeslagen",
-      "deleted": "Verwijderd",
-      "archived": "Gearchiveerd",
-      "unarchived": "Uit het archief gehaald"
-    }
+    "loadFailed": "De pakketten konden niet worden geladen."
   },
   "approvals": {
     "title": "Goedkeuringen voor AI-assistenten",
@@ -2615,7 +2385,6 @@
       "invite": "Uitnodiging versturen",
       "respond": "Uitnodiging beantwoorden",
       "cancel": "Afspraak afzeggen",
-      "prmDelete": "Contactnotities verwijderen",
       "unknown": "Iets anders"
     },
     "result": {
@@ -2672,8 +2441,6 @@
     "trashCount_other": "De prullenbak wordt geleegd: {{count}} mails, definitief.",
     "more_one": "en nog één",
     "more_other": "en nog {{count}}",
-    "prmCount_one": "Deze notitie wordt verwijderd:",
-    "prmCount_other": "Deze {{count}} notities worden verwijderd:",
     "vacation": {
       "state": "Afwezigheidsbericht",
       "on": "Aanzetten",
@@ -2834,732 +2601,40 @@
       "opmlDesc": "Bronnen uit een andere feedlezer overnemen of veiligstellen.",
       "import": "Importeren",
       "export": "Exporteren"
-    }
-  },
-  "receipts": {
-    "labels": {
-      "paidTo": "{amount} aan {payee}",
-      "refundFrom": "{amount} terug van {payee}",
-      "invoiceTo": "{amount} aan {payee}",
-      "via": "betaald met {method}",
-      "refund": "Terugbetaling",
-      "invoice": "Factuur",
-      "business": "Zakelijk",
-      "transaction": "Transactie-ID {id}",
-      "copyTransaction": "Transactie-ID kopiëren",
-      "toShipment": "Naar pakket",
-      "invoicePdf": "Factuur (pdf)",
-      "rowPaid": "Betaald {amount}",
-      "rowRefund": "Terugbetaald {amount}",
-      "rowInvoice": "Factuur {amount}",
-      "total": "Totaal {amount}",
-      "purgeOn": "Wordt definitief verwijderd op {date}",
-      "deleteTitle": "Zakelijke bon verwijderen?",
-      "deleteWarning": "Zakelijke bon – de Duitse wet (GoBD) vraagt om die tot 10 jaar te bewaren.",
-      "deleteAnyway": "Toch verwijderen",
-      "deleteConfirmLead": "De bon blijft {days} dagen in de prullenbak en wordt daarna definitief verwijderd.",
-      "deleteSecured": "Ik heb deze bon ergens anders bewaard",
-      "deleteFinal": "Naar de prullenbak ({days} dagen)",
-      "cancel": "Annuleren"
     },
-    "export": "Exporteren",
-    "loadFailed": "De bonnen konden niet worden geladen.",
-    "incomplete": "Niet alle bonnen zijn geladen. Beperk de periode, dan kloppen de maandtotalen.",
-    "trash": "Prullenbak",
-    "back": "Terug naar de bonnen",
-    "filter": {
-      "label": "Filter",
-      "year": "Jaar",
-      "month": "Maand",
-      "allMonths": "Alle maanden",
-      "business": "Alleen zakelijk",
-      "search": "Bonnen doorzoeken",
-      "searchHint": "Ontvanger, nummer of betaalwijze"
-    },
-    "empty": {
-      "title": "Nog geen bonnen",
-      "body": "Betalingen, facturen en terugbetalingen uit je mail verschijnen hier vanzelf.",
-      "filtered": "Geen bonnen voor deze selectie.",
-      "trash": "De prullenbak is leeg."
-    },
-    "trashHint": "Verwijderde zakelijke bonnen blijven hier {{days}} dagen. Daarna verwijdert de server ze definitief.",
-    "restore": "Terugzetten",
-    "actions": "Acties voor de bon van {{payee}}",
-    "toMail": "Naar mail",
-    "delete": "Verwijderen",
-    "deleteTitle": "Bon verwijderen?",
-    "deleteBody": "De bon van {{payee}} wordt verwijderd. De mail blijft zoals hij is.",
-    "remember": "Deze verkoper onthouden",
-    "rememberHint": "Nieuwe bonnen van {{payee}} zijn dan vanzelf zakelijk.",
-    "otherTotals": "Andere valuta: {{list}}",
-    "shipmentList": "Bonnen",
-    "toast": {
-      "remembered": "Bonnen van {{payee}} zijn vanaf nu zakelijk",
-      "forgotten": "{{payee}} wordt niet meer onthouden",
-      "restored": "Bon teruggezet",
-      "trashed": "In de prullenbak tot {{date}}",
-      "deleted": "Bon verwijderd",
-      "exported": "Export gedownload"
-    },
-    "error": {
-      "forbidden": "Deze bon ligt al in de prullenbak. De server verwijdert hem daar vanzelf als de termijn voorbij is.",
-      "notFound": "Deze bon bestaat niet meer.",
-      "tooLarge": "Te veel bonnen voor één bestand. Kies een kortere periode."
-    },
-    "exportDialog": {
-      "title": "Bonnen exporteren",
-      "span": "Periode",
-      "month": "Maand",
-      "year": "Jaar",
-      "free": "Vrij",
-      "from": "Van",
-      "to": "Tot en met",
-      "invalid": "„Tot en met” ligt vóór „Van”.",
-      "format": "Formaat",
-      "csv": "CSV",
-      "zip": "ZIP met pdf's",
-      "business": "Alleen zakelijke bonnen",
-      "button": "Exporteren"
-    },
-    "copied": "Transactie-ID gekopieerd",
-    "markBusiness": "Als zakelijk markeren",
-    "unmarkBusiness": "Niet meer zakelijk",
-    "forget": "Deze verkoper vergeten",
-    "desk": {
-      "view": "Weergave",
-      "views": {
-        "all": "Alle bonnen",
-        "business": "Zakelijk",
-        "noPdf": "Zonder pdf"
-      },
-      "kind": "Soort",
-      "kinds": {
-        "payment": "Betaling",
-        "invoice": "Factuur",
-        "refund": "Terugbetaling"
-      },
-      "span": "Periode",
-      "count_one": "{{count}} bon",
-      "count_other": "{{count}} bonnen",
-      "forTax": "voor de belasting",
-      "yearSpend": "Uitgaven {{year}}",
-      "average": "gemiddeld {{amount}} per maand",
-      "choose": "Kies links een bon.",
-      "unknownPayee": "Onbekende ontvanger",
-      "date": "Datum",
-      "method": "Betaalmethode",
-      "number": "Nr. {{ref}}",
-      "order": "Bestelling",
-      "transaction": "Transactie",
-      "tags": "Tags",
-      "source": "Bron",
-      "noPdf": "Bij deze bon hoort geen pdf.",
-      "savePdf": "Pdf opslaan",
-      "linked": "Gekoppeld"
-    }
+    "sourcesFailed": "De bronnen konden niet worden geladen."
   },
   "uwudocs": {
-    "intro": "Archiveer mails en bijlagen in je UwUDocs. UwUMail kan daar alleen bestanden toevoegen, nooit iets lezen.",
+    "intro": "Archiveer mails en bijlagen met één klik in je documentenarchief. UwUMail voegt daar alleen bestanden toe.",
+    "service": "Dienst",
     "code": "Koppelcode",
     "codeHint": "Open in UwUDocs „Met UwUMail verbinden” en plak de getoonde code hier.",
     "url": "Adres (optioneel)",
     "urlHint": "Alleen als UwUMail UwUDocs via een ander adres bereikt, bijvoorbeeld een intern adres.",
+    "address": "Adres",
+    "token": "API-token",
+    "tokenHint": {
+      "paperless": "Staat in Paperless-ngx onder „Mijn profiel”.",
+      "papra": "Maak in Papra een API-sleutel die documenten mag toevoegen."
+    },
+    "organizationId": "Organisatie-ID",
+    "organizationIdHint": "Staat in Papra in de adresbalk achter „/organizations/”.",
     "connect": "Verbinden",
-    "connected": "Verbonden met {{url}}",
-    "autoReceipts": "Bonnen automatisch archiveren",
-    "autoReceiptsDesc": "Mails die UwUMail als bon herkent, gaan vanzelf naar UwUDocs: hun pdf's, of de hele mail als die er geen heeft.",
+    "connected": "Verbonden met {{service}}",
     "lastSent": "Laatst gearchiveerd {{time}}",
     "lastError": "Laatste fout: {{error}}",
     "disconnect": "Ontkoppelen",
-    "file": "In UwUDocs archiveren",
-    "filed": "In UwUDocs gearchiveerd",
-    "failed": "Archiveren in UwUDocs is mislukt: {{reason}}",
-    "error": "Dat is niet gelukt. Probeer het opnieuw."
-  },
-  "prm2": {
-    "allChats": "Alle chats",
-    "channel": "Kanaal",
-    "call": "Bellen",
-    "callIn": "Inkomend gesprek, {{duration}}",
-    "callOut": "Uitgaand gesprek, {{duration}}",
-    "cheatSheet": "Spiekbriefje",
-    "checkIn": "Ik heb van me laten horen",
-    "checkInShort": "Laten horen",
-    "checkedIn": "van je laten horen",
-    "columns": "Kolommen tonen",
-    "contacts_one": "{{count}} contact",
-    "contacts_other": "{{count}} contacten",
-    "deleted": "Bericht verwijderd",
-    "edited": "bewerkt",
-    "fullChat": "Hele chat tonen",
-    "matches_one": "{{count}} bericht gevonden",
-    "matches_other": "{{count}} berichten gevonden",
-    "messages_one": "{{count}} bericht",
-    "messages_other": "{{count}} berichten",
-    "noMatches": "Geen bericht past",
-    "noMessages": "Nog geen berichten",
-    "noText": "Alleen dat er contact was (geen tekst bewaard)",
-    "older": "Oudere berichten laden",
-    "openApp": "App openen",
-    "openIn": "Openen in {{channel}}",
-    "readOnly": "Alleen lezen. Antwoorden doe je in de app.",
-    "readOnlyHint": "Alleen lezen · openklappen voor de berichten",
-    "search": "Zoeken",
-    "searchChat": "In deze chat zoeken",
-    "searchChats": "In chats zoeken",
-    "them": "Geschreven door de ander",
-    "you": "Door jou",
-    "usually": "Meestal {{channel}}",
-    "usuallyTwo": "Meestal {{first}}, soms {{second}}",
-    "nav": {
-      "today": "Vandaag",
-      "channels": "Kanalen",
-      "channelsShort": "Kanalen",
-      "manage": "Kanalen & toewijzen",
-      "pages": "Pagina’s van contacten"
-    },
-    "builtin": {
-      "mail": "Mail",
-      "calendar": "Agenda",
-      "call": "Gesprekken",
-      "manual": "Met de hand",
-      "photos": "Foto’s"
-    },
-    "bridge": {
-      "ok": "Verbonden",
-      "needsLogin": "Inloggen",
-      "error": "Fout",
-      "none": "Zonder bridge",
-      "noneYet": "Nog geen bridge gemeld"
-    },
-    "icon": {
-      "message": "Tekstballon",
-      "chat": "Twee ballonnen",
-      "send": "Papieren vliegtuig",
-      "phone": "Telefoon",
-      "video": "Video",
-      "mic": "Microfoon",
-      "headphones": "Koptelefoon",
-      "camera": "Camera",
-      "users": "Groep",
-      "globe": "Wereldbol",
-      "mail": "Envelop",
-      "at": "Apenstaartje",
-      "hash": "Hekje",
-      "gamepad": "Controller",
-      "music": "Muziek",
-      "heart": "Hart",
-      "home": "Thuis",
-      "work": "Werk",
-      "school": "School"
-    },
-    "today": {
-      "title": "Vandaag bij je contacten",
-      "due_one": "{{count}} hoort graag van je",
-      "due_other": "{{count}} horen graag van je",
-      "noneDue": "Niemand wacht op een berichtje",
-      "birthdaySoon": "{{name}} is deze week jarig",
-      "reachOut": "Laat van je horen",
-      "all_one": "Alle {{count}}",
-      "all_other": "Alle {{count}}",
-      "lastContact": "laatst {{when}}",
-      "week": "Deze week",
-      "weekEmpty": "Geen verjaardagen of jubilea in de komende zeven dagen.",
-      "birthday": "{{name}} is jarig",
-      "birthdayAge_one": "{{name}} wordt {{count}}",
-      "birthdayAge_other": "{{name}} wordt {{count}}",
-      "anniversary": "Jubileum van {{name}}",
-      "anniversaryAge_one": "{{name}}: {{count}} jaar",
-      "anniversaryAge_other": "{{name}}: {{count}} jaar",
-      "planGift": "Cadeau plannen",
-      "open": "Open",
-      "nothingOpen": "Niets open. Fijn.",
-      "owesYou": "{{name}} is je {{amount}} schuldig",
-      "youOwe": "Je bent {{name}} {{amount}} schuldig",
-      "suggestions": "Voorstellen"
-    },
-    "capture": {
-      "label": "Vastleggen wat er gebeurd is",
-      "placeholder": "Vastleggen: ‘Koffie met Leni, ze verhuist in maart …’",
-      "about": "Wat is er met {{name}} gebeurd?",
-      "button": "Vastleggen",
-      "nothing": "Niets om vast te leggen gevonden. Noem iemand in de tekst.",
-      "title": "Dit bewaren?",
-      "intro": "Haal het vinkje weg waar iets niet klopt. Er wordt pas nu bewaard.",
-      "save_one": "{{count}} bewaren",
-      "save_other": "{{count}} bewaren",
-      "saved_one": "{{count}} item bewaard",
-      "saved_other": "{{count}} items bewaard"
-    },
-    "suggest": {
-      "none": "Nu geen voorstellen.",
-      "more": "Meer over dit voorstel",
-      "dismiss": "Negeren",
-      "never": "Niet meer voorstellen",
-      "byAi": "Voorstel van de AI",
-      "paidBy": "Van {{name}}: {{amount}}",
-      "paidTo": "Aan {{name}}: {{amount}}",
-      "payment": "Betaling",
-      "noDebt": "geen open schuld past",
-      "newDebt": "Als schuld toevoegen",
-      "matches": "past bij ‘{{title}}’ ({{amount}})",
-      "settle": "Afvinken",
-      "rest": "‘{{title}}’ {{amount}} → rest {{rest}}",
-      "subtract": "Aftrekken",
-      "rhythmDays_one": "Met {{name}} ongeveer elke dag",
-      "rhythmDays_other": "Met {{name}} ongeveer elke {{count}} dagen",
-      "rhythmWeeks_one": "Met {{name}} ongeveer elke week",
-      "rhythmWeeks_other": "Met {{name}} ongeveer elke {{count}} weken",
-      "rhythmWhy": "Als ritme overnemen?",
-      "yes": "Ja",
-      "take": "Overnemen",
-      "howWas": "Hoe was „{{title}}”?",
-      "happened": "Vastleggen",
-      "digest": "Weekoverzicht",
-      "digestDetail": "{{rhythm}} met een ritme, {{drifting}} al lang niet gesproken",
-      "seen": "Gelezen"
-    },
-    "assign": {
-      "title": "Van wie is dit?",
-      "intro": "Chats van afzenders die nog aan niemand zijn toegewezen. Niets wordt vanzelf toegewezen.",
-      "none": "Alles is toegewezen.",
-      "count_one": "{{count}} open",
-      "count_other": "{{count}} open",
-      "open_one": "{{count}} open",
-      "open_other": "{{count}} open",
-      "to": "{{name}}",
-      "other": "Iemand anders voor {{value}}",
-      "pick": "Iemand anders …",
-      "ignore": "Negeren"
-    },
-    "channels": {
-      "title": "Kanalen",
-      "intro": "Waar je met je contacten praat. Bridges leveren de chats, jij wijst ze één keer toe.",
-      "create": "Kanaal toevoegen",
-      "createShort": "Toevoegen",
-      "edit": "Kanaal instellen",
-      "settings": "Instellingen",
-      "empty": "Nog geen kanalen. Voeg er een toe voor elke plek waar je chat, met een naam en symbool naar keuze.",
-      "people": "Contacten",
-      "toAssign": "Toe te wijzen",
-      "signalsOnly": "Bewaart alleen dat er contact was, geen tekst.",
-      "name": "Naam",
-      "namePlaceholder": "bijv. Messenger",
-      "icon": "Symbool",
-      "color": "Kleur",
-      "colorN": "Kleur {{n}}",
-      "link": "Link om een chat te openen",
-      "linkHint": "{handle} staat voor de naam of het nummer van de persoon in dit kanaal. Optioneel.",
-      "storeText": "Tekst bewaren",
-      "storeTextHint": "Uit: alleen dat er contact was blijft, niet wat er geschreven is.",
-      "delete": "Kanaal verwijderen",
-      "deleteTitle": "‘{{name}}’ verwijderen?",
-      "deleteBody": "De chats, toewijzingen en contactdagen gaan mee, en het bridge-token werkt niet meer. Dit kan niet ongedaan worden.",
-      "problem": {
-        "name": "Geef het kanaal een naam.",
-        "link": "De link moet met https:// of http:// beginnen."
-      }
-    },
-    "token": {
-      "button": "Token",
-      "title": "Bridge-token",
-      "intro": "Met dit token schrijft een bridge de chats van ‘{{name}}’. Vul het in bij de instellingen van de bridge.",
-      "label": "Bridge-token",
-      "once": "Kopieer het nu: het wordt maar één keer getoond.",
-      "hidden": "Er is een token. Tonen kan niet meer; maak een nieuw als de bridge het nodig heeft.",
-      "missing": "Nog geen token.",
-      "warning": "Bridges zijn optioneel en staan uit. Ze loggen in met je eigen account bij een dienst, wat tegen de voorwaarden kan ingaan.",
-      "rotate": "Nieuw token",
-      "make": "Token maken",
-      "copied": "Token gekopieerd"
-    },
-    "toast": {
-      "checkedIn": "Genoteerd: je hebt van je laten horen bij {{name}}",
-      "assigned": "Toegewezen",
-      "accepted": "Klaar",
-      "channelCreated": "Kanaal ‘{{name}}’ toegevoegd",
-      "channelSaved": "Kanaal ‘{{name}}’ bewaard",
-      "channelDeleted": "Kanaal ‘{{name}}’ verwijderd"
-    },
-    "table": {
-      "name": "Naam",
-      "rhythm": "Ritme",
-      "last": "Laatste contact",
-      "next": "Hierna",
-      "everyDays_one": "Elke dag",
-      "everyDays_other": "Elke {{count}} dagen",
-      "birthdayIn_one": "Morgen jarig",
-      "birthdayIn_other": "Over {{count}} dagen jarig"
-    },
-    "photos": {
-      "title": "Fotobibliotheken",
-      "hint": "Dagen met foto’s van iemand tellen als contact. Alleen ‘foto’s met X op dag D’ wordt gebruikt, nooit de foto’s zelf.",
-      "add": "Fotobibliotheek koppelen",
-      "added": "Fotobibliotheek gekoppeld",
-      "removed": "Fotobibliotheek verwijderd",
-      "remove": "Verwijderen",
-      "test": "Testen",
-      "ok": "De bibliotheek is bereikbaar",
-      "failed": "De bibliotheek is niet bereikbaar: {{reason}}",
-      "kindLabel": "Bibliotheek",
-      "url": "Adres",
-      "urlProblem": "Vul het adres in met https://.",
-      "user": "Accountnaam",
-      "userProblem": "Vul de accountnaam in.",
-      "secretHint": "Wordt versleuteld bewaard en nooit meer getoond.",
-      "secretProblem": "Vul het in, zodat de server de bibliotheek kan vragen.",
-      "save": "Koppelen",
-      "kind": {
-        "immich": "Immich",
-        "photoprism": "PhotoPrism",
-        "synology": "Synology Photos"
-      },
-      "secret": {
-        "immich": "API-sleutel",
-        "photoprism": "App-wachtwoord",
-        "synology": "Wachtwoord of app-token"
-      }
-    },
-    "settings": {
-      "enabled": "Contacten als PRM",
-      "enabledHint": "Voegt Vandaag, kanalen, chats en voorstellen toe aan je adresboek. Uit is Contacten het gewone adresboek; wat bewaard is blijft en komt terug bij inschakelen.",
-      "isOn": "Aan",
-      "isOff": "Uit",
-      "start": "Startpagina",
-      "global": {
-        "title": "Voor heel UwUMail",
-        "hint": "Stelt alle onderdelen in één keer in.",
-        "quiet": "Rustig",
-        "balanced": "Gebalanceerd",
-        "all": "Alles aan"
-      },
-      "area": "Contacten",
-      "areaLabel": "Voorinstelling voor contacten",
-      "preset": {
-        "off": "Alles uit: geen herinneringen, voorstellen of AI.",
-        "balanced": "Gebalanceerd: herinneringen en voorstellen aan, chats alleen lokaal gelezen, bridges uit.",
-        "on": "Alles aan, ook gesprekslijst, fotobibliotheken en de AI-aanbieder voor chats.",
-        "custom": "Je eigen mix van de instellingen hieronder.",
-        "customName": "Eigen"
-      },
-      "key": {
-        "prm": {
-          "afterMeeting": "Na afspraken navragen",
-          "chatImport": "Deelmenu & chatexport",
-          "callLog": "Gesprekslijst (Android)",
-          "photos": "Fotobibliotheken",
-          "payments": "Betalingsvoorstellen",
-          "rhythm": "Ritmevoorstellen",
-          "cheatSheet": "Spiekbriefje voor afspraken",
-          "ai": {
-            "notes": "AI voor eigen notities",
-            "chats": "AI voor chats",
-            "mail": "AI voor mail & betalingen"
-          }
-        }
-      },
-      "hint": {
-        "prm": {
-          "afterMeeting": "‘Hoe was het?’ als melding na een afspraak.",
-          "chatImport": "Chatexports uit je messengers via het deelmenu.",
-          "callLog": "Gesprekken tellen als contact; alleen nummers van je contacten worden verstuurd.",
-          "photos": "Dagen met foto’s van iemand tellen als contact.",
-          "payments": "Betaalmails worden voorstellen om schulden af te vinken. Nooit vanzelf.",
-          "rhythm": "Hooguit één keer per persoon, alleen in het weekoverzicht.",
-          "cheatSheet": "Twee uur voor een afspraak: het laatste, wat open staat, waar je naar kunt vragen.",
-          "ai": {
-            "notes": "Maakt van wat je vastlegt items om af te vinken.",
-            "chats": "Nooit per bericht: als een chat stil wordt, voor afspraken, bij import.",
-            "mail": "Leest betaalmeldingen."
-          }
-        }
-      },
-      "choice": {
-        "off": "Uit",
-        "local": "Lokaal",
-        "claude": "Claude",
-        "weekly": "Weekoverzicht"
-      },
-      "bridges": "Kanalen & bridges",
-      "bridgesHint": "Geen voorinstelling zet bridges aan: ze hebben een container en een login nodig."
-    }
-  },
-  "space": {
-    "title": "Space",
-    "tasks": "Taken",
-    "capture": "Snel vastleggen",
-    "capturePlaceholder": "Wat speelt er in je hoofd?",
-    "captured": "In de inbox bewaard.",
-    "capturedHeading": "Vastgelegd",
-    "inboxEmpty": "Niets te sorteren. Wat je vastlegt, komt hier.",
-    "actionsFor": "Acties voor {{name}}",
-    "undo": "Ongedaan maken",
-    "loading": "Laden …",
-    "loadFailed": "Dit kon niet worden geladen.",
-    "view": {
-      "inbox": "Inbox",
-      "today": "Voor vandaag",
-      "soon": "Binnenkort",
-      "planned": "Gepland",
-      "someday": "Ooit",
-      "planner": "Planner",
-      "journal": "Dagboek",
-      "notes": "Notities",
-      "processed": "Gesorteerd",
-      "yearReview": "Terugblik",
-      "home": "Vandaag"
-    },
-    "empty": {
-      "today": "Vandaag hoeft er niets.",
-      "soon": "Niets voor deze week.",
-      "planned": "Niets gepland.",
-      "someday": "Nog geen ooit-ideeën."
-    },
-    "task": {
-      "add": "Taak toevoegen",
-      "addButton": "Toevoegen",
-      "new": "Nieuwe taak",
-      "edit": "Taak bewerken",
-      "untitled": "Zonder titel",
-      "done": "Klaar: {{title}}",
-      "checkedOff": "Afgevinkt.",
-      "moveTo": "Verplaatsen naar",
-      "addSub": "Subtaak toevoegen",
-      "delete": "Taak verwijderen",
-      "title": "Titel",
-      "notes": "Notities",
-      "due": "Vervalt",
-      "time": "Tijd",
-      "bucket": "Waar",
-      "parent": "Hoort bij",
-      "noParent": "Geen lijst",
-      "deleted": "Taak verwijderd.",
-      "repeating": "Herhalende taken vink je af in hun agenda-app.",
-      "dateDropped": "Deze lijst houdt geen datum, de datum vervalt.",
-      "readsAs": "Met deze datum komt de taak in {{bucket}}.",
-      "alert": "Herinneren op",
-      "alertTime": "Om",
-      "alertHint": "Zonder tijd om 9:00."
-    },
-    "note": {
-      "new": "Nieuwe notitie",
-      "edit": "Notitie bewerken",
-      "text": "Notitie",
-      "tags": "Tags",
-      "tagsHint": "Scheid tags met komma's.",
-      "allTags": "Alle",
-      "pin": "Vastzetten",
-      "unpin": "Losmaken",
-      "delete": "Notitie verwijderen",
-      "deleted": "Notitie verwijderd.",
-      "search": "Notities doorzoeken",
-      "empty": "Nog geen notities.",
-      "noMatch": "Geen notitie past.",
-      "keep": "Als notitie houden",
-      "toTask": "Er een taak van maken",
-      "madeTask": "Naar de taken verplaatst.",
-      "madeTaskNoteKept": "De taak is gemaakt, maar de notitie kon niet worden verwijderd.",
-      "tooManyTags": "Hoogstens {{count}} tags van elk tot {{chars}} tekens."
-    },
-    "journal": {
-      "date": "Dag",
-      "previous": "Vorige dag",
-      "next": "Volgende dag",
-      "placeholder": "Hoe was je dag?",
-      "private": "Privé",
-      "privateHint": "De AI leest privé-items nooit.",
-      "saved": "Bewaard.",
-      "earlier": "Items",
-      "empty": "Nog geen items.",
-      "taken": "Voor deze dag is er al een item.",
-      "delete": "Item verwijderen",
-      "deleted": "Notitie verwijderd.",
-      "prompt": "Vraag:",
-      "mood": "Stemming",
-      "moods": {
-        "1": "Slecht",
-        "2": "Niet zo goed",
-        "3": "Oké",
-        "4": "Goed",
-        "5": "Super"
-      },
-      "photos": "Foto’s",
-      "photoAdd": "Foto’s toevoegen",
-      "photoOpen": "Foto {{n}} openen",
-      "photoRemove": "Foto {{n}} verwijderen",
-      "photoSkipped": "Alleen afbeeldingen tot {{mb}} MB, hooguit {{count}} per item."
-    },
-    "planner": {
-      "day": "Dag",
-      "week": "Week",
-      "previous": "Eerder",
-      "next": "Later",
-      "events": "Afspraken",
-      "due": "Vervalt",
-      "allDay": "Hele dag",
-      "nothing": "Niets gepland.",
-      "writeJournal": "In het dagboek schrijven"
-    },
-    "error": {
-      "generic": "Dat lukte niet. Probeer het opnieuw.",
-      "quota": "Space is vol.",
-      "notFound": "Het is al weg.",
-      "invalid": "De server nam dat niet aan.",
-      "connection": "Geen verbinding met de server.",
-      "noAi": "Hiervoor is geen AI-assistent ingesteld."
-    },
-    "limitReached": "De eerste {{count}} worden getoond.",
-    "sorting": "Wordt gesorteerd …",
-    "sort": "Sorteren",
-    "sortAgain": "Opnieuw sorteren",
-    "sortAll": "Alles sorteren",
-    "sortError": {
-      "nothingFound": "De AI vond er niets in om toe te voegen.",
-      "overQuota": "De AI-limiet voor vandaag is bereikt.",
-      "unavailable": "Er is geen AI-assistent ingesteld.",
-      "failed": "Sorteren is niet gelukt."
-    },
-    "result": {
-      "kind": {
-        "SpaceTask": "Taak",
-        "CalendarEvent": "Afspraak",
-        "EventSuggestion": "Voorgestelde afspraak",
-        "SpaceNote": "Notitie",
-        "Journal": "Dagboek"
-      },
-      "item": "{{kind}} ‘{{title}}’",
-      "became": "Dit werd: {{list}}",
-      "undone": "Terug in de inbox.",
-      "empty": "De AI heeft nog niets gesorteerd.",
-      "hint": "Wat de AI van je notities heeft gemaakt. Ongedaan maken zet een notitie terug in de inbox.",
-      "made": "Dit werd",
-      "undo": "Ongedaan maken",
-      "addEvent": "In de agenda"
-    },
-    "settings": {
-      "preset": "Voorinstelling",
-      "presets": {
-        "off": "Rustig: geen AI, geen stemming, foto’s of vragen, geen avond- of jaarterugblik.",
-        "balanced": "Gebalanceerd: AI sorteert, stemming, foto’s en de vraag van de dag uit de lijst.",
-        "on": "Alles aan: vragen van de AI en de avondterugblik erbij.",
-        "custom": "Je eigen mix van de instellingen hieronder."
-      },
-      "key": {
-        "space": {
-          "ai": "Notities laten sorteren door de AI",
-          "journal": {
-            "mood": "Stemming in het dagboek",
-            "photos": "Foto’s in het dagboek",
-            "review": "Avondterugblik",
-            "prompts": "Schrijfvragen"
-          },
-          "review": {
-            "december": "Jaarterugblik in december"
-          }
-        }
-      },
-      "hint": {
-        "space": {
-          "ai": "De assistent maakt van wat je vastlegt taken, herinneringen, afspraken, notities of dagboekitems. De tekst gaat naar de ingestelde aanbieder. Privé-dagboekitems leest hij nooit.",
-          "journal": {
-            "mood": "Kies hoe je dag was, van 😞 tot 😄.",
-            "photos": "Afbeeldingen bij een item, versleuteld opgeslagen op de server.",
-            "review": "Eén keer per dag vraagt een melding wat je gedaan hebt en biedt aan de rest naar morgen te schuiven.",
-            "prompts": "Een vraag boven het item om te beginnen. Vragen van de AI lezen je laatste drie items die niet privé zijn."
-          },
-          "review": {
-            "december": "In december vraagt een melding of de AI je jaar moet samenvatten. Pas als je ja zegt, gaat er iets naar de aanbieder."
-          }
-        }
-      },
-      "reviewTime": "Tijd van de avondterugblik",
-      "prompts": {
-        "off": "Uit",
-        "list": "Vraag van de dag",
-        "ai": "Door de AI geschreven"
-      }
-    },
-    "reminder": {
-      "toast": "Herinnering: {{title}}",
-      "open": "Openen"
-    },
-    "links": {
-      "title": "Koppelingen",
-      "add": "Koppelen",
-      "remove": "Koppeling met {{title}} verwijderen",
-      "gone": "Verwijderd",
-      "search": "Contacten, mails, afspraken zoeken",
-      "untitled": "(geen titel)",
-      "none": "Niets gevonden.",
-      "inSpace": "In Space",
-      "journalOf": "Dagboek van {{date}}",
-      "accept": "{{title}} koppelen"
-    },
-    "review": {
-      "title": "Wat heb je vandaag gedaan?",
-      "open": "Avondterugblik",
-      "done_one": "Gedaan ({{count}})",
-      "done_other": "Gedaan ({{count}})",
-      "noneDone": "Vandaag niets afgevinkt. Ook goed.",
-      "left_one": "Nog open ({{count}})",
-      "left_other": "Nog open ({{count}})",
-      "allDone": "Niets meer open voor vandaag.",
-      "moveRest_one": "Rest naar morgen",
-      "moveRest_other": "Rest naar morgen",
-      "moved_one": "{{count}} taak naar morgen verplaatst.",
-      "moved_other": "{{count}} taken naar morgen verplaatst."
-    },
-    "yearReview": {
-      "earlier": "Eerdere terugblikken",
-      "empty": "Nog geen terugblik.",
-      "titleFor": "Terugblik {{years}}",
-      "writing": "Wordt geschreven",
-      "failedTag": "Mislukt",
-      "pick": "Op welke jaren wil je terugkijken?",
-      "hint": "De assistent leest je afgeronde taken, notities en dagboekitems van die jaren. Privé-items leest hij nooit.",
-      "start": "Terugblik schrijven",
-      "retry": "Opnieuw proberen",
-      "all": "Alle terugblikken",
-      "delete": "Terugblik verwijderen",
-      "deleted": "Terugblik verwijderd.",
-      "deleteTitle": "Terugblik verwijderen?",
-      "deleteBody": "Hij is dan voorgoed weg. Een nieuwe kost weer je AI-tegoed.",
-      "pending": "Je terugblik wordt geschreven. Dat kan een minuut of twee duren. Je kunt intussen verder met iets anders.",
-      "done": "Gedaan",
-      "doneIn": "Taken gedaan in {{year}}",
-      "alsoWrote": "Notities: {{notes}} · Dagboek: {{entries}}",
-      "themes": "Thema’s",
-      "people": "Mensen",
-      "openContact": "Contact {{name}} openen",
-      "highlights": "Hoogtepunten",
-      "comparison": "Vergeleken",
-      "badge": "Terugblik",
-      "offer": "Je jaar in een terugblik?",
-      "offerOpen": "Bekijken",
-      "error": {
-        "nothingFound": "In deze jaren is er niets waarop de assistent kan terugkijken.",
-        "overQuota": "De daglimiet van je AI-aanbieder is bereikt. Probeer het morgen opnieuw.",
-        "unavailable": "Er is nu geen AI-aanbieder bereikbaar. Probeer het later opnieuw.",
-        "failed": "De terugblik is mislukt. Probeer het opnieuw.",
-        "running": "Er wordt al een terugblik geschreven. Wacht tot die klaar is."
-      }
-    },
-    "top": {
-      "tasks": "Taken",
-      "more": "Meer"
-    },
-    "home": {
-      "due": "Vandaag te doen",
-      "inbox": "Inbox",
-      "journal": "Dagboek",
-      "upcoming": "Binnenkort",
-      "all": "Alle ({{count}})",
-      "write": "Schrijven",
-      "openPlanner": "Planner",
-      "dayReview": "Dagterugblik",
-      "yearReview": "Jaaroverzicht"
-    },
-    "captureSend": "Opslaan",
-    "captureSendHint": "Enter slaat op, Shift+Enter nieuwe regel"
+    "file": "In {{service}} archiveren",
+    "filed": "In {{service}} gearchiveerd",
+    "failed": "Archiveren in {{service}} is mislukt: {{reason}}",
+    "error": "Dat is niet gelukt. Probeer het opnieuw.",
+    "alreadyFiled": "Staat al in {{service}}",
+    "fileAgain": "Toch opnieuw archiveren",
+    "newAddress": "Nieuw adres",
+    "saveAddress": "Adres opslaan",
+    "saved": "Adres opgeslagen",
+    "disconnectTitle": "Ontkoppelen van {{service}}?",
+    "disconnectConfirm": "UwUMail archiveert dan niets meer in {{service}}. Al gearchiveerde documenten blijven daar.",
+    "disconnected": "Ontkoppeld van {{service}}"
   }
 }

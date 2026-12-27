@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import type { ContactInput, ContactRecord } from "@/backend/types";
 import { translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
@@ -24,8 +25,6 @@ export function useContacts() {
   const { data: available = false } = useContactsAvailable();
   return useQuery({ queryKey: queryKeys.contacts, queryFn: () => backend().contacts(), enabled: available });
 }
-
-const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Saving and deleting contacts, with the toasts and the refresh after each. */
 export function useContactActions() {
@@ -60,7 +59,7 @@ export function useContactActions() {
       );
       return true;
     } catch (error) {
-      toast(translate("contacts.toast.failed", { reason: reason(error) }), "error");
+      toast(translate("contacts.toast.failed", { reason: errorText(error) }), "error");
       return false;
     }
   };
@@ -72,7 +71,7 @@ export function useContactActions() {
       toast(translate("contacts.toast.saved"), "success");
       return true;
     } catch (error) {
-      toast(translate("contacts.toast.failed", { reason: reason(error) }), "error");
+      toast(translate("contacts.toast.failed", { reason: errorText(error) }), "error");
       await refresh();
       return false;
     }
@@ -86,7 +85,7 @@ export function useContactActions() {
       toast(translate("contacts.toast.deleted", { name: contact.displayName }), "success");
       return true;
     } catch (error) {
-      toast(translate("contacts.toast.failed", { reason: reason(error) }), "error");
+      toast(translate("contacts.toast.failed", { reason: errorText(error) }), "error");
       return false;
     }
   };

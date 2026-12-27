@@ -17,9 +17,7 @@
       "calendar": "日历",
       "contacts": "联系人",
       "shipments": "包裹",
-      "news": "新闻",
-      "receipts": "票据",
-      "space": "Space"
+      "news": "新闻"
     },
     "scheduled": "定时发送",
     "searchAll": "搜索所有邮箱",
@@ -59,14 +57,14 @@
         "body": "连接恢复后，你的邮件会显示在这里。"
       }
     },
-    "count_other": "{{count}} 封邮件",
     "selected_other": "已选择 {{count}} 项",
     "clearSelection": "取消选择",
     "filterMenu": "筛选和视图",
     "filterGroup": "筛选",
     "viewGroup": "视图",
     "clearFilter": "移除筛选",
-    "chosen": "已选择"
+    "chosen": "已选择",
+    "loadFailed": "无法加载邮件。"
   },
   "reader": {
     "empty": {
@@ -96,11 +94,7 @@
     "remoteTrustDomain": "来自 {{domain}} 的所有地址",
     "remoteTrustedAddress": "今后将加载来自 {{email}} 的图片",
     "remoteTrustedDomain": "今后将加载来自 {{domain}} 的图片",
-    "remoteLoadingAddress": "已加载图片，因为 {{email}} 在你的列表中",
-    "remoteLoadingDomain": "已加载图片，因为 {{domain}} 在你的列表中",
     "remoteUntrust": "停止",
-    "remoteUntrustedAddress": "来自 {{email}} 的图片已重新被阻止",
-    "remoteUntrustedDomain": "来自 {{domain}} 的图片已重新被阻止",
     "showQuote": "显示引用（{{count}} 行）",
     "remoteProgress": "正在加载图片 {{done}}/{{total}}",
     "attachments_other": "{{count}} 个附件",
@@ -198,7 +192,9 @@
     },
     "companyFooter": "发送时服务器会添加你所在组织的页脚。",
     "attachFailed": "无法读取该文件，因此未添加任何附件。",
-    "attachTooBig": "{{name}} 超过了服务器允许的大小（{{limit}}）。"
+    "attachTooBig": "{{name}} 超过了服务器允许的大小（{{limit}}）。",
+    "unfinishedRecipient": "收件人栏中仍有不是邮箱地址的文字。请补全或删除。",
+    "attachReading": "正在添加文件…"
   },
   "toast": {
     "sent": "邮件已发送",
@@ -211,7 +207,6 @@
     "draftDiscarded": "草稿已舍弃",
     "draftOpenFailed": "无法打开草稿。{{reason}}",
     "draftGone": "此会话中已没有草稿。",
-    "open": "打开",
     "movedCount_other": "已将 {{count}} 封邮件移至“{{folder}}”",
     "markedSpam": "已标为垃圾邮件",
     "markedNotSpam": "已移回收件箱",
@@ -230,7 +225,8 @@
     "undoTooLate": "太迟了——邮件已经发出。",
     "sending": "正在发送邮件…",
     "scheduled": "将于 {{time}} 发送",
-    "undoFailed": "无法撤回邮件。{{reason}}"
+    "undoFailed": "无法撤回邮件。{{reason}}",
+    "unsubscribeArchiveFailed": "已退订，但归档失败：{{reason}}"
   },
   "status": {
     "syncing": "正在检查邮件",
@@ -352,12 +348,12 @@
     "assistant": "AI 助手",
     "detectEvents": "识别邮件中的日程",
     "detectEventsDesc": "像“10月17日周五 19:30”或“10月6日至9日”这样的日期会加下划线，并建议添加到日历，图片中的文字也包括在内。这是按固定规则完成的，不使用 AI；只有你要求时，AI 助手才会读取邮件。",
-    "shipments": "包裹和票据",
-    "shipmentsDesc": "从发货邮件中识别包裹，从付款邮件中识别付款、发票和退款。显示在“包裹”和“票据”中，并在邮件上方提示。这在服务器上完成。",
+    "shipments": "包裹识别",
+    "shipmentsDesc": "从发货邮件中识别包裹，显示在“包裹”中，并在邮件上方提示。这在服务器上完成。",
     "shipmentsArchive": "归档物流邮件",
     "shipmentsArchiveDesc": "物流邮件不在收件箱中显示，而是与包裹一起显示。送达 30 天后保留在归档的“Pakete”中。关闭：移至废纸篓。发票始终保留。",
     "shipmentsOffTitle": "关闭包裹识别？",
-    "shipmentsOffBody": "已找到的包裹会从服务器删除，其他应用（如 Home Assistant）中也会删除。你的邮件保持不变。票据会保留，重新开启后即可恢复。",
+    "shipmentsOffBody": "已找到的包裹会从服务器删除，其他应用（如 Home Assistant）中也会删除。你的邮件保持不变。",
     "shipmentsOff": "关闭并删除",
     "labels": "标签",
     "font": "字体",
@@ -390,9 +386,7 @@
     "mailboxes": "邮箱",
     "mailboxesDesc": "侧边栏中邮箱的排列顺序。",
     "news": "新闻",
-    "uwudocs": "UwUDocs",
-    "contacts": "联系人",
-    "space": "Space"
+    "uwudocs": "存档文件"
   },
   "theme": {
     "system": "系统",
@@ -456,9 +450,7 @@
     "contactsPrevious": "上一个联系人",
     "label": "加标签",
     "markAllRead": "全部标为已读",
-    "snooze": "稍后提醒",
-    "capture": "快速记录",
-    "goSpace": "前往 Space"
+    "snooze": "稍后提醒"
   },
   "palette": {
     "placeholder": "输入命令",
@@ -467,7 +459,6 @@
   "common": {
     "cancel": "取消",
     "close": "关闭",
-    "remove": "移除",
     "retry": "重试",
     "yesterday": "昨天",
     "save": "保存",
@@ -579,7 +570,6 @@
     },
     "more": "更多",
     "actions": "操作",
-    "replyAllShort": "全部",
     "reader": {
       "label": "标签",
       "previous": "上一封邮件",
@@ -889,7 +879,7 @@
       "times_other": "{{count}} 次"
     },
     "problem": {
-      "end": "结束时间必须晚于开始时间。",
+      "end": "结束时间不能早于开始时间。",
       "repeat": "请检查重复设置：间隔、日期和结束条件。",
       "name": "请为日历命名。"
     },
@@ -966,17 +956,6 @@
       "include": "导入",
       "done_other": "已导入 {{count}} 个生日",
       "partly": "已导入 {{done}} 个，{{failed}} 个失败。相应的日程仍在。"
-    },
-    "prm": {
-      "title": "人际日历",
-      "auto": "专用日历",
-      "off": "不放入日历",
-      "activitiesCalendar": "活动存入",
-      "remindersCalendar": "提醒存入",
-      "openContact": "打开联系人",
-      "activity": "活动",
-      "reminder": "提醒",
-      "stayInTouch": "保持联系"
     }
   },
   "contacts": {
@@ -1014,7 +993,6 @@
     "locality": "城市",
     "country": "国家/地区",
     "birthday": "生日",
-    "birthdayWithoutYear": "{{date}}（无年份）",
     "clearBirthday": "移除生日",
     "addressBook": "通讯录",
     "note": "备注",
@@ -1042,6 +1020,12 @@
     "nameless": "（无姓名）",
     "pick": "请在左侧选择一个联系人。",
     "groupReadOnly": "这是一个群组。群组在这里只能查看。",
+    "export": "导出为 vCard",
+    "mails": {
+      "title": "与此联系人的邮件",
+      "empty": "还没有与此联系人往来的邮件。",
+      "failed": "无法加载邮件。"
+    },
     "showContact": "显示联系人",
     "addSender": "添加到联系人",
     "addCard": "添加到联系人",
@@ -1054,6 +1038,7 @@
     "toast": {
       "created": "联系人已保存",
       "saved": "联系人已更新",
+      "exported": "vCard 已保存",
       "deleted": "已删除“{{name}}”",
       "failed": "操作失败。{{reason}}",
       "show": "显示",
@@ -1081,7 +1066,17 @@
     "reminderDayBefore": "提前 1 天",
     "reminderWeekBefore": "提前 1 周",
     "reminderOther_other": "提前 {{count}} 天的 {{time}}",
-    "remindersHint": "在所有使用生日日历的设备上提醒。"
+    "remindersHint": "在所有使用生日日历的设备上提醒。",
+    "social": "社交资料",
+    "website": "网站",
+    "nicknames": "昵称",
+    "nicknamesHint": "多个用逗号分隔",
+    "pronouns": "代词",
+    "department": "部门",
+    "addSocial": "添加资料",
+    "service": "平台",
+    "profile": "用户名或链接",
+    "addWebsite": "添加网站"
   },
   "scheduled": {
     "title": "定时邮件",
@@ -1168,7 +1163,7 @@
     "label": "网页邮箱关闭时也通知我新邮件",
     "description": "即使没有打开 {{brand}} 标签页，浏览器也会提示收件箱里的新邮件。经过浏览器推送服务的只有“有变化”这一消息；发件人和主题直接来自你的服务器。",
     "showContent": "显示发件人和主题",
-    "showContentDesc": "关闭后，通知只会说明有新邮件到达。提醒、回顾和审批通知也不会显示标题或详情。",
+    "showContentDesc": "关闭后，通知只会说明有新邮件到达或有待审批的请求。",
     "enabled": "通知已开启",
     "problem": {
       "unsupported": "此浏览器无法显示网站通知。在 iPhone 或 iPad 上，请先把网页邮箱添加到主屏幕，再从那里打开。",
@@ -1181,10 +1176,7 @@
       "newMails": "{{count}} 封新邮件",
       "noSubject": "（无主题）",
       "hidden": "打开 {{brand}} 阅读。",
-      "approval": "一个 AI 助手正在等待你的审批",
-      "reminder": "提醒",
-      "review": "今天完成了什么？",
-      "yearReview": "回顾你的这一年？"
+      "approval": "一个 AI 助手正在等待你的审批"
     }
   },
   "masked": {
@@ -1744,7 +1736,6 @@
     },
     "group": {
       "on": "按标签分组",
-      "off": "取消按标签分组",
       "none": "无标签"
     },
     "quick": {
@@ -2090,7 +2081,8 @@
     "webmailDisabled": "此账户的网页邮箱已关闭。",
     "tooLate": "邮件已在发送途中，无法撤回。",
     "internalOnly": "此账户只能发送到本服务器上的地址。",
-    "stateMismatch": "该内容在此期间已在别处被更改。请重试。"
+    "stateMismatch": "该内容在此期间已在别处被更改。请重试。",
+    "stoppedInSent": "已停止发送，但邮件仍在“已发送”中。请重试。"
   },
   "backups": {
     "open": "在备份中搜索",
@@ -2283,226 +2275,8 @@
       "title": "已学习的包裹发件人",
       "hint": "这些发件人的邮件将始终检查包裹。",
       "remove": "移除：{{sender}}"
-    }
-  },
-  "prm": {
-    "favorites": "收藏",
-    "favorite": "收藏",
-    "more": "更多",
-    "exportVcard": "导出为 vCard",
-    "archiveIt": "归档",
-    "unarchive": "移出归档",
-    "tabs": "联系人视图",
-    "tab": {
-      "overview": "概览",
-      "history": "往来记录",
-      "plan": "计划"
     },
-    "filters": "筛选",
-    "onlyFavorites": "收藏",
-    "overdue": "该联系了",
-    "archive": "归档",
-    "sort": "排序",
-    "favoritesFirst": "收藏优先",
-    "noneOverdue": "目前没有人在等你的消息",
-    "dueSince_zero": "今天该联系了",
-    "dueSince_other": "已超期 {{count}} 天",
-    "dueOn": "{{date}} 该联系",
-    "logActivityFor": "记录与 {{name}} 的活动",
-    "lastContact": "上次联系：{{when}}（{{source}}）",
-    "noContact": "尚无联系",
-    "source": {
-      "mail": "邮件",
-      "event": "日程",
-      "activity": "活动"
-    },
-    "stayInTouch": "保持联系",
-    "customDays": "每隔几天",
-    "every": {
-      "off": "未设置",
-      "custom": "自定义",
-      "d7": "每周",
-      "d14": "每 2 周",
-      "d30": "每月",
-      "d91": "每 3 个月",
-      "d182": "每 6 个月",
-      "d365": "每年"
-    },
-    "tags": "标签",
-    "social": "社交资料",
-    "website": "网站",
-    "section": {
-      "relationships": "身边的人",
-      "pets": "宠物",
-      "howMet": "如何相识",
-      "work": "工作",
-      "food": "饮食",
-      "contactInfo": "联系方式",
-      "addresses": "地址",
-      "notes": "备注",
-      "reminders": "提醒",
-      "tasks": "任务",
-      "gifts": "礼物",
-      "debts": "欠款"
-    },
-    "none": "暂无",
-    "add": "添加",
-    "addKind": "添加{{kind}}",
-    "editKind": "编辑{{kind}}",
-    "openContact": "打开 {{name}}",
-    "introducedBy": "由 {{name}} 介绍",
-    "pinned": "已置顶",
-    "kind": {
-      "note": "备注",
-      "relationship": "关系",
-      "pet": "宠物",
-      "lifeEvent": "人生大事",
-      "activity": "活动",
-      "reminder": "提醒",
-      "task": "任务",
-      "gift": "礼物",
-      "debt": "欠款"
-    },
-    "relation": {
-      "partner": "伴侣",
-      "spouse": "配偶",
-      "exPartner": "前任",
-      "parent": "父母",
-      "child": "子女",
-      "sibling": "兄弟姐妹",
-      "grandparent": "祖父母",
-      "grandchild": "孙辈",
-      "auntUncle": "叔伯姑姨",
-      "nieceNephew": "侄甥",
-      "cousin": "堂表亲",
-      "inLaw": "姻亲",
-      "godparent": "教父母",
-      "godchild": "教子女",
-      "friend": "朋友",
-      "bestFriend": "挚友",
-      "colleague": "同事",
-      "boss": "上司",
-      "report": "下属",
-      "mentor": "导师",
-      "mentee": "学员",
-      "neighbor": "邻居",
-      "acquaintance": "熟人",
-      "other": "其他"
-    },
-    "species": {
-      "dog": "狗",
-      "cat": "猫",
-      "bird": "鸟",
-      "fish": "鱼",
-      "rabbit": "兔子",
-      "rodent": "啮齿动物",
-      "reptile": "爬行动物",
-      "horse": "马",
-      "other": "其他"
-    },
-    "category": {
-      "work": "工作",
-      "education": "教育",
-      "family": "家庭",
-      "relationship": "感情",
-      "home": "居家",
-      "health": "健康",
-      "travel": "旅行",
-      "achievement": "成就",
-      "loss": "失去",
-      "other": "其他"
-    },
-    "loading": "加载中…",
-    "noHistory": "还没有邮件或活动",
-    "noSubject": "（无主题）",
-    "loadMore": "加载更早的",
-    "repeats": "重复",
-    "past": "已过",
-    "taskDone": "已完成：{{title}}",
-    "doneCount_other": "已完成 {{count}} 项",
-    "settledCount_other": "已结清 {{count}} 笔",
-    "gift": {
-      "idea": "想法",
-      "given": "已送出",
-      "received": "已收到"
-    },
-    "debt": {
-      "iOwe": "我欠",
-      "owesMe": "欠我"
-    },
-    "debtSum": {
-      "iOwe": "你欠 {{amount}}",
-      "owesMe": "欠你 {{amount}}"
-    },
-    "field": {
-      "title": "标题",
-      "titleOptional": "标题（可选）",
-      "note": "备注",
-      "pinned": "置顶",
-      "relation": "关系",
-      "label": "此人对其而言是",
-      "person": "人",
-      "nameOnly": "不在你的联系人中",
-      "name": "姓名",
-      "species": "种类",
-      "birthday": "生日",
-      "category": "类别",
-      "date": "日期",
-      "time": "时间",
-      "duration": "时长（分钟）",
-      "text": "内容",
-      "repeat": "重复",
-      "interval": "间隔",
-      "emailAlert": "同时发邮件提醒",
-      "due": "截止",
-      "done": "已完成",
-      "giftState": "状态",
-      "occasion": "场合",
-      "url": "链接",
-      "amount": "金额",
-      "currency": "币种",
-      "debtDirection": "谁欠谁",
-      "settled": "已结清",
-      "nicknames": "昵称",
-      "nicknamesHint": "多个用逗号分隔",
-      "pronouns": "代词",
-      "department": "部门",
-      "addSocial": "添加资料",
-      "addWebsite": "添加网站",
-      "service": "平台",
-      "profile": "用户名或链接",
-      "tagsHint": "标签只有你能看到。按回车或输入逗号即可添加。",
-      "removeTag": "移除 {{tag}}",
-      "when": "时间",
-      "whenHint": "日期、月份或年份",
-      "introducedBy": "介绍人",
-      "introducedByName": "姓名",
-      "context": "地点或经过"
-    },
-    "repeat": {
-      "none": "一次",
-      "week": "每周",
-      "month": "每月",
-      "year": "每年"
-    },
-    "pairedHint": "此人已双向关联，可在任一张名片上修改。",
-    "delete": "删除",
-    "reallyDelete": "确认删除",
-    "error": {
-      "required": "请填写此项。",
-      "tooLong": "内容过长。",
-      "url": "请输入以 http:// 或 https:// 开头的链接。",
-      "amount": "请输入金额，例如 12.50。",
-      "currency": "请输入三个字母的币种代码，例如 EUR。",
-      "duration": "请输入整数分钟。",
-      "interval": "请输入不小于 1 的整数。"
-    },
-    "toast": {
-      "saved": "已保存",
-      "deleted": "已删除",
-      "archived": "已归档",
-      "unarchived": "已移出归档"
-    }
+    "loadFailed": "无法加载包裹。"
   },
   "approvals": {
     "title": "AI 助手的审批",
@@ -2533,7 +2307,6 @@
       "invite": "发送邀请",
       "respond": "回复邀请",
       "cancel": "取消日程",
-      "prmDelete": "删除联系人笔记",
       "unknown": "其他"
     },
     "result": {
@@ -2586,7 +2359,6 @@
     "deleteCount_other": "以下 {{count}} 封邮件将被删除：",
     "trashCount_other": "将清空废纸篓：{{count}} 封邮件，永久删除。",
     "more_other": "还有 {{count}} 封",
-    "prmCount_other": "以下 {{count}} 条笔记将被删除：",
     "vacation": {
       "state": "自动回复",
       "on": "开启",
@@ -2741,716 +2513,40 @@
       "opmlDesc": "从其他阅读器迁移或备份来源。",
       "import": "导入",
       "export": "导出"
-    }
-  },
-  "receipts": {
-    "labels": {
-      "paidTo": "{amount} 付给 {payee}",
-      "refundFrom": "{payee} 退回 {amount}",
-      "invoiceTo": "{amount} 付给 {payee}",
-      "via": "通过 {method} 支付",
-      "refund": "退款",
-      "invoice": "发票",
-      "business": "公务",
-      "transaction": "交易 ID {id}",
-      "copyTransaction": "复制交易 ID",
-      "toShipment": "查看包裹",
-      "invoicePdf": "发票 (PDF)",
-      "rowPaid": "已付 {amount}",
-      "rowRefund": "已退 {amount}",
-      "rowInvoice": "发票 {amount}",
-      "total": "合计 {amount}",
-      "purgeOn": "将于 {date} 永久删除",
-      "deleteTitle": "删除公务票据？",
-      "deleteWarning": "公务票据 – 德国法律 (GoBD) 要求最长保存 10 年。",
-      "deleteAnyway": "仍然删除",
-      "deleteConfirmLead": "票据会在回收站保留 {days} 天，之后永久删除。",
-      "deleteSecured": "我已在别处保存了这张票据",
-      "deleteFinal": "移到回收站（{days} 天）",
-      "cancel": "取消"
     },
-    "export": "导出",
-    "loadFailed": "无法加载收据。",
-    "incomplete": "并非所有收据都已加载。请缩小时间范围，月度合计才会准确。",
-    "trash": "回收站",
-    "back": "返回票据",
-    "filter": {
-      "label": "筛选",
-      "year": "年份",
-      "month": "月份",
-      "allMonths": "所有月份",
-      "business": "仅公务",
-      "search": "搜索票据",
-      "searchHint": "收款方、编号或支付方式"
-    },
-    "empty": {
-      "title": "还没有票据",
-      "body": "邮件中的付款、发票和退款会自动显示在这里。",
-      "filtered": "此筛选下没有票据。",
-      "trash": "回收站是空的。"
-    },
-    "trashHint": "已删除的公务票据会在这里保留 {{days}} 天，之后由服务器永久删除。",
-    "restore": "恢复",
-    "actions": "{{payee}} 票据的操作",
-    "toMail": "查看邮件",
-    "delete": "删除",
-    "deleteTitle": "删除票据？",
-    "deleteBody": "将删除 {{payee}} 的票据。邮件保持不变。",
-    "remember": "记住此商家",
-    "rememberHint": "之后来自 {{payee}} 的新票据会自动标为公务。",
-    "otherTotals": "其他货币：{{list}}",
-    "shipmentList": "票据",
-    "toast": {
-      "remembered": "今后 {{payee}} 的票据都标为公务",
-      "forgotten": "不再记住 {{payee}}",
-      "restored": "票据已恢复",
-      "trashed": "在回收站中保留至 {{date}}",
-      "deleted": "票据已删除",
-      "exported": "导出已下载"
-    },
-    "error": {
-      "forbidden": "这张票据已在回收站中。期限到后服务器会自动删除。",
-      "notFound": "这张票据已不存在。",
-      "tooLarge": "一个文件中的票据太多。请选择更短的时间段。"
-    },
-    "exportDialog": {
-      "title": "导出票据",
-      "span": "时间段",
-      "month": "月份",
-      "year": "年份",
-      "free": "自定义",
-      "from": "从",
-      "to": "到",
-      "invalid": "结束日期早于开始日期。",
-      "format": "格式",
-      "csv": "CSV",
-      "zip": "ZIP（含 PDF）",
-      "business": "仅公务票据",
-      "button": "导出"
-    },
-    "copied": "已复制交易 ID",
-    "markBusiness": "标为公务",
-    "unmarkBusiness": "取消公务",
-    "forget": "不再记住此商家",
-    "desk": {
-      "view": "视图",
-      "views": {
-        "all": "所有收据",
-        "business": "商务",
-        "noPdf": "无 PDF"
-      },
-      "kind": "类型",
-      "kinds": {
-        "payment": "付款",
-        "invoice": "发票",
-        "refund": "退款"
-      },
-      "span": "时间段",
-      "count_other": "{{count}} 张收据",
-      "forTax": "用于报税",
-      "yearSpend": "{{year}} 年支出",
-      "average": "每月平均 {{amount}}",
-      "choose": "请在左侧选择一张收据。",
-      "unknownPayee": "未知收款方",
-      "date": "日期",
-      "method": "付款方式",
-      "number": "编号 {{ref}}",
-      "order": "订单",
-      "transaction": "交易",
-      "tags": "标签",
-      "source": "来源",
-      "noPdf": "此收据没有 PDF。",
-      "savePdf": "保存 PDF",
-      "linked": "相关"
-    }
+    "sourcesFailed": "无法加载来源。"
   },
   "uwudocs": {
-    "intro": "将邮件和附件存入你的 UwUDocs。UwUMail 只能向其中添加文件,无法读取任何内容。",
+    "intro": "一键将邮件和附件存入你的文档库。UwUMail 只会向其中添加文件。",
+    "service": "服务",
     "code": "配对码",
     "codeHint": "在 UwUDocs 中打开“连接 UwUMail”,然后将显示的代码粘贴到这里。",
     "url": "地址(可选)",
     "urlHint": "仅当 UwUMail 通过其他地址(例如内部地址)访问 UwUDocs 时填写。",
+    "address": "地址",
+    "token": "API 令牌",
+    "tokenHint": {
+      "paperless": "在 Paperless-ngx 的“我的个人资料”中查看。",
+      "papra": "在 Papra 中创建一个可添加文档的 API 密钥。"
+    },
+    "organizationId": "组织 ID",
+    "organizationIdHint": "在 Papra 地址栏的“/organizations/”之后。",
     "connect": "连接",
-    "connected": "已连接到 {{url}}",
-    "autoReceipts": "自动存档票据",
-    "autoReceiptsDesc": "UwUMail 识别为票据的邮件会自动存入 UwUDocs:有 PDF 就存 PDF,没有就存整封邮件。",
+    "connected": "已连接到 {{service}}",
     "lastSent": "上次存档 {{time}}",
     "lastError": "上次错误:{{error}}",
     "disconnect": "断开连接",
-    "file": "存入 UwUDocs",
-    "filed": "已存入 UwUDocs",
-    "failed": "无法存入 UwUDocs:{{reason}}",
-    "error": "操作未成功,请重试。"
-  },
-  "prm2": {
-    "allChats": "所有聊天",
-    "channel": "渠道",
-    "call": "打电话",
-    "callIn": "来电，{{duration}}",
-    "callOut": "去电，{{duration}}",
-    "cheatSheet": "小抄",
-    "checkIn": "我联系过了",
-    "checkInShort": "已联系",
-    "checkedIn": "已联系",
-    "columns": "显示列",
-    "contacts_other": "{{count}} 次联系",
-    "deleted": "消息已删除",
-    "edited": "已编辑",
-    "fullChat": "显示完整聊天",
-    "matches_other": "找到 {{count}} 条消息",
-    "messages_other": "{{count}} 条消息",
-    "noMatches": "没有匹配的消息",
-    "noMessages": "还没有消息",
-    "noText": "只记录有过联系（未保存文字）",
-    "older": "加载更早的消息",
-    "openApp": "打开应用",
-    "openIn": "在 {{channel}} 中打开",
-    "readOnly": "只读。要回复请打开应用。",
-    "readOnlyHint": "只读 · 展开查看消息",
-    "search": "搜索",
-    "searchChat": "在此聊天中搜索",
-    "searchChats": "搜索聊天",
-    "them": "对方写的",
-    "you": "你写的",
-    "usually": "通常用 {{channel}}",
-    "usuallyTwo": "通常用 {{first}}，有时用 {{second}}",
-    "nav": {
-      "today": "今天",
-      "channels": "渠道",
-      "channelsShort": "渠道",
-      "manage": "渠道与归属",
-      "pages": "联系人页面"
-    },
-    "builtin": {
-      "mail": "邮件",
-      "calendar": "日历",
-      "call": "通话",
-      "manual": "手动",
-      "photos": "照片"
-    },
-    "bridge": {
-      "ok": "已连接",
-      "needsLogin": "登录",
-      "error": "错误",
-      "none": "无桥接",
-      "noneYet": "还没有桥接报到"
-    },
-    "icon": {
-      "message": "气泡",
-      "chat": "两个气泡",
-      "send": "纸飞机",
-      "phone": "电话",
-      "video": "视频",
-      "mic": "麦克风",
-      "headphones": "耳机",
-      "camera": "相机",
-      "users": "群组",
-      "globe": "地球",
-      "mail": "信封",
-      "at": "@ 符号",
-      "hash": "井号",
-      "gamepad": "手柄",
-      "music": "音乐",
-      "heart": "爱心",
-      "home": "家",
-      "work": "工作",
-      "school": "学校"
-    },
-    "today": {
-      "title": "今天的联系人",
-      "due_other": "{{count}} 人期待你的问候",
-      "noneDue": "没有人在等你的问候",
-      "birthdaySoon": "{{name}} 本周过生日",
-      "reachOut": "联系一下",
-      "all_other": "全部（{{count}}）",
-      "lastContact": "上次联系 {{when}}",
-      "week": "本周",
-      "weekEmpty": "未来七天没有生日或纪念日。",
-      "birthday": "{{name}} 的生日",
-      "birthdayAge_other": "{{name}} 满 {{count}} 岁",
-      "anniversary": "{{name}} 的纪念日",
-      "anniversaryAge_other": "{{name}}：{{count}} 周年",
-      "planGift": "计划礼物",
-      "open": "待办",
-      "nothingOpen": "没有待办。很好。",
-      "owesYou": "{{name}} 欠你 {{amount}}",
-      "youOwe": "你欠 {{name}} {{amount}}",
-      "suggestions": "建议"
-    },
-    "capture": {
-      "label": "记下发生的事",
-      "placeholder": "记下：“和 Leni 喝咖啡，她三月搬家 …”",
-      "about": "和 {{name}} 发生了什么？",
-      "button": "记下",
-      "nothing": "没有找到可记录的内容。请在文字中提到某人。",
-      "title": "保存这些吗？",
-      "intro": "取消勾选不对的项。现在才会保存。",
-      "save_other": "保存 {{count}} 项",
-      "saved_other": "已保存 {{count}} 项"
-    },
-    "suggest": {
-      "none": "暂无建议。",
-      "more": "关于此建议的更多操作",
-      "dismiss": "忽略",
-      "never": "不再建议",
-      "byAi": "AI 建议",
-      "paidBy": "来自 {{name}}：{{amount}}",
-      "paidTo": "付给 {{name}}：{{amount}}",
-      "payment": "付款",
-      "noDebt": "没有匹配的未结债务",
-      "newDebt": "添加为债务",
-      "matches": "与“{{title}}”（{{amount}}）匹配",
-      "settle": "结清",
-      "rest": "“{{title}}” {{amount}} → 剩余 {{rest}}",
-      "subtract": "扣除",
-      "rhythmDays_other": "和 {{name}} 大约每 {{count}} 天",
-      "rhythmWeeks_other": "和 {{name}} 大约每 {{count}} 周",
-      "rhythmWhy": "设为联系节奏？",
-      "yes": "是",
-      "take": "添加",
-      "howWas": "“{{title}}”怎么样？",
-      "happened": "记下",
-      "digest": "每周回顾",
-      "digestDetail": "{{rhythm}} 位有联系节奏，{{drifting}} 位很久没联系",
-      "seen": "已读"
-    },
-    "assign": {
-      "title": "这是谁？",
-      "intro": "来自尚未归属任何人的账号的聊天。不会自动归属。",
-      "none": "全部已归属。",
-      "count_other": "{{count}} 个待处理",
-      "open_other": "{{count}} 个待处理",
-      "to": "{{name}}",
-      "other": "{{value}} 归属其他人",
-      "pick": "其他人 …",
-      "ignore": "忽略"
-    },
-    "channels": {
-      "title": "渠道",
-      "intro": "你和联系人聊天的地方。桥接负责送来聊天，你只需归属一次。",
-      "create": "添加渠道",
-      "createShort": "添加",
-      "edit": "渠道设置",
-      "settings": "设置",
-      "empty": "还没有渠道。为每个聊天的地方添加一个，名称和符号随你选。",
-      "people": "联系人",
-      "toAssign": "待归属",
-      "signalsOnly": "只记录有过联系，不保存文字。",
-      "name": "名称",
-      "namePlaceholder": "例如 Messenger",
-      "icon": "符号",
-      "color": "颜色",
-      "colorN": "颜色 {{n}}",
-      "link": "打开聊天的链接",
-      "linkHint": "{handle} 代表对方在此渠道中的名称或号码。可选。",
-      "storeText": "保存消息文字",
-      "storeTextHint": "关闭：只保留有过联系，不保留写了什么。",
-      "delete": "删除渠道",
-      "deleteTitle": "删除“{{name}}”？",
-      "deleteBody": "它的聊天、归属和联系日也会删除，桥接令牌将失效。此操作无法撤销。",
-      "problem": {
-        "name": "请给渠道起个名字。",
-        "link": "链接必须以 https:// 或 http:// 开头。"
-      }
-    },
-    "token": {
-      "button": "令牌",
-      "title": "桥接令牌",
-      "intro": "桥接用此令牌写入“{{name}}”的聊天。请填入桥接的设置中。",
-      "label": "桥接令牌",
-      "once": "请立即复制：只显示这一次。",
-      "hidden": "已有令牌，无法再次显示；如桥接需要，请生成新的。",
-      "missing": "还没有令牌。",
-      "warning": "桥接是可选的，默认关闭。它们用你自己的账号登录某个服务，可能违反其条款。",
-      "rotate": "新令牌",
-      "make": "生成令牌",
-      "copied": "令牌已复制"
-    },
-    "toast": {
-      "checkedIn": "已记录：你联系了 {{name}}",
-      "assigned": "已归属",
-      "accepted": "完成",
-      "channelCreated": "已添加渠道“{{name}}”",
-      "channelSaved": "已保存渠道“{{name}}”",
-      "channelDeleted": "已删除渠道“{{name}}”"
-    },
-    "table": {
-      "name": "名称",
-      "rhythm": "节奏",
-      "last": "上次联系",
-      "next": "接下来",
-      "everyDays_other": "每 {{count}} 天",
-      "birthdayIn_other": "{{count}} 天后生日"
-    },
-    "photos": {
-      "title": "照片库",
-      "hint": "有某人照片的日子算作联系。只使用“X 在 D 日的照片”，从不使用照片本身。",
-      "add": "连接照片库",
-      "added": "照片库已连接",
-      "removed": "照片库已移除",
-      "remove": "移除",
-      "test": "测试",
-      "ok": "照片库可以访问",
-      "failed": "无法访问照片库：{{reason}}",
-      "kindLabel": "照片库",
-      "url": "地址",
-      "urlProblem": "请输入以 https:// 开头的地址。",
-      "user": "账号名",
-      "userProblem": "请输入账号名。",
-      "secretHint": "加密保存，不再显示。",
-      "secretProblem": "请填写，服务器需要它来访问照片库。",
-      "save": "连接",
-      "kind": {
-        "immich": "Immich",
-        "photoprism": "PhotoPrism",
-        "synology": "Synology Photos"
-      },
-      "secret": {
-        "immich": "API 密钥",
-        "photoprism": "应用密码",
-        "synology": "密码或应用令牌"
-      }
-    },
-    "settings": {
-      "enabled": "将联系人作为 PRM",
-      "enabledHint": "为通讯录加入“今天”、渠道、聊天和建议。关闭时联系人就是普通通讯录；已保存的数据会保留，开启后恢复。",
-      "isOn": "开",
-      "isOff": "关",
-      "start": "起始页",
-      "global": {
-        "title": "整个 UwUMail",
-        "hint": "一次设置所有部分。",
-        "quiet": "安静",
-        "balanced": "均衡",
-        "all": "全部开启"
-      },
-      "area": "联系人",
-      "areaLabel": "联系人预设",
-      "preset": {
-        "off": "全部关闭：没有提醒、建议或 AI。",
-        "balanced": "均衡：提醒和建议开启，聊天仅由本地 AI 读取，桥接关闭。",
-        "on": "全部开启，包括通话记录、照片库和聊天的 AI 提供方。",
-        "custom": "你自己组合的下方设置。",
-        "customName": "自定义"
-      },
-      "key": {
-        "prm": {
-          "afterMeeting": "见面后询问",
-          "chatImport": "分享菜单与聊天导出",
-          "callLog": "通话记录（Android）",
-          "photos": "照片库",
-          "payments": "付款建议",
-          "rhythm": "节奏建议",
-          "cheatSheet": "见面前的小抄",
-          "ai": {
-            "notes": "用于笔记的 AI",
-            "chats": "用于聊天的 AI",
-            "mail": "用于邮件和付款的 AI"
-          }
-        }
-      },
-      "hint": {
-        "prm": {
-          "afterMeeting": "见面后以通知询问“怎么样？”。",
-          "chatImport": "通过分享菜单导入聊天软件的聊天导出。",
-          "callLog": "通话算作联系；只发送你联系人的号码。",
-          "photos": "有某人照片的日子算作联系。",
-          "payments": "付款邮件会成为结清债务的建议，绝不自动处理。",
-          "rhythm": "每人最多一次，只在每周回顾中。",
-          "cheatSheet": "见面前两小时：上次的事、待办、可以问的。",
-          "ai": {
-            "notes": "把你记下的内容变成可勾选的条目。",
-            "chats": "从不逐条处理：聊天安静下来时、见面前、导入时。",
-            "mail": "读取付款通知。"
-          }
-        }
-      },
-      "choice": {
-        "off": "关",
-        "local": "本地",
-        "claude": "Claude",
-        "weekly": "每周回顾"
-      },
-      "bridges": "渠道与桥接",
-      "bridgesHint": "预设不会开启桥接：它们需要容器和登录。"
-    }
-  },
-  "space": {
-    "title": "Space",
-    "tasks": "任务",
-    "capture": "快速记录",
-    "capturePlaceholder": "你在想什么？",
-    "captured": "已保存到收件箱。",
-    "capturedHeading": "已记录",
-    "inboxEmpty": "没有要整理的内容。记录的内容会出现在这里。",
-    "actionsFor": "{{name}} 的操作",
-    "undo": "撤销",
-    "loading": "正在加载 …",
-    "loadFailed": "无法加载。",
-    "view": {
-      "inbox": "收件箱",
-      "today": "今日待办",
-      "soon": "近期",
-      "planned": "已计划",
-      "someday": "将来",
-      "planner": "计划",
-      "journal": "日记",
-      "notes": "笔记",
-      "processed": "已整理",
-      "yearReview": "回顾",
-      "home": "今天"
-    },
-    "empty": {
-      "today": "今天没有到期的任务。",
-      "soon": "本周没有任务。",
-      "planned": "没有计划。",
-      "someday": "还没有“将来”的想法。"
-    },
-    "task": {
-      "add": "添加任务",
-      "addButton": "添加",
-      "new": "新任务",
-      "edit": "编辑任务",
-      "untitled": "无标题",
-      "done": "完成：{{title}}",
-      "checkedOff": "已勾选。",
-      "moveTo": "移动到",
-      "addSub": "添加子任务",
-      "delete": "删除任务",
-      "title": "标题",
-      "notes": "备注",
-      "due": "截止",
-      "time": "时间",
-      "bucket": "位置",
-      "parent": "属于",
-      "noParent": "无列表",
-      "deleted": "任务已删除。",
-      "repeating": "重复任务请在其日历应用中勾选完成。",
-      "dateDropped": "此列表不保留日期，日期将被移除。",
-      "readsAs": "使用此日期，任务会进入{{bucket}}。",
-      "alert": "提醒日期",
-      "alertTime": "时间",
-      "alertHint": "没有时间则在 9:00。"
-    },
-    "note": {
-      "new": "新笔记",
-      "edit": "编辑笔记",
-      "text": "笔记",
-      "tags": "标签",
-      "tagsHint": "用逗号分隔标签。",
-      "allTags": "全部",
-      "pin": "置顶",
-      "unpin": "取消置顶",
-      "delete": "删除笔记",
-      "deleted": "笔记已删除。",
-      "search": "搜索笔记",
-      "empty": "还没有笔记。",
-      "noMatch": "没有匹配的笔记。",
-      "keep": "保留为笔记",
-      "toTask": "转为任务",
-      "madeTask": "已移到任务。",
-      "madeTaskNoteKept": "任务已创建，但无法移除该笔记。",
-      "tooManyTags": "最多 {{count}} 个标签，每个最多 {{chars}} 个字符。"
-    },
-    "journal": {
-      "date": "日期",
-      "previous": "前一天",
-      "next": "后一天",
-      "placeholder": "今天过得怎么样？",
-      "private": "私密",
-      "privateHint": "AI 从不读取私密日记。",
-      "saved": "已保存。",
-      "earlier": "日记",
-      "empty": "还没有日记。",
-      "taken": "这一天已经有日记了。",
-      "delete": "删除日记",
-      "deleted": "条目已删除。",
-      "prompt": "提示：",
-      "mood": "心情",
-      "moods": {
-        "1": "糟糕",
-        "2": "不太好",
-        "3": "还行",
-        "4": "不错",
-        "5": "很棒"
-      },
-      "photos": "照片",
-      "photoAdd": "添加照片",
-      "photoOpen": "打开照片 {{n}}",
-      "photoRemove": "移除照片 {{n}}",
-      "photoSkipped": "仅限 {{mb}} MB 以内的图片，每篇最多 {{count}} 张。"
-    },
-    "planner": {
-      "day": "日",
-      "week": "周",
-      "previous": "之前",
-      "next": "之后",
-      "events": "日程",
-      "due": "到期",
-      "allDay": "全天",
-      "nothing": "没有安排。",
-      "writeJournal": "写日记"
-    },
-    "error": {
-      "generic": "没有成功，请重试。",
-      "quota": "Space 已满。",
-      "notFound": "已经不存在了。",
-      "invalid": "服务器不接受。",
-      "connection": "无法连接服务器。",
-      "noAi": "尚未为此设置 AI 助手。"
-    },
-    "limitReached": "仅显示前 {{count}} 条。",
-    "sorting": "正在整理…",
-    "sort": "整理",
-    "sortAgain": "重新整理",
-    "sortAll": "全部整理",
-    "sortError": {
-      "nothingFound": "AI 没有找到可以添加的内容。",
-      "overQuota": "今天的 AI 额度已用完。",
-      "unavailable": "尚未设置 AI 助手。",
-      "failed": "整理失败。"
-    },
-    "result": {
-      "kind": {
-        "SpaceTask": "任务",
-        "CalendarEvent": "日程",
-        "EventSuggestion": "日程建议",
-        "SpaceNote": "笔记",
-        "Journal": "日记"
-      },
-      "item": "{{kind}}“{{title}}”",
-      "became": "生成了：{{list}}",
-      "undone": "已放回收件箱。",
-      "empty": "AI 还没有整理任何内容。",
-      "hint": "AI 根据你的笔记生成的内容。撤销会把笔记放回收件箱。",
-      "made": "生成了",
-      "undo": "撤销",
-      "addEvent": "添加到日历"
-    },
-    "settings": {
-      "preset": "预设",
-      "presets": {
-        "off": "安静：无 AI、无心情、照片或提示，无晚间和年度回顾。",
-        "balanced": "平衡：AI 整理、心情、照片和列表中的每日提示。",
-        "on": "全部：还包括 AI 写的提示和晚间回顾。",
-        "custom": "你自己对下列设置的组合。"
-      },
-      "key": {
-        "space": {
-          "ai": "让 AI 整理笔记",
-          "journal": {
-            "mood": "日记中的心情",
-            "photos": "日记中的照片",
-            "review": "晚间回顾",
-            "prompts": "写作提示"
-          },
-          "review": {
-            "december": "十二月的年度回顾"
-          }
-        }
-      },
-      "hint": {
-        "space": {
-          "ai": "助手会把你记下的内容变成任务、提醒、日程、笔记或日记。文本会发送给已设置的提供方。它从不读取私密日记。",
-          "journal": {
-            "mood": "选择今天过得怎样，从 😞 到 😄。",
-            "photos": "为日记添加图片，在服务器上加密保存。",
-            "review": "每天一次通知询问你完成了什么，并可把剩下的移到明天。",
-            "prompts": "日记上方的一个问题帮你开始写。AI 写的提示会读取你最近三篇非私密日记。"
-          },
-          "review": {
-            "december": "十二月时，通知会询问是否让 AI 总结你的一年。在你同意之前，不会向提供商发送任何内容。"
-          }
-        }
-      },
-      "reviewTime": "晚间回顾时间",
-      "prompts": {
-        "off": "关闭",
-        "list": "每日提示",
-        "ai": "由 AI 撰写"
-      }
-    },
-    "reminder": {
-      "toast": "提醒：{{title}}",
-      "open": "打开"
-    },
-    "links": {
-      "title": "关联",
-      "add": "关联",
-      "remove": "移除与 {{title}} 的关联",
-      "gone": "已删除",
-      "search": "搜索联系人、邮件、日程",
-      "untitled": "(无标题)",
-      "none": "未找到。",
-      "inSpace": "在 Space 中",
-      "journalOf": "{{date}} 的日记",
-      "accept": "关联 {{title}}"
-    },
-    "review": {
-      "title": "今天完成了什么？",
-      "open": "晚间回顾",
-      "done_one": "已完成（{{count}}）",
-      "done_other": "已完成（{{count}}）",
-      "noneDone": "今天没有勾选任何事。这也没关系。",
-      "left_one": "仍未完成（{{count}}）",
-      "left_other": "仍未完成（{{count}}）",
-      "allDone": "今天没有剩下的事了。",
-      "moveRest_one": "其余移到明天",
-      "moveRest_other": "其余移到明天",
-      "moved_one": "已将 {{count}} 个任务移到明天。",
-      "moved_other": "已将 {{count}} 个任务移到明天。"
-    },
-    "yearReview": {
-      "earlier": "以前的回顾",
-      "empty": "还没有回顾。",
-      "titleFor": "回顾 {{years}}",
-      "writing": "正在撰写",
-      "failedTag": "未成功",
-      "pick": "你想回顾哪些年份？",
-      "hint": "助手会读取这些年份里已完成的任务、笔记和日记。它从不读取私密日记。",
-      "start": "撰写回顾",
-      "retry": "重试",
-      "all": "所有回顾",
-      "delete": "删除回顾",
-      "deleted": "回顾已删除。",
-      "deleteTitle": "删除这份回顾？",
-      "deleteBody": "删除后无法恢复。重新生成会再次消耗你的 AI 额度。",
-      "pending": "正在撰写你的回顾，可能需要一两分钟。你可以先去做别的事。",
-      "done": "已完成",
-      "doneIn": "{{year}} 年完成的任务",
-      "alsoWrote": "笔记：{{notes}} · 日记：{{entries}}",
-      "themes": "主题",
-      "people": "人物",
-      "openContact": "打开联系人 {{name}}",
-      "highlights": "亮点",
-      "comparison": "对比",
-      "badge": "回顾",
-      "offer": "回顾你的这一年？",
-      "offerOpen": "查看",
-      "error": {
-        "nothingFound": "这些年份里没有可供助手回顾的内容。",
-        "overQuota": "你的 AI 提供商今日额度已用完，请明天再试。",
-        "unavailable": "目前无法连接 AI 提供商，请稍后再试。",
-        "failed": "回顾未能完成，请重试。",
-        "running": "已有一个回顾正在撰写，请等它完成。"
-      }
-    },
-    "top": {
-      "tasks": "任务",
-      "more": "更多"
-    },
-    "home": {
-      "due": "今天到期",
-      "inbox": "收件箱",
-      "journal": "日记",
-      "upcoming": "即将到来",
-      "all": "全部（{{count}}）",
-      "write": "写",
-      "openPlanner": "计划",
-      "dayReview": "今日回顾",
-      "yearReview": "年度回顾"
-    },
-    "captureSend": "保存",
-    "captureSendHint": "Enter 保存，Shift+Enter 换行"
+    "file": "存入 {{service}}",
+    "filed": "已存入 {{service}}",
+    "failed": "无法存入 {{service}}:{{reason}}",
+    "error": "操作未成功,请重试。",
+    "alreadyFiled": "已存在于 {{service}}",
+    "fileAgain": "仍要再次存入",
+    "newAddress": "新地址",
+    "saveAddress": "保存地址",
+    "saved": "地址已保存",
+    "disconnectTitle": "断开与 {{service}} 的连接？",
+    "disconnectConfirm": "之后 UwUMail 不再向 {{service}} 归档。已归档的文档会保留在那里。",
+    "disconnected": "已断开与 {{service}} 的连接"
   }
 }

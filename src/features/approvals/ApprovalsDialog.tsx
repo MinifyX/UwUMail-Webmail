@@ -11,7 +11,8 @@ import type {
 } from "@/backend/types";
 import { useT } from "@/i18n";
 import { formatFullDate, formatSize } from "@/lib/format";
-import { errorText, queryKeys } from "@/lib/queries";
+import { errorText } from "@/lib/errorText";
+import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import {
@@ -42,7 +43,6 @@ const KIND_ICONS: Record<string, typeof ICONS.send> = {
   invite: ICONS.invitation,
   respond: ICONS.invitation,
   cancel: ICONS.removeEvent,
-  prmDelete: ICONS.contact,
 };
 
 const TAG_TONES: Record<ReturnType<typeof statusTone>, TagTone> = {
@@ -106,7 +106,7 @@ function ApprovalList() {
   );
 }
 
-const KINDS = ["send", "delete", "emptyTrash", "vacation", "vacationOff", "invite", "respond", "cancel", "prmDelete"];
+const KINDS = ["send", "delete", "emptyTrash", "vacation", "vacationOff", "invite", "respond", "cancel"];
 
 /** The kind for texts: one this webmail doesn't know is "something else". */
 function known(kind: string): string {
@@ -430,34 +430,6 @@ function Details({ details }: { details: McpApprovalDetails }) {
     case "respond":
     case "cancel":
       return <EventDetails details={details} />;
-    case "prmDelete":
-      return (
-        <section className="flex flex-col gap-2">
-          <p className="text-body font-semibold">{t("approvals.prmCount", { count: details.entries.length })}</p>
-          <ul className="flex flex-col gap-1.5">
-            {details.entries.map((entry, index) => (
-              <li key={`${entry.id}-${index}`} className="rounded-xl border border-hairline px-3 py-2">
-                <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span dir="auto" className="font-semibold break-words">
-                    {entry.contactName}
-                  </span>
-                  {entry.kind && <span className="text-caption text-muted">{entry.kind}</span>}
-                </p>
-                {entry.title && (
-                  <p dir="auto" className="text-body break-words">
-                    {entry.title}
-                  </p>
-                )}
-                {entry.text && (
-                  <p dir="auto" className="text-meta break-words whitespace-pre-wrap text-muted">
-                    {entry.text}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      );
     default:
       return <Warning>{t("approvals.unknownKind")}</Warning>;
   }

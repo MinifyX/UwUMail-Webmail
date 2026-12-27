@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useEffect, useState } from "react";
 import type { AttachmentContent } from "@/backend/types";
 import { useT } from "@/i18n";
-import { parseCsv, parseIcs, parseVcf, type AttachmentKind } from "@/lib/attachments";
+import { eventTimes, parseCsv, parseIcs, parseVcf, type AttachmentKind } from "@/lib/attachments";
 import { draftFromCard } from "../contacts/format";
 import { startNewContact } from "../contacts/state";
 import { useContactsAvailable } from "../contacts/useContactsData";
@@ -118,12 +118,6 @@ function CalendarPreview({ file }: { file: AttachmentContent }) {
   if (!state) return <p className="p-6 text-meta text-muted">{t("attachment.loading")}</p>;
   if ("error" in state) return <p className="p-6 text-meta text-danger-ink">{state.error}</p>;
   const events = parseIcs(state.text);
-  const format = (value: { date: Date; allDay: boolean } | null) =>
-    value
-      ? value.allDay
-        ? value.date.toLocaleDateString(i18n.language, { dateStyle: "full" })
-        : value.date.toLocaleString(i18n.language, { dateStyle: "full", timeStyle: "short" })
-      : "";
 
   return (
     <div className="grid h-full content-start justify-items-center gap-4 overflow-auto p-6">
@@ -136,12 +130,7 @@ function CalendarPreview({ file }: { file: AttachmentContent }) {
           <h3 className="pt-2 text-title font-extrabold">{event.summary}</h3>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 pt-4 text-body">
             <dt className="text-muted">{t("attachment.when")}</dt>
-            <dd>
-              {format(event.start)}
-              {event.end &&
-                !event.end.allDay &&
-                ` – ${event.end.date.toLocaleTimeString(i18n.language, { timeStyle: "short" })}`}
-            </dd>
+            <dd>{eventTimes(event, i18n.language)}</dd>
             {event.location && (
               <>
                 <dt className="text-muted">{t("attachment.where")}</dt>

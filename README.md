@@ -50,7 +50,8 @@ for single accounts. The long version of every point is in
 - **Mail the server holds back.** Undo send and send later wait on the server,
   not in the tab. One-click unsubscribe (RFC 8058) is done by the server too.
 - **Calendar, contacts and birthdays.** The same calendars and address books a
-  phone syncs over CalDAV/CardDAV, plus a birthdays calendar with ages.
+  phone syncs over CalDAV/CardDAV, plus a birthdays calendar with ages. A contact
+  shows the mail from and to them; cards export as vCard.
 - **Appointments in mail.** Dates in text and pictures are underlined and go into
   the calendar prefilled; _Find appointment_ asks the AI on a click.
 - **Labels, with or without AI.** Eight fixed base labels with sharp

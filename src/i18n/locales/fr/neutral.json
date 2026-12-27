@@ -17,9 +17,7 @@
       "calendar": "Agenda",
       "contacts": "Contacts",
       "shipments": "Colis",
-      "news": "Actualités",
-      "receipts": "Justificatifs",
-      "space": "Space"
+      "news": "Actualités"
     },
     "scheduled": "Programmés",
     "searchAll": "Rechercher dans toutes les boîtes",
@@ -59,9 +57,6 @@
         "body": "Vos e-mails s'afficheront ici dès que la connexion sera rétablie."
       }
     },
-    "count_one": "{{count}} message",
-    "count_many": "{{count}} messages",
-    "count_other": "{{count}} messages",
     "selected_one": "{{count}} sélectionné",
     "selected_many": "{{count}} sélectionnés",
     "selected_other": "{{count}} sélectionnés",
@@ -70,7 +65,8 @@
     "filterGroup": "Filtre",
     "viewGroup": "Affichage",
     "clearFilter": "Retirer le filtre",
-    "chosen": "sélectionné"
+    "chosen": "sélectionné",
+    "loadFailed": "Impossible de charger les mails."
   },
   "reader": {
     "empty": {
@@ -100,11 +96,7 @@
     "remoteTrustDomain": "De toutes les adresses de {{domain}}",
     "remoteTrustedAddress": "Les images de {{email}} seront désormais chargées",
     "remoteTrustedDomain": "Les images de {{domain}} seront désormais chargées",
-    "remoteLoadingAddress": "Les images se chargent, car {{email}} est dans votre liste",
-    "remoteLoadingDomain": "Les images se chargent, car {{domain}} est dans votre liste",
     "remoteUntrust": "Arrêter",
-    "remoteUntrustedAddress": "Les images de {{email}} sont de nouveau bloquées",
-    "remoteUntrustedDomain": "Les images de {{domain}} sont de nouveau bloquées",
     "showQuote": "Afficher la citation ({{count}} lignes)",
     "remoteProgress": "Chargement des images {{done}}/{{total}}",
     "attachments_one": "{{count}} pièce jointe",
@@ -206,7 +198,9 @@
     },
     "companyFooter": "Le serveur ajoute le pied de page de votre organisation à l'envoi.",
     "attachFailed": "Le fichier n'a pas pu être lu, rien n'a donc été joint.",
-    "attachTooBig": "{{name}} dépasse la taille acceptée par le serveur ({{limit}})."
+    "attachTooBig": "{{name}} dépasse la taille acceptée par le serveur ({{limit}}).",
+    "unfinishedRecipient": "Un champ de destinataires contient encore un texte qui n'est pas une adresse e-mail. Complétez-le ou supprimez-le.",
+    "attachReading": "Ajout des fichiers en cours…"
   },
   "toast": {
     "sent": "Message envoyé",
@@ -221,7 +215,6 @@
     "draftDiscarded": "Brouillon abandonné",
     "draftOpenFailed": "Impossible d'ouvrir le brouillon. {{reason}}",
     "draftGone": "Il n'y a plus de brouillon dans cette conversation.",
-    "open": "Ouvrir",
     "movedCount_one": "{{count}} e-mail déplacé dans « {{folder}} »",
     "movedCount_other": "{{count}} e-mails déplacés dans « {{folder}} »",
     "markedSpam": "Marqué comme spam",
@@ -245,7 +238,8 @@
     "undoTooLate": "Trop tard — l'e-mail est déjà en route.",
     "sending": "Envoi de l'e-mail …",
     "scheduled": "Envoi prévu : {{time}}",
-    "undoFailed": "L'e-mail n'a pas pu être repris. {{reason}}"
+    "undoFailed": "L'e-mail n'a pas pu être repris. {{reason}}",
+    "unsubscribeArchiveFailed": "Désabonnement effectué, mais l'archivage a échoué : {{reason}}"
   },
   "status": {
     "syncing": "Relève des e-mails",
@@ -369,12 +363,12 @@
     "assistant": "Assistant IA",
     "detectEvents": "Repérer les rendez-vous dans les e-mails",
     "detectEventsDesc": "Les dates comme « ven. 17 oct. à 19h30 » ou « 6–9 oct. » sont soulignées et proposées pour votre agenda, y compris le texte des images. Cela se fait par des règles, sans IA ; l'assistant IA ne lit un e-mail que si vous le lui demandez.",
-    "shipments": "Colis et justificatifs",
-    "shipmentsDesc": "Repère les colis dans les e-mails d'expédition et les paiements, factures et remboursements dans les e-mails de paiement. Les affiche sous « Colis » et « Justificatifs » et en note au-dessus de l'e-mail. Cela se fait sur le serveur.",
+    "shipments": "Détection des colis",
+    "shipmentsDesc": "Repère les colis dans les e-mails d'expédition et les affiche sous « Colis » et en note au-dessus de l'e-mail. Cela se fait sur le serveur.",
     "shipmentsArchive": "Archiver les e-mails d’expédition",
     "shipmentsArchiveDesc": "Les e-mails d’expédition quittent la boîte de réception et s’affichent avec le colis. 30 jours après la livraison, ils restent dans l’archive sous « Pakete ». Désactivé : ils vont alors à la corbeille. Les factures restent toujours.",
     "shipmentsOffTitle": "Désactiver la détection des colis ?",
-    "shipmentsOffBody": "Les colis trouvés sont supprimés du serveur, y compris pour d'autres apps comme Home Assistant. Vos e-mails restent tels quels. Les justificatifs sont conservés et reviennent quand vous réactivez la fonction.",
+    "shipmentsOffBody": "Les colis trouvés sont supprimés du serveur, y compris pour d'autres apps comme Home Assistant. Vos e-mails restent tels quels.",
     "shipmentsOff": "Désactiver et supprimer",
     "labels": "Étiquettes",
     "font": "Police",
@@ -409,9 +403,7 @@
     "mailboxes": "Boîtes mail",
     "mailboxesDesc": "L’ordre de vos boîtes mail dans la barre latérale.",
     "news": "Actualités",
-    "uwudocs": "UwUDocs",
-    "contacts": "Contacts",
-    "space": "Space"
+    "uwudocs": "Classer des documents"
   },
   "theme": {
     "system": "Système",
@@ -475,9 +467,7 @@
     "contactsPrevious": "Contact précédent",
     "label": "Étiqueter",
     "markAllRead": "Tout marquer comme lu",
-    "snooze": "Mettre en pause",
-    "capture": "Saisie rapide",
-    "goSpace": "Aller à Space"
+    "snooze": "Mettre en pause"
   },
   "palette": {
     "placeholder": "Tapez une commande",
@@ -486,7 +476,6 @@
   "common": {
     "cancel": "Annuler",
     "close": "Fermer",
-    "remove": "Retirer",
     "retry": "Réessayer",
     "yesterday": "Hier",
     "save": "Enregistrer",
@@ -600,7 +589,6 @@
     },
     "more": "Plus",
     "actions": "Actions",
-    "replyAllShort": "Tous",
     "reader": {
       "label": "Étiquette",
       "previous": "Message précédent",
@@ -942,7 +930,7 @@
       "times_other": "{{count}} fois"
     },
     "problem": {
-      "end": "La fin doit être après le début.",
+      "end": "La fin ne peut pas précéder le début.",
       "repeat": "Vérifiez la répétition : intervalle, jours et fin.",
       "name": "Donnez un nom à l'agenda."
     },
@@ -1032,17 +1020,6 @@
       "done_many": "{{count}} anniversaires repris",
       "done_other": "{{count}} anniversaires repris",
       "partly": "{{done}} repris, {{failed}} non. Leurs événements sont toujours là."
-    },
-    "prm": {
-      "title": "Calendriers des proches",
-      "auto": "Calendrier dédié",
-      "off": "Ne pas mettre dans un calendrier",
-      "activitiesCalendar": "Les activités vont dans",
-      "remindersCalendar": "Les rappels vont dans",
-      "openContact": "Ouvrir le contact",
-      "activity": "Activité",
-      "reminder": "Rappel",
-      "stayInTouch": "Garder le contact"
     }
   },
   "contacts": {
@@ -1082,7 +1059,6 @@
     "locality": "Ville",
     "country": "Pays",
     "birthday": "Anniversaire",
-    "birthdayWithoutYear": "{{date}}, sans année",
     "clearBirthday": "Retirer l'anniversaire",
     "addressBook": "Carnet d'adresses",
     "note": "Note",
@@ -1112,6 +1088,12 @@
     "nameless": "(Sans nom)",
     "pick": "Choisissez un contact à gauche.",
     "groupReadOnly": "Ceci est un groupe. Les groupes ne peuvent être que consultés ici.",
+    "export": "Exporter en vCard",
+    "mails": {
+      "title": "E-mails avec ce contact",
+      "empty": "Aucun e-mail de ou à ce contact pour l'instant.",
+      "failed": "Les e-mails n'ont pas pu être chargés."
+    },
     "showContact": "Afficher le contact",
     "addSender": "Ajouter aux contacts",
     "addCard": "Ajouter aux contacts",
@@ -1124,6 +1106,7 @@
     "toast": {
       "created": "Contact enregistré",
       "saved": "Contact mis à jour",
+      "exported": "vCard enregistrée",
       "deleted": "« {{name}} » supprimé",
       "failed": "Ça n'a pas fonctionné. {{reason}}",
       "show": "Afficher",
@@ -1159,7 +1142,17 @@
     "reminderOther_one": "{{count}} jour avant à {{time}}",
     "reminderOther_many": "{{count}} jours avant à {{time}}",
     "reminderOther_other": "{{count}} jours avant à {{time}}",
-    "remindersHint": "Ils sonnent sur tous les appareils avec le calendrier des anniversaires."
+    "remindersHint": "Ils sonnent sur tous les appareils avec le calendrier des anniversaires.",
+    "social": "Profils sociaux",
+    "website": "Sites web",
+    "nicknames": "Surnoms",
+    "nicknamesHint": "Séparez-en plusieurs par des virgules",
+    "pronouns": "Pronoms",
+    "department": "Service",
+    "addSocial": "Ajouter un profil",
+    "service": "Réseau",
+    "profile": "Nom ou lien",
+    "addWebsite": "Ajouter un site"
   },
   "scheduled": {
     "title": "E-mails programmés",
@@ -1247,7 +1240,7 @@
     "label": "Me prévenir des nouveaux messages quand la messagerie web est fermée",
     "description": "Votre navigateur signale les nouveaux messages de la boîte de réception même quand aucun onglet {{brand}} n'est ouvert. Seule l'information qu'il y a du nouveau passe par le service push de votre navigateur ; l'expéditeur et l'objet viennent directement de votre serveur.",
     "showContent": "Afficher l'expéditeur et l'objet",
-    "showContentDesc": "Si c'est désactivé, une notification indique seulement qu'un message est arrivé. Les rappels, bilans et validations n'affichent alors ni titres ni détails.",
+    "showContentDesc": "Si c'est désactivé, une notification indique seulement qu'un message est arrivé ou qu'une validation est en attente.",
     "enabled": "Les notifications sont activées",
     "problem": {
       "unsupported": "Ce navigateur ne peut pas afficher de notifications pour les sites web. Sur iPhone ou iPad, ajoutez d'abord la messagerie web à l'écran d'accueil et ouvrez-la depuis là.",
@@ -1260,10 +1253,7 @@
       "newMails": "{{count}} nouveaux messages",
       "noSubject": "(sans objet)",
       "hidden": "Ouvrez {{brand}} pour le lire.",
-      "approval": "Un assistant IA attend votre validation",
-      "reminder": "Rappel",
-      "review": "Qu’as-tu accompli aujourd’hui ?",
-      "yearReview": "Votre année en rétrospective ?"
+      "approval": "Un assistant IA attend votre validation"
     }
   },
   "masked": {
@@ -1861,7 +1851,6 @@
     },
     "group": {
       "on": "Regrouper par étiquette",
-      "off": "Ne plus regrouper par étiquette",
       "none": "Sans étiquette"
     },
     "quick": {
@@ -2229,7 +2218,8 @@
     "webmailDisabled": "Le webmail est désactivé pour ce compte.",
     "tooLate": "Le message est déjà en route et ne peut plus être repris.",
     "internalOnly": "Ce compte ne peut envoyer qu'à des adresses de son propre serveur.",
-    "stateMismatch": "Cela a été modifié ailleurs entre-temps. Veuillez réessayer."
+    "stateMismatch": "Cela a été modifié ailleurs entre-temps. Veuillez réessayer.",
+    "stoppedInSent": "L'envoi a été arrêté, mais le message est encore dans les messages envoyés. Veuillez réessayer."
   },
   "backups": {
     "open": "Chercher dans les sauvegardes",
@@ -2438,232 +2428,8 @@
       "title": "Expéditeurs de colis appris",
       "hint": "Les messages de ces expéditeurs sont toujours vérifiés pour des colis.",
       "remove": "Retirer : {{sender}}"
-    }
-  },
-  "prm": {
-    "favorites": "Favoris",
-    "favorite": "Favori",
-    "more": "Plus",
-    "exportVcard": "Exporter en vCard",
-    "archiveIt": "Archiver",
-    "unarchive": "Sortir des archives",
-    "tabs": "Vues du contact",
-    "tab": {
-      "overview": "Aperçu",
-      "history": "Historique",
-      "plan": "À venir"
     },
-    "filters": "Filtres",
-    "onlyFavorites": "Favoris",
-    "overdue": "À recontacter",
-    "archive": "Archives",
-    "sort": "Trier",
-    "favoritesFirst": "Favoris d'abord",
-    "noneOverdue": "Personne n'attend de vos nouvelles",
-    "dueSince_zero": "À faire aujourd'hui",
-    "dueSince_one": "En retard de {{count}} jour",
-    "dueSince_many": "En retard de {{count}} jours",
-    "dueSince_other": "En retard de {{count}} jours",
-    "dueOn": "Prévu le {{date}}",
-    "logActivityFor": "Noter une activité avec {{name}}",
-    "lastContact": "Dernier contact {{when}} ({{source}})",
-    "noContact": "Pas encore de contact",
-    "source": {
-      "mail": "e-mail",
-      "event": "événement",
-      "activity": "activité"
-    },
-    "stayInTouch": "Garder le contact",
-    "customDays": "Tous les combien de jours",
-    "every": {
-      "off": "Non défini",
-      "custom": "Personnalisé",
-      "d7": "Chaque semaine",
-      "d14": "Toutes les 2 semaines",
-      "d30": "Chaque mois",
-      "d91": "Tous les 3 mois",
-      "d182": "Tous les 6 mois",
-      "d365": "Chaque année"
-    },
-    "tags": "Étiquettes",
-    "social": "Profils sociaux",
-    "website": "Sites web",
-    "section": {
-      "relationships": "Proches",
-      "pets": "Animaux",
-      "howMet": "Votre rencontre",
-      "work": "Travail",
-      "food": "Alimentation",
-      "contactInfo": "Coordonnées",
-      "addresses": "Adresses",
-      "notes": "Notes",
-      "reminders": "Rappels",
-      "tasks": "Tâches",
-      "gifts": "Cadeaux",
-      "debts": "Dettes"
-    },
-    "none": "Rien pour l'instant",
-    "add": "Ajouter",
-    "addKind": "Ajouter : {{kind}}",
-    "editKind": "Modifier : {{kind}}",
-    "openContact": "Ouvrir {{name}}",
-    "introducedBy": "Présenté par {{name}}",
-    "pinned": "Épinglée",
-    "kind": {
-      "note": "Note",
-      "relationship": "Relation",
-      "pet": "Animal",
-      "lifeEvent": "Événement de vie",
-      "activity": "Activité",
-      "reminder": "Rappel",
-      "task": "Tâche",
-      "gift": "Cadeau",
-      "debt": "Dette"
-    },
-    "relation": {
-      "partner": "Partenaire",
-      "spouse": "Conjoint ou conjointe",
-      "exPartner": "Ex-partenaire",
-      "parent": "Parent",
-      "child": "Enfant",
-      "sibling": "Frère ou sœur",
-      "grandparent": "Grand-parent",
-      "grandchild": "Petit-enfant",
-      "auntUncle": "Tante ou oncle",
-      "nieceNephew": "Nièce ou neveu",
-      "cousin": "Cousin ou cousine",
-      "inLaw": "Belle-famille",
-      "godparent": "Parrain ou marraine",
-      "godchild": "Filleul ou filleule",
-      "friend": "Ami ou amie",
-      "bestFriend": "Meilleur ami ou meilleure amie",
-      "colleague": "Collègue",
-      "boss": "Supérieur",
-      "report": "Collaborateur",
-      "mentor": "Mentor",
-      "mentee": "Mentoré",
-      "neighbor": "Voisin ou voisine",
-      "acquaintance": "Connaissance",
-      "other": "Autre"
-    },
-    "species": {
-      "dog": "Chien",
-      "cat": "Chat",
-      "bird": "Oiseau",
-      "fish": "Poisson",
-      "rabbit": "Lapin",
-      "rodent": "Rongeur",
-      "reptile": "Reptile",
-      "horse": "Cheval",
-      "other": "Autre"
-    },
-    "category": {
-      "work": "Travail",
-      "education": "Études",
-      "family": "Famille",
-      "relationship": "Relation",
-      "home": "Logement",
-      "health": "Santé",
-      "travel": "Voyage",
-      "achievement": "Réussite",
-      "loss": "Deuil",
-      "other": "Autre"
-    },
-    "loading": "Chargement…",
-    "noHistory": "Pas encore d'e-mails ni d'activités",
-    "noSubject": "(Sans objet)",
-    "loadMore": "Charger les plus anciens",
-    "repeats": "Se répète",
-    "past": "Passé",
-    "taskDone": "Terminée : {{title}}",
-    "doneCount_one": "{{count}} terminée",
-    "doneCount_many": "{{count}} terminées",
-    "doneCount_other": "{{count}} terminées",
-    "settledCount_one": "{{count}} réglée",
-    "settledCount_many": "{{count}} réglées",
-    "settledCount_other": "{{count}} réglées",
-    "gift": {
-      "idea": "Idées",
-      "given": "Offerts",
-      "received": "Reçus"
-    },
-    "debt": {
-      "iOwe": "Je dois",
-      "owesMe": "Me doit"
-    },
-    "debtSum": {
-      "iOwe": "Vous devez {{amount}}",
-      "owesMe": "Vous doit {{amount}}"
-    },
-    "field": {
-      "title": "Titre",
-      "titleOptional": "Titre (facultatif)",
-      "note": "Note",
-      "pinned": "Épingler en haut",
-      "relation": "Relation",
-      "label": "Ce que cette personne est pour elle",
-      "person": "Personne",
-      "nameOnly": "Pas dans vos contacts",
-      "name": "Nom",
-      "species": "Espèce",
-      "birthday": "Anniversaire",
-      "category": "Catégorie",
-      "date": "Date",
-      "time": "Heure",
-      "duration": "Durée en minutes",
-      "text": "Texte",
-      "repeat": "Répéter",
-      "interval": "Tous les",
-      "emailAlert": "Me le rappeler aussi par e-mail",
-      "due": "Échéance",
-      "done": "Terminée",
-      "giftState": "État",
-      "occasion": "Occasion",
-      "url": "Lien",
-      "amount": "Montant",
-      "currency": "Devise",
-      "debtDirection": "Qui doit à qui",
-      "settled": "Réglée",
-      "nicknames": "Surnoms",
-      "nicknamesHint": "Séparez-en plusieurs par des virgules",
-      "pronouns": "Pronoms",
-      "department": "Service",
-      "addSocial": "Ajouter un profil",
-      "addWebsite": "Ajouter un site",
-      "service": "Réseau",
-      "profile": "Nom ou lien",
-      "tagsHint": "Vous seul voyez les étiquettes. Entrée ou une virgule en ajoute une.",
-      "removeTag": "Retirer {{tag}}",
-      "when": "Quand",
-      "whenHint": "Une date, un mois ou une année",
-      "introducedBy": "Présenté par",
-      "introducedByName": "Son nom",
-      "context": "Où ou comment"
-    },
-    "repeat": {
-      "none": "Une fois",
-      "week": "Chaque semaine",
-      "month": "Chaque mois",
-      "year": "Chaque année"
-    },
-    "pairedHint": "Cette personne est liée dans les deux sens ; modifiez le lien sur l'une ou l'autre fiche.",
-    "delete": "Supprimer",
-    "reallyDelete": "Vraiment supprimer",
-    "error": {
-      "required": "Veuillez remplir ce champ.",
-      "tooLong": "C'est trop long.",
-      "url": "Saisissez un lien commençant par http:// ou https://.",
-      "amount": "Saisissez un montant comme 12.50.",
-      "currency": "Saisissez un code de devise à trois lettres comme EUR.",
-      "duration": "Saisissez des minutes entières.",
-      "interval": "Saisissez un nombre entier à partir de 1."
-    },
-    "toast": {
-      "saved": "Enregistré",
-      "deleted": "Supprimé",
-      "archived": "Archivé",
-      "unarchived": "Sorti des archives"
-    }
+    "loadFailed": "Impossible de charger les colis."
   },
   "approvals": {
     "title": "Validations des assistants IA",
@@ -2694,7 +2460,6 @@
       "invite": "Envoyer une invitation",
       "respond": "Répondre à une invitation",
       "cancel": "Annuler un événement",
-      "prmDelete": "Supprimer des notes de contact",
       "unknown": "Autre chose"
     },
     "result": {
@@ -2751,8 +2516,6 @@
     "trashCount_other": "La corbeille sera vidée : {{count}} messages, définitivement.",
     "more_one": "et un autre",
     "more_other": "et {{count}} autres",
-    "prmCount_one": "Cette note sera supprimée :",
-    "prmCount_other": "Ces {{count}} notes seront supprimées :",
     "vacation": {
       "state": "Réponse d'absence",
       "on": "Activer",
@@ -2913,732 +2676,40 @@
       "opmlDesc": "Reprendre ou sauvegarder les sources d’un autre lecteur de flux.",
       "import": "Importer",
       "export": "Exporter"
-    }
-  },
-  "receipts": {
-    "labels": {
-      "paidTo": "{amount} à {payee}",
-      "refundFrom": "{amount} remboursés par {payee}",
-      "invoiceTo": "{amount} à {payee}",
-      "via": "payé avec {method}",
-      "refund": "Remboursement",
-      "invoice": "Facture",
-      "business": "Professionnel",
-      "transaction": "ID de transaction {id}",
-      "copyTransaction": "Copier l'ID de transaction",
-      "toShipment": "Voir le colis",
-      "invoicePdf": "Facture (PDF)",
-      "rowPaid": "Payé {amount}",
-      "rowRefund": "Remboursé {amount}",
-      "rowInvoice": "Facture {amount}",
-      "total": "Total {amount}",
-      "purgeOn": "Supprimé définitivement le {date}",
-      "deleteTitle": "Supprimer le justificatif professionnel ?",
-      "deleteWarning": "Justificatif professionnel – la loi allemande (GoBD) demande de le conserver jusqu'à 10 ans.",
-      "deleteAnyway": "Supprimer quand même",
-      "deleteConfirmLead": "Le justificatif reste {days} jours dans la corbeille, puis il est supprimé définitivement.",
-      "deleteSecured": "J'ai conservé ce justificatif ailleurs",
-      "deleteFinal": "Mettre à la corbeille ({days} jours)",
-      "cancel": "Annuler"
     },
-    "export": "Exporter",
-    "loadFailed": "Les justificatifs n'ont pas pu être chargés.",
-    "incomplete": "Tous les justificatifs ne sont pas chargés. Réduisez la période pour que les totaux mensuels soient justes.",
-    "trash": "Corbeille",
-    "back": "Retour aux justificatifs",
-    "filter": {
-      "label": "Filtre",
-      "year": "Année",
-      "month": "Mois",
-      "allMonths": "Tous les mois",
-      "business": "Professionnels uniquement",
-      "search": "Rechercher des justificatifs",
-      "searchHint": "Bénéficiaire, numéro ou moyen de paiement"
-    },
-    "empty": {
-      "title": "Pas encore de justificatifs",
-      "body": "Les paiements, factures et remboursements de vos e-mails apparaissent ici d'eux-mêmes.",
-      "filtered": "Aucun justificatif pour cette sélection.",
-      "trash": "La corbeille est vide."
-    },
-    "trashHint": "Les justificatifs professionnels supprimés restent ici {{days}} jours. Ensuite, le serveur les supprime définitivement.",
-    "restore": "Restaurer",
-    "actions": "Actions pour le justificatif de {{payee}}",
-    "toMail": "Voir l'e-mail",
-    "delete": "Supprimer",
-    "deleteTitle": "Supprimer le justificatif ?",
-    "deleteBody": "Le justificatif de {{payee}} sera supprimé. L'e-mail reste tel quel.",
-    "remember": "Retenir ce marchand",
-    "rememberHint": "Les nouveaux justificatifs de {{payee}} seront alors marqués professionnels d'eux-mêmes.",
-    "otherTotals": "Autres devises : {{list}}",
-    "shipmentList": "Justificatifs",
-    "toast": {
-      "remembered": "Les justificatifs de {{payee}} sont désormais professionnels",
-      "forgotten": "{{payee}} n'est plus retenu",
-      "restored": "Justificatif restauré",
-      "trashed": "Dans la corbeille jusqu'au {{date}}",
-      "deleted": "Justificatif supprimé",
-      "exported": "Export téléchargé"
-    },
-    "error": {
-      "forbidden": "Ce justificatif est déjà dans la corbeille. Le serveur le supprimera de lui-même à l'échéance.",
-      "notFound": "Ce justificatif n'existe plus.",
-      "tooLarge": "Trop de justificatifs pour un seul fichier. Choisissez une période plus courte."
-    },
-    "exportDialog": {
-      "title": "Exporter les justificatifs",
-      "span": "Période",
-      "month": "Mois",
-      "year": "Année",
-      "free": "Libre",
-      "from": "Du",
-      "to": "Au",
-      "invalid": "« Au » est avant « Du ».",
-      "format": "Format",
-      "csv": "CSV",
-      "zip": "ZIP avec PDF",
-      "business": "Justificatifs professionnels uniquement",
-      "button": "Exporter"
-    },
-    "copied": "ID de transaction copié",
-    "markBusiness": "Marquer comme professionnel",
-    "unmarkBusiness": "Ne plus marquer professionnel",
-    "forget": "Oublier ce marchand",
-    "desk": {
-      "view": "Affichage",
-      "views": {
-        "all": "Tous les justificatifs",
-        "business": "Professionnel",
-        "noPdf": "Sans PDF"
-      },
-      "kind": "Type",
-      "kinds": {
-        "payment": "Paiement",
-        "invoice": "Facture",
-        "refund": "Remboursement"
-      },
-      "span": "Période",
-      "count_one": "{{count}} justificatif",
-      "count_other": "{{count}} justificatifs",
-      "forTax": "pour les impôts",
-      "yearSpend": "Dépenses {{year}}",
-      "average": "{{amount}} par mois en moyenne",
-      "choose": "Choisis un justificatif à gauche.",
-      "unknownPayee": "Bénéficiaire inconnu",
-      "date": "Date",
-      "method": "Moyen de paiement",
-      "number": "N° {{ref}}",
-      "order": "Commande",
-      "transaction": "Transaction",
-      "tags": "Étiquettes",
-      "source": "Source",
-      "noPdf": "Ce justificatif n’a pas de PDF.",
-      "savePdf": "Enregistrer le PDF",
-      "linked": "Liés"
-    }
+    "sourcesFailed": "Impossible de charger les sources."
   },
   "uwudocs": {
-    "intro": "Classez des e-mails et des pièces jointes dans votre UwUDocs. UwUMail peut seulement y ajouter des fichiers, jamais rien lire.",
+    "intro": "Classez des e-mails et des pièces jointes dans vos archives en un clic. UwUMail y ajoute seulement des fichiers.",
+    "service": "Service",
     "code": "Code d’association",
     "codeHint": "Dans UwUDocs, ouvrez « Connecter à UwUMail » et collez ici le code affiché.",
     "url": "Adresse (facultatif)",
     "urlHint": "Seulement si UwUMail joint UwUDocs à une autre adresse, par exemple une adresse interne.",
+    "address": "Adresse",
+    "token": "Jeton d’API",
+    "tokenHint": {
+      "paperless": "Il se trouve dans Paperless-ngx sous « Mon profil ».",
+      "papra": "Créez dans Papra une clé d’API autorisée à ajouter des documents."
+    },
+    "organizationId": "ID de l’organisation",
+    "organizationIdHint": "Il se trouve dans la barre d’adresse de Papra, après « /organizations/ ».",
     "connect": "Connecter",
-    "connected": "Connecté à {{url}}",
-    "autoReceipts": "Classer les justificatifs automatiquement",
-    "autoReceiptsDesc": "Les e-mails qu’UwUMail reconnaît comme justificatifs vont d’eux-mêmes dans UwUDocs : leurs PDF, ou l’e-mail entier s’il n’en a pas.",
+    "connected": "Connecté à {{service}}",
     "lastSent": "Dernier classement {{time}}",
     "lastError": "Dernière erreur : {{error}}",
     "disconnect": "Déconnecter",
-    "file": "Classer dans UwUDocs",
-    "filed": "Classé dans UwUDocs",
-    "failed": "Impossible de classer dans UwUDocs : {{reason}}",
-    "error": "Cela n’a pas fonctionné. Veuillez réessayer."
-  },
-  "prm2": {
-    "allChats": "Toutes les discussions",
-    "channel": "Canal",
-    "call": "Appeler",
-    "callIn": "Appel entrant, {{duration}}",
-    "callOut": "Appel sortant, {{duration}}",
-    "cheatSheet": "Antisèche",
-    "checkIn": "J’ai donné des nouvelles",
-    "checkInShort": "Nouvelles données",
-    "checkedIn": "nouvelles données",
-    "columns": "Afficher les colonnes",
-    "contacts_one": "{{count}} contact",
-    "contacts_other": "{{count}} contacts",
-    "deleted": "Message supprimé",
-    "edited": "modifié",
-    "fullChat": "Afficher toute la discussion",
-    "matches_one": "{{count}} message trouvé",
-    "matches_other": "{{count}} messages trouvés",
-    "messages_one": "{{count}} message",
-    "messages_other": "{{count}} messages",
-    "noMatches": "Aucun message ne correspond",
-    "noMessages": "Pas encore de messages",
-    "noText": "Seulement qu’il y a eu contact (aucun texte enregistré)",
-    "older": "Charger des messages plus anciens",
-    "openApp": "Ouvrir l’app",
-    "openIn": "Ouvrir dans {{channel}}",
-    "readOnly": "Lecture seule. Pour répondre, ouvre l’app.",
-    "readOnlyHint": "Lecture seule · déplier pour voir les messages",
-    "search": "Rechercher",
-    "searchChat": "Rechercher dans cette discussion",
-    "searchChats": "Rechercher dans les discussions",
-    "them": "Écrit par l’autre personne",
-    "you": "Écrit par toi",
-    "usually": "Surtout {{channel}}",
-    "usuallyTwo": "Surtout {{first}}, parfois {{second}}",
-    "nav": {
-      "today": "Aujourd’hui",
-      "channels": "Canaux",
-      "channelsShort": "Canaux",
-      "manage": "Canaux et attribution",
-      "pages": "Pages des contacts"
-    },
-    "builtin": {
-      "mail": "E-mail",
-      "calendar": "Calendrier",
-      "call": "Appels",
-      "manual": "À la main",
-      "photos": "Photos"
-    },
-    "bridge": {
-      "ok": "Connecté",
-      "needsLogin": "Se connecter",
-      "error": "Erreur",
-      "none": "Sans pont",
-      "noneYet": "Aucun pont ne s’est encore manifesté"
-    },
-    "icon": {
-      "message": "Bulle",
-      "chat": "Deux bulles",
-      "send": "Avion en papier",
-      "phone": "Téléphone",
-      "video": "Vidéo",
-      "mic": "Micro",
-      "headphones": "Casque",
-      "camera": "Appareil photo",
-      "users": "Groupe",
-      "globe": "Globe",
-      "mail": "Enveloppe",
-      "at": "Arobase",
-      "hash": "Dièse",
-      "gamepad": "Manette",
-      "music": "Musique",
-      "heart": "Cœur",
-      "home": "Maison",
-      "work": "Travail",
-      "school": "École"
-    },
-    "today": {
-      "title": "Aujourd’hui avec tes contacts",
-      "due_one": "{{count}} serait ravi·e d’avoir de tes nouvelles",
-      "due_other": "{{count}} seraient ravis d’avoir de tes nouvelles",
-      "noneDue": "Personne n’attend de nouvelles",
-      "birthdaySoon": "{{name}} fête son anniversaire cette semaine",
-      "reachOut": "Donne des nouvelles",
-      "all_one": "Tous ({{count}})",
-      "all_other": "Tous ({{count}})",
-      "lastContact": "dernier contact {{when}}",
-      "week": "Cette semaine",
-      "weekEmpty": "Aucun anniversaire dans les sept prochains jours.",
-      "birthday": "Anniversaire de {{name}}",
-      "birthdayAge_one": "{{name}} a {{count}} an",
-      "birthdayAge_other": "{{name}} a {{count}} ans",
-      "anniversary": "Anniversaire de mariage de {{name}}",
-      "anniversaryAge_one": "{{name}} : {{count}} an",
-      "anniversaryAge_other": "{{name}} : {{count}} ans",
-      "planGift": "Prévoir un cadeau",
-      "open": "En cours",
-      "nothingOpen": "Rien en cours. Bien.",
-      "owesYou": "{{name}} te doit {{amount}}",
-      "youOwe": "Tu dois {{amount}} à {{name}}",
-      "suggestions": "Suggestions"
-    },
-    "capture": {
-      "label": "Noter ce qui s’est passé",
-      "placeholder": "Noter : « Café avec Leni, elle déménage en mars … »",
-      "about": "Que s’est-il passé avec {{name}} ?",
-      "button": "Noter",
-      "nothing": "Rien à noter. Nomme quelqu’un dans le texte.",
-      "title": "Enregistrer ceci ?",
-      "intro": "Décoche ce qui ne va pas. Rien n’est enregistré avant.",
-      "save_one": "Enregistrer {{count}}",
-      "save_other": "Enregistrer {{count}}",
-      "saved_one": "{{count}} entrée enregistrée",
-      "saved_other": "{{count}} entrées enregistrées"
-    },
-    "suggest": {
-      "none": "Aucune suggestion pour l’instant.",
-      "more": "Plus sur cette suggestion",
-      "dismiss": "Écarter",
-      "never": "Ne plus proposer",
-      "byAi": "Suggéré par l’IA",
-      "paidBy": "De {{name}} : {{amount}}",
-      "paidTo": "À {{name}} : {{amount}}",
-      "payment": "Paiement",
-      "noDebt": "aucune dette ouverte ne correspond",
-      "newDebt": "Ajouter comme dette",
-      "matches": "correspond à « {{title}} » ({{amount}})",
-      "settle": "Régler",
-      "rest": "« {{title}} » {{amount}} → reste {{rest}}",
-      "subtract": "Déduire",
-      "rhythmDays_one": "Avec {{name}} environ chaque jour",
-      "rhythmDays_other": "Avec {{name}} environ tous les {{count}} jours",
-      "rhythmWeeks_one": "Avec {{name}} environ chaque semaine",
-      "rhythmWeeks_other": "Avec {{name}} environ toutes les {{count}} semaines",
-      "rhythmWhy": "En faire le rythme ?",
-      "yes": "Oui",
-      "take": "Ajouter",
-      "howWas": "Comment s’est passé « {{title}} » ?",
-      "happened": "Garder",
-      "digest": "Bilan de la semaine",
-      "digestDetail": "{{rhythm}} avec un rythme, {{drifting}} sans nouvelles depuis longtemps",
-      "seen": "Lu"
-    },
-    "assign": {
-      "title": "À qui est-ce ?",
-      "intro": "Des discussions d’identifiants encore attribués à personne. Rien n’est attribué tout seul.",
-      "none": "Tout est attribué.",
-      "count_one": "{{count}} ouvert",
-      "count_other": "{{count}} ouverts",
-      "open_one": "{{count}} ouvert",
-      "open_other": "{{count}} ouverts",
-      "to": "{{name}}",
-      "other": "Quelqu’un d’autre pour {{value}}",
-      "pick": "Quelqu’un d’autre …",
-      "ignore": "Ignorer"
-    },
-    "channels": {
-      "title": "Canaux",
-      "intro": "Là où tu parles avec tes contacts. Les ponts livrent les discussions, tu les attribues une fois.",
-      "create": "Ajouter un canal",
-      "createShort": "Ajouter",
-      "edit": "Réglages du canal",
-      "settings": "Réglages",
-      "empty": "Pas encore de canaux. Ajoutes-en un pour chaque endroit où tu discutes, avec le nom et le symbole de ton choix.",
-      "people": "Contacts",
-      "toAssign": "À attribuer",
-      "signalsOnly": "Garde seulement qu’il y a eu contact, pas de texte.",
-      "name": "Nom",
-      "namePlaceholder": "p. ex. Messenger",
-      "icon": "Symbole",
-      "color": "Couleur",
-      "colorN": "Couleur {{n}}",
-      "link": "Lien pour ouvrir une discussion",
-      "linkHint": "{handle} remplace le nom ou le numéro de la personne dans ce canal. Facultatif.",
-      "storeText": "Enregistrer le texte",
-      "storeTextHint": "Désactivé : seul le fait qu’il y a eu contact est gardé, pas ce qui a été écrit.",
-      "delete": "Supprimer le canal",
-      "deleteTitle": "Supprimer « {{name}} » ?",
-      "deleteBody": "Ses discussions, attributions et jours de contact partent aussi, et le jeton du pont ne marche plus. C’est définitif.",
-      "problem": {
-        "name": "Donne un nom au canal.",
-        "link": "Le lien doit commencer par https:// ou http://."
-      }
-    },
-    "token": {
-      "button": "Jeton",
-      "title": "Jeton du pont",
-      "intro": "Un pont écrit les discussions de « {{name}} » avec ce jeton. Saisis-le dans les réglages du pont.",
-      "label": "Jeton du pont",
-      "once": "Copie-le maintenant : il n’est affiché qu’une seule fois.",
-      "hidden": "Un jeton existe. Il ne peut plus être affiché ; crée-en un nouveau si le pont en a besoin.",
-      "missing": "Pas encore de jeton.",
-      "warning": "Les ponts sont facultatifs et désactivés. Ils se connectent à ton propre compte d’un service, ce qui peut enfreindre ses conditions.",
-      "rotate": "Nouveau jeton",
-      "make": "Créer un jeton",
-      "copied": "Jeton copié"
-    },
-    "toast": {
-      "checkedIn": "Noté : tu as donné des nouvelles à {{name}}",
-      "assigned": "Attribué",
-      "accepted": "Fait",
-      "channelCreated": "Canal « {{name}} » ajouté",
-      "channelSaved": "Canal « {{name}} » enregistré",
-      "channelDeleted": "Canal « {{name}} » supprimé"
-    },
-    "table": {
-      "name": "Nom",
-      "rhythm": "Rythme",
-      "last": "Dernier contact",
-      "next": "Ensuite",
-      "everyDays_one": "Chaque jour",
-      "everyDays_other": "Tous les {{count}} jours",
-      "birthdayIn_one": "Anniversaire demain",
-      "birthdayIn_other": "Anniversaire dans {{count}} jours"
-    },
-    "photos": {
-      "title": "Photothèques",
-      "hint": "Les jours avec des photos de quelqu’un comptent comme contact. Seul « photos avec X le jour J » est utilisé, jamais les images.",
-      "add": "Connecter une photothèque",
-      "added": "Photothèque connectée",
-      "removed": "Photothèque retirée",
-      "remove": "Retirer",
-      "test": "Tester",
-      "ok": "La photothèque est joignable",
-      "failed": "La photothèque n’est pas joignable : {{reason}}",
-      "kindLabel": "Photothèque",
-      "url": "Adresse",
-      "urlProblem": "Saisis l’adresse avec https://.",
-      "user": "Nom du compte",
-      "userProblem": "Saisis le nom du compte.",
-      "secretHint": "Enregistré chiffré, jamais réaffiché.",
-      "secretProblem": "Saisis-le pour que le serveur puisse interroger la photothèque.",
-      "save": "Connecter",
-      "kind": {
-        "immich": "Immich",
-        "photoprism": "PhotoPrism",
-        "synology": "Synology Photos"
-      },
-      "secret": {
-        "immich": "Clé API",
-        "photoprism": "Mot de passe d’app",
-        "synology": "Mot de passe ou jeton d’app"
-      }
-    },
-    "settings": {
-      "enabled": "Contacts comme PRM",
-      "enabledHint": "Ajoute Aujourd’hui, des canaux, des discussions et des suggestions à ton carnet d’adresses. Désactivé, Contacts reste un carnet d’adresses simple ; ce qui est enregistré reste et revient à l’activation.",
-      "isOn": "Activé",
-      "isOff": "Désactivé",
-      "start": "Page d’accueil",
-      "global": {
-        "title": "Pour tout UwUMail",
-        "hint": "Règle tous les domaines d’un coup.",
-        "quiet": "Calme",
-        "balanced": "Équilibré",
-        "all": "Tout activé"
-      },
-      "area": "Contacts",
-      "areaLabel": "Préréglage des contacts",
-      "preset": {
-        "off": "Tout désactivé : pas de rappels, de suggestions ni d’IA.",
-        "balanced": "Équilibré : rappels et suggestions activés, discussions lues seulement par l’IA locale, ponts désactivés.",
-        "on": "Tout activé, y compris le journal d’appels, les photothèques et le fournisseur d’IA pour les discussions.",
-        "custom": "Ton propre mélange des réglages ci-dessous.",
-        "customName": "Personnalisé"
-      },
-      "key": {
-        "prm": {
-          "afterMeeting": "Demander après les rendez-vous",
-          "chatImport": "Menu Partager et export de discussions",
-          "callLog": "Journal d’appels (Android)",
-          "photos": "Photothèques",
-          "payments": "Suggestions de paiement",
-          "rhythm": "Suggestions de rythme",
-          "cheatSheet": "Antisèche avant les rendez-vous",
-          "ai": {
-            "notes": "IA pour tes notes",
-            "chats": "IA pour les discussions",
-            "mail": "IA pour les e-mails et paiements"
-          }
-        }
-      },
-      "hint": {
-        "prm": {
-          "afterMeeting": "« C’était comment ? » en notification après un rendez-vous.",
-          "chatImport": "Exports de discussions de tes messageries, via le menu Partager.",
-          "callLog": "Les appels comptent comme contact ; seuls les numéros de tes contacts sont envoyés.",
-          "photos": "Les jours avec des photos de quelqu’un comptent comme contact.",
-          "payments": "Les e-mails de paiement deviennent des suggestions pour régler des dettes. Jamais tout seuls.",
-          "rhythm": "Au plus une fois par personne, seulement dans le récap hebdo.",
-          "cheatSheet": "Deux heures avant un rendez-vous : la dernière fois, ce qui est en cours, quoi demander.",
-          "ai": {
-            "notes": "Transforme ce que tu notes en entrées à cocher.",
-            "chats": "Jamais par message : quand une discussion se calme, avant les rendez-vous, à l’import.",
-            "mail": "Lit les avis de paiement."
-          }
-        }
-      },
-      "choice": {
-        "off": "Désactivé",
-        "local": "Local",
-        "claude": "Claude",
-        "weekly": "Récap hebdo"
-      },
-      "bridges": "Canaux et ponts",
-      "bridgesHint": "Aucun préréglage n’active les ponts : ils ont besoin d’un conteneur et d’une connexion."
-    }
-  },
-  "space": {
-    "title": "Space",
-    "tasks": "Tâches",
-    "capture": "Saisie rapide",
-    "capturePlaceholder": "Qu'avez-vous en tête ?",
-    "captured": "Enregistré dans la boîte.",
-    "capturedHeading": "Saisi",
-    "inboxEmpty": "Rien à trier. Ce que vous saisissez arrive ici.",
-    "actionsFor": "Actions pour {{name}}",
-    "undo": "Annuler",
-    "loading": "Chargement …",
-    "loadFailed": "Impossible de charger.",
-    "view": {
-      "inbox": "Boîte",
-      "today": "Pour aujourd’hui",
-      "soon": "Bientôt",
-      "planned": "Planifié",
-      "someday": "Un jour",
-      "planner": "Agenda",
-      "journal": "Journal",
-      "notes": "Notes",
-      "processed": "Triées",
-      "yearReview": "Rétrospective",
-      "home": "Aujourd’hui"
-    },
-    "empty": {
-      "today": "Rien à faire aujourd'hui.",
-      "soon": "Rien cette semaine.",
-      "planned": "Rien de planifié.",
-      "someday": "Pas encore d'idées pour un jour."
-    },
-    "task": {
-      "add": "Ajouter une tâche",
-      "addButton": "Ajouter",
-      "new": "Nouvelle tâche",
-      "edit": "Modifier la tâche",
-      "untitled": "Sans titre",
-      "done": "Fait : {{title}}",
-      "checkedOff": "Cochée.",
-      "moveTo": "Déplacer vers",
-      "addSub": "Ajouter une sous-tâche",
-      "delete": "Supprimer la tâche",
-      "title": "Titre",
-      "notes": "Notes",
-      "due": "Échéance",
-      "time": "Heure",
-      "bucket": "Où",
-      "parent": "Fait partie de",
-      "noParent": "Aucune liste",
-      "deleted": "Tâche supprimée.",
-      "repeating": "Les tâches récurrentes se cochent dans leur application d'agenda.",
-      "dateDropped": "Cette liste ne garde pas de date, la date est retirée.",
-      "readsAs": "Avec cette date, la tâche va dans {{bucket}}.",
-      "alert": "Rappeler le",
-      "alertTime": "À",
-      "alertHint": "Sans heure, à 9 h."
-    },
-    "note": {
-      "new": "Nouvelle note",
-      "edit": "Modifier la note",
-      "text": "Note",
-      "tags": "Tags",
-      "tagsHint": "Séparez les tags par des virgules.",
-      "allTags": "Toutes",
-      "pin": "Épingler",
-      "unpin": "Détacher",
-      "delete": "Supprimer la note",
-      "deleted": "Note supprimée.",
-      "search": "Rechercher des notes",
-      "empty": "Pas encore de notes.",
-      "noMatch": "Aucune note ne correspond.",
-      "keep": "Garder comme note",
-      "toTask": "En faire une tâche",
-      "madeTask": "Déplacé vers les tâches.",
-      "madeTaskNoteKept": "La tâche est créée, mais la note n'a pas pu être retirée.",
-      "tooManyTags": "Au plus {{count}} tags, de {{chars}} caractères chacun au maximum."
-    },
-    "journal": {
-      "date": "Jour",
-      "previous": "Jour précédent",
-      "next": "Jour suivant",
-      "placeholder": "Comment s'est passée votre journée ?",
-      "private": "Privé",
-      "privateHint": "L'IA ne lit jamais les entrées privées.",
-      "saved": "Enregistré.",
-      "earlier": "Entrées",
-      "empty": "Pas encore d'entrées.",
-      "taken": "Ce jour a déjà une entrée.",
-      "delete": "Supprimer l'entrée",
-      "deleted": "Entrée supprimée.",
-      "prompt": "Question :",
-      "mood": "Humeur",
-      "moods": {
-        "1": "Mauvaise",
-        "2": "Pas terrible",
-        "3": "Correcte",
-        "4": "Bonne",
-        "5": "Super"
-      },
-      "photos": "Photos",
-      "photoAdd": "Ajouter des photos",
-      "photoOpen": "Ouvrir la photo {{n}}",
-      "photoRemove": "Retirer la photo {{n}}",
-      "photoSkipped": "Seulement des images jusqu’à {{mb}} Mo, au plus {{count}} par entrée."
-    },
-    "planner": {
-      "day": "Jour",
-      "week": "Semaine",
-      "previous": "Avant",
-      "next": "Après",
-      "events": "Événements",
-      "due": "À faire",
-      "allDay": "Toute la journée",
-      "nothing": "Rien de prévu.",
-      "writeJournal": "Écrire dans le journal"
-    },
-    "error": {
-      "generic": "Cela n'a pas marché. Réessayez.",
-      "quota": "Space est plein.",
-      "notFound": "C'est déjà parti.",
-      "invalid": "Le serveur ne l'a pas accepté.",
-      "connection": "Pas de connexion au serveur.",
-      "noAi": "Aucun assistant IA n’est configuré pour cela."
-    },
-    "limitReached": "Les {{count}} premiers sont affichés.",
-    "sorting": "Tri en cours …",
-    "sort": "Trier",
-    "sortAgain": "Trier à nouveau",
-    "sortAll": "Tout trier",
-    "sortError": {
-      "nothingFound": "L’IA n’y a rien trouvé à ajouter.",
-      "overQuota": "La limite d’IA du jour est atteinte.",
-      "unavailable": "Aucun assistant IA n’est configuré.",
-      "failed": "Le tri n’a pas fonctionné."
-    },
-    "result": {
-      "kind": {
-        "SpaceTask": "Tâche",
-        "CalendarEvent": "Événement",
-        "EventSuggestion": "Événement suggéré",
-        "SpaceNote": "Note",
-        "Journal": "Journal"
-      },
-      "item": "{{kind}} « {{title}} »",
-      "became": "Résultat : {{list}}",
-      "undone": "De retour dans la boîte de réception.",
-      "empty": "L’IA n’a encore rien trié.",
-      "hint": "Ce que l’IA a fait de vos notes. Annuler remet une note dans la boîte de réception.",
-      "made": "Résultat",
-      "undo": "Annuler",
-      "addEvent": "Ajouter au calendrier"
-    },
-    "settings": {
-      "preset": "Préréglage",
-      "presets": {
-        "off": "Calme : ni IA, ni humeur, photos ou questions, ni bilan du soir ni rétrospective.",
-        "balanced": "Équilibré : tri par l’IA, humeur, photos et la question du jour de la liste.",
-        "on": "Tout : questions écrites par l’IA et bilan du soir en plus.",
-        "custom": "Votre propre mélange des réglages ci-dessous."
-      },
-      "key": {
-        "space": {
-          "ai": "Laisser l’IA trier les notes",
-          "journal": {
-            "mood": "Humeur dans le journal",
-            "photos": "Photos dans le journal",
-            "review": "Bilan du soir",
-            "prompts": "Questions d’écriture"
-          },
-          "review": {
-            "december": "Rétrospective de l’année en décembre"
-          }
-        }
-      },
-      "hint": {
-        "space": {
-          "ai": "L’assistant transforme ce que vous notez en tâches, rappels, événements, notes ou entrées de journal. Le texte est envoyé au fournisseur configuré. Il ne lit jamais les entrées de journal privées.",
-          "journal": {
-            "mood": "Choisissez comment était votre journée, de 😞 à 😄.",
-            "photos": "Des images pour une entrée, stockées chiffrées sur le serveur.",
-            "review": "Une fois par jour, une notification demande ce que vous avez fait et propose de reporter le reste à demain.",
-            "prompts": "Une question au-dessus de l’entrée pour se lancer. Les questions de l’IA lisent vos trois dernières entrées non privées."
-          },
-          "review": {
-            "december": "En décembre, une notification demande si l’IA doit résumer votre année. Rien n’est envoyé au fournisseur avant votre accord."
-          }
-        }
-      },
-      "reviewTime": "Heure du bilan du soir",
-      "prompts": {
-        "off": "Désactivé",
-        "list": "Question du jour",
-        "ai": "Écrite par l’IA"
-      }
-    },
-    "reminder": {
-      "toast": "Rappel : {{title}}",
-      "open": "Ouvrir"
-    },
-    "links": {
-      "title": "Liens",
-      "add": "Lier",
-      "remove": "Retirer le lien vers {{title}}",
-      "gone": "Supprimé",
-      "search": "Chercher contacts, e-mails, événements",
-      "untitled": "(sans titre)",
-      "none": "Rien trouvé.",
-      "inSpace": "Dans Space",
-      "journalOf": "Journal du {{date}}",
-      "accept": "Lier {{title}}"
-    },
-    "review": {
-      "title": "Qu’as-tu accompli aujourd’hui ?",
-      "open": "Bilan du soir",
-      "done_one": "Fait ({{count}})",
-      "done_other": "Fait ({{count}})",
-      "noneDone": "Rien coché aujourd’hui. C’est bien aussi.",
-      "left_one": "Encore ouvert ({{count}})",
-      "left_other": "Encore ouvert ({{count}})",
-      "allDone": "Plus rien pour aujourd’hui.",
-      "moveRest_one": "Reporter le reste à demain",
-      "moveRest_other": "Reporter le reste à demain",
-      "moved_one": "{{count}} tâche reportée à demain.",
-      "moved_other": "{{count}} tâches reportées à demain."
-    },
-    "yearReview": {
-      "earlier": "Rétrospectives précédentes",
-      "empty": "Pas encore de rétrospective.",
-      "titleFor": "Rétrospective {{years}}",
-      "writing": "En cours d’écriture",
-      "failedTag": "Échec",
-      "pick": "Sur quelles années voulez-vous revenir ?",
-      "hint": "L’assistant lit vos tâches faites, notes et entrées de journal de ces années. Il ne lit jamais les entrées privées.",
-      "start": "Écrire la rétrospective",
-      "retry": "Réessayer",
-      "all": "Toutes les rétrospectives",
-      "delete": "Supprimer la rétrospective",
-      "deleted": "Rétrospective supprimée.",
-      "deleteTitle": "Supprimer la rétrospective ?",
-      "deleteBody": "Elle sera définitivement perdue. Une nouvelle utilise à nouveau ton quota d’IA.",
-      "pending": "Votre rétrospective est en cours d’écriture. Cela peut prendre une ou deux minutes. Vous pouvez continuer ailleurs.",
-      "done": "Accompli",
-      "doneIn": "Tâches faites en {{year}}",
-      "alsoWrote": "Notes : {{notes}} · Journal : {{entries}}",
-      "themes": "Thèmes",
-      "people": "Personnes",
-      "openContact": "Ouvrir le contact {{name}}",
-      "highlights": "Moments forts",
-      "comparison": "En comparaison",
-      "badge": "Rétrospective",
-      "offer": "Votre année en rétrospective ?",
-      "offerOpen": "Voir",
-      "error": {
-        "nothingFound": "Ces années ne contiennent rien sur quoi l’assistant pourrait revenir.",
-        "overQuota": "La limite quotidienne de votre fournisseur d’IA est atteinte. Réessayez demain.",
-        "unavailable": "Aucun fournisseur d’IA n’est joignable pour le moment. Réessayez plus tard.",
-        "failed": "La rétrospective a échoué. Réessayez.",
-        "running": "Une rétrospective est déjà en cours. Attendez qu’elle soit terminée."
-      }
-    },
-    "top": {
-      "tasks": "Tâches",
-      "more": "Plus"
-    },
-    "home": {
-      "due": "À faire aujourd’hui",
-      "inbox": "Boîte",
-      "journal": "Journal",
-      "upcoming": "À venir",
-      "all": "Tout ({{count}})",
-      "write": "Écrire",
-      "openPlanner": "Agenda",
-      "dayReview": "Bilan du jour",
-      "yearReview": "Bilan de l’année"
-    },
-    "captureSend": "Enregistrer",
-    "captureSendHint": "Entrée enregistre, Maj+Entrée nouvelle ligne"
+    "file": "Classer dans {{service}}",
+    "filed": "Classé dans {{service}}",
+    "failed": "Impossible de classer dans {{service}} : {{reason}}",
+    "error": "Cela n’a pas fonctionné. Veuillez réessayer.",
+    "alreadyFiled": "Déjà classé dans {{service}}",
+    "fileAgain": "Classer à nouveau",
+    "newAddress": "Nouvelle adresse",
+    "saveAddress": "Enregistrer l’adresse",
+    "saved": "Adresse enregistrée",
+    "disconnectTitle": "Déconnecter {{service}} ?",
+    "disconnectConfirm": "UwUMail n’y classera plus rien. Les documents déjà classés restent dans {{service}}.",
+    "disconnected": "Déconnecté de {{service}}"
   }
 }

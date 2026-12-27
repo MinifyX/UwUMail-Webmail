@@ -131,10 +131,16 @@ export type MailboxView =
   /** Every mail with one label (its keyword), across the folders, without trash and junk. */
   | { kind: "label"; keyword: string };
 
+/** Every mail from, to or in copy to one of these addresses, without trash and junk; the contact page lists it. */
+export interface ContactMailView {
+  kind: "contact";
+  addresses: string[];
+}
+
 export type ListFilter = "all" | "unread" | "flagged" | "attachments";
 
 export interface ThreadQuery {
-  view: MailboxView;
+  view: MailboxView | ContactMailView;
   filter: ListFilter;
   search?: string;
   /** Only mail with every one of these label keywords (the chips above the list, `label:` in the search). */
@@ -324,6 +330,8 @@ export interface OutgoingMessage {
   attachments: OutgoingAttachment[];
   /** The draft this was written in: saving replaces it, sending removes it. */
   draftKey?: string;
+  /** The id of that draft's version in the Drafts folder this was opened from or last saved as. */
+  draftId?: string;
   /** One of the account's addresses; its own when left out. */
   fromEmail?: string;
 }
@@ -408,6 +416,8 @@ export interface DraftContent {
   accountId: string;
   fromEmail: string | null;
   draftKey: string | null;
+  /** Its id in the Drafts folder. */
+  draftId: string;
   to: Address[];
   cc: Address[];
   bcc: Address[];
@@ -515,7 +525,7 @@ export interface CalendarInfo {
   isDefault: boolean;
   isVisible: boolean;
   sortOrder: number;
-  /** Its IANA zone; the default calendar's is the account's (Space reads "today" in it). */
+  /** Its IANA zone; the default calendar's is the account's. */
   timeZone?: string | null;
   mayWrite: boolean;
   mayDelete: boolean;
@@ -631,8 +641,6 @@ export interface CalendarOccurrence {
   participants?: EventParticipant[];
   /** An event of the birthdays calendar: whose date it is, and how old or how many years. */
   birthday?: OccurrenceBirthday | null;
-  /** An event the server writes from a contact's activity, reminder or stay-in-touch (`uwuPrm`); read-only. */
-  prm?: { kind: "activity" | "reminder" | "stayInTouch"; contactId: string | null } | null;
 }
 
 /** What a birthdays calendar event is for (the server's `uwuBirthday`). */
@@ -779,13 +787,10 @@ export interface ContactRecord {
   photo: string | null;
   /** A group rather than a person; groups are shown but not edited. */
   isGroup: boolean;
-  /** The vCard fields of the PRM; left out without `urn:uwumail:jmap:prm`. */
   profile?: ContactProfile;
-  /** The own private PRM part of the card; left out without `urn:uwumail:jmap:prm`. */
-  prm?: ContactPrm;
 }
 
-/** The PRM's fields that live in the vCard (shared with whoever shares the address book). */
+/** Fields of the card besides the usual ones, shared with whoever shares the address book. */
 export interface ContactProfile {
   nicknames: string[];
   pronouns: string | null;
@@ -798,154 +803,6 @@ export interface SocialProfile {
   service: string;
   user: string;
   uri: string;
-}
-
-/** How we met: each part optional; `introducedBy` (a card) and `introducedByName` exclude each other. */
-export interface HowMet {
-  date: string | null;
-  context: string | null;
-  introducedBy: string | null;
-  introducedByName: string | null;
-}
-
-/** What only the own account sees of a card (`uwu*`); the editor writes the first part. */
-export interface ContactPrivate {
-  favorite: boolean;
-  archived: boolean;
-  tags: string[];
-  /** Days between contacts the person wants; null when off. */
-  stayInTouchDays: number | null;
-  howMet: HowMet | null;
-  food: string | null;
-}
-
-export interface ContactPrm extends ContactPrivate {
-  /** Set by the server from mail, events and activities. */
-  lastContact: {
-    date: string;
-    source: "mail" | "event" | "activity" | "channel";
-    /** With `channel`: which one (PRM 2). */
-    channelId?: string;
-  } | null;
-  /** "YYYY-MM-DD" when the next contact is due; null without stay-in-touch. */
-  stayInTouchDue: string | null;
-  vcardBlobId: string | null;
-}
-
-export type Money = { amount: string; currency: string };
-
-export const RELATIONS = [
-  "partner",
-  "spouse",
-  "exPartner",
-  "parent",
-  "child",
-  "sibling",
-  "grandparent",
-  "grandchild",
-  "auntUncle",
-  "nieceNephew",
-  "cousin",
-  "inLaw",
-  "godparent",
-  "godchild",
-  "friend",
-  "bestFriend",
-  "colleague",
-  "boss",
-  "report",
-  "mentor",
-  "mentee",
-  "neighbor",
-  "acquaintance",
-  "other",
-] as const;
-export type Relation = (typeof RELATIONS)[number];
-export const PET_SPECIES = ["dog", "cat", "bird", "fish", "rabbit", "rodent", "reptile", "horse", "other"] as const;
-export const LIFE_CATEGORIES = [
-  "work",
-  "education",
-  "family",
-  "relationship",
-  "home",
-  "health",
-  "travel",
-  "achievement",
-  "loss",
-  "other",
-] as const;
-export type RepeatFrequency = "week" | "month" | "year";
-
-/** One PRM entry of a contact (`ContactEntry`), told apart by `kind`. */
-export type ContactEntryData =
-  | { kind: "note"; pinned: boolean }
-  | {
-      kind: "relationship";
-      relation: Relation;
-      relatedContactId: string | null;
-      name: string | null;
-      label: string | null;
-      /** The mirror on the related card; set by the server. */
-      pairId?: string | null;
-    }
-  | { kind: "pet"; name: string; species: (typeof PET_SPECIES)[number] }
-  | { kind: "lifeEvent"; category: (typeof LIFE_CATEGORIES)[number] }
-  | { kind: "activity"; time: string | null; durationMinutes: number | null }
-  | {
-      kind: "reminder";
-      time: string | null;
-      repeat: { frequency: RepeatFrequency; interval: number } | null;
-      emailAlert: boolean;
-    }
-  | { kind: "task"; done: boolean; doneAt?: string | null }
-  | {
-      kind: "gift";
-      direction: "idea" | "given" | "received";
-      url: string | null;
-      price: Money | null;
-      occasion: string | null;
-    }
-  | { kind: "debt"; direction: "iOwe" | "owesMe"; amount: Money; settled: boolean; settledAt?: string | null };
-
-export interface EntryCommon {
-  contactIds: string[];
-  title: string | null;
-  text: string | null;
-  /** "YYYY-MM-DD". */
-  date: string | null;
-}
-
-/** What the client writes; `doneAt` and `settledAt` are the server's. */
-export type ContactEntryInput = EntryCommon & ContactEntryData;
-export type ContactEntryKind = ContactEntryData["kind"];
-
-export type ContactEntry = ContactEntryInput & { id: string; createdAt: string; updatedAt: string };
-
-/** A mail to or from a contact, for the history. */
-export interface ContactMail {
-  id: string;
-  threadId: string;
-  subject: string;
-  from: Address | null;
-  preview: string;
-  date: string;
-}
-
-export interface ContactMailPage {
-  mails: ContactMail[];
-  /** The position of the next page; null at the end. */
-  next: number | null;
-}
-
-/** Where activities and reminders go: a calendar of their own, none, or one of the own calendars. */
-export type PrmCalendarChoice = "auto" | "off" | string;
-
-export interface PrmSupport {
-  available: boolean;
-  /** Entries become calendar events. */
-  calendars: boolean;
-  /** Channels, chats, signals and suggestions (`urn:uwumail:jmap:prmchannels`, PRM 2). */
-  channels: boolean;
 }
 
 /** What the contact editor saves. Entries keep their `id` so what the editor doesn't show stays. */
@@ -974,8 +831,6 @@ export interface ContactInput {
   photo?: string | null;
   /** Left as they were when undefined. */
   profile?: ContactProfile;
-  /** The private part the editor shows (tags, how met, food); left as it was when undefined. */
-  prm?: Pick<ContactPrivate, "tags" | "howMet" | "food">;
 }
 
 /**
@@ -1095,19 +950,6 @@ export interface Shipment {
   updated: string;
   /** The parcels the person put into this one, oldest first; null when the server doesn't know merging (older than 0.40). */
   merged: ShipmentMerged[] | null;
-  /** Its payments, invoices and refunds in short (empty without receipts on the server). */
-  receipts: ShipmentReceipt[];
-}
-
-/** A receipt as a parcel lists it (`Shipment.receipts`). */
-export interface ShipmentReceipt {
-  id: string;
-  kind: ReceiptKind;
-  amount: number;
-  currency: string;
-  method: string | null;
-  /** It has a PDF document. */
-  invoice: boolean;
 }
 
 /** A parcel merged into another: what is left of it to show and to take it out again by. */
@@ -1176,101 +1018,6 @@ export interface ShipmentPatch {
   /** Other parcels to put into this one, or to take out again. */
   mergeIds?: string[];
   unmergeIds?: string[];
-}
-
-// ---------------------------------------------------------------------------------------------
-// Receipts („Belege“, UwUMail Server's `urn:uwumail:jmap:receipts`, see the server's docs/jmap-receipts.md).
-
-export type ReceiptKind = "payment" | "invoice" | "refund";
-
-/** A PDF of a receipt's mails, kept with the receipt even when the mail is deleted. */
-export interface ReceiptDocument {
-  /** Null once the mail is deleted. */
-  emailId: string | null;
-  blobId: string;
-  name: string;
-  type: string;
-  size: number;
-}
-
-/** The receipts of a filter; `complete` is false when the list stopped before the last one. */
-export interface ReceiptList {
-  receipts: Receipt[];
-  complete: boolean;
-}
-
-export interface Receipt {
-  id: string;
-  kind: ReceiptKind;
-  /** Minor units (cents), negative for a refund. */
-  amount: number;
-  /** ISO 4217. */
-  currency: string;
-  payee: string;
-  payeeAddress: string | null;
-  provider: string | null;
-  method: string | null;
-  transactionId: string | null;
-  orderRef: string | null;
-  invoiceRef: string | null;
-  /** `YYYY-MM-DD`. */
-  date: string;
-  business: boolean;
-  merchantRemembered: boolean;
-  shipmentId: string | null;
-  /** Oldest first. */
-  emailIds: string[];
-  documents: ReceiptDocument[];
-  /** Set while a deleted business receipt waits in the trash. */
-  trashedAt: string | null;
-  purgeAfter: string | null;
-  created: string;
-  updated: string;
-}
-
-/** Whether receipts are there for this account, and how the server keeps them. */
-export interface ReceiptsSupport {
-  enabled: boolean;
-  /** Days a deleted business receipt stays in the trash. */
-  graceDays: number;
-  retentionYears: number;
-  exportFormats: ReceiptExportFormat[];
-}
-
-/** `Receipt/query` conditions; `after` inclusive, `before` exclusive (`YYYY-MM-DD`). */
-export interface ReceiptFilter {
-  after?: string;
-  before?: string;
-  business?: boolean;
-  kind?: ReceiptKind;
-  text?: string;
-  emailId?: string;
-  shipmentId?: string;
-  trashed?: boolean;
-}
-
-export interface ReceiptPatch {
-  business?: boolean;
-  merchantRemembered?: boolean;
-  shipmentId?: string | null;
-  /** Back from the trash. */
-  restore?: true;
-}
-
-export type ReceiptExportFormat = "csv" | "zip";
-
-export interface ReceiptExportInput {
-  after: string;
-  before: string;
-  /** Only business receipts; false exports all. */
-  business: boolean;
-  format: ReceiptExportFormat;
-}
-
-/** A file ready to download. */
-export interface ReceiptExportFile {
-  url: string;
-  name: string;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1524,18 +1271,8 @@ export type BackendEvent =
   | { type: "masked:changed" }
   /** Parcels changed: a shipping mail arrived, a client wrote a status, or they were edited here. */
   | { type: "shipments:changed" }
-  /** Receipts changed: a payment mail arrived, or they were edited here or elsewhere. */
-  | { type: "receipts:changed" }
   /** News changed: new items, marks or sources, here or elsewhere. */
   | { type: "news:changed" }
-  /** Space changed: notes, journal entries or tasks, here, in another app or over CalDAV. */
-  | { type: "space:changed" }
-  /** A Space task's reminder rang (`SpaceReminder`), while the webmail is open. */
-  | { type: "space:reminder"; taskId: string; title: string }
-  /** The evening review came (`SpaceReview`), while the webmail is open. */
-  | ({ type: "space:review" } & SpaceReview)
-  /** The December offer of a year review came (`SpaceYearReview`), while the webmail is open. */
-  | { type: "space:yearReview"; year: number }
   /** The own profile picture or its settings changed, here or elsewhere. */
   | { type: "profile:changed" }
   /** The AI assistant's providers, settings or labels changed, here or on another device. */
@@ -2194,7 +1931,7 @@ export interface McpOptions {
 }
 
 export type McpApprovalKind =
-  "send" | "delete" | "emptyTrash" | "vacation" | "vacationOff" | "invite" | "respond" | "cancel" | "prmDelete";
+  "send" | "delete" | "emptyTrash" | "vacation" | "vacationOff" | "invite" | "respond" | "cancel";
 
 export type McpApprovalStatus = "pending" | "approved" | "declined" | "expired" | "changed" | "failed";
 
@@ -2263,11 +2000,6 @@ export interface McpEventDetails {
   changes: McpEventChange[] | "unreadable" | null;
 }
 
-export interface McpPrmDeleteDetails {
-  kind: "prmDelete";
-  entries: { id: string; kind: string; contactName: string; title: string; text: string }[];
-}
-
 /** Exactly what will happen; `unknown` for a kind this webmail doesn't know yet. */
 export type McpApprovalDetails =
   | McpSendDetails
@@ -2275,7 +2007,6 @@ export type McpApprovalDetails =
   | McpVacationDetails
   | McpVacationOffDetails
   | McpEventDetails
-  | McpPrmDeleteDetails
   | { kind: "unknown" };
 
 /** An action an AI assistant asked for, waiting for the person's yes (or already decided). */
@@ -2302,334 +2033,35 @@ export interface McpDecision {
   status: McpApprovalStatus;
 }
 
-/** The account's link to UwUDocs (`urn:uwumail:jmap:uwudocs`); the server never gives out the token. */
+/** The services mails and attachments can be filed to. */
+export type FilingKind = "uwudocs" | "paperless" | "papra";
+
+/** The account's document service (`urn:uwumail:jmap:uwudocs`); the server never gives out the token. */
 export interface UwuDocsStatus {
+  /** What this server can connect to. */
+  kinds: FilingKind[];
   connected: boolean;
-  /** The UwUDocs address the server files to. */
+  /** The connected service; null without one. */
+  kind: FilingKind | null;
+  /** The address the server files to. */
   url: string | null;
-  /** Receipts the server recognises go to UwUDocs by themselves. */
-  autoReceipts: boolean;
+  /** Papra only. */
+  organizationId: string | null;
   lastError: string | null;
   /** ISO time of the last file that arrived. */
   lastSentAt: string | null;
 }
 
-/** `UwUDocs/set`: a pairing code connects, `url` overrides its address, `disconnect` removes the link. */
-export interface UwuDocsPatch {
-  code?: string;
-  url?: string;
-  autoReceipts?: boolean;
-  disconnect?: boolean;
-}
+/** `UwUDocs/set`: connects one service, changes the address of a UwUDocs link, or removes the link. */
+export type UwuDocsPatch =
+  | { code: string; url?: string }
+  | { kind: "paperless"; url: string; token: string }
+  | { kind: "papra"; url: string; token: string; organizationId: string }
+  | { url: string }
+  | { disconnect: true };
 
-/** What goes to UwUDocs: a whole mail, or one attachment of it. */
-export type UwuDocsTarget = { messageId: string } | { attachmentId: string };
-
-// --- PRM 2: channels, chats, signals, suggestions (server docs/plans/prm-channels.md) ---------
-
-/** A place the account talks to people: built in (`mail`, `calendar`, `call`, `manual`, `photos:…`) or `custom`. */
-export interface PrmChannel {
-  id: string;
-  kind: string;
-  name: string;
-  /** A key of the neutral channel icons (`@uwusuite/design` CHANNEL_ICON_KEYS). */
-  icon: string;
-  color: string | null;
-  /** `https://…/{handle}`: where "open" jumps to; http/https only. */
-  linkTemplate: string | null;
-  bridge: {
-    hasToken: boolean;
-    name: string | null;
-    seenAt: string | null;
-    state: "ok" | "needsLogin" | "error" | null;
-    detail: string | null;
-  };
-  /** Off: the server keeps only that there was contact, not the text. */
-  storeText: boolean;
-  createdAt: string;
-}
-
-export interface PrmChannelInput {
-  name: string;
-  icon: string;
-  color: string | null;
-  linkTemplate: string | null;
-  storeText: boolean;
-}
-
-/** A person's address in one channel; `contactId` null while nobody said whose it is. */
-export interface PrmHandle {
-  id: string;
-  channelId: string;
-  value: string;
-  displayName: string | null;
-  phone: string | null;
-  contactId: string | null;
-  firstSeen: string;
-  lastSeen: string;
-  ignored: boolean;
-  /** The server's guesses, best first (§6.1). */
-  suggestedContactIds: string[];
-}
-
-/** One chat message or one-to-one call, read only. */
-export interface PrmMessage {
-  id: string;
-  channelId: string;
-  conversationId: string;
-  handleId: string;
-  contactId: string | null;
-  kind: "message" | "call";
-  direction: "in" | "out";
-  sentAt: string;
-  text: string | null;
-  attachments: { kind: string; name: string; size: number }[];
-  durationSeconds: number | null;
-  editedAt: string | null;
-  deleted: boolean;
-}
-
-export interface PrmMessageFilter {
-  contactId?: string;
-  channelId?: string;
-  conversationId?: string;
-  before?: string;
-  after?: string;
-  /** Full-text search; only inside a profile, never in the mail search. */
-  text?: string;
-}
-
-/** Contact on a day through a channel, with how many messages or calls it stands for. */
-export interface PrmSignal {
-  contactId: string;
-  day: string;
-  channelId: string;
-  direction: "in" | "out";
-  count: number;
-}
-
-export type PrmSuggestionKind =
-  "payment" | "rhythm" | "fact" | "lifeEvent" | "task" | "gift" | "askAbout" | "cheatSheet" | "howWas" | "digest";
-
-/** Something the server or the AI proposes; never applied without a tap. */
-export interface PrmSuggestion {
-  id: string;
-  kind: PrmSuggestionKind;
-  contactId: string | null;
-  payload: Record<string, unknown>;
-  source: "rule" | "ai";
-  createdAt: string;
-}
-
-export type PrmSuggestionDecision = "accepted" | "dismissed" | "never";
-
-/**
- * What accepting does, the server applies it (`PrmSuggestion/set` `accept`): a payment settles or
- * reduces a debt or makes a new one; `howWas` may carry the person's text.
- */
-export type PrmSuggestionAccept =
-  | { action: "settle" | "subtract"; debtId: string }
-  | { action: "create"; contactId?: string; title?: string }
-  | { text?: string };
-
-/** One entry `Prm/capture` proposes; nothing is stored until the person ticks it. */
-export interface PrmProposal {
-  entry: ContactEntryInput;
-  reason: string;
-}
-
-export type PrmPhotoKind = "immich" | "photoprism" | "synology";
-
-export interface PrmPhotoSource {
-  id: string;
-  kind: PrmPhotoKind;
-  name: string;
-  baseUrl: string;
-  /** Synology only: the account name. */
-  username: string | null;
-  /** `new`, `ok` or `error`. */
-  status: string | null;
-  detail: string | null;
-  syncedAt: string | null;
-}
-
-export interface PrmPhotoSourceInput {
-  kind: PrmPhotoKind;
-  name: string;
-  baseUrl: string;
-  username: string | null;
-  /** API key, app password or account password; write only. */
-  secret: string;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Space (UwUMail Server's `urn:uwumail:jmap:space`, see the server's docs/jmap-space.md): quick
-// notes, notes, one journal entry per day and tasks. The tasks are VTODOs in the calendar "Space".
-
-/** What the server allows; null from `spaceSupport()` without CalDAV for the account. */
-export interface SpaceSupport {
-  maxTextChars: number;
-  maxTitleChars: number;
-  maxTags: number;
-  maxTagChars: number;
-  /** Photos per journal entry and bytes per photo. */
-  maxPhotos: number;
-  maxPhotoBytes: number;
-  maxLinks: number;
-  /** The link types the server takes. */
-  linkTypes: SpaceLinkType[];
-}
-
-/** What a note, journal entry or task can be linked to (only by the person; the AI suggests). */
-export type SpaceLinkType = "contact" | "email" | "event" | "document";
-
-export interface SpaceLink {
-  type: SpaceLinkType;
-  /** A ContactCard, Email or CalendarEvent id; a document as `source/docId`. */
-  id: string;
-}
-
-/** A link with what the views show of it; `title` null when its target is gone. */
-export interface SpaceLinkInfo extends SpaceLink {
-  title: string | null;
-  /** An event's start (local "YYYY-MM-DDTHH:MM:SS" or a date), to open its day. */
-  start?: string;
-}
-
-/** A Space item that links to something: what `linksFor` answers. */
-export interface SpaceLinkedItem {
-  type: "SpaceNote" | "Journal" | "SpaceTask";
-  id: string;
-  /** Its title, a note's first line, a journal entry's date; null when it is gone. */
-  title: string | null;
-}
-
-/** The evening review (`SpaceReview`): what was ticked off on `date`, and how many are left today. */
-export interface SpaceReview {
-  date: string;
-  done: string[];
-  doneCount: number;
-  left: number;
-}
-
-/** Where a task stands: unsorted, due today or earlier, this week, on a date, some day. */
-export type SpaceBucket = "inbox" | "today" | "soon" | "planned" | "someday";
-
-export interface SpaceNote {
-  id: string;
-  /** "inbox": captured and not yet sorted; "processed": the AI made something of it (server only). */
-  state: "inbox" | "note" | "processed";
-  text: string;
-  tags: string[];
-  pinned: boolean;
-  links: SpaceLink[];
-  /** The captured note an AI result came from. */
-  sourceNoteId: string | null;
-  /** What the AI made of the note; empty unless processed. */
-  results: SpaceResult[];
-  /** Why the last sort made nothing; null when there was none or it worked. */
-  sortError: SpaceSortError | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type SpaceSortError = "nothingFound" | "overQuota" | "unavailable" | "failed";
-
-/**
- * One thing the AI made of a note. `title` is the made object's title (a note's first line, the
- * text added to the journal) as far as it could be read; null when it is gone.
- */
-export type SpaceResult =
-  | { type: "SpaceTask"; id: string; title: string | null; suggestedLinks: SpaceLink[] }
-  | { type: "CalendarEvent" | "SpaceNote" | "Journal"; id: string; title: string | null }
-  | {
-      type: "EventSuggestion";
-      title: string;
-      notes: string;
-      /** Local "YYYY-MM-DDTHH:MM:SS" (or a date) in the account's zone. */
-      start: string;
-      end: string | null;
-      people: string[];
-      suggestedLinks: SpaceLink[];
-    };
-
-export type SpaceNoteInput = Partial<Pick<SpaceNote, "text" | "tags" | "pinned" | "links">> & {
-  state?: "inbox" | "note";
+/** What gets filed: a whole mail, or one attachment of it. */
+export type UwuDocsTarget = ({ messageId: string } | { attachmentId: string }) & {
+  /** Files it once more although the service has it already. */
+  again?: boolean;
 };
-
-export interface SpaceNoteFilter {
-  state?: SpaceNote["state"];
-  tag?: string;
-  text?: string;
-}
-
-export interface JournalEntry {
-  id: string;
-  /** "YYYY-MM-DD"; one entry per day. */
-  date: string;
-  text: string;
-  /** The AI never reads private entries. */
-  private: boolean;
-  /** 1 (bad) to 5 (great); null without. */
-  mood: number | null;
-  /** The writing prompt the entry answers. */
-  prompt: string | null;
-  /** Blob ids of its photos. */
-  photos: string[];
-  links: SpaceLink[];
-  /** A year review's result, set by the server only; null for every other entry. */
-  review: YearReview | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-/** A year review (`Space/review`), written by the person's AI into a journal entry of its own. */
-export interface YearReview {
-  years: number[];
-  /** True while the AI still writes it. */
-  pending: boolean;
-  error: SpaceSortError | null;
-  /** The server's own counts per year: done tasks, notes and journal entries that aren't private. */
-  counts: { year: number; done: number; notes: number; entries: number }[];
-  summary: string;
-  themes: string[];
-  /** Names of contacts, as they are in the data. */
-  people: string[];
-  highlights: string[];
-  /** Only for several years. */
-  comparison: string | null;
-}
-
-/** Which journal entries: days from `after` up to before `before`, and only (true) or no (false) year reviews. */
-export interface JournalFilter {
-  after?: string;
-  before?: string;
-  review?: boolean;
-}
-
-export type JournalInput = Partial<
-  Pick<JournalEntry, "date" | "text" | "private" | "mood" | "prompt" | "photos" | "links">
->;
-
-export interface SpaceTask {
-  id: string;
-  title: string;
-  notes: string;
-  /** "YYYY-MM-DD", or a local "YYYY-MM-DDTHH:MM:SS" in the account's zone; null without. */
-  due: string | null;
-  bucket: SpaceBucket;
-  done: boolean;
-  order: number | null;
-  /** The task this one belongs to, as a list of its sub-tasks. */
-  parentId: string | null;
-  /** When it reminds: local "YYYY-MM-DDTHH:MM:SS" in the account's zone; null without. */
-  alert: string | null;
-  /** When it was ticked off (UTC); null while open. */
-  completedAt: string | null;
-  links: SpaceLink[];
-  updatedAt: string;
-}
-
-export type SpaceTaskInput = Partial<
-  Pick<SpaceTask, "title" | "notes" | "due" | "bucket" | "done" | "order" | "parentId" | "alert" | "links">
->;

@@ -10,17 +10,8 @@
 import {
   MESSAGE_OPEN,
   MESSAGE_OPEN_APPROVAL,
-  MESSAGE_OPEN_REVIEW,
-  MESSAGE_OPEN_TASK,
-  MESSAGE_OPEN_YEAR_REVIEW,
   approvalTarget,
   approvalUrl,
-  reminderTarget,
-  reminderUrl,
-  reviewTarget,
-  reviewUrl,
-  yearReviewTarget,
-  yearReviewUrl,
   messageTarget,
   openUrl,
   type KeyValue,
@@ -140,43 +131,13 @@ async function replacement(
 }
 
 /**
- * Opens what a notification was for, a message, an approval of an AI assistant or a Space task: in a webmail
- * window that is open, or in a new one.
+ * Opens what a notification was for, a message or an approval of an AI assistant: in a webmail window
+ * that is open, or in a new one.
  */
 async function openFromNotification(scope: ServiceWorkerScope, data: unknown): Promise<void> {
   const approvalId = approvalTarget(data);
-  const taskId = reminderTarget(data);
-  const reviewDate = reviewTarget(data);
-  const reviewYear = yearReviewTarget(data);
-  const target = approvalId || taskId || reviewDate || reviewYear ? null : messageTarget(data);
+  const target = approvalId ? null : messageTarget(data);
   const [open] = await webmailWindows(scope);
-  if (reviewYear) {
-    if (open) {
-      await open.focus();
-      open.postMessage({ type: MESSAGE_OPEN_YEAR_REVIEW, reviewYear });
-    } else {
-      await scope.clients.openWindow(yearReviewUrl(basePath(scope), reviewYear));
-    }
-    return;
-  }
-  if (reviewDate) {
-    if (open) {
-      await open.focus();
-      open.postMessage({ type: MESSAGE_OPEN_REVIEW, reviewDate });
-    } else {
-      await scope.clients.openWindow(reviewUrl(basePath(scope), reviewDate));
-    }
-    return;
-  }
-  if (taskId) {
-    if (open) {
-      await open.focus();
-      open.postMessage({ type: MESSAGE_OPEN_TASK, spaceTaskId: taskId });
-    } else {
-      await scope.clients.openWindow(reminderUrl(basePath(scope), taskId));
-    }
-    return;
-  }
   if (approvalId) {
     if (open) {
       await open.focus();

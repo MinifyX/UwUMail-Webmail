@@ -5,6 +5,7 @@ import { useState } from "react";
 import { backend } from "@/backend/backend";
 import type { CalendarInfo } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
+import { errorText } from "@/lib/errorText";
 import { ContextMenu } from "@/components/ui/ContextMenu";
 import { useT } from "@/i18n";
 import { queryKeys, useSharingAvailable } from "@/lib/queries";
@@ -13,8 +14,6 @@ import { toast } from "@/state/toasts";
 import { BirthdayHint, BirthdayImportDialog, useBirthdayImportAvailable } from "./BirthdayImport";
 import { CALENDAR_COLORS, DEFAULT_COLOR } from "./format";
 import { useCalendars } from "./useCalendarData";
-
-const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** The calendars with their colours: tick to show or hide, "…" to rename, recolour, delete. */
 export function CalendarList() {
@@ -42,7 +41,7 @@ export function CalendarList() {
       if (success) toast(success, "success");
       return true;
     } catch (error) {
-      toast(t("calendar.toast.failed", { reason: reason(error) }), "error");
+      toast(t("calendar.toast.failed", { reason: errorText(error) }), "error");
       return false;
     } finally {
       await refresh();

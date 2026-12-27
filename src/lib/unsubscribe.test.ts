@@ -21,6 +21,13 @@ describe("unsubscribeMail", () => {
     });
   });
 
+  it("keeps a plus in the address and the subject", () => {
+    expect(unsubscribeMail("mailto:leave+a1@list.example?Subject=remove+a1")).toEqual({
+      address: "leave+a1@list.example",
+      subject: "remove+a1",
+    });
+  });
+
   it("never carries text somebody else wrote", () => {
     const target = unsubscribeMail("mailto:leave@list.example?subject=bye&body=I%20quit%2C%20and%20here%20is%20why");
     expect(target).toEqual({ address: "leave@list.example", subject: "bye" });

@@ -21,7 +21,6 @@ const parcel = (id: string, patch: Partial<Shipment>): Shipment => ({
   hidden: false,
   emailIds: [],
   merged: [],
-  receipts: [],
   events: [],
   lookedUpAt: null,
   lookupError: null,

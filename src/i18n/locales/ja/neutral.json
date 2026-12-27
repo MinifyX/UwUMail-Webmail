@@ -17,9 +17,7 @@
       "calendar": "カレンダー",
       "contacts": "連絡先",
       "shipments": "荷物",
-      "news": "ニュース",
-      "receipts": "領収書",
-      "space": "Space"
+      "news": "ニュース"
     },
     "scheduled": "予約済み",
     "searchAll": "すべてのメールボックスを検索",
@@ -59,14 +57,14 @@
         "body": "接続が戻るとメールがここに表示されます。"
       }
     },
-    "count_other": "{{count}} 件のメール",
     "selected_other": "{{count}} 件を選択中",
     "clearSelection": "選択を解除",
     "filterMenu": "フィルターと表示",
     "filterGroup": "フィルター",
     "viewGroup": "表示",
     "clearFilter": "フィルターを解除",
-    "chosen": "選択中"
+    "chosen": "選択中",
+    "loadFailed": "メールを読み込めませんでした。"
   },
   "reader": {
     "empty": {
@@ -96,11 +94,7 @@
     "remoteTrustDomain": "{{domain}} のすべてのアドレスから",
     "remoteTrustedAddress": "今後は {{email}} からの画像を読み込みます",
     "remoteTrustedDomain": "今後は {{domain}} からの画像を読み込みます",
-    "remoteLoadingAddress": "{{email}} がリストにあるため、画像を読み込んでいます",
-    "remoteLoadingDomain": "{{domain}} がリストにあるため、画像を読み込んでいます",
     "remoteUntrust": "やめる",
-    "remoteUntrustedAddress": "{{email}} からの画像は再びブロックされます",
-    "remoteUntrustedDomain": "{{domain}} からの画像は再びブロックされます",
     "showQuote": "引用を表示（{{count}} 行）",
     "remoteProgress": "画像を読み込み中 {{done}}/{{total}}",
     "attachments_other": "添付ファイル {{count}} 件",
@@ -198,7 +192,9 @@
     },
     "companyFooter": "送信時にサーバーが組織のフッターを追加します。",
     "attachFailed": "ファイルを読み込めなかったため、何も添付されていません。",
-    "attachTooBig": "{{name}} はサーバーが受け付けるサイズ（{{limit}}）を超えています。"
+    "attachTooBig": "{{name}} はサーバーが受け付けるサイズ（{{limit}}）を超えています。",
+    "unfinishedRecipient": "宛先欄にメールアドレスではない文字が残っています。入力を完了するか削除してください。",
+    "attachReading": "ファイルを追加しています…"
   },
   "toast": {
     "sent": "メールを送信しました",
@@ -211,7 +207,6 @@
     "draftDiscarded": "下書きを破棄しました",
     "draftOpenFailed": "下書きを開けませんでした。{{reason}}",
     "draftGone": "このスレッドには下書きが残っていません。",
-    "open": "開く",
     "movedCount_other": "{{count}} 件のメールを「{{folder}}」に移動しました",
     "markedSpam": "迷惑メールとしてマークしました",
     "markedNotSpam": "受信トレイに戻しました",
@@ -230,7 +225,8 @@
     "undoTooLate": "間に合いませんでした。メールはすでに送信されています。",
     "sending": "メールを送信中…",
     "scheduled": "{{time}} に送信します",
-    "undoFailed": "メールを取り消せませんでした。{{reason}}"
+    "undoFailed": "メールを取り消せませんでした。{{reason}}",
+    "unsubscribeArchiveFailed": "登録は解除しましたが、アーカイブできませんでした：{{reason}}"
   },
   "status": {
     "syncing": "メールを確認中",
@@ -352,12 +348,12 @@
     "assistant": "AI アシスタント",
     "detectEvents": "メール内の予定を見つける",
     "detectEventsDesc": "「10月17日(金) 19:30」や「10月6日〜9日」のような日時に下線を引き、カレンダーへの追加を提案します。画像内の文字も対象です。AI は使わず、決まったルールで判定します。AI アシスタントがメールを読むのは、あなたが頼んだときだけです。",
-    "shipments": "荷物と領収書",
-    "shipmentsDesc": "発送メールから荷物を、支払いメールから支払い・請求書・返金を見つけます。「荷物」「領収書」とメールの上の表示に出します。これはサーバー上で行われます。",
+    "shipments": "荷物の検出",
+    "shipmentsDesc": "発送メールから荷物を見つけ、「荷物」とメールの上の表示に出します。これはサーバー上で行われます。",
     "shipmentsArchive": "配送メールをアーカイブ",
     "shipmentsArchiveDesc": "配送メールは受信トレイに表示されず、荷物と一緒に表示されます。配達から30日後、アーカイブの「Pakete」に残ります。オフ：ゴミ箱に移動します。請求書は常に残ります。",
     "shipmentsOffTitle": "荷物の検出をオフにしますか？",
-    "shipmentsOffBody": "見つかった荷物はサーバーから削除されます（Home Assistant など他のアプリでも）。メールはそのまま残ります。領収書は保持され、再びオンにすると戻ります。",
+    "shipmentsOffBody": "見つかった荷物はサーバーから削除されます（Home Assistant など他のアプリでも）。メールはそのまま残ります。",
     "shipmentsOff": "オフにして削除",
     "labels": "ラベル",
     "font": "フォント",
@@ -390,9 +386,7 @@
     "mailboxes": "メールボックス",
     "mailboxesDesc": "サイドバーでのメールボックスの並び順です。",
     "news": "ニュース",
-    "uwudocs": "UwUDocs",
-    "contacts": "連絡先",
-    "space": "Space"
+    "uwudocs": "書類を保管"
   },
   "theme": {
     "system": "システム",
@@ -456,9 +450,7 @@
     "contactsPrevious": "前の連絡先",
     "label": "ラベルを付ける",
     "markAllRead": "すべて既読にする",
-    "snooze": "スヌーズ",
-    "capture": "クイックメモ",
-    "goSpace": "Space へ移動"
+    "snooze": "スヌーズ"
   },
   "palette": {
     "placeholder": "コマンドを入力",
@@ -467,7 +459,6 @@
   "common": {
     "cancel": "キャンセル",
     "close": "閉じる",
-    "remove": "削除",
     "retry": "再試行",
     "yesterday": "昨日",
     "save": "保存",
@@ -579,7 +570,6 @@
     },
     "more": "その他",
     "actions": "操作",
-    "replyAllShort": "全員",
     "reader": {
       "label": "ラベル",
       "previous": "前のメール",
@@ -889,7 +879,7 @@
       "times_other": "{{count}} 回"
     },
     "problem": {
-      "end": "終了は開始より後にしてください。",
+      "end": "終了は開始より前にできません。",
       "repeat": "繰り返しの間隔、曜日、終了を確認してください。",
       "name": "カレンダーに名前を付けてください。"
     },
@@ -966,17 +956,6 @@
       "include": "取り込む",
       "done_other": "誕生日を {{count}} 件取り込みました",
       "partly": "{{done}} 件取り込み、{{failed}} 件は失敗しました。その予定は残っています。"
-    },
-    "prm": {
-      "title": "人のカレンダー",
-      "auto": "専用カレンダー",
-      "off": "カレンダーに入れない",
-      "activitiesCalendar": "アクティビティの保存先",
-      "remindersCalendar": "リマインダーの保存先",
-      "openContact": "連絡先を開く",
-      "activity": "アクティビティ",
-      "reminder": "リマインダー",
-      "stayInTouch": "連絡を保つ"
     }
   },
   "contacts": {
@@ -1014,7 +993,6 @@
     "locality": "市区町村",
     "country": "国",
     "birthday": "誕生日",
-    "birthdayWithoutYear": "{{date}}（年なし）",
     "clearBirthday": "誕生日を削除",
     "addressBook": "アドレス帳",
     "note": "メモ",
@@ -1042,6 +1020,12 @@
     "nameless": "（名前なし）",
     "pick": "左から連絡先を選んでください。",
     "groupReadOnly": "これはグループです。グループはここでは閲覧のみできます。",
+    "export": "vCard として書き出す",
+    "mails": {
+      "title": "この連絡先とのメール",
+      "empty": "この連絡先とのメールはまだありません。",
+      "failed": "メールを読み込めませんでした。"
+    },
     "showContact": "連絡先を表示",
     "addSender": "連絡先に追加",
     "addCard": "連絡先に追加",
@@ -1054,6 +1038,7 @@
     "toast": {
       "created": "連絡先を保存しました",
       "saved": "連絡先を更新しました",
+      "exported": "vCard を保存しました",
       "deleted": "「{{name}}」を削除しました",
       "failed": "うまくいきませんでした。{{reason}}",
       "show": "表示",
@@ -1081,7 +1066,17 @@
     "reminderDayBefore": "1 日前",
     "reminderWeekBefore": "1 週間前",
     "reminderOther_other": "{{count}} 日前の {{time}}",
-    "remindersHint": "誕生日カレンダーのあるすべての端末で通知されます。"
+    "remindersHint": "誕生日カレンダーのあるすべての端末で通知されます。",
+    "social": "SNS プロフィール",
+    "website": "ウェブサイト",
+    "nicknames": "ニックネーム",
+    "nicknamesHint": "複数ある場合はカンマで区切ります",
+    "pronouns": "代名詞",
+    "department": "部署",
+    "addSocial": "プロフィールを追加",
+    "service": "サービス",
+    "profile": "ユーザー名またはリンク",
+    "addWebsite": "ウェブサイトを追加"
   },
   "scheduled": {
     "title": "予約済みのメール",
@@ -1168,7 +1163,7 @@
     "label": "Webメールを閉じているときも新着メールを通知する",
     "description": "{{brand}} のタブを開いていなくても、受信トレイの新着メールをブラウザーが知らせます。ブラウザーのプッシュサービスを通るのは「変化があった」という知らせだけで、差出人と件名はサーバーから直接取得します。",
     "showContent": "差出人と件名を表示",
-    "showContentDesc": "オフにすると、通知には新着メールがあることだけが表示されます。リマインダー、振り返り、承認の通知にもタイトルや詳細は表示されません。",
+    "showContentDesc": "オフにすると、通知には新着メールまたは承認待ちがあることだけが表示されます。",
     "enabled": "通知をオンにしました",
     "problem": {
       "unsupported": "このブラウザーはWebサイトの通知を表示できません。iPhone や iPad では、先にWebメールをホーム画面に追加し、そこから開いてください。",
@@ -1181,10 +1176,7 @@
       "newMails": "新着メッセージ {{count}} 件",
       "noSubject": "（件名なし）",
       "hidden": "{{brand}} を開いて読んでください。",
-      "approval": "AIアシスタントが承認を待っています",
-      "reminder": "リマインダー",
-      "review": "今日は何ができた？",
-      "yearReview": "今年を振り返りますか？"
+      "approval": "AIアシスタントが承認を待っています"
     }
   },
   "masked": {
@@ -1744,7 +1736,6 @@
     },
     "group": {
       "on": "ラベルごとにまとめる",
-      "off": "ラベルごとのまとめをやめる",
       "none": "ラベルなし"
     },
     "quick": {
@@ -2090,7 +2081,8 @@
     "webmailDisabled": "このアカウントではウェブメールがオフになっています。",
     "tooLate": "メールはすでに送信中のため、取り消せません。",
     "internalOnly": "このアカウントは自分のサーバー上のアドレスにのみ送信できます。",
-    "stateMismatch": "その間に別の場所で変更されました。もう一度お試しください。"
+    "stateMismatch": "その間に別の場所で変更されました。もう一度お試しください。",
+    "stoppedInSent": "送信は停止しましたが、メールはまだ送信済みにあります。もう一度お試しください。"
   },
   "backups": {
     "open": "バックアップを検索",
@@ -2283,226 +2275,8 @@
       "title": "学習した配送元",
       "hint": "これらの送信者からのメールは常に荷物として確認されます。",
       "remove": "削除: {{sender}}"
-    }
-  },
-  "prm": {
-    "favorites": "お気に入り",
-    "favorite": "お気に入り",
-    "more": "その他",
-    "exportVcard": "vCard として書き出す",
-    "archiveIt": "アーカイブ",
-    "unarchive": "アーカイブから戻す",
-    "tabs": "連絡先の表示",
-    "tab": {
-      "overview": "概要",
-      "history": "履歴",
-      "plan": "予定"
     },
-    "filters": "フィルター",
-    "onlyFavorites": "お気に入り",
-    "overdue": "連絡時期",
-    "archive": "アーカイブ",
-    "sort": "並べ替え",
-    "favoritesFirst": "お気に入りを先頭に",
-    "noneOverdue": "連絡を待っている人はいません",
-    "dueSince_zero": "今日が連絡日",
-    "dueSince_other": "連絡日を {{count}} 日過ぎています",
-    "dueOn": "{{date}} に連絡",
-    "logActivityFor": "{{name}} とのアクティビティを記録",
-    "lastContact": "最後の連絡: {{when}}（{{source}}）",
-    "noContact": "まだ連絡はありません",
-    "source": {
-      "mail": "メール",
-      "event": "予定",
-      "activity": "アクティビティ"
-    },
-    "stayInTouch": "連絡を保つ",
-    "customDays": "何日ごと",
-    "every": {
-      "off": "設定しない",
-      "custom": "カスタム",
-      "d7": "毎週",
-      "d14": "2 週間ごと",
-      "d30": "毎月",
-      "d91": "3 か月ごと",
-      "d182": "6 か月ごと",
-      "d365": "毎年"
-    },
-    "tags": "タグ",
-    "social": "SNS プロフィール",
-    "website": "ウェブサイト",
-    "section": {
-      "relationships": "人",
-      "pets": "ペット",
-      "howMet": "出会い",
-      "work": "仕事",
-      "food": "食べ物",
-      "contactInfo": "連絡先情報",
-      "addresses": "住所",
-      "notes": "メモ",
-      "reminders": "リマインダー",
-      "tasks": "タスク",
-      "gifts": "プレゼント",
-      "debts": "貸し借り"
-    },
-    "none": "まだありません",
-    "add": "追加",
-    "addKind": "{{kind}}を追加",
-    "editKind": "{{kind}}を編集",
-    "openContact": "{{name}} を開く",
-    "introducedBy": "{{name}} の紹介",
-    "pinned": "固定済み",
-    "kind": {
-      "note": "メモ",
-      "relationship": "関係",
-      "pet": "ペット",
-      "lifeEvent": "ライフイベント",
-      "activity": "アクティビティ",
-      "reminder": "リマインダー",
-      "task": "タスク",
-      "gift": "プレゼント",
-      "debt": "貸し借り"
-    },
-    "relation": {
-      "partner": "パートナー",
-      "spouse": "配偶者",
-      "exPartner": "元パートナー",
-      "parent": "親",
-      "child": "子",
-      "sibling": "きょうだい",
-      "grandparent": "祖父母",
-      "grandchild": "孫",
-      "auntUncle": "おじ・おば",
-      "nieceNephew": "めい・おい",
-      "cousin": "いとこ",
-      "inLaw": "義理の家族",
-      "godparent": "名付け親",
-      "godchild": "名付け子",
-      "friend": "友人",
-      "bestFriend": "親友",
-      "colleague": "同僚",
-      "boss": "上司",
-      "report": "部下",
-      "mentor": "メンター",
-      "mentee": "メンティー",
-      "neighbor": "隣人",
-      "acquaintance": "知人",
-      "other": "その他"
-    },
-    "species": {
-      "dog": "犬",
-      "cat": "猫",
-      "bird": "鳥",
-      "fish": "魚",
-      "rabbit": "うさぎ",
-      "rodent": "げっ歯類",
-      "reptile": "爬虫類",
-      "horse": "馬",
-      "other": "その他"
-    },
-    "category": {
-      "work": "仕事",
-      "education": "教育",
-      "family": "家族",
-      "relationship": "恋愛・結婚",
-      "home": "住まい",
-      "health": "健康",
-      "travel": "旅行",
-      "achievement": "達成",
-      "loss": "喪失",
-      "other": "その他"
-    },
-    "loading": "読み込み中…",
-    "noHistory": "まだメールやアクティビティはありません",
-    "noSubject": "（件名なし）",
-    "loadMore": "さらに古いものを読み込む",
-    "repeats": "繰り返し",
-    "past": "過去",
-    "taskDone": "完了: {{title}}",
-    "doneCount_other": "完了 {{count}} 件",
-    "settledCount_other": "精算済み {{count}} 件",
-    "gift": {
-      "idea": "アイデア",
-      "given": "贈った",
-      "received": "もらった"
-    },
-    "debt": {
-      "iOwe": "借りている",
-      "owesMe": "貸している"
-    },
-    "debtSum": {
-      "iOwe": "{{amount}} 借りています",
-      "owesMe": "{{amount}} 貸しています"
-    },
-    "field": {
-      "title": "タイトル",
-      "titleOptional": "タイトル（任意）",
-      "note": "メモ",
-      "pinned": "上部に固定",
-      "relation": "関係",
-      "label": "この人から見た続柄",
-      "person": "人",
-      "nameOnly": "連絡先にない人",
-      "name": "名前",
-      "species": "種類",
-      "birthday": "誕生日",
-      "category": "カテゴリー",
-      "date": "日付",
-      "time": "時刻",
-      "duration": "所要時間（分）",
-      "text": "テキスト",
-      "repeat": "繰り返し",
-      "interval": "間隔",
-      "emailAlert": "メールでも通知する",
-      "due": "期限",
-      "done": "完了",
-      "giftState": "状態",
-      "occasion": "きっかけ",
-      "url": "リンク",
-      "amount": "金額",
-      "currency": "通貨",
-      "debtDirection": "貸し借りの向き",
-      "settled": "精算済み",
-      "nicknames": "ニックネーム",
-      "nicknamesHint": "複数ある場合はカンマで区切ります",
-      "pronouns": "代名詞",
-      "department": "部署",
-      "addSocial": "プロフィールを追加",
-      "addWebsite": "ウェブサイトを追加",
-      "service": "サービス",
-      "profile": "ユーザー名またはリンク",
-      "tagsHint": "タグはあなたにだけ表示されます。Enter またはカンマで追加します。",
-      "removeTag": "{{tag}} を削除",
-      "when": "いつ",
-      "whenHint": "日付、年月、または年",
-      "introducedBy": "紹介者",
-      "introducedByName": "名前",
-      "context": "場所やきっかけ"
-    },
-    "repeat": {
-      "none": "1 回のみ",
-      "week": "毎週",
-      "month": "毎月",
-      "year": "毎年"
-    },
-    "pairedHint": "この人とは双方向にリンクされています。どちらのカードからでも変更できます。",
-    "delete": "削除",
-    "reallyDelete": "本当に削除",
-    "error": {
-      "required": "入力してください。",
-      "tooLong": "長すぎます。",
-      "url": "http:// または https:// で始まるリンクを入力してください。",
-      "amount": "12.50 のように金額を入力してください。",
-      "currency": "EUR のように 3 文字の通貨コードを入力してください。",
-      "duration": "分を整数で入力してください。",
-      "interval": "1 以上の整数を入力してください。"
-    },
-    "toast": {
-      "saved": "保存しました",
-      "deleted": "削除しました",
-      "archived": "アーカイブしました",
-      "unarchived": "アーカイブから戻しました"
-    }
+    "loadFailed": "荷物を読み込めませんでした。"
   },
   "approvals": {
     "title": "AIアシスタントの承認",
@@ -2533,7 +2307,6 @@
       "invite": "招待を送信",
       "respond": "招待に返答",
       "cancel": "予定を取り消す",
-      "prmDelete": "連絡先メモを削除",
       "unknown": "その他"
     },
     "result": {
@@ -2586,7 +2359,6 @@
     "deleteCount_other": "次の {{count}} 件のメールが削除されます:",
     "trashCount_other": "ごみ箱を空にします: {{count}} 件のメールが完全に削除されます。",
     "more_other": "ほか {{count}} 件",
-    "prmCount_other": "次の {{count}} 件のメモが削除されます:",
     "vacation": {
       "state": "不在通知",
       "on": "オンにする",
@@ -2741,716 +2513,40 @@
       "opmlDesc": "他のフィードリーダーからソースを移行またはバックアップします。",
       "import": "読み込む",
       "export": "書き出す"
-    }
-  },
-  "receipts": {
-    "labels": {
-      "paidTo": "{payee} に {amount}",
-      "refundFrom": "{payee} から {amount} 返金",
-      "invoiceTo": "{payee} に {amount}",
-      "via": "{method} で支払い",
-      "refund": "返金",
-      "invoice": "請求書",
-      "business": "仕事用",
-      "transaction": "取引 ID {id}",
-      "copyTransaction": "取引 ID をコピー",
-      "toShipment": "荷物へ",
-      "invoicePdf": "請求書 (PDF)",
-      "rowPaid": "支払い {amount}",
-      "rowRefund": "返金 {amount}",
-      "rowInvoice": "請求書 {amount}",
-      "total": "合計 {amount}",
-      "purgeOn": "{date} に完全に削除",
-      "deleteTitle": "仕事用の領収書を削除しますか？",
-      "deleteWarning": "仕事用の領収書 – ドイツの法律 (GoBD) では最長 10 年の保管が求められます。",
-      "deleteAnyway": "それでも削除",
-      "deleteConfirmLead": "領収書は {days} 日間ごみ箱に残り、その後完全に削除されます。",
-      "deleteSecured": "この領収書は別の場所に保存しました",
-      "deleteFinal": "ごみ箱へ移動 ({days} 日)",
-      "cancel": "キャンセル"
     },
-    "export": "書き出す",
-    "loadFailed": "領収書を読み込めませんでした。",
-    "incomplete": "すべての領収書は読み込まれていません。月ごとの合計を正しく表示するには、期間を絞ってください。",
-    "trash": "ごみ箱",
-    "back": "領収書に戻る",
-    "filter": {
-      "label": "絞り込み",
-      "year": "年",
-      "month": "月",
-      "allMonths": "すべての月",
-      "business": "仕事用のみ",
-      "search": "領収書を検索",
-      "searchHint": "支払先、番号、支払い方法"
-    },
-    "empty": {
-      "title": "まだ領収書はありません",
-      "body": "メールの支払い・請求書・返金はここに自動で表示されます。",
-      "filtered": "この条件の領収書はありません。",
-      "trash": "ごみ箱は空です。"
-    },
-    "trashHint": "削除した仕事用の領収書はここに {{days}} 日間残ります。その後サーバーが完全に削除します。",
-    "restore": "元に戻す",
-    "actions": "{{payee}} の領収書の操作",
-    "toMail": "メールへ",
-    "delete": "削除",
-    "deleteTitle": "領収書を削除しますか？",
-    "deleteBody": "{{payee}} の領収書を削除します。メールはそのまま残ります。",
-    "remember": "この販売者を記憶",
-    "rememberHint": "{{payee}} からの新しい領収書は自動で仕事用になります。",
-    "otherTotals": "その他の通貨: {{list}}",
-    "shipmentList": "領収書",
-    "toast": {
-      "remembered": "{{payee}} の領収書はこれから仕事用になります",
-      "forgotten": "{{payee}} の記憶をやめました",
-      "restored": "領収書を元に戻しました",
-      "trashed": "{{date}} までごみ箱にあります",
-      "deleted": "領収書を削除しました",
-      "exported": "書き出しをダウンロードしました"
-    },
-    "error": {
-      "forbidden": "この領収書はすでにごみ箱にあります。期限が来るとサーバーが自動で削除します。",
-      "notFound": "この領収書はもうありません。",
-      "tooLarge": "1 つのファイルには領収書が多すぎます。期間を短くしてください。"
-    },
-    "exportDialog": {
-      "title": "領収書を書き出す",
-      "span": "期間",
-      "month": "月",
-      "year": "年",
-      "free": "自由",
-      "from": "開始",
-      "to": "終了",
-      "invalid": "終了日が開始日より前です。",
-      "format": "形式",
-      "csv": "CSV",
-      "zip": "ZIP（PDF 付き）",
-      "business": "仕事用の領収書のみ",
-      "button": "書き出す"
-    },
-    "copied": "取引 ID をコピーしました",
-    "markBusiness": "仕事用にする",
-    "unmarkBusiness": "仕事用から外す",
-    "forget": "この販売者の記憶をやめる",
-    "desk": {
-      "view": "表示",
-      "views": {
-        "all": "すべての領収書",
-        "business": "業務用",
-        "noPdf": "PDFなし"
-      },
-      "kind": "種類",
-      "kinds": {
-        "payment": "支払い",
-        "invoice": "請求書",
-        "refund": "返金"
-      },
-      "span": "期間",
-      "count_other": "{{count}}件の領収書",
-      "forTax": "税務用",
-      "yearSpend": "{{year}}年の支出",
-      "average": "月平均 {{amount}}",
-      "choose": "左で領収書を選んでください。",
-      "unknownPayee": "不明な支払先",
-      "date": "日付",
-      "method": "支払い方法",
-      "number": "番号 {{ref}}",
-      "order": "注文",
-      "transaction": "取引",
-      "tags": "タグ",
-      "source": "元のメール",
-      "noPdf": "この領収書にはPDFがありません。",
-      "savePdf": "PDFを保存",
-      "linked": "関連"
-    }
+    "sourcesFailed": "ソースを読み込めませんでした。"
   },
   "uwudocs": {
-    "intro": "メールや添付ファイルを UwUDocs に保管します。UwUMail はファイルを追加できるだけで、何も読み取れません。",
+    "intro": "メールや添付ファイルをワンクリックで書類アーカイブに保管します。UwUMail はファイルを追加するだけです。",
+    "service": "サービス",
     "code": "ペアリングコード",
     "codeHint": "UwUDocs で「UwUMail と接続」を開き、表示されたコードをここに貼り付けてください。",
     "url": "アドレス(任意)",
     "urlHint": "UwUMail が別のアドレス(内部アドレスなど)で UwUDocs に接続する場合のみ。",
+    "address": "アドレス",
+    "token": "API トークン",
+    "tokenHint": {
+      "paperless": "Paperless-ngx の「マイプロフィール」にあります。",
+      "papra": "Papra でドキュメントを追加できる API キーを作成してください。"
+    },
+    "organizationId": "組織 ID",
+    "organizationIdHint": "Papra のアドレスバーの「/organizations/」の後にあります。",
     "connect": "接続",
-    "connected": "{{url}} に接続済み",
-    "autoReceipts": "領収書を自動で保管",
-    "autoReceiptsDesc": "UwUMail が領収書と認識したメールは自動的に UwUDocs に送られます。PDF があればその PDF、なければメール全体です。",
+    "connected": "{{service}} に接続済み",
     "lastSent": "最終保管 {{time}}",
     "lastError": "最後のエラー: {{error}}",
     "disconnect": "接続を解除",
-    "file": "UwUDocs に保管",
-    "filed": "UwUDocs に保管しました",
-    "failed": "UwUDocs に保管できませんでした: {{reason}}",
-    "error": "うまくいきませんでした。もう一度お試しください。"
-  },
-  "prm2": {
-    "allChats": "すべてのチャット",
-    "channel": "チャネル",
-    "call": "電話する",
-    "callIn": "着信、{{duration}}",
-    "callOut": "発信、{{duration}}",
-    "cheatSheet": "メモ",
-    "checkIn": "連絡した",
-    "checkInShort": "連絡済み",
-    "checkedIn": "連絡した",
-    "columns": "列を表示",
-    "contacts_other": "{{count}} 件の連絡",
-    "deleted": "削除されたメッセージ",
-    "edited": "編集済み",
-    "fullChat": "チャット全体を表示",
-    "matches_other": "{{count}} 件見つかりました",
-    "messages_other": "{{count}} 件のメッセージ",
-    "noMatches": "一致するメッセージはありません",
-    "noMessages": "まだメッセージはありません",
-    "noText": "連絡があったことのみ（テキストは保存されていません）",
-    "older": "古いメッセージを読み込む",
-    "openApp": "アプリを開く",
-    "openIn": "{{channel}} で開く",
-    "readOnly": "閲覧のみ。返信はアプリで。",
-    "readOnlyHint": "閲覧のみ · 開いてメッセージを表示",
-    "search": "検索",
-    "searchChat": "このチャットを検索",
-    "searchChats": "チャットを検索",
-    "them": "相手から",
-    "you": "あなたから",
-    "usually": "主に {{channel}}",
-    "usuallyTwo": "主に {{first}}、ときどき {{second}}",
-    "nav": {
-      "today": "今日",
-      "channels": "チャネル",
-      "channelsShort": "チャネル",
-      "manage": "チャネルと割り当て",
-      "pages": "連絡先のページ"
-    },
-    "builtin": {
-      "mail": "メール",
-      "calendar": "カレンダー",
-      "call": "通話",
-      "manual": "手動",
-      "photos": "写真"
-    },
-    "bridge": {
-      "ok": "接続済み",
-      "needsLogin": "ログイン",
-      "error": "エラー",
-      "none": "ブリッジなし",
-      "noneYet": "まだブリッジから応答がありません"
-    },
-    "icon": {
-      "message": "吹き出し",
-      "chat": "2 つの吹き出し",
-      "send": "紙飛行機",
-      "phone": "電話",
-      "video": "ビデオ",
-      "mic": "マイク",
-      "headphones": "ヘッドホン",
-      "camera": "カメラ",
-      "users": "グループ",
-      "globe": "地球",
-      "mail": "封筒",
-      "at": "アットマーク",
-      "hash": "ハッシュ",
-      "gamepad": "コントローラー",
-      "music": "音楽",
-      "heart": "ハート",
-      "home": "家",
-      "work": "仕事",
-      "school": "学校"
-    },
-    "today": {
-      "title": "今日の連絡先",
-      "due_other": "{{count}} 人があなたからの連絡を待っています",
-      "noneDue": "連絡を待っている人はいません",
-      "birthdaySoon": "{{name}} さんは今週誕生日です",
-      "reachOut": "連絡してみよう",
-      "all_other": "すべて（{{count}}）",
-      "lastContact": "最後の連絡 {{when}}",
-      "week": "今週",
-      "weekEmpty": "今後 7 日間に誕生日や記念日はありません。",
-      "birthday": "{{name}} さんの誕生日",
-      "birthdayAge_other": "{{name}} さんが {{count}} 歳に",
-      "anniversary": "{{name}} さんの記念日",
-      "anniversaryAge_other": "{{name}}：{{count}} 年",
-      "planGift": "プレゼントを計画",
-      "open": "未完了",
-      "nothingOpen": "未完了はありません。",
-      "owesYou": "{{name}} さんはあなたに {{amount}} の借りがあります",
-      "youOwe": "{{name}} さんに {{amount}} の借りがあります",
-      "suggestions": "提案"
-    },
-    "capture": {
-      "label": "出来事を記録",
-      "placeholder": "記録：「レニとコーヒー、3 月に引っ越すらしい …」",
-      "about": "{{name}} さんと何がありましたか？",
-      "button": "記録",
-      "nothing": "記録することが見つかりません。テキストに誰かの名前を入れてください。",
-      "title": "これを保存しますか？",
-      "intro": "違うものはチェックを外してください。保存はこれからです。",
-      "save_other": "{{count}} 件を保存",
-      "saved_other": "{{count}} 件保存しました"
-    },
-    "suggest": {
-      "none": "今は提案がありません。",
-      "more": "この提案の詳細",
-      "dismiss": "却下",
-      "never": "今後は提案しない",
-      "byAi": "AI の提案",
-      "paidBy": "{{name}} さんから：{{amount}}",
-      "paidTo": "{{name}} さんへ：{{amount}}",
-      "payment": "支払い",
-      "noDebt": "一致する未払いはありません",
-      "newDebt": "借りとして追加",
-      "matches": "「{{title}}」（{{amount}}）に一致",
-      "settle": "清算",
-      "rest": "「{{title}}」{{amount}} → 残り {{rest}}",
-      "subtract": "差し引く",
-      "rhythmDays_other": "{{name}} さんとはだいたい {{count}} 日ごと",
-      "rhythmWeeks_other": "{{name}} さんとはだいたい {{count}} 週ごと",
-      "rhythmWhy": "これをリズムにしますか？",
-      "yes": "はい",
-      "take": "追加",
-      "howWas": "「{{title}}」はどうでしたか？",
-      "happened": "記録する",
-      "digest": "週間ふりかえり",
-      "digestDetail": "リズムあり {{rhythm}} 人、しばらく連絡なし {{drifting}} 人",
-      "seen": "確認済み"
-    },
-    "assign": {
-      "title": "これは誰？",
-      "intro": "まだ誰にも割り当てられていない相手からのチャットです。自動では割り当てません。",
-      "none": "すべて割り当て済みです。",
-      "count_other": "{{count}} 件未処理",
-      "open_other": "{{count}} 件未処理",
-      "to": "{{name}}",
-      "other": "{{value}} を別の人に",
-      "pick": "別の人 …",
-      "ignore": "無視"
-    },
-    "channels": {
-      "title": "チャネル",
-      "intro": "連絡先と話す場所です。ブリッジがチャットを届け、あなたは一度だけ割り当てます。",
-      "create": "チャネルを追加",
-      "createShort": "追加",
-      "edit": "チャネルの設定",
-      "settings": "設定",
-      "empty": "まだチャネルがありません。チャットする場所ごとに、好きな名前と記号で追加しましょう。",
-      "people": "連絡先",
-      "toAssign": "割り当て待ち",
-      "signalsOnly": "連絡があったことだけを保存し、テキストは保存しません。",
-      "name": "名前",
-      "namePlaceholder": "例：Messenger",
-      "icon": "記号",
-      "color": "色",
-      "colorN": "色 {{n}}",
-      "link": "チャットを開くリンク",
-      "linkHint": "{handle} はこのチャネルでの相手の名前や番号に置き換わります。任意。",
-      "storeText": "テキストを保存",
-      "storeTextHint": "オフ：書いた内容ではなく、連絡があったことだけが残ります。",
-      "delete": "チャネルを削除",
-      "deleteTitle": "「{{name}}」を削除しますか？",
-      "deleteBody": "チャット、割り当て、連絡日も削除され、ブリッジのトークンは使えなくなります。元に戻せません。",
-      "problem": {
-        "name": "チャネルに名前を付けてください。",
-        "link": "リンクは https:// または http:// で始めてください。"
-      }
-    },
-    "token": {
-      "button": "トークン",
-      "title": "ブリッジのトークン",
-      "intro": "このトークンでブリッジが「{{name}}」のチャットを書き込みます。ブリッジの設定に入力してください。",
-      "label": "ブリッジのトークン",
-      "once": "今コピーしてください。表示されるのはこの一度だけです。",
-      "hidden": "トークンはあります。再表示はできません。必要なら新しく作成してください。",
-      "missing": "まだトークンがありません。",
-      "warning": "ブリッジは任意でオフになっています。あなた自身のアカウントでサービスにログインするため、利用規約に反する場合があります。",
-      "rotate": "新しいトークン",
-      "make": "トークンを作成",
-      "copied": "トークンをコピーしました"
-    },
-    "toast": {
-      "checkedIn": "記録しました：{{name}} さんに連絡しました",
-      "assigned": "割り当てました",
-      "accepted": "完了",
-      "channelCreated": "チャネル「{{name}}」を追加しました",
-      "channelSaved": "チャネル「{{name}}」を保存しました",
-      "channelDeleted": "チャネル「{{name}}」を削除しました"
-    },
-    "table": {
-      "name": "名前",
-      "rhythm": "リズム",
-      "last": "最後の連絡",
-      "next": "次",
-      "everyDays_other": "{{count}} 日ごと",
-      "birthdayIn_other": "{{count}} 日後に誕生日"
-    },
-    "photos": {
-      "title": "写真ライブラリ",
-      "hint": "誰かが写っている写真がある日は連絡としてカウントします。使うのは「D 日に X が写った写真」だけで、写真そのものは使いません。",
-      "add": "写真ライブラリを接続",
-      "added": "写真ライブラリを接続しました",
-      "removed": "写真ライブラリを削除しました",
-      "remove": "削除",
-      "test": "テスト",
-      "ok": "ライブラリに接続できます",
-      "failed": "ライブラリに接続できません：{{reason}}",
-      "kindLabel": "ライブラリ",
-      "url": "アドレス",
-      "urlProblem": "https:// から始まるアドレスを入力してください。",
-      "user": "アカウント名",
-      "userProblem": "アカウント名を入力してください。",
-      "secretHint": "暗号化して保存し、二度と表示しません。",
-      "secretProblem": "サーバーがライブラリに問い合わせるために必要です。",
-      "save": "接続",
-      "kind": {
-        "immich": "Immich",
-        "photoprism": "PhotoPrism",
-        "synology": "Synology Photos"
-      },
-      "secret": {
-        "immich": "API キー",
-        "photoprism": "アプリパスワード",
-        "synology": "パスワードまたはアプリトークン"
-      }
-    },
-    "settings": {
-      "enabled": "連絡先を PRM として使う",
-      "enabledHint": "アドレス帳に「今日」、チャネル、チャット、提案を追加します。オフのときは通常のアドレス帳です。保存済みのデータは残り、オンにすると戻ります。",
-      "isOn": "オン",
-      "isOff": "オフ",
-      "start": "最初のページ",
-      "global": {
-        "title": "UwUMail 全体",
-        "hint": "すべての分野を一度に設定します。",
-        "quiet": "静か",
-        "balanced": "バランス",
-        "all": "すべてオン"
-      },
-      "area": "連絡先",
-      "areaLabel": "連絡先のプリセット",
-      "preset": {
-        "off": "すべてオフ：リマインダー、提案、AI なし。",
-        "balanced": "バランス：リマインダーと提案はオン、チャットはローカル AI のみで読み取り、ブリッジはオフ。",
-        "on": "通話履歴、写真ライブラリ、チャット用 AI プロバイダーも含めてすべてオン。",
-        "custom": "下の設定を自分で組み合わせています。",
-        "customName": "カスタム"
-      },
-      "key": {
-        "prm": {
-          "afterMeeting": "予定のあとに確認",
-          "chatImport": "共有メニューとチャットのエクスポート",
-          "callLog": "通話履歴（Android）",
-          "photos": "写真ライブラリ",
-          "payments": "支払いの提案",
-          "rhythm": "リズムの提案",
-          "cheatSheet": "会う前のメモ",
-          "ai": {
-            "notes": "自分のメモ用 AI",
-            "chats": "チャット用 AI",
-            "mail": "メールと支払い用 AI"
-          }
-        }
-      },
-      "hint": {
-        "prm": {
-          "afterMeeting": "会ったあとに「どうだった？」と通知します。",
-          "chatImport": "メッセンジャーのチャットのエクスポートを共有メニューから。",
-          "callLog": "通話を連絡としてカウントします。送るのは連絡先の番号だけです。",
-          "photos": "誰かの写真がある日を連絡としてカウントします。",
-          "payments": "支払いメールを借りの清算の提案にします。自動では行いません。",
-          "rhythm": "1 人につき最大 1 回、週のまとめでのみ。",
-          "cheatSheet": "会う 2 時間前に：前回のこと、未完了のこと、聞いてみること。",
-          "ai": {
-            "notes": "記録した内容をチェックできる項目にします。",
-            "chats": "メッセージごとには動きません：チャットが静かになったとき、会う前、インポート時。",
-            "mail": "支払い通知を読み取ります。"
-          }
-        }
-      },
-      "choice": {
-        "off": "オフ",
-        "local": "ローカル",
-        "claude": "Claude",
-        "weekly": "週のまとめ"
-      },
-      "bridges": "チャネルとブリッジ",
-      "bridgesHint": "ブリッジはプリセットではオンになりません。コンテナーとログインが必要です。"
-    }
-  },
-  "space": {
-    "title": "Space",
-    "tasks": "タスク",
-    "capture": "クイックメモ",
-    "capturePlaceholder": "何を考えていますか？",
-    "captured": "受信箱に保存しました。",
-    "capturedHeading": "メモ",
-    "inboxEmpty": "整理するものはありません。メモはここに届きます。",
-    "actionsFor": "{{name}} の操作",
-    "undo": "元に戻す",
-    "loading": "読み込み中 …",
-    "loadFailed": "読み込めませんでした。",
-    "view": {
-      "inbox": "受信箱",
-      "today": "今日やること",
-      "soon": "近日",
-      "planned": "予定",
-      "someday": "いつか",
-      "planner": "プランナー",
-      "journal": "日記",
-      "notes": "ノート",
-      "processed": "整理済み",
-      "yearReview": "振り返り",
-      "home": "今日"
-    },
-    "empty": {
-      "today": "今日の期限はありません。",
-      "soon": "今週の予定はありません。",
-      "planned": "予定はありません。",
-      "someday": "「いつか」のアイデアはまだありません。"
-    },
-    "task": {
-      "add": "タスクを追加",
-      "addButton": "追加",
-      "new": "新しいタスク",
-      "edit": "タスクを編集",
-      "untitled": "無題",
-      "done": "完了: {{title}}",
-      "checkedOff": "完了にしました。",
-      "moveTo": "移動先",
-      "addSub": "サブタスクを追加",
-      "delete": "タスクを削除",
-      "title": "タイトル",
-      "notes": "メモ",
-      "due": "期限",
-      "time": "時刻",
-      "bucket": "場所",
-      "parent": "所属",
-      "noParent": "リストなし",
-      "deleted": "タスクを削除しました。",
-      "repeating": "繰り返しのタスクはカレンダーアプリで完了にしてください。",
-      "dateDropped": "このリストは日付を持たないため、日付は外れます。",
-      "readsAs": "この日付だとタスクは{{bucket}}に入ります。",
-      "alert": "通知日",
-      "alertTime": "時刻",
-      "alertHint": "時刻がなければ 9:00。"
-    },
-    "note": {
-      "new": "新しいノート",
-      "edit": "ノートを編集",
-      "text": "ノート",
-      "tags": "タグ",
-      "tagsHint": "タグはカンマで区切ります。",
-      "allTags": "すべて",
-      "pin": "固定",
-      "unpin": "固定を解除",
-      "delete": "ノートを削除",
-      "deleted": "ノートを削除しました。",
-      "search": "ノートを検索",
-      "empty": "ノートはまだありません。",
-      "noMatch": "一致するノートはありません。",
-      "keep": "ノートとして残す",
-      "toTask": "タスクにする",
-      "madeTask": "タスクに移動しました。",
-      "madeTaskNoteKept": "タスクは作成しましたが、メモを削除できませんでした。",
-      "tooManyTags": "タグは{{count}}個まで、各{{chars}}文字までです。"
-    },
-    "journal": {
-      "date": "日付",
-      "previous": "前の日",
-      "next": "次の日",
-      "placeholder": "今日はどんな一日でしたか？",
-      "private": "非公開",
-      "privateHint": "AI は非公開の日記を読みません。",
-      "saved": "保存しました。",
-      "earlier": "日記",
-      "empty": "日記はまだありません。",
-      "taken": "この日にはすでに日記があります。",
-      "delete": "日記を削除",
-      "deleted": "エントリを削除しました。",
-      "prompt": "お題:",
-      "mood": "気分",
-      "moods": {
-        "1": "悪い",
-        "2": "いまいち",
-        "3": "ふつう",
-        "4": "良い",
-        "5": "最高"
-      },
-      "photos": "写真",
-      "photoAdd": "写真を追加",
-      "photoOpen": "写真 {{n}} を開く",
-      "photoRemove": "写真 {{n}} を外す",
-      "photoSkipped": "{{mb}} MB までの画像のみ、1 件につき最大 {{count}} 枚です。"
-    },
-    "planner": {
-      "day": "日",
-      "week": "週",
-      "previous": "前へ",
-      "next": "次へ",
-      "events": "予定",
-      "due": "期限",
-      "allDay": "終日",
-      "nothing": "予定はありません。",
-      "writeJournal": "日記を書く"
-    },
-    "error": {
-      "generic": "うまくいきませんでした。もう一度お試しください。",
-      "quota": "Space がいっぱいです。",
-      "notFound": "すでにありません。",
-      "invalid": "サーバーが受け付けませんでした。",
-      "connection": "サーバーに接続できません。",
-      "noAi": "AI アシスタントが設定されていません。"
-    },
-    "limitReached": "最初の{{count}}件を表示しています。",
-    "sorting": "整理中…",
-    "sort": "整理する",
-    "sortAgain": "もう一度整理",
-    "sortAll": "すべて整理",
-    "sortError": {
-      "nothingFound": "AI が追加できるものは見つかりませんでした。",
-      "overQuota": "今日の AI の上限に達しました。",
-      "unavailable": "AI アシスタントが設定されていません。",
-      "failed": "整理できませんでした。"
-    },
-    "result": {
-      "kind": {
-        "SpaceTask": "タスク",
-        "CalendarEvent": "予定",
-        "EventSuggestion": "予定の提案",
-        "SpaceNote": "メモ",
-        "Journal": "日記"
-      },
-      "item": "{{kind}}「{{title}}」",
-      "became": "作成されたもの: {{list}}",
-      "undone": "受信箱に戻しました。",
-      "empty": "AI が整理したものはまだありません。",
-      "hint": "AI がメモから作ったものです。元に戻すとメモは受信箱に戻ります。",
-      "made": "作成されたもの",
-      "undo": "元に戻す",
-      "addEvent": "カレンダーに追加"
-    },
-    "settings": {
-      "preset": "プリセット",
-      "presets": {
-        "off": "静か: AI、気分、写真、問いかけ、夜と年の振り返りはオフ。",
-        "balanced": "バランス: AI の整理、気分、写真、リストからの今日のお題。",
-        "on": "すべて: AI が書くお題と夜のふりかえりも。",
-        "custom": "下の設定の独自の組み合わせ。"
-      },
-      "key": {
-        "space": {
-          "ai": "AI にメモを整理させる",
-          "journal": {
-            "mood": "日記の気分",
-            "photos": "日記の写真",
-            "review": "夜のふりかえり",
-            "prompts": "書くためのお題"
-          },
-          "review": {
-            "december": "12月の年間振り返り"
-          }
-        }
-      },
-      "hint": {
-        "space": {
-          "ai": "書き留めた内容をアシスタントがタスク、リマインダー、予定、メモ、日記にします。テキストは設定されたプロバイダーに送られます。非公開の日記は読みません。",
-          "journal": {
-            "mood": "一日の気分を 😞 から 😄 で選びます。",
-            "photos": "日記に画像を添えます。サーバーに暗号化して保存されます。",
-            "review": "1 日 1 回、何ができたかを通知で尋ね、残りを明日へ移すよう提案します。",
-            "prompts": "書き始めるための問いを日記の上に表示します。AI のお題は非公開でない直近 3 件の日記を読みます。"
-          },
-          "review": {
-            "december": "12月に、AIで1年をまとめるか通知でたずねます。承諾するまでプロバイダーには何も送られません。"
-          }
-        }
-      },
-      "reviewTime": "夜のふりかえりの時刻",
-      "prompts": {
-        "off": "オフ",
-        "list": "今日のお題",
-        "ai": "AI が作成"
-      }
-    },
-    "reminder": {
-      "toast": "リマインダー: {{title}}",
-      "open": "開く"
-    },
-    "links": {
-      "title": "リンク",
-      "add": "リンク",
-      "remove": "{{title}} へのリンクを外す",
-      "gone": "削除済み",
-      "search": "連絡先・メール・予定を検索",
-      "untitled": "(タイトルなし)",
-      "none": "見つかりません。",
-      "inSpace": "Space 内",
-      "journalOf": "{{date}} の日記",
-      "accept": "{{title}} をリンク"
-    },
-    "review": {
-      "title": "今日は何ができた？",
-      "open": "夜のふりかえり",
-      "done_one": "完了 ({{count}})",
-      "done_other": "完了 ({{count}})",
-      "noneDone": "今日はチェックなし。それでも大丈夫。",
-      "left_one": "未完了 ({{count}})",
-      "left_other": "未完了 ({{count}})",
-      "allDone": "今日の残りはありません。",
-      "moveRest_one": "残りを明日へ",
-      "moveRest_other": "残りを明日へ",
-      "moved_one": "{{count}} 件のタスクを明日へ移しました。",
-      "moved_other": "{{count}} 件のタスクを明日へ移しました。"
-    },
-    "yearReview": {
-      "earlier": "以前の振り返り",
-      "empty": "まだ振り返りはありません。",
-      "titleFor": "振り返り {{years}}",
-      "writing": "作成中",
-      "failedTag": "失敗",
-      "pick": "どの年を振り返りますか？",
-      "hint": "アシスタントはその年に完了したタスク、メモ、日記を読みます。非公開の日記は読みません。",
-      "start": "振り返りを作成",
-      "retry": "もう一度試す",
-      "all": "すべての振り返り",
-      "delete": "振り返りを削除",
-      "deleted": "振り返りを削除しました。",
-      "deleteTitle": "振り返りを削除しますか？",
-      "deleteBody": "元に戻せません。新しく作るとAIの利用枠をまた使います。",
-      "pending": "振り返りを作成中です。1〜2分かかることがあります。その間、ほかの作業を続けられます。",
-      "done": "できたこと",
-      "doneIn": "{{year}}年に完了したタスク",
-      "alsoWrote": "メモ: {{notes}} · 日記: {{entries}}",
-      "themes": "テーマ",
-      "people": "人",
-      "openContact": "連絡先 {{name}} を開く",
-      "highlights": "ハイライト",
-      "comparison": "比較",
-      "badge": "振り返り",
-      "offer": "今年を振り返りますか？",
-      "offerOpen": "見る",
-      "error": {
-        "nothingFound": "この年には振り返れるものがありません。",
-        "overQuota": "AIプロバイダーの1日の上限に達しました。明日もう一度お試しください。",
-        "unavailable": "現在AIプロバイダーに接続できません。あとでもう一度お試しください。",
-        "failed": "振り返りを作成できませんでした。もう一度お試しください。",
-        "running": "すでに振り返りを作成中です。完了するまでお待ちください。"
-      }
-    },
-    "top": {
-      "tasks": "タスク",
-      "more": "その他"
-    },
-    "home": {
-      "due": "今日が期限",
-      "inbox": "受信箱",
-      "journal": "日記",
-      "upcoming": "今後の予定",
-      "all": "すべて（{{count}}）",
-      "write": "書く",
-      "openPlanner": "プランナー",
-      "dayReview": "今日の振り返り",
-      "yearReview": "年間の振り返り"
-    },
-    "captureSend": "保存",
-    "captureSendHint": "Enterで保存、Shift+Enterで改行"
+    "file": "{{service}} に保管",
+    "filed": "{{service}} に保管しました",
+    "failed": "{{service}} に保管できませんでした: {{reason}}",
+    "error": "うまくいきませんでした。もう一度お試しください。",
+    "alreadyFiled": "すでに {{service}} に保管されています",
+    "fileAgain": "もう一度保管",
+    "newAddress": "新しいアドレス",
+    "saveAddress": "アドレスを保存",
+    "saved": "アドレスを保存しました",
+    "disconnectTitle": "{{service}} との接続を解除しますか？",
+    "disconnectConfirm": "以後、UwUMail は {{service}} に保存しません。保存済みの文書はそのまま残ります。",
+    "disconnected": "{{service}} との接続を解除しました"
   }
 }

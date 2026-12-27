@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RemoteImageSize } from "../types";
 import { MAX_SIZE_URLS, probeImageSizes, toImageTextResult, toRemoteImageSize } from "./images";
 
+vi.mock("../server", async (original) => ({
+  ...(await original<typeof import("../server")>()),
+  fetchSigned: (path: string, init: RequestInit) => fetch(path, init),
+}));
+
 describe("the server's picture sizes", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -55,7 +60,6 @@ describe("the server's picture sizes", () => {
     const sizes: RemoteImageSize[] = [];
     await probeImageSizes(
       "/jmap/image/a1/sizes",
-      "token",
       [
         "https://cdn.example/a.jpg",
         "https://track.example/o.gif",
@@ -68,8 +72,7 @@ describe("the server's picture sizes", () => {
     const [path, init] = fetch.mock.calls[0]!;
     expect(path).toBe("/jmap/image/a1/sizes");
     expect(init.method).toBe("POST");
-    expect(init.credentials).toBe("same-origin");
-    expect(init.headers).toMatchObject({ "content-type": "application/json", "x-csrf-token": "token" });
+    expect(init.headers).toMatchObject({ "content-type": "application/json" });
     expect(JSON.parse(init.body as string)).toEqual({
       urls: ["https://cdn.example/a.jpg", "https://track.example/o.gif", "https://cdn.example/b.png"],
     });
@@ -84,7 +87,7 @@ describe("the server's picture sizes", () => {
     const fetch = vi.fn(async (_path: string, _init: RequestInit) => new Response("", { status: 200 }));
     vi.stubGlobal("fetch", fetch);
     const urls = Array.from({ length: MAX_SIZE_URLS + 5 }, (_, index) => `https://cdn.example/${index}.png`);
-    await probeImageSizes("/sizes", "t", urls, () => {}, new AbortController().signal);
+    await probeImageSizes("/sizes", urls, () => {}, new AbortController().signal);
     expect(JSON.parse(fetch.mock.calls[0]![1].body as string).urls).toHaveLength(MAX_SIZE_URLS);
   });
 
@@ -94,7 +97,7 @@ describe("the server's picture sizes", () => {
       vi.fn(async () => new Response("nope", { status: 404 })),
     );
     await expect(
-      probeImageSizes("/sizes", "t", ["https://cdn.example/a.jpg"], () => {}, new AbortController().signal),
+      probeImageSizes("/sizes", ["https://cdn.example/a.jpg"], () => {}, new AbortController().signal),
     ).rejects.toThrow();
   });
 });

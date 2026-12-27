@@ -76,8 +76,8 @@ export function SpamCheckCard({ message, inJunk }: SpamCheckCardProps) {
   }, []);
 
   const report = (spam: boolean) => {
-    void actions.spam([message.id], spam).then(() => {
-      if (spam || inJunk) useUi.getState().selectThread(null);
+    void actions.spam([message], spam).then((done) => {
+      if (done && (spam || inJunk)) useUi.getState().selectThread(null);
     });
     hide(message.id);
   };

@@ -4,15 +4,14 @@ import { useState } from "react";
 import { backend } from "@/backend/backend";
 import type { Folder } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
+import { errorText } from "@/lib/errorText";
 import { useT } from "@/i18n";
-import { queryKeys, useFolders } from "@/lib/queries";
+import { queryKeys, refreshLists, useFolders } from "@/lib/queries";
 import { closeFolderDialog, useFolderDialog, type FolderDialog } from "@/state/folderDialog";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { folderNameProblem } from "./folderName";
 import { armedActivation } from "./LinkWarning";
-
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** New folder, rename, delete and empty: one question at a time, see state/folderDialog. */
 export function FolderDialogs() {
@@ -44,11 +43,7 @@ function FolderQuestion({ dialog }: { dialog: FolderDialog }) {
 
 function useRefreshFolders() {
   const client = useQueryClient();
-  return () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: queryKeys.folders }),
-      client.invalidateQueries({ queryKey: queryKeys.threads }),
-    ]);
+  return () => Promise.all([client.invalidateQueries({ queryKey: queryKeys.folders }), refreshLists(client)]);
 }
 
 function NameForm({ dialog }: { dialog: Extract<FolderDialog, { kind: "create" | "rename" }> }) {

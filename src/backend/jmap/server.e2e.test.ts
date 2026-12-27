@@ -1055,7 +1055,7 @@ describe.skipIf(!SERVER)("webmail backend against a real UwUMail server", { time
       const draft = await backend.cancelSend(receipt.submissionId!);
       expect(draft.subject).toBe(subject);
       expect((await backend.scheduledSends()).map((entry) => entry.id)).not.toContain(receipt.submissionId);
-      if (draft.draftKey) await backend.deleteDraft(accountId, draft.draftKey);
+      await backend.deleteDraft(accountId, { draftKey: draft.draftKey ?? undefined, draftId: draft.draftId });
     });
 
     it("suggests recipients from the server", async () => {

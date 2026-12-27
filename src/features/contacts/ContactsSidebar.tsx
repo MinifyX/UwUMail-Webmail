@@ -1,4 +1,4 @@
-import { Button, Dialog, Field, Icon, IconButton, ICONS, Select, TextInput } from "@uwusuite/design";
+import { Button, Dialog, Field, Icon, IconButton, ICONS, TextInput } from "@uwusuite/design";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
@@ -6,47 +6,18 @@ import { useState } from "react";
 import { backend } from "@/backend/backend";
 import type { AddressBookInfo } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
+import { errorText } from "@/lib/errorText";
 import { ContextMenu } from "@/components/ui/ContextMenu";
 import { useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
-import { ContactSearch } from "./ContactSearch";
-import { PrmNav } from "./PrmNav";
+import { exportContacts } from "./exportContacts";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
-import { usePrmMode } from "./usePrm2";
-import { usePrmSettings, usePrmSupport, useSavePrmSetting, type PrmSettings } from "./usePrmData";
-import { useCalendars } from "../calendar/useCalendarData";
 
-const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-/**
- * Beside the contacts: a new contact and the address books. With the PRM on, the contact search
- * sits on top (when `search`), then Heute, Alle Kontakte and the channels.
- */
-export function ContactsSidebar({
-  className,
-  onNavigate,
-  search = false,
-}: {
-  className?: string;
-  onNavigate?: () => void;
-  search?: boolean;
-}) {
+/** Beside the contacts: a new contact and the address books. */
+export function ContactsSidebar({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
   const { t } = useT();
-  const mode = usePrmMode();
-  if (mode.on && mode.channels) {
-    return (
-      <nav className={clsx("flex h-full flex-col gap-4 px-3 pt-3 pb-3", className)} aria-label={t("contacts.title")}>
-        {search && <ContactSearch shortcut />}
-        <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
-          <PrmNav onNavigate={onNavigate} />
-          <AddressBookList onNavigate={onNavigate} hideAll />
-        </div>
-        <PrmCalendars />
-      </nav>
-    );
-  }
   return (
     <nav className={clsx("flex h-full flex-col gap-4 px-3 pt-3 pb-3", className)} aria-label={t("contacts.title")}>
       <Button
@@ -63,20 +34,19 @@ export function ContactsSidebar({
       <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1">
         <AddressBookList onNavigate={onNavigate} />
       </div>
-      <PrmCalendars />
     </nav>
   );
 }
 
-/** All contacts, then each address book with its count; "…" to rename, make default or delete. */
-function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => void; hideAll?: boolean }) {
+/** All contacts, then each address book with its count; "…" to export, rename, make default or delete. */
+function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useT();
   const client = useQueryClient();
   const { data: books = [] } = useAddressBooks();
   const { data: contacts = [] } = useContacts();
-  const bookId = useContactsUi((s) => (hideAll && s.page !== "list" ? undefined : s.bookId));
+  const bookId = useContactsUi((s) => s.bookId);
   const setBook = useContactsUi((s) => s.setBook);
-  const [menu, setMenu] = useState<{ book: AddressBookInfo; at: { x: number; y: number } } | null>(null);
+  const [menu, setMenu] = useState<{ book: AddressBookInfo | null; at: { x: number; y: number } } | null>(null);
   const [editing, setEditing] = useState<AddressBookInfo | "new" | null>(null);
   const [deleting, setDeleting] = useState<AddressBookInfo | null>(null);
 
@@ -86,7 +56,7 @@ function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => v
       if (success) toast(success, "success");
       return true;
     } catch (error) {
-      toast(t("contacts.toast.failed", { reason: reason(error) }), "error");
+      toast(t("contacts.toast.failed", { reason: errorText(error) }), "error");
       return false;
     } finally {
       await Promise.all([
@@ -100,8 +70,10 @@ function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => v
     setBook(id);
     onNavigate?.();
   };
-  const entry = (id: string | null, name: string, icon: LucideIcon, book?: AddressBookInfo) => {
+  const entry = (id: string | null, name: string, icon: LucideIcon, book: AddressBookInfo | null = null) => {
     const Glyph = icon;
+    // Without a contact there is nothing to export, and "All contacts" offers nothing else.
+    const hasMenu = book !== null || count(null) > 0;
     return (
       <li
         key={id ?? "all"}
@@ -110,7 +82,7 @@ function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => v
           bookId === id ? "bg-accent-tint text-accent-ink" : "hover:bg-accent-tint/50",
         )}
         onContextMenu={
-          book
+          hasMenu
             ? (event) => {
                 event.preventDefault();
                 setMenu({ book, at: { x: event.clientX, y: event.clientY } });
@@ -134,11 +106,11 @@ function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => v
           )}
           <span className="shrink-0 text-caption text-muted tabular-nums">{count(id)}</span>
         </button>
-        {book && (
+        {hasMenu && (
           <IconButton
             icon={ICONS.more}
             size="sm"
-            label={t("contacts.bookActions", { name: book.name })}
+            label={t("contacts.bookActions", { name })}
             aria-haspopup="menu"
             onClick={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
@@ -151,10 +123,11 @@ function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => v
     );
   };
 
+  const menuBook = menu?.book ?? null;
   return (
     <section className="flex flex-col gap-0.5" aria-labelledby="uwu-address-books">
-      {!hideAll && <ul className="flex flex-col gap-0.5">{entry(null, t("contacts.all"), ICONS.contacts)}</ul>}
-      <div className={clsx("flex items-center justify-between pr-1 pl-3", !hideAll && "pt-3")}>
+      <ul className="flex flex-col gap-0.5">{entry(null, t("contacts.all"), ICONS.contacts)}</ul>
+      <div className="flex items-center justify-between pt-3 pr-1 pl-3">
         <h2 id="uwu-address-books" className="text-caption font-bold tracking-wide text-muted uppercase">
           {t("contacts.addressBooks")}
         </h2>
@@ -168,21 +141,30 @@ function AddressBookList({ onNavigate, hideAll = false }: { onNavigate?: () => v
         items={
           menu
             ? [
-                { label: t("contacts.renameBook"), onSelect: () => setEditing(menu.book) },
-                ...(!menu.book.isDefault
+                ...(menuBook ? [{ label: t("contacts.renameBook"), onSelect: () => setEditing(menuBook) }] : []),
+                ...(count(menuBook?.id ?? null) > 0
+                  ? [
+                      {
+                        label: t("contacts.export"),
+                        onSelect: () =>
+                          void exportContacts(menuBook?.id ?? null, menuBook?.name ?? t("contacts.title")),
+                      },
+                    ]
+                  : []),
+                ...(menuBook && !menuBook.isDefault
                   ? [
                       {
                         label: t("contacts.makeDefault"),
                         onSelect: () =>
                           void run(
-                            () => backend().setDefaultAddressBook(menu.book.id),
-                            t("contacts.toast.defaultSet", { name: menu.book.name }),
+                            () => backend().setDefaultAddressBook(menuBook.id),
+                            t("contacts.toast.defaultSet", { name: menuBook.name }),
                           ),
                       },
                     ]
                   : []),
-                ...(menu.book.mayDelete && books.length > 1
-                  ? [{ label: t("contacts.deleteBook"), danger: true, onSelect: () => setDeleting(menu.book) }]
+                ...(menuBook?.mayDelete && books.length > 1
+                  ? [{ label: t("contacts.deleteBook"), danger: true, onSelect: () => setDeleting(menuBook) }]
                   : []),
               ]
             : []
@@ -283,43 +265,5 @@ function BookForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-/** Which calendar activities and reminders land in; only when the server makes events of them. */
-function PrmCalendars() {
-  const { data: support } = usePrmSupport();
-  const on = usePrmMode().on;
-  return support?.calendars && on ? <PrmCalendarPickers /> : null;
-}
-
-function PrmCalendarPickers() {
-  const { t } = useT();
-  const { data: settings } = usePrmSettings(true);
-  const { data: calendars = [] } = useCalendars();
-  const save = useSavePrmSetting();
-  if (!settings) return null;
-  const own = calendars.filter((calendar) => calendar.mayWrite && !calendar.sharedBy && !calendar.isBirthdays);
-  const picker = (key: keyof PrmSettings) => (
-    <Field label={t(`calendar.prm.${key}`)}>
-      {(id) => (
-        <Select id={id} value={settings[key]} onChange={(event) => void save(key, event.target.value)}>
-          <option value="auto">{t("calendar.prm.auto")}</option>
-          <option value="off">{t("calendar.prm.off")}</option>
-          {own.map((calendar) => (
-            <option key={calendar.id} value={calendar.id}>
-              {calendar.name}
-            </option>
-          ))}
-        </Select>
-      )}
-    </Field>
-  );
-  return (
-    <section className="flex flex-col gap-2 border-t border-line pt-3" aria-label={t("calendar.prm.title")}>
-      <h2 className="px-1 text-badge font-bold tracking-wide text-muted uppercase">{t("calendar.prm.title")}</h2>
-      {picker("activitiesCalendar")}
-      {picker("remindersCalendar")}
-    </section>
   );
 }

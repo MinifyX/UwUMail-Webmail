@@ -2,7 +2,7 @@ import { ICONS } from "@uwusuite/design";
 import { useMemo, useState } from "react";
 import type { Account, ThreadDetail } from "@/backend/types";
 import { useT } from "@/i18n";
-import { inTrash, useFolders, useMessageActions } from "@/lib/queries";
+import { closeThread, inTrash, useFolders, useMessageActions } from "@/lib/queries";
 import { useUi } from "@/state/ui";
 import { useThreadAssistActions } from "../assist/ReaderAssist";
 import { useAssistOptions } from "../assist/useAssist";
@@ -20,7 +20,6 @@ import { requestSnooze, someSnoozed, useSnooze } from "./snooze";
  */
 export function useReaderActions(threadId: string | null, data: ThreadDetail | undefined, accounts: Account[]) {
   const { t } = useT();
-  const selectThread = useUi((s) => s.selectThread);
   const openCompose = useUi((s) => s.openCompose);
   const { data: folders = [] } = useFolders();
   const { data: assistOptions } = useAssistOptions();
@@ -35,13 +34,13 @@ export function useReaderActions(threadId: string | null, data: ThreadDetail | u
   const assist = useThreadAssistActions({ threadId: threadId ?? "", messages, own: !shared, mine });
 
   if (!data || messages.length === 0) return null;
-  const back = () => selectThread(null);
+  const back = () => closeThread(data.thread.id);
   const all = messages;
   const latest = all[all.length - 1]!;
   const source = replySource(all);
   const ids = all.map((m) => m.id);
   const flagged = data.thread.flagged;
-  const leaveAfter = (work: Promise<unknown>) => void work.then(back);
+  const leaveAfter = (work: Promise<boolean>) => void work.then((done) => done && back());
   const inJunk = all.every((m) => folders.find((f) => f.id === m.folderId)?.role === "junk");
   const rights = mailRights(
     all.map((m) => m.folderId),
@@ -76,7 +75,7 @@ export function useReaderActions(threadId: string | null, data: ThreadDetail | u
           id: "archive",
           icon: ICONS.archive,
           label: t("reader.archive"),
-          onSelect: () => leaveAfter(actions.archive(ids)),
+          onSelect: () => leaveAfter(actions.archive(all)),
         },
       ]
     : [];
@@ -136,7 +135,7 @@ export function useReaderActions(threadId: string | null, data: ThreadDetail | u
             id: "spam",
             icon: inJunk ? ICONS.notSpam : ICONS.spam,
             label: inJunk ? t("reader.notSpam") : t("reader.spam"),
-            onSelect: () => leaveAfter(actions.spam(ids, !inJunk)),
+            onSelect: () => leaveAfter(actions.spam(all, !inJunk)),
           },
         ]
       : []),

@@ -2,6 +2,7 @@ import "@/test/dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { Toaster } from "@/components/ui/Toaster";
 import { i18n } from "@/i18n";
 import { parseRulesScript, rulesToSieve, type RuleSet } from "@/lib/sieveRules";
 import { useSettings } from "@/state/settings";
@@ -32,7 +33,7 @@ const fake = {
     active: true,
   })),
   validateMailRules: vi.fn(async (): Promise<string | null> => null),
-  saveMailRules: vi.fn(async (script: string) => {
+  saveMailRules: vi.fn(async (script: string, _accountId?: string, _replaces?: string | null) => {
     stored = script;
   }),
 };
@@ -47,6 +48,7 @@ function renderRules() {
   return render(
     <QueryClientProvider client={client}>
       <MailRules />
+      <Toaster />
     </QueryClientProvider>,
   );
 }
@@ -67,6 +69,29 @@ describe("mail rules settings", () => {
     expect(fake.validateMailRules).toHaveBeenCalledBefore(fake.saveMailRules);
     const saved = parseRulesScript(fake.saveMailRules.mock.calls[0]![0]);
     expect(saved.kind === "rules" && saved.set.rules[0]!.enabled).toBe(false);
+  });
+
+  it("says which script it changes, and undoing brings back only the deleted rule", async () => {
+    const other = { ...RULES.rules[0]!, id: "r2", name: "Letters" };
+    const before = rulesToSieve({ v: 1, rules: [RULES.rules[0]!, other] });
+    stored = before;
+    renderRules();
+    fireEvent.click(await screen.findByRole("button", { name: "Delete Invoices" }));
+    const undo = await screen.findByRole("button", { name: "Undo" });
+    expect(fake.saveMailRules.mock.calls[0]![2]).toBe(before);
+    // The other rule changes before the undo.
+    fireEvent.click(screen.getByRole("switch", { name: "Letters on or off" }));
+    await waitFor(() => expect(fake.saveMailRules).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.getByRole("switch", { name: "Letters on or off" }).getAttribute("aria-checked")).toBe("false"),
+    );
+    fireEvent.click(undo);
+    await waitFor(() => expect(fake.saveMailRules).toHaveBeenCalledTimes(3));
+    const saved = parseRulesScript(fake.saveMailRules.mock.calls[2]![0]);
+    expect(saved.kind === "rules" && saved.set.rules.map((r) => [r.id, r.enabled])).toEqual([
+      ["r1", true],
+      ["r2", false],
+    ]);
   });
 
   it("saves nothing the server refuses", async () => {

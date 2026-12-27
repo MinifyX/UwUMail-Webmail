@@ -6,9 +6,9 @@ import {
   pictureKind,
   pictureSource,
   reconnectDelay,
+  reloadJmapSession,
   remoteImagePath,
   senderPicturePath,
-  reloadJmapSession,
   socketUrlFor,
   uploadBlob,
   watchPush,
@@ -16,7 +16,11 @@ import {
   withPictureOptions,
 } from "./client";
 
-vi.mock("../server", () => ({ currentSession: () => ({ csrfToken: "t0k" }) }));
+vi.mock("../server", async (original) => ({
+  ...(await original<typeof import("../server")>()),
+  currentSession: () => ({ csrfToken: "t0k" }),
+  fetchSigned: (path: string, init: RequestInit) => fetch(path, init),
+}));
 
 describe("remote pictures through the server", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -127,7 +131,7 @@ class FakeSource {
   close() {}
 }
 
-describe("pushed reminders", () => {
+describe("pushed changes", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   async function sessionWith(capabilities: Record<string, unknown>) {
@@ -148,32 +152,30 @@ describe("pushed reminders", () => {
     await reloadJmapSession();
   }
 
-  it("come over the WebSocket next to the state changes", async () => {
+  const change = { "@type": "StateChange", changed: { a1: { Email: "s2" } } };
+
+  it("come over the WebSocket, and nothing else does", async () => {
     await sessionWith({ [WEBSOCKET]: { url: "wss://mail.example.com/jmap/ws", supportsPush: true } });
     vi.stubGlobal("WebSocket", FakeSource);
     const onState = vi.fn();
-    const onObject = vi.fn();
-    const stop = watchPush(onState, onObject);
+    const stop = watchPush(onState);
     const socket = FakeSource.last!;
     socket.fire("open");
-    const reminder = { "@type": "SpaceReminder", accountId: "a1", spaceTaskId: "st4", title: "Call Tom" };
-    socket.fire("message", reminder);
-    socket.fire("message", { "@type": "StateChange", changed: { a1: { SpaceTask: "s2" } } });
+    socket.fire("message", { "@type": "Other", changed: { a1: { Email: "s1" } } });
+    socket.fire("message", change);
     socket.fire("message", "not json");
-    expect(onObject).toHaveBeenCalledExactlyOnceWith(reminder);
-    expect(onState).toHaveBeenCalledExactlyOnceWith({ a1: { SpaceTask: "s2" } });
+    expect(onState).toHaveBeenCalledExactlyOnceWith(change.changed);
     stop();
   });
 
-  it("come over the EventSource as their own event", async () => {
+  it("come over the EventSource without a WebSocket", async () => {
     await sessionWith({});
     vi.stubGlobal("EventSource", FakeSource);
-    const onObject = vi.fn();
-    const stop = watchPush(vi.fn(), onObject);
-    FakeSource.last!.fire("spaceReminder", { accountId: "a1", spaceTaskId: "st4" });
-    FakeSource.last!.fire("spaceReminder", "{broken");
-    FakeSource.last!.fire("spaceReminder", "null");
-    expect(onObject).toHaveBeenCalledExactlyOnceWith({ accountId: "a1", spaceTaskId: "st4" });
+    const onState = vi.fn();
+    const stop = watchPush(onState);
+    FakeSource.last!.fire("state", change);
+    FakeSource.last!.fire("state", "{broken");
+    expect(onState).toHaveBeenCalledExactlyOnceWith(change.changed);
     stop();
   });
 });
@@ -203,7 +205,7 @@ describe("uploads", () => {
     await expect(uploadBlob(new Blob(["abc"]), "application/sieve")).resolves.toMatchObject({ blobId: "b1" });
     const [url, init] = fetchMock.mock.calls.at(-1) as unknown as [string, RequestInit];
     expect(url).toBe("/jmap/upload/a1/");
-    expect((init.headers as Record<string, string>)["x-csrf-token"]).toBe("t0k");
+    expect(init.method).toBe("POST");
   });
 });
 

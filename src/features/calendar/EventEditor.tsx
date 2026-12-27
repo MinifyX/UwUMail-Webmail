@@ -85,7 +85,7 @@ function problemsOf(form: Form): Problem[] {
   const start = withClock(form.startDate, form.startTime);
   const end = withClock(form.endDate, form.endTime);
   if (!form.startDate || !form.endDate) problems.push("end");
-  else if (form.allDay ? form.endDate < form.startDate : end <= start) problems.push("end");
+  else if (form.allDay ? form.endDate < form.startDate : end < start) problems.push("end");
   if (form.frequency !== "none") {
     const interval = Number(form.interval);
     if (!Number.isInteger(interval) || interval < 1 || interval > 999) problems.push("interval");
@@ -122,6 +122,8 @@ function EditorDialog({ request, onClose }: { request: EditorRequest | null; onC
   const writable = calendars.filter((calendar) => calendar.mayWrite);
   const fallback = writable.find((calendar) => calendar.isDefault) ?? writable[0];
   const [form, setFormState] = useState<Form | null>(() => (request ? initialForm(request, fallback?.id ?? "") : null));
+  // The last whole start: emptying a field while typing doesn't lose the length.
+  const [kept, setKept] = useState({ date: form?.startDate ?? "", time: form?.startTime ?? "" });
   const [dirty, setDirty] = useState(false);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -145,19 +147,20 @@ function EditorDialog({ request, onClose }: { request: EditorRequest | null; onC
     setDirty(true);
     setFormState({ ...form, ...patch });
   };
-  // Moving the start keeps the length, like any calendar does.
+  // Moving the start keeps the length and moves a repeat on just that weekday, like any calendar does.
   const moveStart = (date: string, time: string) => {
-    if (!date) return setForm({ startDate: date });
+    if (!date || (!form.allDay && !time)) return setForm({ startDate: date, startTime: time });
+    setKept({ date, time });
+    const onlyDay = form.byDay.length === 1 && form.byDay[0] === weekdayOf(kept.date);
+    const byDay = onlyDay ? [weekdayOf(date)] : form.byDay;
     if (form.allDay) {
-      const days = Math.max(0, Math.round(diffMinutes(atMidnight(form.startDate), atMidnight(form.endDate)) / 1440));
-      return setForm({ startDate: date, endDate: addDays(date, days) });
+      const days = Math.round(diffMinutes(atMidnight(kept.date), atMidnight(form.endDate)) / 1440);
+      return setForm({ startDate: date, byDay, endDate: addDays(date, days >= 0 ? days : 0) });
     }
-    const length = Math.max(
-      15,
-      diffMinutes(withClock(form.startDate, form.startTime), withClock(form.endDate, form.endTime)),
-    );
-    const end: WallTime = addMinutes(withClock(date, time), length);
-    setForm({ startDate: date, startTime: time, endDate: dateOf(end), endTime: clockOf(end) });
+    // An end that is empty or before the start gives no length.
+    const length = diffMinutes(withClock(kept.date, kept.time), withClock(form.endDate, form.endTime));
+    const end: WallTime = addMinutes(withClock(date, time), length >= 0 ? length : 15);
+    setForm({ startDate: date, startTime: time, byDay, endDate: dateOf(end), endTime: clockOf(end) });
   };
 
   const requestClose = () => (dirty ? setAsking(true) : onClose());

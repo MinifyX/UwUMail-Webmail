@@ -2,7 +2,6 @@
 # The suite's design package is no npm package but a GitHub release tarball, pinned by integrity in
 # the lockfile, so the registry has nothing to say about it.
 minimumReleaseAgeExclude:
-  - source-map-js@1.2.2
   - "@uwusuite/design"
 overrides:
   undici: "^8.12.2"

@@ -421,7 +421,7 @@ function LabelRow({
             </>
           )}
         </div>
-        <div className="col-span-2 col-start-2 flex min-w-0 flex-col items-start gap-1 sm:col-span-1">
+        <div className="col-span-2 col-start-2 flex min-w-0 flex-col items-start gap-1 sm:col-end-3">
           {fixed ? (
             <p className="text-meta break-words text-muted">{t("labels.notForAI.description")}</p>
           ) : label.base ? (

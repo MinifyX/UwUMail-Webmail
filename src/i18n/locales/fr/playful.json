@@ -31,8 +31,6 @@
     "appearanceRemembered": "Compris, je m'en souviendrai pour {{email}} ✿",
     "remoteTrustedAddress": "Compris, les images de {{email}} peuvent entrer maintenant ✿",
     "remoteTrustedDomain": "Compris, les images de {{domain}} peuvent entrer maintenant ✿",
-    "remoteUntrustedAddress": "D'accord, les images de {{email}} restent de nouveau dehors (｀・ω・´)",
-    "remoteUntrustedDomain": "D'accord, les images de {{domain}} restent de nouveau dehors (｀・ω・´)",
     "error": {
       "title": "Je me suis emmêlé dans le câble (╥﹏╥)",
       "body": "Ce message n'est pas arrivé. Réessayez dans un instant."
@@ -275,5 +273,10 @@
   },
   "approvals": {
     "empty": "Rien en attente, vos assistants sont sages (=^･ω･^=)"
+  },
+  "contacts": {
+    "mails": {
+      "empty": "Pas encore de courrier avec ce contact. Et si vous lui écriviez (っ˘ω˘ς)"
+    }
   }
 }

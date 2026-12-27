@@ -5,7 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { Message } from "@/backend/types";
 import { useT } from "@/i18n";
-import { inTrash, useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
+import { closeThread, inTrash, useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
 import { useUi } from "@/state/ui";
 import { ListLabelChips } from "../assist/LabelChips";
 import { ThreadAssistButton, ThreadSummary } from "../assist/ReaderAssist";
@@ -119,6 +119,8 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
   }
 
   const all = data.messages;
+  const close = () => closeThread(data.thread.id);
+  const closeAfter = (work: Promise<boolean>) => void work.then((done) => done && close());
   const latest = all[all.length - 1]!;
   const source = replySource(all);
   const ids = all.map((m) => m.id);
@@ -142,7 +144,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             id: "snooze",
             icon: ICONS.reminder,
             label: t("snooze.action"),
-            onSelect: () => requestSnooze(all, () => selectThread(null)),
+            onSelect: () => requestSnooze(all, close),
           },
         ]
       : []),
@@ -152,7 +154,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             id: "unsnooze",
             icon: ICONS.inbox,
             label: t("snooze.unsnooze"),
-            onSelect: () => void unsnooze(all, [data.thread.id]).then(() => selectThread(null)),
+            onSelect: () => closeAfter(unsnooze(all, [data.thread.id])),
           },
         ]
       : []),
@@ -162,7 +164,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             id: "spam",
             icon: inJunk ? ICONS.notSpam : ICONS.spam,
             label: inJunk ? t("reader.notSpam") : t("reader.spam"),
-            onSelect: () => void actions.spam(ids, !inJunk).then(() => selectThread(null)),
+            onSelect: () => closeAfter(actions.spam(all, !inJunk)),
           },
         ]
       : []),
@@ -172,7 +174,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             id: "unread",
             icon: ICONS.unread,
             label: t("reader.markUnread"),
-            onSelect: () => void actions.setFlags([latest.id], { seen: false }).then(() => selectThread(null)),
+            onSelect: () => closeAfter(actions.setFlags([latest.id], { seen: false })),
           },
         ]
       : []),
@@ -214,24 +216,18 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
           <IconButton
             icon={ICONS.archive}
             label={t("reader.archive")}
-            onClick={() => void actions.archive(ids).then(() => selectThread(null))}
+            onClick={() => closeAfter(actions.archive(all))}
           />
         )}
         {rights.remove && (
           <IconButton
             icon={ICONS.delete}
             label={trashed ? t("reader.deleteForever") : t("reader.trash")}
-            onClick={() =>
-              void actions.trash(all, { threadIds: [threadId] }).then((gone) => gone && selectThread(null))
-            }
+            onClick={() => closeAfter(actions.trash(all, { threadIds: [threadId] }))}
           />
         )}
         {rights.remove && (
-          <IconButton
-            icon={ICONS.move}
-            label={t("reader.move")}
-            onClick={() => requestMove(all, () => selectThread(null))}
-          />
+          <IconButton icon={ICONS.move} label={t("reader.move")} onClick={() => requestMove(all, close)} />
         )}
         {rights.flag && (
           <IconButton

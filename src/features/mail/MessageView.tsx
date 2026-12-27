@@ -1,23 +1,23 @@
 import { Button, Icon, IconButton, ICONS, Menu, Tooltip, type MenuEntry } from "@uwusuite/design";
 import type { LucideIcon } from "lucide-react";
-import { InSpace } from "../space/Links";
 import clsx from "clsx";
 import { createContext, Fragment, useContext, useEffect, useId, useMemo, useState } from "react";
 import type { Account, Message } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
+import { errorText } from "@/lib/errorText";
 import { translate, useT } from "@/i18n";
 import { addressRows, fullAddress, type AddressRole } from "@/lib/addresses";
 import { displayName, formatFullDate, formatListDate, formatLongDate } from "@/lib/format";
 import type { ImageProxy } from "@/lib/remoteImages";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCompanyDomain, useFolders, useTrackerPolicy } from "@/lib/queries";
+import { refreshAll, useCompanyDomain, useFolders, useTrackerPolicy } from "@/lib/queries";
 import { useUi } from "@/state/ui";
 import { useResolvedTheme } from "@/lib/theme";
 import { domainEntry, isDomainEntry, matchingEntries } from "@/lib/trustedSenders";
 import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { AttachmentTiles } from "../attachments/AttachmentTiles";
-import { fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
+import { FILING_NAMES, fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
 import { MailInvitationCard } from "../calendar/Invitation";
 import { contactWithEmail, draftFromSender } from "../contacts/format";
 import { startNewContact, useContactsUi } from "../contacts/state";
@@ -48,7 +48,6 @@ import { DatePopover, EventsBar } from "../dates/EventsBar";
 import { useMailEvents } from "../dates/useMailEvents";
 import { ShipmentChip } from "../shipments/ShipmentChip";
 import { recognizeParcel, useCanRecognizeParcel } from "../shipments/RecognizeParcel";
-import { ReceiptMailCard } from "../receipts/ReceiptMailCard";
 import { useNewsAvailable } from "../news/useNews";
 import { useNewsUi } from "../news/state";
 import type { DetectedEvent } from "@/lib/dates";
@@ -441,10 +440,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
       )}
 
       <ShipmentChip emailId={message.id} />
-      <ReceiptMailCard emailId={message.id} />
       <EventsBar messageId={message.id} found={found} onAdd={addToCalendar} />
-      {/* Space links only the own account's mail. */}
-      {!message.flags.draft && folder?.shared !== true && <InSpace link={{ type: "email", id: message.id }} />}
       {!message.flags.draft && <TeamsMeetingBar message={message} />}
 
       <div className={clsx("selectable", edge && "-mx-4")}>
@@ -593,7 +589,7 @@ function useMessageMenu(message: Message, accounts: Account[], onPrint: () => vo
   const { data: contactsAvailable = false } = useContactsAvailable();
   const { data: contacts = [] } = useContacts();
   const known = contactsAvailable ? contactWithEmail(contacts, email) : undefined;
-  const refresh = () => client.invalidateQueries();
+  const refresh = () => refreshAll(client);
   const { data: folders = [] } = useFolders();
   const ownMail = folders.find((folder) => folder.id === message.folderId)?.shared !== true;
   const { data: newsAvailable = false } = useNewsAvailable();
@@ -614,16 +610,16 @@ function useMessageMenu(message: Message, accounts: Account[], onPrint: () => vo
         void backend()
           .saveMessage(message.id)
           .then((saved) => saved && toast(t("toast.messageSaved"), "success"))
-          .catch((error: unknown) => toast(error instanceof Error ? error.message : String(error), "error")),
+          .catch((error: unknown) => toast(errorText(error), "error")),
     },
-    // The link to UwUDocs is the own account's, so mail of shared folders stays out.
-    ...(uwudocs?.connected && ownMail
+    // The link to the document service is the own account's, so mail of shared folders stays out.
+    ...(uwudocs?.kind && ownMail
       ? [
           {
             id: "uwudocs",
             icon: ICONS.files,
-            label: t("uwudocs.file"),
-            onSelect: () => void fileInUwuDocs({ messageId: message.id }),
+            label: t("uwudocs.file", { service: FILING_NAMES[uwudocs.kind] }),
+            onSelect: () => void fileInUwuDocs(uwudocs.kind!, { messageId: message.id }),
           },
         ]
       : []),

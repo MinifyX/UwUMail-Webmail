@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/LoadFailed";
 import { Button, IconButton, ICONS, Segmented } from "@uwusuite/design";
 import clsx from "clsx";
 import { useMemo } from "react";
@@ -68,14 +69,7 @@ function CalendarBody({ view }: { view: CalendarView }) {
   const occurrences = (query.data ?? []).filter((occurrence) => !hidden.has(occurrence.calendarId));
 
   if (query.isError && !query.data) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="text-body text-muted">{t("calendar.loadFailed")}</p>
-        <Button size="sm" onClick={() => void query.refetch()}>
-          {t("common.retry")}
-        </Button>
-      </div>
-    );
+    return <LoadFailed text={t("calendar.loadFailed")} retry={query.refetch} className="flex-1 justify-center" />;
   }
   return (
     <div className={clsx("flex min-h-0 flex-1 flex-col", query.isFetching && !query.isPending && "opacity-95")}>

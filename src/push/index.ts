@@ -9,7 +9,6 @@ import { currentSession } from "@/backend/server";
 import { i18n } from "@/i18n";
 import { useBrand } from "@/state/brand";
 import { useSettings } from "@/state/settings";
-import { openReview, openSpaceTask, openYearReview } from "@/features/space/state";
 import { useUi } from "@/state/ui";
 import {
   PushError,
@@ -26,14 +25,8 @@ import {
   FILTER_KEY,
   MESSAGE_OPEN,
   MESSAGE_OPEN_APPROVAL,
-  MESSAGE_OPEN_REVIEW,
-  MESSAGE_OPEN_TASK,
-  MESSAGE_OPEN_YEAR_REVIEW,
   MESSAGE_VERIFIED,
   approvalTarget,
-  reminderTarget,
-  reviewTarget,
-  yearReviewTarget,
   WEBPUSH_VAPID,
   idbKeyValue,
   messageTarget,
@@ -109,9 +102,6 @@ function texts(): PushTexts {
     noSubject: t("push.notification.noSubject"),
     hidden: t("push.notification.hidden"),
     approval: t("push.notification.approval"),
-    reminder: t("push.notification.reminder"),
-    review: t("push.notification.review"),
-    yearReview: t("push.notification.yearReview"),
   };
 }
 
@@ -181,15 +171,6 @@ export function handleWorkerMessage(data: unknown): void {
   } else if (type === MESSAGE_OPEN_APPROVAL) {
     const approvalId = approvalTarget(data);
     if (approvalId) useUi.getState().openApprovals(approvalId);
-  } else if (type === MESSAGE_OPEN_TASK) {
-    const taskId = reminderTarget(data);
-    if (taskId) openSpaceTask(taskId);
-  } else if (type === MESSAGE_OPEN_REVIEW) {
-    const date = reviewTarget(data);
-    if (date) openReview(date);
-  } else if (type === MESSAGE_OPEN_YEAR_REVIEW) {
-    const year = yearReviewTarget(data);
-    if (year) openYearReview(year);
   }
 }
 

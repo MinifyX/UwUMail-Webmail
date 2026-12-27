@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { applyUiFont } from "./lib/fonts";
+import { releaseAttachments } from "./lib/queries";
 import { applyStoredAppearance } from "./lib/theme";
 import { useSettings } from "./state/settings";
 
@@ -17,6 +18,7 @@ const queryClient = new QueryClient({
     queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 },
   },
 });
+releaseAttachments(queryClient);
 
 // Theme, motion, accent and the chosen font before the first paint.
 applyStoredAppearance();

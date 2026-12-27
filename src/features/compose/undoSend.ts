@@ -2,6 +2,7 @@ import { backend, BackendError } from "@/backend/backend";
 import type { SendReceipt } from "@/backend/types";
 import { playNyu } from "@/components/nyu/cameo";
 import { i18n, translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { toast } from "@/state/toasts";
 import { openDraftContent } from "./openDraft";
 
@@ -17,10 +18,7 @@ export async function undoSend(submissionId: string) {
     if (reason instanceof BackendError && reason.code === "too_late") {
       toast(translate("toast.undoTooLate"), "error");
     } else {
-      toast(
-        translate("toast.undoFailed", { reason: reason instanceof Error ? reason.message : String(reason) }),
-        "error",
-      );
+      toast(translate("toast.undoFailed", { reason: errorText(reason) }), "error");
     }
   }
 }

@@ -7,7 +7,7 @@
  */
 
 import { BackendError, type BackendErrorCode } from "../backend";
-import { currentSession } from "../server";
+import { currentSession, fetchSigned } from "../server";
 
 export const CORE = "urn:ietf:params:jmap:core";
 export const MAIL = "urn:ietf:params:jmap:mail";
@@ -29,8 +29,6 @@ export const UNSUBSCRIBE = "urn:uwumail:jmap:unsubscribe";
 export const IMAGETEXT = "urn:uwumail:jmap:imagetext";
 /** Our own: birthday events of other calendars moved into the contacts (`Birthdays/scan`, `/import`). */
 export const BIRTHDAYS = "urn:uwumail:jmap:birthdays";
-/** Private notes, relationships and plans on contacts (docs/plans/prm.md in the server). */
-export const PRM = "urn:uwumail:jmap:prm";
 
 /** An account of the session: the person's own, or one somebody shares folders from. */
 export interface JmapAccount {
@@ -153,11 +151,6 @@ export function jmapSession(): JmapSession {
   return session;
 }
 
-/** The portal session's CSRF token, for requests made outside `call` (e.g. the assistant's stream). */
-export function csrfToken(): string {
-  return currentSession().csrfToken;
-}
-
 export function supports(capability: string): boolean {
   return capability in jmapSession().capabilities;
 }
@@ -213,21 +206,11 @@ function methodError(name: string, args: Record<string, unknown>): JmapMethodErr
 /** One JMAP request with as many method calls as fit; throws on a method-level error. */
 export async function call(methods: Invocation[], using: string[] = [CORE, MAIL]): Promise<MethodResponse> {
   const { apiUrl } = jmapSession();
-  let response: Response;
-  try {
-    response = await fetch(apiUrl, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "content-type": "application/json",
-        accept: "application/json",
-        "x-csrf-token": currentSession().csrfToken,
-      },
-      body: JSON.stringify({ using, methodCalls: methods }),
-    });
-  } catch {
-    throw new BackendError("connection_failed", "The mail server can't be reached.");
-  }
+  const response = await fetchSigned(apiUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ using, methodCalls: methods }),
+  });
   if (response.status === 401) throw new BackendError("signed_out", "The session ended.");
   if (response.status === 403) throw new BackendError("webmail_disabled", "The webmail is switched off here.");
   if (!response.ok) throw new BackendError("internal", `The mail server answered ${response.status}.`);
@@ -257,12 +240,7 @@ export async function one<T>(name: string, args: Record<string, unknown>, using:
   return responseOf<T>(body, "0");
 }
 
-export function downloadPath(
-  blobId: string,
-  name: string,
-  account?: string,
-  type = "application/octet-stream",
-): string {
+function downloadPath(blobId: string, name: string, account?: string, type = "application/octet-stream"): string {
   const { downloadUrl, accountId: own } = jmapSession();
   const accountId = account ?? own;
   const filled = downloadUrl
@@ -387,17 +365,11 @@ export interface UploadedBlob {
 export async function uploadBlob(data: Blob, type: string): Promise<UploadedBlob> {
   const { uploadUrl, accountId } = jmapSession();
   const url = onOwnOrigin(uploadUrl.replaceAll("{accountId}", encodeURIComponent(accountId)));
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": type || "application/octet-stream", "x-csrf-token": currentSession().csrfToken },
-      body: data,
-    });
-  } catch {
-    throw new BackendError("connection_failed", "The mail server can't be reached.");
-  }
+  const response = await fetchSigned(url, {
+    method: "POST",
+    headers: { "content-type": type || "application/octet-stream" },
+    body: data,
+  });
   if (response.status === 401) throw new BackendError("signed_out", "The session ended.");
   if (response.status === 413) throw new BackendError("invalid_input", "That attachment is too big for the server.");
   if (!response.ok) throw new BackendError("internal", `The upload answered ${response.status}.`);
@@ -405,8 +377,6 @@ export async function uploadBlob(data: Blob, type: string): Promise<UploadedBlob
 }
 
 export type PushListener = (changed: Record<string, Record<string, string>>) => void;
-/** A pushed object other than a StateChange, e.g. a `SpaceReminder`, as the server sent it. */
-export type PushObjectListener = (object: Record<string, unknown>) => void;
 
 /** RFC 8887: pushes over a WebSocket, where the server offers one. */
 export const WEBSOCKET = "urn:ietf:params:jmap:websocket";
@@ -418,12 +388,12 @@ export const WEBSOCKET = "urn:ietf:params:jmap:websocket";
  * Over the server's WebSocket where it offers one (RFC 8887), otherwise, or when that doesn't
  * connect, over the EventSource.
  */
-export function watchPush(onState: PushListener, onObject: PushObjectListener = () => {}): () => void {
+export function watchPush(onState: PushListener): () => void {
   const socketUrl = pushSocketUrl();
-  if (!socketUrl) return watchEventSource(onState, onObject);
+  if (!socketUrl) return watchEventSource(onState);
   let fallback: (() => void) | null = null;
-  const stopSocket = watchWebSocket(socketUrl, onState, onObject, () => {
-    fallback = watchEventSource(onState, onObject);
+  const stopSocket = watchWebSocket(socketUrl, onState, () => {
+    fallback = watchEventSource(onState);
   });
   return () => {
     stopSocket();
@@ -459,12 +429,7 @@ export function reconnectDelay(attempt: number): number {
  * Push over one WebSocket. Reconnects after a lost connection and asks for what changed meanwhile
  * (`pushState`); `onUnavailable` runs when the very first connection fails, for the EventSource.
  */
-function watchWebSocket(
-  url: string,
-  onState: PushListener,
-  onObject: PushObjectListener,
-  onUnavailable: () => void,
-): () => void {
+function watchWebSocket(url: string, onState: PushListener, onUnavailable: () => void): () => void {
   let socket: WebSocket | null = null;
   let stopped = false;
   let everOpen = false;
@@ -474,7 +439,8 @@ function watchWebSocket(
 
   const connect = () => {
     try {
-      socket = new WebSocket(url, "jmap");
+      // Built anew each time: the CSRF token in it changes when somebody signs in again.
+      socket = new WebSocket(pushSocketUrl() ?? url, "jmap");
     } catch {
       if (!everOpen) onUnavailable();
       return;
@@ -493,8 +459,6 @@ function watchWebSocket(
           changed?: Record<string, Record<string, string>>;
           pushState?: string;
         };
-        if (["SpaceReminder", "SpaceReview", "SpaceYearReview"].includes(data["@type"] ?? ""))
-          onObject(data as Record<string, unknown>);
         if (data["@type"] !== "StateChange") return;
         if (data.pushState) pushState = data.pushState;
         if (data.changed) onState(data.changed);
@@ -522,7 +486,7 @@ function watchWebSocket(
 }
 
 /** Push over EventSource. The browser reconnects on its own. */
-function watchEventSource(onState: PushListener, onObject: PushObjectListener): () => void {
+function watchEventSource(onState: PushListener): () => void {
   const { eventSourceUrl } = jmapSession();
   const url = eventSourceUrl.replaceAll("{types}", "*").replaceAll("{closeafter}", "no").replaceAll("{ping}", "300");
   let source: EventSource | null = null;
@@ -541,14 +505,5 @@ function watchEventSource(onState: PushListener, onObject: PushObjectListener): 
       // A push we can't read is no reason to break the connection.
     }
   });
-  for (const name of ["spaceReminder", "spaceReview", "spaceYearReview"])
-    source.addEventListener(name, (event) => {
-      try {
-        const data: unknown = JSON.parse((event as MessageEvent<string>).data);
-        if (typeof data === "object" && data !== null) onObject(data as Record<string, unknown>);
-      } catch {
-        // As above.
-      }
-    });
   return () => source?.close();
 }

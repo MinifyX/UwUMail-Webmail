@@ -1,9 +1,17 @@
-import { useInfiniteQuery, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
-import { backend, BackendError, type BackendErrorCode } from "@/backend/backend";
+import { backend } from "@/backend/backend";
 import { playNyu, type CameoName } from "@/components/nyu/cameo";
 import type {
   Account,
+  AttachmentContent,
   FlagChange,
   Folder,
   ListFilter,
@@ -11,9 +19,12 @@ import type {
   Message,
   MovedMessage,
   SharedAccount,
+  ThreadPage,
   ThreadSummary,
 } from "@/backend/types";
 import { scopeFor, type ListScope } from "@/lib/arrangement";
+import { errorText } from "@/lib/errorText";
+import { movableMessages } from "@/lib/movable";
 import { translate, useT } from "@/i18n";
 import { confirmDeleteForever } from "@/state/deleteForever";
 import { useSettings } from "@/state/settings";
@@ -34,11 +45,6 @@ export const queryKeys = {
   calendarEvents: ["calendarEvents"] as const,
   addressBooks: ["addressBooks"] as const,
   contacts: ["contacts"] as const,
-  // Under `contacts`, so a change of the contacts reloads them too.
-  contactEntries: ["contacts", "entries"] as const,
-  contactMails: ["contacts", "mails"] as const,
-  prmSupport: ["prmSupport"] as const,
-  prmSettings: ["prmSettings"] as const,
   scheduled: ["scheduled"] as const,
   sharedAccounts: ["sharedAccounts"] as const,
   people: ["people"] as const,
@@ -49,13 +55,7 @@ export const queryKeys = {
   // Under `shipments`, so the same invalidation reloads it.
   hiddenShipments: ["shipments", "hidden"] as const,
   ignoredSenders: ["shipments", "ignoredSenders"] as const,
-  receiptsAvailable: ["receiptsAvailable"] as const,
-  // Every list and the card above a mail under `receipts`, so one invalidation reloads them all.
-  receipts: ["receipts"] as const,
   newsSupport: ["newsSupport"] as const,
-  spaceSupport: ["spaceSupport"] as const,
-  // Notes, journal and tasks under `space`, so one invalidation reloads them all.
-  space: ["space"] as const,
   uwudocs: ["uwudocs"] as const,
   // Everything else of News under `news`, so one invalidation reloads it all.
   news: ["news"] as const,
@@ -77,28 +77,6 @@ export const queryKeys = {
   approvals: ["approvals"] as const,
   pendingApprovals: ["approvals", "pending"] as const,
 };
-
-const ERROR_KEYS: Partial<Record<BackendErrorCode, string>> = {
-  auth_failed: "errors.authFailed",
-  connection_failed: "errors.connectionFailed",
-  not_found: "errors.notFound",
-  invalid_input: "errors.invalidInput",
-  not_supported: "errors.notSupported",
-  internal: "errors.internal",
-  signed_out: "errors.signedOut",
-  webmail_disabled: "errors.webmailDisabled",
-  too_late: "errors.tooLate",
-  forbidden: "sharing.notAllowed",
-  internal_only: "errors.internalOnly",
-  state_mismatch: "errors.stateMismatch",
-};
-
-/** What went wrong, for a toast, in the reader's language; the English message only goes to the console. */
-export function errorText(error: unknown): string {
-  console.warn(error);
-  const key = error instanceof BackendError ? ERROR_KEYS[error.code] : undefined;
-  return translate(key ?? "errors.generic");
-}
 
 /** People who share folders with the account; their folders come with useFolders. */
 export function useSharedAccounts() {
@@ -266,6 +244,30 @@ export function useFolders() {
 }
 
 const PAGE_SIZE = 50;
+/** How many conversations the server hands out at once. */
+export const PAGE_MAX = 500;
+
+/** The pages of the loaded lists become one, so loading them anew is one request, not one per page. */
+function joinPages(client: QueryClient) {
+  client.setQueriesData<InfiniteData<ThreadPage, string | undefined>>({ queryKey: queryKeys.threads }, (data) => {
+    const last = data?.pages?.at(-1);
+    // Nothing given back leaves the query alone: one page, or not a list at all (the snooze times).
+    if (!last || data!.pages.length < 2) return undefined;
+    return { pages: [{ ...last, threads: flattenThreads(data!.pages) }], pageParams: [undefined] };
+  });
+}
+
+/** The mail lists load again, with as many rows as they show. */
+export function refreshLists(client: QueryClient) {
+  joinPages(client);
+  return client.invalidateQueries({ queryKey: queryKeys.threads });
+}
+
+/** Everything loads again. */
+export function refreshAll(client: QueryClient) {
+  joinPages(client);
+  return client.invalidateQueries();
+}
 
 /** The list's conversations; `labels` are keywords every mail must have (see features/labels). */
 export function useThreads(view: MailboxView, filter: ListFilter, search: string, labels: string[] = []) {
@@ -274,8 +276,11 @@ export function useThreads(view: MailboxView, filter: ListFilter, search: string
   return useInfiniteQuery({
     queryKey: [...queryKeys.threads, view, filter, search, labels, conversations, accountIds, includeFolderIds],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) =>
-      backend().listThreads({
+    queryFn: ({ pageParam, client, queryKey }) => {
+      const first = client.getQueryData<InfiniteData<ThreadPage>>(queryKey)?.pages[0]?.threads.length ?? 0;
+      // shortcut: of a list longer than PAGE_MAX the rest loads on scrolling, once somebody needs more, page through it here.
+      const loaded = Math.min(Math.max(Math.ceil(first / PAGE_SIZE), 1) * PAGE_SIZE, PAGE_MAX);
+      return backend().listThreads({
         view,
         filter,
         search,
@@ -284,8 +289,9 @@ export function useThreads(view: MailboxView, filter: ListFilter, search: string
         accountIds: accountIds ?? undefined,
         ...(includeFolderIds ? { includeFolderIds } : {}),
         cursor: pageParam,
-        limit: PAGE_SIZE,
-      }),
+        limit: pageParam === undefined ? loaded : PAGE_SIZE,
+      });
+    },
     getNextPageParam: (page) => page.nextCursor,
     placeholderData: (previous) => previous,
     // With workspaces on, the list waits for the mailboxes instead of briefly showing none.
@@ -293,14 +299,29 @@ export function useThreads(view: MailboxView, filter: ListFilter, search: string
   });
 }
 
-/** A downloaded attachment. Files stay cached for the whole session. */
-export function useAttachment(attachmentId: string | null) {
-  return useQuery({
+/** A downloaded attachment as a blob URL, which `releaseAttachments` frees once nobody shows it. */
+export function attachmentQuery(attachmentId: string | null) {
+  return queryOptions({
     queryKey: ["attachment", attachmentId],
-    queryFn: () => backend().getAttachment(attachmentId!),
+    // A file never changes: "everything loads again" must not fetch it twice, nor leave a second URL behind.
+    queryFn: async ({ client, queryKey }): Promise<AttachmentContent> =>
+      client.getQueryData<AttachmentContent>(queryKey) ?? (await backend().getAttachment(attachmentId!)),
     enabled: attachmentId !== null,
     staleTime: Infinity,
     retry: false,
+  });
+}
+
+export function useAttachment(attachmentId: string | null) {
+  return useQuery(attachmentQuery(attachmentId));
+}
+
+/** Frees a file's memory when its query leaves the cache. */
+export function releaseAttachments(client: QueryClient) {
+  return client.getQueryCache().subscribe(({ type, query }) => {
+    if (type !== "removed" || query.queryKey[0] !== "attachment") return;
+    const file = query.state.data as AttachmentContent | undefined;
+    if (file) URL.revokeObjectURL(file.url);
   });
 }
 
@@ -369,7 +390,7 @@ export function useThread(threadId: string | null) {
 /** Lists, conversations and folder counts load again after mail changed. */
 function invalidateMail(client: QueryClient) {
   return Promise.all([
-    client.invalidateQueries({ queryKey: queryKeys.threads }),
+    refreshLists(client),
     client.invalidateQueries({ queryKey: queryKeys.thread }),
     client.invalidateQueries({ queryKey: queryKeys.folders }),
     // Labels count their mail like folders do.
@@ -396,6 +417,12 @@ export function leaveThread(threadId: string) {
   const ui = useUi.getState();
   if (ui.selectedThreadId === threadId) ui.selectRelative(1);
   if (useUi.getState().selectedThreadId === threadId) ui.selectThread(null);
+}
+
+/** Closes the reader, unless it shows another conversation by now. */
+export function closeThread(threadId: string) {
+  const ui = useUi.getState();
+  if (ui.selectedThreadId === threadId) ui.selectThread(null);
 }
 
 /**
@@ -479,40 +506,52 @@ export async function trashMail(
 
 /** Actions on messages with cache invalidation and friendly feedback. */
 export function useMessageActions() {
-  const { t } = useT();
-  const client = useQueryClient();
+  return messageActions(useQueryClient());
+}
+
+/** The same outside of React. What fails says so here; the promises resolve whether it worked. */
+export function messageActions(client: QueryClient) {
   const invalidate = () => invalidateMail(client);
 
-  const run = async (action: () => Promise<void>, success?: string) => {
+  const run = async (action: () => Promise<void>) => {
     try {
       await action();
-      if (success) toast(success, "success");
+      return true;
     } catch (error) {
       toast(errorText(error), "error");
       // Undo what the screen already showed; success reloads through the backend's change event.
       await invalidate();
+      return false;
     }
   };
 
   /**
    * Moves mail and offers to put it back (also with "z"). `restore` runs when the move failed or
-   * is undone, e.g. to show the rows the list hid right away.
+   * is undone, e.g. to show the rows the list hid right away. Takes whole conversations, and
+   * leaves in place what `movableMessages` leaves out of them.
    */
   const moveWithUndo = async (
-    ids: string[],
-    move: () => Promise<MovedMessage[]>,
+    messages: Message[],
+    move: (ids: string[]) => Promise<MovedMessage[]>,
     success: string,
     cameo?: CameoName,
     restore?: () => void,
   ) => {
-    hideMessages(client, ids);
+    const folders = client.getQueryData<Folder[]>(queryKeys.folders) ?? [];
+    const moving = movableMessages(messages, folders, useUi.getState().view);
+    hideMessages(
+      client,
+      messages.map((message) => message.id),
+    );
     try {
-      announceMove(await move(), success, invalidate, restore);
+      announceMove(await move(moving.map((message) => message.id)), success, invalidate, restore);
       if (cameo) playNyu(cameo);
+      return true;
     } catch (error) {
       restore?.();
       toast(errorText(error), "error");
       await invalidate();
+      return false;
     }
   };
 
@@ -521,25 +560,30 @@ export function useMessageActions() {
       applyFlags(client, ids, change);
       return run(() => backend().setFlags(ids, change));
     },
-    archive: (ids: string[]) => moveWithUndo(ids, () => backend().archive(ids), t("toast.archived"), "archived"),
+    archive: (messages: Message[]) =>
+      moveWithUndo(messages, (ids) => backend().archive(ids), translate("toast.archived"), "archived"),
     /** Into the trash, or out of it for good after asking; see `trashMail`. */
     trash: (messages: Message[] | Promise<Message[]>, options?: Parameters<typeof trashMail>[2]) =>
       trashMail(client, messages, options),
     /** `folder.name` is the path as the sidebar shows it; `count` what the toast counts (default: the messages). */
     move: (
-      ids: string[],
+      messages: Message[],
       folder: { id: string; name: string },
       options: { count?: number; restore?: () => void } = {},
     ) =>
       moveWithUndo(
-        ids,
-        () => backend().moveMessages(ids, folder.id),
-        t("toast.movedCount", { count: options.count ?? ids.length, folder: folder.name }),
+        messages,
+        (ids) => backend().moveMessages(ids, folder.id),
+        translate("toast.movedCount", { count: options.count ?? messages.length, folder: folder.name }),
         undefined,
         options.restore,
       ),
-    spam: (ids: string[], spam: boolean) =>
-      moveWithUndo(ids, () => backend().markSpam(ids, spam), t(spam ? "toast.markedSpam" : "toast.markedNotSpam")),
+    spam: (messages: Message[], spam: boolean) =>
+      moveWithUndo(
+        messages,
+        (ids) => backend().markSpam(ids, spam),
+        translate(spam ? "toast.markedSpam" : "toast.markedNotSpam"),
+      ),
     refresh: () => run(() => backend().syncNow()),
   };
 }
@@ -572,7 +616,7 @@ export function useThreadActions() {
       hideThreads(client, [thread.id]);
       return withMessages(thread, (messages) => {
         leaveThread(thread.id);
-        return actions.archive(ids(messages));
+        return actions.archive(messages);
       });
     },
     /** Into junk (and the filter learns where the server does), or back out of it with `spam` false. */
@@ -580,7 +624,7 @@ export function useThreadActions() {
       hideThreads(client, [thread.id]);
       return withMessages(thread, (messages) => {
         leaveThread(thread.id);
-        return actions.spam(ids(messages), spam);
+        return actions.spam(messages, spam);
       });
     },
     trash: (thread: ThreadSummary) =>
@@ -615,7 +659,7 @@ export function useBackendEvents() {
           void openMailto();
           break;
         case "mail:changed":
-          void client.invalidateQueries({ queryKey: queryKeys.threads });
+          void refreshLists(client);
           // The open conversation too: a reply or a draft may have joined it. Unchanged data keeps its objects.
           void client.invalidateQueries({ queryKey: queryKeys.thread });
           void client.invalidateQueries({ queryKey: queryKeys.folders });
@@ -642,15 +686,11 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: ["trackerPolicy"] });
           // And whether parcels are on: the admin or the account may have switched them off.
           void client.invalidateQueries({ queryKey: queryKeys.shipmentsAvailable });
-          // Receipts come and go with parcels.
-          void client.invalidateQueries({ queryKey: queryKeys.receiptsAvailable });
           // And whether the admin has News on.
           void client.invalidateQueries({ queryKey: queryKeys.newsSupport });
-          // And whether Space is there (it needs CalDAV for the account).
-          void client.invalidateQueries({ queryKey: queryKeys.spaceSupport });
           // And whether AI assistants are allowed, which approving needs.
           void client.invalidateQueries({ queryKey: queryKeys.mcpOptions });
-          // And whether the server can file in UwUDocs.
+          // And whether the server can file documents.
           void client.invalidateQueries({ queryKey: queryKeys.uwudocs });
           break;
         case "scheduled:changed":
@@ -665,7 +705,6 @@ export function useBackendEvents() {
         case "settings:changed":
           void client.invalidateQueries({ queryKey: queryKeys.signatures });
           void client.invalidateQueries({ queryKey: queryKeys.identities });
-          void client.invalidateQueries({ queryKey: queryKeys.prmSettings });
           break;
         case "calendar:changed":
           void client.invalidateQueries({ queryKey: queryKeys.calendars });
@@ -690,14 +729,8 @@ export function useBackendEvents() {
         case "shipments:changed":
           void client.invalidateQueries({ queryKey: queryKeys.shipments });
           break;
-        case "receipts:changed":
-          void client.invalidateQueries({ queryKey: queryKeys.receipts });
-          break;
         case "news:changed":
           void client.invalidateQueries({ queryKey: queryKeys.news });
-          break;
-        case "space:changed":
-          void client.invalidateQueries({ queryKey: queryKeys.space });
           break;
         case "approvals:changed":
           void client.invalidateQueries({ queryKey: queryKeys.approvals });

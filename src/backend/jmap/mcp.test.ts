@@ -111,10 +111,6 @@ describe("toApproval", () => {
       changes: null,
     });
     expect(toDetails("vacationOff", {})).toEqual({ kind: "vacationOff" });
-    expect(toDetails("prmDelete", { entries: [{ id: "n1", kind: "note", contactName: "Leni" }] })).toEqual({
-      kind: "prmDelete",
-      entries: [{ id: "n1", kind: "note", contactName: "Leni", title: "", text: "" }],
-    });
     expect(toDetails("teleport", { anything: 1 })).toEqual({ kind: "unknown" });
   });
 

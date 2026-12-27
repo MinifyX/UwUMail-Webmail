@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { BackendError, backend } from "@/backend/backend";
 import type { Signature } from "@/backend/types";
 import { useT } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import {
   ALL_DOMAINS,
   domainChange,
@@ -54,7 +55,7 @@ function useSave() {
         toast(t("settings.signatureChangedElsewhere"), "error");
         return;
       }
-      toast(reason instanceof Error ? reason.message : String(reason), "error");
+      toast(errorText(reason), "error");
     }
   };
 }

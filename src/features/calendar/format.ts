@@ -62,7 +62,7 @@ export function formatDayLong(date: DateKey): string {
   return format(date, { weekday: "long", day: "numeric", month: "long" });
 }
 
-export function formatDateMedium(date: DateKey): string {
+function formatDateMedium(date: DateKey): string {
   return format(date, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 

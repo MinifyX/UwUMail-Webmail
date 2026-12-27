@@ -193,7 +193,7 @@ export function convertWall(wall: WallTime, from: string, to: string): WallTime 
 }
 
 /** A JSCalendar / ISO 8601 duration: whole days (nominal) and seconds (exact). */
-export interface Duration {
+interface Duration {
   days: number;
   seconds: number;
 }

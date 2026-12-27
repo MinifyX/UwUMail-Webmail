@@ -9,6 +9,7 @@
  */
 
 import { AssistError, BackendError } from "../backend";
+import { fetchSigned } from "../server";
 import {
   attachmentValue,
   ASSIST_FEATURES,
@@ -865,28 +866,16 @@ export async function readAssistStream(
  */
 export async function streamAssist(
   url: string,
-  csrfToken: string,
   method: string,
   args: Raw,
   handlers: AssistStreamHandlers = {},
 ): Promise<Raw> {
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "content-type": "application/json",
-        accept: "text/event-stream",
-        "x-csrf-token": csrfToken,
-      },
-      body: JSON.stringify({ using: ASSIST_USING, method, arguments: args }),
-      signal: handlers.signal,
-    });
-  } catch (error) {
-    if (handlers.signal?.aborted) throw error;
-    throw new BackendError("connection_failed", "The mail server can't be reached.");
-  }
+  const response = await fetchSigned(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "text/event-stream" },
+    body: JSON.stringify({ using: ASSIST_USING, method, arguments: args }),
+    signal: handlers.signal,
+  });
   if (response.status === 401) throw new BackendError("signed_out", "The session ended.");
   if (response.status === 400) throw new BackendError("invalid_input", "The server didn't take the request.");
   if (!response.ok || !response.body) {

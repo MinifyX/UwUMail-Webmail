@@ -1,6 +1,7 @@
 import { backend } from "@/backend/backend";
 import type { Folder, Message } from "@/backend/types";
 import { translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { useMessageActions } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
@@ -35,7 +36,7 @@ const ids = (messages: Message[]) => messages.map((message) => message.id);
 export function requestMove(messages: Message[], onMoved?: () => void) {
   if (messages.length === 0) return;
   useUi.getState().openMove({
-    messageIds: ids(messages),
+    messages,
     accountIds: [...new Set(messages.map((message) => message.accountId))],
     onMoved,
   });
@@ -51,7 +52,7 @@ export async function blockSender(entry: string, accountId: string, messageIds: 
         .unblockSender(blocked)
         .then(() => moveBack(moved))
         .then(() => toast(translate("toast.unblocked", { entry: blocked.entry })))
-        .catch((error: unknown) => toast(error instanceof Error ? error.message : String(error), "error"))
+        .catch((error: unknown) => toast(errorText(error), "error"))
         .finally(() => void refresh());
     };
     rememberUndo(undo);
@@ -61,13 +62,23 @@ export async function blockSender(entry: string, accountId: string, messageIds: 
       action: { label: translate("toast.undo"), run: undo },
     });
   } catch (error) {
-    toast(error instanceof Error ? error.message : String(error), "error");
+    toast(errorText(error), "error");
   } finally {
     await refresh();
   }
 }
 
-/** Actions on several conversations of the list at once. */
+/** Resolves whether the action worked; what it couldn't even start with shows as a toast. */
+export async function orToast(work: Promise<unknown>): Promise<boolean> {
+  try {
+    return (await work) !== false;
+  } catch (error) {
+    toast(errorText(error), "error");
+    return false;
+  }
+}
+
+/** Actions on several conversations of the list at once; each resolves whether it worked. */
 export function useSelectionActions() {
   const actions = useMessageActions();
   const conversations = useSettings((s) => s.conversations);
@@ -78,20 +89,28 @@ export function useSelectionActions() {
 
   return {
     messagesOf,
-    archive: async (threadIds: string[]) => actions.archive(ids(await messagesOf(threadIds))),
+    archive: (threadIds: string[]) => orToast(messagesOf(threadIds).then(actions.archive)),
     trash: (threadIds: string[]) => actions.trash(messagesOf(threadIds), { threadIds }),
-    spam: async (threadIds: string[], spam: boolean) => actions.spam(ids(await messagesOf(threadIds)), spam),
-    read: async (threadIds: string[], seen: boolean) => actions.setFlags(ids(await messagesOf(threadIds)), { seen }),
-    flag: async (threadIds: string[], flagged: boolean) =>
-      actions.setFlags(ids(await messagesOf(threadIds)), { flagged }),
-    move: async (threadIds: string[], onMoved?: () => void) => requestMove(await messagesOf(threadIds), onMoved),
-    snooze: async (threadIds: string[], onSnoozed?: () => void) =>
-      requestSnooze(await messagesOf(threadIds), onSnoozed),
-    unsnooze: async (threadIds: string[]) => snoozing.unsnooze(await messagesOf(threadIds), threadIds),
+    spam: (threadIds: string[], spam: boolean) =>
+      orToast(messagesOf(threadIds).then((messages) => actions.spam(messages, spam))),
+    read: (threadIds: string[], seen: boolean) =>
+      orToast(messagesOf(threadIds).then((messages) => actions.setFlags(ids(messages), { seen }))),
+    flag: (threadIds: string[], flagged: boolean) =>
+      orToast(messagesOf(threadIds).then((messages) => actions.setFlags(ids(messages), { flagged }))),
+    /** Opens the question where to; `onMoved` runs once they moved. */
+    move: (threadIds: string[], onMoved?: () => void) =>
+      orToast(messagesOf(threadIds).then((messages) => requestMove(messages, onMoved))),
+    /** Opens the question until when; `onSnoozed` runs once they're away. */
+    snooze: (threadIds: string[], onSnoozed?: () => void) =>
+      orToast(messagesOf(threadIds).then((messages) => requestSnooze(messages, onSnoozed))),
+    unsnooze: (threadIds: string[]) =>
+      orToast(messagesOf(threadIds).then((messages) => snoozing.unsnooze(messages, threadIds))),
     /** Reply, reply all or forward, as from the reader: to the conversation's newest mail that is no draft. */
-    answer: async (threadId: string, mode: "reply" | "replyAll" | "forward") => {
-      const { messages } = await backend().getThread(threadId, conversations);
-      useUi.getState().openCompose({ mode, source: replySource(messages) });
-    },
+    answer: (threadId: string, mode: "reply" | "replyAll" | "forward") =>
+      orToast(
+        backend()
+          .getThread(threadId, conversations)
+          .then(({ messages }) => useUi.getState().openCompose({ mode, source: replySource(messages) })),
+      ),
   };
 }

@@ -1,6 +1,7 @@
 import { backend } from "@/backend/backend";
 import type { DraftContent } from "@/backend/types";
 import { translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { clearLocalDraft } from "./localDraft";
@@ -10,8 +11,7 @@ export async function openDraftMessage(messageId: string) {
   try {
     openDraftContent(await backend().openDraft(messageId));
   } catch (reason) {
-    const message = reason instanceof Error ? reason.message : String(reason);
-    toast(translate("toast.draftOpenFailed", { reason: message }), "error");
+    toast(translate("toast.draftOpenFailed", { reason: errorText(reason) }), "error");
   }
 }
 
@@ -20,21 +20,21 @@ export async function openDraftMessage(messageId: string) {
  * its id once it reached the Drafts folder (see localDraft). A draft that is gone meanwhile (sent or
  * deleted elsewhere) is forgotten.
  */
-export async function reopenSavedDraft(emailId: string) {
+export async function reopenSavedDraft(emailId: string, copyId = "") {
   let draft: DraftContent;
   try {
     draft = await backend().openDraft(emailId);
   } catch {
-    if (!useUi.getState().compose) clearLocalDraft();
+    if (!useUi.getState().compose) clearLocalDraft(copyId);
     return;
   }
   if (useUi.getState().compose) return;
-  openDraftContent(draft);
+  openDraftContent(draft, copyId);
   useUi.getState().setComposeMinimized(true);
 }
 
 /** Puts a draft read back from the server into the composer. */
-export function openDraftContent(draft: DraftContent) {
+export function openDraftContent(draft: DraftContent, copyId?: string) {
   const mode = draft.inReplyTo ? "reply" : "new";
   useUi.getState().openCompose({
     mode,
@@ -48,6 +48,8 @@ export function openDraftContent(draft: DraftContent) {
       html: draft.html,
       inReplyTo: draft.inReplyTo ?? undefined,
       draftKey: draft.draftKey ?? undefined,
+      draftId: draft.draftId,
+      copyId,
       fromEmail: draft.fromEmail ?? undefined,
       savedToServer: true,
     },
@@ -70,7 +72,6 @@ export async function openDraftThread(threadId: string) {
     if (draft) await openDraftMessage(draft.id);
     else toast(translate("toast.draftGone"), "error");
   } catch (reason) {
-    const message = reason instanceof Error ? reason.message : String(reason);
-    toast(translate("toast.draftOpenFailed", { reason: message }), "error");
+    toast(translate("toast.draftOpenFailed", { reason: errorText(reason) }), "error");
   }
 }

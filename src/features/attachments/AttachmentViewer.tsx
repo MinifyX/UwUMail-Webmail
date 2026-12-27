@@ -1,4 +1,5 @@
 import { NyuScene } from "@/components/nyu/scenes";
+import { errorText } from "@/lib/errorText";
 import { Button, Dialog, EmptyState, Icon, IconButton, ICONS } from "@uwusuite/design";
 import { useState } from "react";
 import { backend } from "@/backend/backend";
@@ -8,14 +9,14 @@ import { attachmentKind, isDangerous } from "@/lib/attachments";
 import { displayName, formatSize } from "@/lib/format";
 import { useAttachment } from "@/lib/queries";
 import { toast } from "@/state/toasts";
-import { fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
+import { FILING_NAMES, fileInUwuDocs, useUwuDocs } from "../uwudocs/useUwuDocs";
 import { AttachmentPreview } from "./previews";
 
 interface AttachmentViewerProps {
   attachments: Attachment[];
   index: number | null;
   sender: Address;
-  /** Not from a shared folder: only the own account's mail can go to UwUDocs. */
+  /** Not from a shared folder: only the own account's mail can go to the document service. */
   ownMail?: boolean;
   onIndexChange: (index: number | null) => void;
 }
@@ -65,7 +66,7 @@ function ViewerBody({
         toast(t("attachment.saved", { name: attachment.filename }), "success");
       }
     } catch (reason) {
-      toast(t("attachment.failed", { reason: reason instanceof Error ? reason.message : String(reason) }), "error");
+      toast(t("attachment.failed", { reason: errorText(reason) }), "error");
     } finally {
       setBusy(null);
     }
@@ -96,17 +97,17 @@ function ViewerBody({
         <Button icon={ICONS.download} size="sm" busy={busy === "save"} onClick={() => void run("save")}>
           {t("attachment.save")}
         </Button>
-        {uwudocs?.connected && ownMail && (
+        {uwudocs?.kind && ownMail && (
           <Button
             icon={ICONS.files}
             size="sm"
             busy={busy === "uwudocs"}
             onClick={() => {
               setBusy("uwudocs");
-              void fileInUwuDocs({ attachmentId: attachment.id }).finally(() => setBusy(null));
+              void fileInUwuDocs(uwudocs.kind!, { attachmentId: attachment.id }).finally(() => setBusy(null));
             }}
           >
-            {t("uwudocs.file")}
+            {t("uwudocs.file", { service: FILING_NAMES[uwudocs.kind] })}
           </Button>
         )}
         <IconButton icon={ICONS.close} label={t("common.close")} onClick={() => onIndexChange(null)} />
@@ -139,7 +140,7 @@ function ViewerBody({
           <p className="grid h-full place-items-center text-meta text-muted">{t("attachment.loading")}</p>
         ) : error || !file ? (
           <p className="grid h-full place-items-center px-6 text-center text-meta text-danger-ink">
-            {t("attachment.failed", { reason: error instanceof Error ? error.message : "" })}
+            {t("attachment.failed", { reason: errorText(error) })}
           </p>
         ) : (
           <AttachmentPreview file={file} kind={kind} />

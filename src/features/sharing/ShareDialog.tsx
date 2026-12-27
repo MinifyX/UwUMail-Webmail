@@ -3,7 +3,8 @@ import { useState } from "react";
 import type { Person, ShareLevel } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
-import { errorText, usePeople } from "@/lib/queries";
+import { errorText } from "@/lib/errorText";
+import { usePeople } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 
 export const SHARE_LEVELS: readonly ShareLevel[] = ["read", "write", "all"];

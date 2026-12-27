@@ -13,6 +13,9 @@ import { deviceTimeZone } from "@/lib/calendarDates";
 import { newestFirst } from "@/lib/maskedAddresses";
 import { offerDownload } from "@/lib/download";
 import { textToHtml } from "@/lib/format";
+import { uniqueAddresses } from "@/lib/addresses";
+import { readAsDataUrl } from "@/lib/files";
+import { isInlinePicture, normalizeContentId, referencedContentIds, replaceContentIds } from "@/lib/inlineImages";
 import { cleanSignatureHtml } from "@/lib/signatures";
 import type { DomainSignatureChange, DomainSignatureOverview, SignatureText } from "@/lib/domainSignatures";
 import { SIGNATURES, overviewFrom } from "./domainSignatures";
@@ -26,6 +29,7 @@ import { oneClickResultOf, runUnsubscribe, type OneClickResult } from "@/lib/uns
 import { AssistError, BackendError, type Backend, type SignatureStore } from "../backend";
 import type {
   Account,
+  Attachment,
   BackupMailContent,
   BackupQuery,
   BackupRestoreResult,
@@ -91,14 +95,6 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
-  Receipt,
-  ReceiptDocument,
-  ReceiptList,
-  ReceiptExportFile,
-  ReceiptExportInput,
-  ReceiptFilter,
-  ReceiptPatch,
-  ReceiptsSupport,
   NewsAddOutcome,
   NewsCollection,
   NewsCollectionInput,
@@ -110,18 +106,6 @@ import type {
   NewsSourceInput,
   NewsSourcePatch,
   NewsSupport,
-  JournalEntry,
-  JournalFilter,
-  JournalInput,
-  SpaceLink,
-  SpaceLinkedItem,
-  SpaceLinkInfo,
-  SpaceNote,
-  SpaceNoteFilter,
-  SpaceNoteInput,
-  SpaceSupport,
-  SpaceTask,
-  SpaceTaskInput,
   Message,
   MovedMessage,
   SnoozedMessage,
@@ -150,16 +134,6 @@ import type {
   VerificationCode,
   ImageSizeProbe,
   ImageTextResult,
-  ContactEntry,
-  ContactEntryInput,
-  ContactMailPage,
-  ContactPrivate,
-  PrmChannelInput,
-  PrmMessageFilter,
-  PrmPhotoSourceInput,
-  PrmSuggestionAccept,
-  PrmSuggestionDecision,
-  PrmSupport,
   McpApproval,
   McpDecision,
   McpOptions,
@@ -189,7 +163,6 @@ import {
 import { importEntries, importResultFrom, scanFrom } from "./birthdays";
 import {
   CARD_PROPERTIES,
-  PRM_CARD_PROPERTIES,
   cardFromInput,
   contactPhotoSource,
   contactSuggestions,
@@ -199,18 +172,6 @@ import {
   type JmapAddressBook,
   type JmapCard,
 } from "./contacts";
-import {
-  MAIL_PROPERTIES,
-  MAILS_PER_PAGE,
-  entryCreate,
-  entryPatch,
-  mailFilter,
-  toContactEntry,
-  toContactMail,
-  vcardFileName,
-  type PrmAccount,
-} from "./prm";
-import * as prm2 from "./prmChannels";
 import {
   BIRTHDAYS,
   CALENDARS,
@@ -226,7 +187,6 @@ import {
   WEBMAIL,
   accountCapability,
   call,
-  csrfToken,
   downloadBlob,
   onOwnOrigin,
   jmapSession,
@@ -244,10 +204,8 @@ import {
   supports,
   uploadBlob,
   watchPush,
-  PRM,
   type Invocation,
   type MethodResponse,
-  downloadPath,
 } from "./client";
 import {
   SETTINGS,
@@ -323,22 +281,8 @@ import {
   refreshOutcome,
   toShipment,
 } from "./shipments";
-import {
-  exportedBlob,
-  RECEIPTS,
-  receiptCalls,
-  receiptDestroyCalls,
-  receiptExportArgs,
-  receiptSetError,
-  pagedReceipts,
-  receiptsSupport,
-  receiptUpdate,
-  toReceipt,
-  trashedUntil,
-} from "./receipts";
 import { NewsApi, newsSupport } from "./news";
-import { SpaceApi, spaceReminder, spaceReview, spaceSupport, spaceYearReview } from "./space";
-import { UWUDOCS, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
+import { UWUDOCS, filingKinds, toUwuDocsStatus, uwudocsSupported } from "./uwudocs";
 import {
   BACKUPS,
   backupFilter,
@@ -531,6 +475,21 @@ function throwOnError(response: SetResponse): void {
   if (error) throw error;
 }
 
+/** Everything a deletion refused; mail that was gone already is as good as deleted. */
+export function throwOnNotDestroyed(response: SetResponse): void {
+  const problems = Object.entries(response.notDestroyed ?? {}).filter(([, problem]) => problem.type !== "notFound");
+  if (problems.some(([, problem]) => problem.type === "forbidden")) {
+    throw new BackendError("forbidden", "The owner of this folder didn't allow that.");
+  }
+  throwOnError({ notDestroyed: Object.fromEntries(problems) });
+}
+
+/** Takes a mail out of a folder that goes away; only what lies nowhere else moves to the trash. */
+export function outOfFolder(mailboxIds: Record<string, boolean>, folderId: string, trashId: string) {
+  const elsewhere = Object.keys(mailboxIds).some((id) => id !== folderId && mailboxIds[id]);
+  return { [`mailboxIds/${folderId}`]: null, ...(elsewhere ? {} : { [`mailboxIds/${trashId}`]: true }) };
+}
+
 /** ContactCard/set refusals the contact editor shows as they are: they name what to fix. */
 function throwOnContactError(response: SetResponse): void {
   const problem = Object.values(response.notCreated ?? {})[0] ?? Object.values(response.notUpdated ?? {})[0];
@@ -649,47 +608,35 @@ export class JmapBackend implements Backend {
 
   private listenForPush(): void {
     this.stopPush?.();
-    this.stopPush = watchPush(
-      (all) => {
-        // Folders somebody shares: only their mail and folders, under their account.
-        for (const [accountId, types] of Object.entries(all)) {
-          if (accountId === this.accountId || !this.sharedIds().includes(accountId)) continue;
-          if (types.Mailbox) void this.loadFolders();
-          if (types.Email || types.Mailbox) this.emit({ type: "mail:changed", accountId });
-        }
-        const changed = all[this.accountId];
-        if (!changed) return;
-        if (changed.Mailbox) void this.loadFolders();
-        if (changed.Email || changed.Mailbox) this.emit({ type: "mail:changed", accountId: this.accountId });
-        if (changed.EmailSubmission) this.emit({ type: "scheduled:changed" });
-        if (changed.Calendar || changed.CalendarEvent) this.emit({ type: "calendar:changed" });
-        if (changed.AddressBook || changed.ContactCard || changed.ContactEntry) this.emit({ type: "contacts:changed" });
-        if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
-        if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
-        if (changed.Shipment) this.emit({ type: "shipments:changed" });
-        if (changed.Receipt) this.emit({ type: "receipts:changed" });
-        if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
-        if (changed.SpaceNote || changed.Journal || changed.SpaceTask) this.emit({ type: "space:changed" });
-        if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
-          this.emit({ type: "assist:changed" });
-        if (changed.McpApproval) this.emit({ type: "approvals:changed" });
-        if (changed.Identity) {
-          this.forgetIdentities();
-          this.emit({ type: "settings:changed", accountId: this.accountId });
-        }
-        if (changed.UserSettings) {
-          this.emit({ type: "settings:changed", accountId: this.accountId, state: changed.UserSettings });
-        }
-      },
-      (object) => {
-        const reminder = spaceReminder(object, this.accountId);
-        if (reminder) this.emit({ type: "space:reminder", ...reminder });
-        const review = spaceReview(object, this.accountId);
-        if (review) this.emit({ type: "space:review", ...review });
-        const yearReview = spaceYearReview(object, this.accountId);
-        if (yearReview) this.emit({ type: "space:yearReview", ...yearReview });
-      },
-    );
+    this.stopPush = watchPush((all) => {
+      // Folders somebody shares: only their mail and folders, under their account.
+      for (const [accountId, types] of Object.entries(all)) {
+        if (accountId === this.accountId || !this.sharedIds().includes(accountId)) continue;
+        if (types.Mailbox) void this.loadFolders();
+        if (types.Email || types.Mailbox) this.emit({ type: "mail:changed", accountId });
+      }
+      const changed = all[this.accountId];
+      if (!changed) return;
+      if (changed.Mailbox) void this.loadFolders();
+      if (changed.Email || changed.Mailbox) this.emit({ type: "mail:changed", accountId: this.accountId });
+      if (changed.EmailSubmission) this.emit({ type: "scheduled:changed" });
+      if (changed.Calendar || changed.CalendarEvent) this.emit({ type: "calendar:changed" });
+      if (changed.AddressBook || changed.ContactCard) this.emit({ type: "contacts:changed" });
+      if (changed.ProfilePicture) this.emit({ type: "profile:changed" });
+      if (changed.MaskedEmail) this.emit({ type: "masked:changed" });
+      if (changed.Shipment) this.emit({ type: "shipments:changed" });
+      if (changed.NewsSource || changed.NewsCollection || changed.NewsItem) this.emit({ type: "news:changed" });
+      if (changed.AssistProvider || changed.AssistSettings || changed.AssistLabel)
+        this.emit({ type: "assist:changed" });
+      if (changed.McpApproval) this.emit({ type: "approvals:changed" });
+      if (changed.Identity) {
+        this.forgetIdentities();
+        this.emit({ type: "settings:changed", accountId: this.accountId });
+      }
+      if (changed.UserSettings) {
+        this.emit({ type: "settings:changed", accountId: this.accountId, state: changed.UserSettings });
+      }
+    });
   }
 
   /** The ids of the accounts that share folders with this one. */
@@ -840,12 +787,12 @@ export class JmapBackend implements Backend {
   async uwudocs(): Promise<UwuDocsStatus | null> {
     await this.start();
     if (!uwudocsSupported(jmapSession())) return null;
-    return toUwuDocsStatus(await one<unknown>("UwUDocs/get", {}, [CORE, UWUDOCS]));
+    return toUwuDocsStatus(await one<unknown>("UwUDocs/get", {}, [CORE, UWUDOCS]), filingKinds(jmapSession()));
   }
 
   async setUwuDocs(patch: UwuDocsPatch): Promise<UwuDocsStatus> {
     await this.start();
-    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file in UwUDocs.");
+    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file documents.");
     const accountId = this.accountId;
     const body = await call(
       [
@@ -854,21 +801,24 @@ export class JmapBackend implements Backend {
       ],
       [CORE, UWUDOCS],
     );
-    return toUwuDocsStatus(responseOf<unknown>(body, "g"));
+    return toUwuDocsStatus(responseOf<unknown>(body, "g"), filingKinds(jmapSession()));
   }
 
   async sendToUwuDocs(target: UwuDocsTarget): Promise<void> {
     await this.start();
-    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file in UwUDocs.");
+    if (!uwudocsSupported(jmapSession())) throw new BackendError("not_supported", "This server can't file documents.");
     const { emailId, blobId } =
       "attachmentId" in target
         ? this.splitAttachmentId(target.attachmentId)
         : { emailId: target.messageId, blobId: null };
     const mail = unscopeId(emailId, this.accountId);
     // The link belongs to the own account; mail of a shared mailbox isn't the server's to hand on from here.
-    if (mail.accountId !== this.accountId)
-      throw new BackendError("not_supported", "Only your own mail can go to UwUDocs.");
-    await one<unknown>("UwUDocs/send", { emailId: mail.id, ...(blobId ? { blobId } : {}) }, [CORE, UWUDOCS]);
+    if (mail.accountId !== this.accountId) throw new BackendError("not_supported", "Only your own mail can be filed.");
+    await one<unknown>(
+      "UwUDocs/send",
+      { emailId: mail.id, ...(blobId ? { blobId } : {}), ...(target.again ? { again: true } : {}) },
+      [CORE, UWUDOCS],
+    );
   }
 
   async listAccounts(): Promise<Account[]> {
@@ -1174,9 +1124,13 @@ export class JmapBackend implements Backend {
         calculateTotal: false,
       });
       if (found.ids.length === 0) break;
-      const patch = { [`mailboxIds/${folderId}`]: null, [`mailboxIds/${trash.id}`]: true };
+      const mails = await this.getEmails(this.accountId, found.ids, { properties: ["id", "mailboxIds"] });
       throwOnError(
-        await one<SetResponse>("Email/set", { update: Object.fromEntries(found.ids.map((id) => [id, patch])) }),
+        await one<SetResponse>("Email/set", {
+          update: Object.fromEntries(
+            mails.map((mail) => [mail.id, outOfFolder(mail.mailboxIds, folderId, trash.id)] as const),
+          ),
+        }),
       );
     }
     throwOnMailboxError(await one<SetResponse>("Mailbox/set", { destroy: [folderId], onDestroyRemoveEmails: false }));
@@ -1204,6 +1158,10 @@ export class JmapBackend implements Backend {
     } else if (view.kind === "label") {
       // Across the folders: a label is a keyword, wherever its mail lies.
       conditions.push({ hasKeyword: view.keyword });
+    } else if (view.kind === "contact") {
+      // In quotes the server finds the whole address only: "ann@…" is not "joann@…".
+      const quoted = view.addresses.map((address) => `"${address}"`);
+      conditions.push({ operator: "OR", conditions: quoted.flatMap((a) => [{ from: a }, { to: a }, { cc: a }]) });
     } else {
       const role = view.role === "unread" || view.role === "flagged" ? "inbox" : view.role;
       const folder = this.folderWithRole(role);
@@ -1714,6 +1672,8 @@ export class JmapBackend implements Backend {
     await this.start();
     const own = this.accountId;
     let count = 0;
+    // One refused mail doesn't keep the rest; what was refused is said once everything was tried.
+    let refused: unknown = null;
     for (const [accountId, ids] of groupByAccount(messageIds, own)) {
       let destroy = ids;
       if (accountId === own) {
@@ -1733,14 +1693,17 @@ export class JmapBackend implements Backend {
           accountId,
           destroy: destroy.slice(start, start + SET_BATCH),
         });
-        if (Object.values(response.notDestroyed ?? {}).some((problem) => problem.type === "forbidden")) {
-          throw new BackendError("forbidden", "The owner of this folder didn't allow that.");
-        }
         count += response.destroyed?.length ?? 0;
+        try {
+          throwOnNotDestroyed(response);
+        } catch (error) {
+          refused ??= error;
+        }
       }
       this.emit({ type: "mail:changed", accountId });
     }
     await this.loadFolders();
+    if (refused) throw refused;
     return count;
   }
 
@@ -1940,7 +1903,7 @@ export class JmapBackend implements Backend {
     const email = await this.buildEmail(message, drafts.id, true);
     const envelope = {
       mailFrom: { email: message.fromEmail ?? identities.find((i) => i.primary)?.email ?? "" },
-      rcptTo: [...message.to, ...message.cc, ...message.bcc].map((address) => ({ email: address.email })),
+      rcptTo: uniqueAddresses([...message.to, ...message.cc, ...message.bcc]).map(({ email }) => ({ email })),
     };
     if (envelope.rcptTo.length === 0) throw new BackendError("invalid_input", "There is nobody to send this to.");
     // The server would refuse them one by one and send to the rest; nobody is left out quietly.
@@ -1989,9 +1952,9 @@ export class JmapBackend implements Backend {
     throwOnError(submitted);
     const created = submitted.created?.send as JmapCreatedSubmission | undefined;
     if (!created) throw new BackendError("internal", "The server didn't take the mail.");
-    // An earlier version of this draft, from another device or a previous save.
-    if (message.draftKey) await this.destroyDrafts(message.draftKey, drafts.id);
-    await this.loadFolders();
+    // The mail is on its way: a failed cleanup must not look like a failed send, or it goes out twice.
+    await this.destroyDrafts(message, drafts.id).catch(console.warn);
+    await this.loadFolders().catch(console.warn);
     this.emit({ type: "mail:changed", accountId: this.accountId });
     const receipt = submissionReceipt(created);
     if (receipt.pending) this.emit({ type: "scheduled:changed" });
@@ -2007,7 +1970,11 @@ export class JmapBackend implements Backend {
     const drafts = this.folderOrFail("drafts");
     const body = await call(
       [
-        ["EmailSubmission/get", { accountId: this.accountId, ids: [submissionId], properties: ["id", "emailId"] }, "g"],
+        [
+          "EmailSubmission/get",
+          { accountId: this.accountId, ids: [submissionId], properties: ["id", "emailId", "undoStatus"] },
+          "g",
+        ],
         [
           "EmailSubmission/set",
           { accountId: this.accountId, update: { [submissionId]: { undoStatus: "canceled" } } },
@@ -2016,21 +1983,36 @@ export class JmapBackend implements Backend {
       ],
       [CORE, MAIL, SUBMISSION],
     );
-    const cancelled = responseOf<SetResponse>(body, "c");
-    const problem = cancelled.notUpdated?.[submissionId];
-    if (problem?.type === "cannotUnsend") throw new BackendError("too_late", "This mail is already on its way.");
-    if (problem?.type === "notFound") throw new BackendError("too_late", "This mail is already on its way.");
-    throwOnError(cancelled);
-    const emailId = responseOf<GetResponse<JmapSubmission>>(body, "g").list[0]?.emailId;
+    const submission = responseOf<GetResponse<JmapSubmission>>(body, "g").list[0];
+    // Stopped by an earlier try whose move back failed: only the move is left to do.
+    if (submission?.undoStatus !== "canceled") {
+      const cancelled = responseOf<SetResponse>(body, "c");
+      const problem = cancelled.notUpdated?.[submissionId]?.type;
+      if (problem === "cannotUnsend" || problem === "notFound") {
+        throw new BackendError("too_late", "This mail is already on its way.");
+      }
+      throwOnError(cancelled);
+    }
+    const emailId = submission?.emailId;
     if (!emailId) throw new BackendError("not_found", "The mail is gone.");
-    throwOnError(
-      await one<SetResponse>("Email/set", {
-        update: { [emailId]: { mailboxIds: { [drafts.id]: true }, "keywords/$draft": true, "keywords/$seen": true } },
-      }),
-    );
+    const moveBack = async () =>
+      throwOnError(
+        await one<SetResponse>("Email/set", {
+          update: {
+            [emailId]: { mailboxIds: { [drafts.id]: true }, "keywords/$draft": true, "keywords/$seen": true },
+          },
+        }),
+      );
+    try {
+      await moveBack().catch(moveBack);
+    } catch (error) {
+      console.warn(error);
+      throw new BackendError("stopped_in_sent", "The mail was stopped, but it still lies in Sent.");
+    } finally {
+      this.emit({ type: "mail:changed", accountId: this.accountId });
+      this.emit({ type: "scheduled:changed" });
+    }
     await this.loadFolders();
-    this.emit({ type: "mail:changed", accountId: this.accountId });
-    this.emit({ type: "scheduled:changed" });
     return this.openDraft(emailId);
   }
 
@@ -2127,10 +2109,24 @@ export class JmapBackend implements Backend {
     );
   }
 
-  private async destroyDrafts(draftKey: string, draftsId: string, keep?: string): Promise<void> {
-    const found = await this.draftsWithKey(draftKey, draftsId);
-    const destroy = found.map((email) => email.id).filter((id) => id !== keep);
-    if (destroy.length > 0) await one<SetResponse>("Email/set", { destroy });
+  /** Removes a draft's versions: the one it was opened from by its id, others by its key. */
+  private async destroyDrafts(
+    { draftKey, draftId }: Pick<OutgoingMessage, "draftKey" | "draftId">,
+    draftsId: string,
+    keep?: string,
+  ): Promise<void> {
+    const found = draftKey ? await this.draftsWithKey(draftKey, draftsId) : [];
+    const ids = new Set(found.map((email) => email.id));
+    // Only while it is a draft: sent from another app it is the same mail, in Sent.
+    if (draftId && !ids.has(draftId)) {
+      const { list } = await one<GetResponse<JmapEmail>>("Email/get", {
+        ids: [draftId],
+        properties: ["mailboxIds", "keywords"],
+      });
+      if (list[0]?.mailboxIds?.[draftsId] && list[0].keywords?.$draft) ids.add(draftId);
+    }
+    if (keep) ids.delete(keep);
+    if (ids.size > 0) throwOnNotDestroyed(await one<SetResponse>("Email/set", { destroy: [...ids] }));
   }
 
   /** Writes the newest version of a draft and removes every older one with the same key. */
@@ -2147,7 +2143,8 @@ export class JmapBackend implements Backend {
     // A part's blob lives only as long as its mail: the older drafts go once nothing points at them.
     // shortcut: while the new parts can't be read, older drafts stay (one per save), cleaned up on the next good save.
     if (attachments || !draft.attachments.some((attachment) => attachment.source.kind === "blob")) {
-      await this.destroyDrafts(key, drafts.id, created.id);
+      // The new version is safe either way; what stays behind goes with the next save or the send.
+      await this.destroyDrafts({ draftKey: key, draftId: draft.draftId }, drafts.id, created.id).catch(console.warn);
     }
     this.emit({ type: "mail:changed", accountId: this.accountId });
     return { draftKey: key, savedAt: new Date().toISOString(), emailId: created.id, attachments };
@@ -2171,11 +2168,11 @@ export class JmapBackend implements Backend {
     }));
   }
 
-  async deleteDraft(_accountId: string, draftKey: string): Promise<void> {
+  async deleteDraft(_accountId: string, draft: Pick<OutgoingMessage, "draftKey" | "draftId">): Promise<void> {
     await this.start();
     const drafts = this.folderWithRole("drafts");
     if (!drafts) return;
-    await this.destroyDrafts(draftKey, drafts.id);
+    await this.destroyDrafts(draft, drafts.id);
     this.emit({ type: "mail:changed", accountId: this.accountId });
   }
 
@@ -2190,8 +2187,10 @@ export class JmapBackend implements Backend {
     if (!email) throw new BackendError("not_found", "That draft is gone.");
     const message = toMessage(email, this.accountId, this.folderMap);
     // The draft's own parts, used as they are: the next save stores them without a download.
+    const html = message.bodyHtml ?? (message.bodyText ? textToHtml(message.bodyText) : "");
+    const pictures = await this.inlinePictures(message.attachments, html);
     const attachments = message.attachments
-      .filter((part) => !part.inline)
+      .filter((part) => !pictures.has(normalizeContentId(part.contentId ?? "")))
       .map((attachment) => ({
         filename: attachment.filename,
         mimeType: attachment.mimeType,
@@ -2202,6 +2201,7 @@ export class JmapBackend implements Backend {
       accountId: this.accountId,
       fromEmail: message.from.email || null,
       draftKey: email.messageId?.[0] ?? null,
+      draftId: email.id,
       to: message.to,
       cc: message.cc,
       // Bcc recipients saved with the draft come back too, so continuing a draft does not silently
@@ -2210,11 +2210,27 @@ export class JmapBackend implements Backend {
       subject: message.subject,
       // A draft without HTML is plain text, and plain text is not markup: the reader escapes it
       // the same way before it shows it.
-      html: message.bodyHtml ?? (message.bodyText ? textToHtml(message.bodyText) : ""),
+      html: replaceContentIds(html, pictures),
       // Sending looks the answered mail up again, so a reopened reply keeps its threading.
       inReplyTo: await this.answeredMailOf(email),
       attachments,
     };
+  }
+
+  /** The pictures a draft shows through `cid:`, as data URLs the composer can show and save again. */
+  private async inlinePictures(parts: Attachment[], html: string): Promise<Map<string, string>> {
+    const shown = referencedContentIds(html);
+    const pictures = new Map<string, string>();
+    for (const part of parts) {
+      const id = normalizeContentId(part.contentId ?? "");
+      if (!part.blobId || !shown.has(id) || !isInlinePicture(part.mimeType)) continue;
+      // One that can't be loaded stays with the draft as an attachment.
+      const url = await downloadBlob(part.blobId, part.filename)
+        .then(readAsDataUrl)
+        .catch(() => null);
+      if (url) pictures.set(id, url);
+    }
+    return pictures;
   }
 
   /** The mail a saved draft answers, looked up in the draft's conversation. */
@@ -2345,7 +2361,6 @@ export class JmapBackend implements Backend {
   async calendarEvents(from: string, to: string, timeZone: string): Promise<CalendarOccurrence[]> {
     await this.start();
     const accountId = this.accountId;
-    const prm = this.prm() !== null;
     const body = await call(
       [
         ["Calendar/get", { accountId, ids: null, properties: CALENDAR_PROPERTIES }, "c"],
@@ -2366,13 +2381,13 @@ export class JmapBackend implements Backend {
           {
             accountId,
             "#ids": { resultOf: "q", name: "CalendarEvent/query", path: "/ids" },
-            properties: prm ? [...EVENT_PROPERTIES, "uwuPrm"] : EVENT_PROPERTIES,
+            properties: EVENT_PROPERTIES,
             timeZone,
           },
           "e",
         ],
       ],
-      prm ? [CORE, CALENDARS, PRM] : [CORE, CALENDARS],
+      [CORE, CALENDARS],
     );
     const calendars = new Map(
       responseOf<GetResponse<JmapCalendar>>(body, "c").list.map((calendar) => [
@@ -2591,26 +2606,24 @@ export class JmapBackend implements Backend {
     return supports(SIEVE);
   }
 
-  private async sieveScripts(): Promise<JmapSieveScript[]> {
-    const response = await one<GetResponse<JmapSieveScript>>("SieveScript/get", { ids: null }, [CORE, SIEVE]);
-    return response.list;
+  private async sieveScripts() {
+    const { list, state } = await one<GetResponse<JmapSieveScript>>("SieveScript/get", { ids: null }, [CORE, SIEVE]);
+    return { scripts: list, rules: list.find((script) => script.name === RULES_SCRIPT) ?? null, state };
   }
 
-  private async rulesScript(): Promise<JmapSieveScript | null> {
-    return (await this.sieveScripts()).find((script) => script.name === RULES_SCRIPT) ?? null;
+  private async scriptText(script: JmapSieveScript): Promise<string> {
+    return (await downloadBlob(script.blobId, `${RULES_SCRIPT}.sieve`)).text();
   }
 
   async mailRules(): Promise<{ script: string | null; active: boolean; otherActive: string | null }> {
     await this.start();
     if (!supports(SIEVE)) throw new BackendError("not_supported", "This server has no mail rules.");
-    const scripts = await this.sieveScripts();
-    const found = scripts.find((script) => script.name === RULES_SCRIPT) ?? null;
+    const { scripts, rules: found } = await this.sieveScripts();
     // Saving activates "UwUMail", and the server runs one script: say which one that would stop.
     const other = scripts.find((script) => script.isActive && script.name !== RULES_SCRIPT);
     const otherActive = other ? (other.name ?? "") : null;
     if (!found) return { script: null, active: false, otherActive };
-    const blob = await downloadBlob(found.blobId, `${RULES_SCRIPT}.sieve`);
-    return { script: await blob.text(), active: found.isActive, otherActive };
+    return { script: await this.scriptText(found), active: found.isActive, otherActive };
   }
 
   private async uploadScript(script: string): Promise<string> {
@@ -2629,17 +2642,9 @@ export class JmapBackend implements Backend {
     return response.error ? (response.error.description ?? response.error.type) : null;
   }
 
-  async saveMailRules(script: string): Promise<void> {
+  async saveMailRules(script: string, _accountId?: string, replaces?: string | null): Promise<void> {
     await this.start();
-    const blobId = await this.uploadScript(script);
-    const existing = await this.rulesScript();
-    const response = await one<SetResponse>(
-      "SieveScript/set",
-      existing
-        ? { update: { [existing.id]: { blobId } }, onSuccessActivateScript: existing.id }
-        : { create: { rules: { name: RULES_SCRIPT, blobId } }, onSuccessActivateScript: "#rules" },
-      [CORE, SIEVE],
-    );
+    const response = await this.setRulesScript(await this.uploadScript(script), replaces);
     const problem = Object.values(response.notCreated ?? {})[0] ?? Object.values(response.notUpdated ?? {})[0] ?? null;
     if (problem) {
       throw new BackendError(
@@ -2649,27 +2654,38 @@ export class JmapBackend implements Backend {
     }
   }
 
+  private async setRulesScript(blobId: string, replaces: string | null | undefined): Promise<SetResponse> {
+    for (let attempt = 1; ; attempt++) {
+      const { rules, state } = await this.sieveScripts();
+      const changed = new BackendError("state_mismatch", "The rules were changed elsewhere.");
+      if (replaces !== undefined && (rules ? await this.scriptText(rules) : null) !== replaces) throw changed;
+      try {
+        return await one<SetResponse>(
+          "SieveScript/set",
+          rules
+            ? { ifInState: state, update: { [rules.id]: { blobId } }, onSuccessActivateScript: rules.id }
+            : {
+                ifInState: state,
+                create: { rules: { name: RULES_SCRIPT, blobId } },
+                onSuccessActivateScript: "#rules",
+              },
+          [CORE, SIEVE],
+        );
+      } catch (error) {
+        // The state is the whole account's, so a mail arriving in between changes it too: look again.
+        if (!(error instanceof JmapMethodError) || error.type !== "stateMismatch") throw error;
+        if (attempt === 5) throw changed;
+      }
+    }
+  }
+
   async contactsAvailable(): Promise<boolean> {
     await this.start();
     return supports(CONTACTS);
   }
 
   private contactCall<T>(name: string, args: Record<string, unknown>): Promise<T> {
-    return one<T>(name, args, this.prm() ? [CORE, CONTACTS, PRM] : [CORE, CONTACTS]);
-  }
-
-  /** The PRM of the own account; the private card properties only exist with it. */
-  private prm(): PrmAccount | null {
-    return supports(PRM) ? accountCapability<PrmAccount>(PRM) : null;
-  }
-
-  private cardProperties(): string[] {
-    return this.prm() ? [...CARD_PROPERTIES, ...PRM_CARD_PROPERTIES] : CARD_PROPERTIES;
-  }
-
-  private entryCall<T>(name: string, args: Record<string, unknown>): Promise<T> {
-    if (!this.prm()) throw new BackendError("not_supported", "This server keeps no notes on contacts.");
-    return one<T>(name, args, [CORE, PRM]);
+    return one<T>(name, args, [CORE, CONTACTS]);
   }
 
   async addressBooks(): Promise<AddressBookInfo[]> {
@@ -2724,10 +2740,10 @@ export class JmapBackend implements Backend {
     const body = await call(
       pages.map((ids, index) => [
         "ContactCard/get",
-        { accountId: this.accountId, ids, properties: this.cardProperties() },
+        { accountId: this.accountId, ids, properties: CARD_PROPERTIES },
         `p${index}`,
       ]),
-      this.prm() ? [CORE, CONTACTS, PRM] : [CORE, CONTACTS],
+      [CORE, CONTACTS],
     );
     return pages.flatMap((_, index) =>
       responseOf<GetResponse<JmapCard>>(body, `p${index}`).list.map((card) => toContactRecord(card, this.accountId)),
@@ -2751,7 +2767,7 @@ export class JmapBackend implements Backend {
     await this.start();
     const current = await this.contactCall<GetResponse<JmapCard>>("ContactCard/get", {
       ids: [id],
-      properties: this.cardProperties(),
+      properties: CARD_PROPERTIES,
     });
     const card = current.list[0];
     if (!card) throw new BackendError("not_found", "This contact is gone.");
@@ -2767,198 +2783,10 @@ export class JmapBackend implements Backend {
     this.emit({ type: "contacts:changed" });
   }
 
-  async prmSupport(): Promise<PrmSupport> {
+  /** The cards as the server stores them, so nothing a phone put on one is missing. */
+  async exportContacts(id: string | null): Promise<Blob> {
     await this.start();
-    const prm = this.prm();
-    return {
-      available: prm !== null,
-      calendars: prm?.calendars === true,
-      channels: prm !== null && prm2.channelsSupported(),
-    };
-  }
-
-  async openContactEntries(): Promise<ContactEntry[]> {
-    await this.start();
-    if (!this.prm()) return [];
-    const body = await call(
-      [
-        ["ContactEntry/query", { accountId: this.accountId, filter: { kind: ["task", "debt"] }, limit: 500 }, "q"],
-        [
-          "ContactEntry/get",
-          { accountId: this.accountId, "#ids": { resultOf: "q", name: "ContactEntry/query", path: "/ids" } },
-          "g",
-        ],
-      ],
-      [CORE, PRM],
-    );
-    return responseOf<GetResponse<Record<string, unknown>>>(body, "g")
-      .list.map(toContactEntry)
-      .filter((entry): entry is ContactEntry => entry !== null)
-      .filter((entry) => (entry.kind === "task" && !entry.done) || (entry.kind === "debt" && !entry.settled));
-  }
-
-  private async prm2<T>(work: () => Promise<T>, changed = false): Promise<T> {
-    await this.start();
-    const result = await work();
-    if (changed) this.emit({ type: "contacts:changed" });
-    return result;
-  }
-
-  prmChannels() {
-    return this.prm2(() => prm2.channels());
-  }
-  createPrmChannel(input: PrmChannelInput) {
-    return this.prm2(() => prm2.createChannel(input));
-  }
-  updatePrmChannel(id: string, patch: Partial<PrmChannelInput>) {
-    return this.prm2(() => prm2.updateChannel(id, patch));
-  }
-  rotatePrmToken(id: string) {
-    return this.prm2(() => prm2.rotateToken(id));
-  }
-  deletePrmChannel(id: string) {
-    return this.prm2(() => prm2.deleteChannel(id), true);
-  }
-  prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }) {
-    return this.prm2(() => prm2.handles(filter));
-  }
-  updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }) {
-    return this.prm2(() => prm2.updateHandle(id, patch), true);
-  }
-  prmMessages(filter: PrmMessageFilter, limit?: number) {
-    return this.prm2(() => prm2.messages(filter, limit));
-  }
-  prmSignals(contactId: string, after?: string) {
-    return this.prm2(() => prm2.signals(contactId, after));
-  }
-  prmCheckIn(contactIds: string[], channelId?: string) {
-    return this.prm2(() => prm2.checkIn(contactIds, channelId), true);
-  }
-  prmSuggestions() {
-    return this.prm2(() => prm2.suggestions());
-  }
-  decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept) {
-    return this.prm2(() => prm2.decideSuggestion(id, state, accept), true);
-  }
-  prmCapture(text: string, contactIds: string[]) {
-    return this.prm2(() => prm2.capture(text, contactIds));
-  }
-  prmCheatSheet(contactId: string) {
-    return this.prm2(() => prm2.cheatSheet(contactId));
-  }
-  prmPhotoSources() {
-    return this.prm2(() => prm2.photoSources());
-  }
-  createPrmPhotoSource(input: PrmPhotoSourceInput) {
-    return this.prm2(() => prm2.savePhotoSource(input));
-  }
-  deletePrmPhotoSource(id: string) {
-    return this.prm2(() => prm2.deletePhotoSource(id));
-  }
-  testPrmPhotoSource(id: string) {
-    return this.prm2(() => prm2.testPhotoSource(id));
-  }
-
-  async updateContactPrivate(
-    id: string,
-    patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>,
-  ): Promise<void> {
-    await this.start();
-    const update: Record<string, unknown> = {};
-    if (patch.favorite !== undefined) update.uwuFavorite = patch.favorite;
-    if (patch.archived !== undefined) update.uwuArchived = patch.archived;
-    if (patch.stayInTouchDays !== undefined) update.uwuStayInTouchDays = patch.stayInTouchDays;
-    if (Object.keys(update).length === 0) return;
-    throwOnContactError(await this.contactCall<SetResponse>("ContactCard/set", { update: { [id]: update } }));
-    this.emit({ type: "contacts:changed" });
-  }
-
-  async contactEntries(contactId: string): Promise<ContactEntry[]> {
-    await this.start();
-    if (!this.prm()) return [];
-    const body = await call(
-      [
-        // shortcut: one page = the server's maxObjectsInGet (500); page with position if people ever log more.
-        ["ContactEntry/query", { accountId: this.accountId, filter: { contactId }, limit: 500 }, "q"],
-        [
-          "ContactEntry/get",
-          { accountId: this.accountId, "#ids": { resultOf: "q", name: "ContactEntry/query", path: "/ids" } },
-          "g",
-        ],
-      ],
-      [CORE, PRM],
-    );
-    return responseOf<GetResponse<Record<string, unknown>>>(body, "g")
-      .list.map(toContactEntry)
-      .filter((entry): entry is ContactEntry => entry !== null);
-  }
-
-  async createContactEntry(input: ContactEntryInput): Promise<string> {
-    await this.start();
-    const response = await this.entryCall<SetResponse>("ContactEntry/set", { create: { new: entryCreate(input) } });
-    throwOnContactError(response);
-    const id = response.created?.new?.id;
-    if (!id) throw new BackendError("internal", "The server didn't save the entry.");
-    this.emit({ type: "contacts:changed" });
-    return id;
-  }
-
-  async updateContactEntry(before: ContactEntry, input: ContactEntryInput): Promise<void> {
-    await this.start();
-    const patch = entryPatch(before, input);
-    if (Object.keys(patch).length === 0) return;
-    throwOnContactError(await this.entryCall<SetResponse>("ContactEntry/set", { update: { [before.id]: patch } }));
-    this.emit({ type: "contacts:changed" });
-  }
-
-  async deleteContactEntry(id: string): Promise<void> {
-    await this.start();
-    throwOnError(await this.entryCall<SetResponse>("ContactEntry/set", { destroy: [id] }));
-    this.emit({ type: "contacts:changed" });
-  }
-
-  async contactMails(contactId: string, position: number): Promise<ContactMailPage> {
-    await this.start();
-    if (!this.prm()) return { mails: [], next: null };
-    const excluded = (["junk", "trash"] as const)
-      .map((role) => this.folderWithRole(role)?.id)
-      .filter((id): id is string => Boolean(id));
-    const accountId = this.accountId;
-    const body = await call(
-      [
-        [
-          "Email/query",
-          {
-            accountId,
-            filter: mailFilter(contactId, excluded),
-            sort: [{ property: "receivedAt", isAscending: false }],
-            collapseThreads: false,
-            position,
-            limit: MAILS_PER_PAGE,
-          },
-          "q",
-        ],
-        [
-          "Email/get",
-          {
-            accountId,
-            "#ids": { resultOf: "q", name: "Email/query", path: "/ids" },
-            properties: MAIL_PROPERTIES,
-          },
-          "g",
-        ],
-      ],
-      [CORE, MAIL, PRM],
-    );
-    const ids = responseOf<{ ids: string[] }>(body, "q").ids;
-    const mails = responseOf<GetResponse<Record<string, unknown>>>(body, "g").list.map(toContactMail);
-    return { mails, next: ids.length === MAILS_PER_PAGE ? position + MAILS_PER_PAGE : null };
-  }
-
-  contactVcardUrl(contact: ContactRecord): string | null {
-    const blobId = contact.prm?.vcardBlobId;
-    if (!blobId || contact.accountId !== this.accountId) return null;
-    return downloadPath(blobId, vcardFileName(contact.displayName), undefined, "text/vcard");
+    return downloadBlob(`V${id ?? "all"}`, "contacts.vcf");
   }
 
   async maskedOptions(): Promise<MaskedOptions | null> {
@@ -3128,78 +2956,6 @@ export class JmapBackend implements Backend {
     await this.shipmentLearned(ids);
   }
 
-  async receiptsSupport(): Promise<ReceiptsSupport> {
-    await this.start();
-    return receiptsSupport(jmapSession());
-  }
-
-  private receiptsOn() {
-    if (!receiptsSupport(jmapSession()).enabled)
-      throw new BackendError("not_supported", "This server doesn't keep receipts.");
-  }
-
-  async receipts(filter: ReceiptFilter): Promise<ReceiptList> {
-    await this.start();
-    if (!receiptsSupport(jmapSession()).enabled) return { receipts: [], complete: true };
-    return pagedReceipts(async (position) => {
-      const body = await call(receiptCalls(this.accountId, filter, position), [CORE, RECEIPTS]);
-      const { ids, total } = responseOf<{ ids: string[]; total?: number }>(body, "q");
-      const byId = new Map(
-        responseOf<GetResponse<unknown>>(body, "g")
-          .list.map(toReceipt)
-          .filter((item): item is Receipt => item !== null)
-          .map((item) => [item.id, item]),
-      );
-      return {
-        receipts: ids.map((id) => byId.get(id)).filter((item): item is Receipt => item !== undefined),
-        asked: ids.length,
-        total,
-      };
-    });
-  }
-
-  async updateReceipt(id: string, patch: ReceiptPatch): Promise<void> {
-    await this.start();
-    this.receiptsOn();
-    const response = await one<SetResponse>("Receipt/set", { update: { [id]: receiptUpdate(patch) } }, [
-      CORE,
-      RECEIPTS,
-    ]);
-    const problem = response.notUpdated?.[id];
-    if (problem) throw receiptSetError(problem);
-    this.emit({ type: "receipts:changed" });
-  }
-
-  async deleteReceipt(id: string): Promise<string | null> {
-    await this.start();
-    this.receiptsOn();
-    const body = await call(receiptDestroyCalls(this.accountId, id), [CORE, RECEIPTS]);
-    const problem = responseOf<SetResponse>(body, "d").notDestroyed?.[id];
-    if (problem) throw receiptSetError(problem);
-    this.emit({ type: "receipts:changed" });
-    return trashedUntil(responseOf<{ list?: unknown }>(body, "g"), id);
-  }
-
-  receiptDocumentUrl(document: ReceiptDocument): string {
-    return downloadPath(document.blobId, document.name, undefined, document.type);
-  }
-
-  async exportReceipts(input: ReceiptExportInput): Promise<ReceiptExportFile> {
-    await this.start();
-    this.receiptsOn();
-    let response: unknown;
-    try {
-      response = await one<unknown>("Receipt/export", receiptExportArgs(input), [CORE, RECEIPTS]);
-    } catch (error) {
-      if (error instanceof JmapMethodError && error.type === "requestTooLarge") {
-        throw new BackendError("invalid_input", error.description ?? "Too many receipts for one file.");
-      }
-      throw error;
-    }
-    const blob = exportedBlob(response, input.format);
-    return { url: downloadPath(blob.blobId, blob.name, undefined, blob.type), name: blob.name };
-  }
-
   mailThreadId(emailId: string): string {
     return listThreadId(emailId, emailId, false);
   }
@@ -3283,102 +3039,6 @@ export class JmapBackend implements Backend {
 
   async exportNewsOpml(): Promise<Blob> {
     return (await this.news()).exportOpml();
-  }
-
-  private spaceApi = new SpaceApi(() => this.accountId);
-
-  /** Every Space call: only while the session offers it for this account. */
-  private async space(): Promise<SpaceApi> {
-    await this.start();
-    if (!spaceSupport(jmapSession())) throw new BackendError("not_supported", "Space is off for this account.");
-    return this.spaceApi;
-  }
-
-  // No "space:changed" here: the views refresh after each change themselves (useSpaceActions).
-  private async spaceChange<T>(work: (api: SpaceApi) => Promise<T>): Promise<T> {
-    return work(await this.space());
-  }
-
-  async spaceSupport(): Promise<SpaceSupport | null> {
-    await this.start();
-    return spaceSupport(jmapSession());
-  }
-
-  spaceCapture(text: string): Promise<string> {
-    return this.spaceChange((api) => api.capture(text));
-  }
-
-  async spaceNotes(filter: SpaceNoteFilter): Promise<SpaceNote[]> {
-    return (await this.space()).notes(filter);
-  }
-
-  saveSpaceNote(id: string | null, input: SpaceNoteInput): Promise<string> {
-    return this.spaceChange((api) => api.saveNote(id, input));
-  }
-
-  removeSpaceNote(id: string): Promise<void> {
-    return this.spaceChange((api) => api.removeNote(id));
-  }
-
-  processSpaceNotes(ids: string[]): Promise<string[]> {
-    return this.spaceChange((api) => api.process(ids));
-  }
-
-  undoSpaceNote(id: string): Promise<void> {
-    return this.spaceChange((api) => api.undo(id));
-  }
-
-  async journal(filter: JournalFilter): Promise<JournalEntry[]> {
-    return (await this.space()).journal(filter);
-  }
-
-  startYearReview(years: number[], language: string): Promise<string> {
-    return this.spaceChange((api) => api.review(years, language));
-  }
-
-  saveJournal(id: string | null, input: JournalInput): Promise<string> {
-    return this.spaceChange((api) => api.saveJournal(id, input));
-  }
-
-  removeJournal(id: string): Promise<void> {
-    return this.spaceChange((api) => api.removeJournal(id));
-  }
-
-  async spaceTasks(filter: { done?: boolean }): Promise<SpaceTask[]> {
-    return (await this.space()).tasks(filter);
-  }
-
-  saveSpaceTask(id: string | null, input: SpaceTaskInput): Promise<string> {
-    return this.spaceChange((api) => api.saveTask(id, input));
-  }
-
-  removeSpaceTask(id: string): Promise<void> {
-    return this.spaceChange((api) => api.removeTask(id));
-  }
-
-  moveSpaceTasksToTomorrow(ids: string[] | null): Promise<number> {
-    return this.spaceChange((api) => api.moveToTomorrow(ids));
-  }
-
-  async spacePrompt(date: string, language: string): Promise<string | null> {
-    return (await this.space()).prompt(date, language);
-  }
-
-  async uploadSpacePhoto(file: Blob): Promise<string> {
-    await this.space();
-    return (await uploadBlob(file, file.type)).blobId;
-  }
-
-  spacePhotoUrl(blobId: string): string {
-    return downloadPath(blobId, "photo");
-  }
-
-  async spaceLinkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]> {
-    return (await this.space()).linkInfo(links);
-  }
-
-  async spaceLinksFor(link: SpaceLink): Promise<SpaceLinkedItem[]> {
-    return (await this.space()).linksFor(link);
   }
 
   async backupsAvailable(): Promise<boolean> {
@@ -3518,7 +3178,7 @@ export class JmapBackend implements Backend {
     await this.start();
     const url = streamUrlFrom(jmapSession().capabilities);
     if (url && handlers) {
-      return streamAssist(onOwnOrigin(url), csrfToken(), method, { accountId: this.accountId, ...args }, handlers);
+      return streamAssist(onOwnOrigin(url), method, { accountId: this.accountId, ...args }, handlers);
     }
     const answer = await this.assistCall<Record<string, unknown>>(method, args);
     if (handlers?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
@@ -4054,8 +3714,7 @@ export class JmapBackend implements Backend {
     const path = imageSizesPath();
     if (!path) return null;
     return async (urls, onSize, signal) => {
-      const { csrfToken } = (await import("../server")).currentSession();
-      await probeImageSizes(path, csrfToken, urls, onSize, signal);
+      await probeImageSizes(path, urls, onSize, signal);
     };
   }
 

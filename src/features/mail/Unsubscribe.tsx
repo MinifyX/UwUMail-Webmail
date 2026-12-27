@@ -4,7 +4,9 @@ import { useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
 import type { Message, UnsubscribeFallback } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
+import { refreshAll } from "@/lib/queries";
 import { useT } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { displayName } from "@/lib/format";
 import { unsubscribeMail } from "@/lib/unsubscribe";
 import { requestOpenLink } from "@/state/links";
@@ -76,24 +78,26 @@ function UnsubscribeQuestion({ message, onDone }: { message: Message; onDone: ()
       } else {
         toast(t("toast.unsubscribed", { name }), "success");
       }
+    } catch (error) {
+      toast(t("toast.unsubscribeFailed", { reason: errorText(error) }), "error");
+      setBusy(false);
+      return;
+    }
+    onDone();
+    // From here on it is unsubscribed: archiving that fails is its own message.
+    try {
       if (archive) {
         const ids = await backend().inboxMessagesFrom(message.from.email);
         if (ids.length > 0) {
+          const moved = await backend().archive(ids);
           useUi.getState().selectThread(null);
-          announceMove(await backend().archive(ids), t("toast.unsubscribeArchived", { count: ids.length }), () =>
-            client.invalidateQueries(),
-          );
+          announceMove(moved, t("toast.unsubscribeArchived", { count: ids.length }), () => refreshAll(client));
         }
       }
-      onDone();
-    } catch (reason) {
-      toast(
-        t("toast.unsubscribeFailed", { reason: reason instanceof Error ? reason.message : String(reason) }),
-        "error",
-      );
-      setBusy(false);
+    } catch (error) {
+      toast(t("toast.unsubscribeArchiveFailed", { reason: errorText(error) }), "error");
     } finally {
-      await client.invalidateQueries();
+      await refreshAll(client);
     }
   };
 

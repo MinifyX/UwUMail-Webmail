@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { attachmentKind, isAppPackage, isDangerous, parseCsv, parseIcalDate, parseIcs, parseVcf } from "./attachments";
+import {
+  attachmentKind,
+  isAppPackage,
+  isDangerous,
+  eventTimes,
+  parseCsv,
+  parseIcalDate,
+  parseIcs,
+  parseVcf,
+} from "./attachments";
 
 describe("attachmentKind", () => {
   it("uses the MIME type first and the extension as fallback", () => {
@@ -98,6 +107,38 @@ describe("iCalendar", () => {
     expect(event!.description).toContain("\n");
   });
 
+  it("reads a time in the zone it names, and says so where the zone is unknown", () => {
+    expect(parseIcalDate("20260918T140000", "TZID=America/New_York")!.date.toISOString()).toBe(
+      "2026-09-18T18:00:00.000Z",
+    );
+    expect(parseIcalDate("20260918T140000", 'VALUE=DATE-TIME;TZID="Hall 4: Büro"')).toEqual({
+      date: new Date(2026, 8, 18, 14),
+      allDay: false,
+      unknownZone: "Hall 4: Büro",
+    });
+  });
+
+  it("names the last day only where it is another one", () => {
+    const times = (start: string, end: string) =>
+      eventTimes(parseIcs(`BEGIN:VEVENT\r\nDTSTART${start}\r\nDTEND${end}\r\nEND:VEVENT`)[0]!, "en").replace(
+        /\s/g,
+        " ",
+      );
+    expect(times(":20260918T140000", ":20260918T150000").match(/September/g)).toHaveLength(1);
+    expect(times(":20260918T140000", ":20260919T150000")).toMatch(/September 18.*September 19/);
+    // DTEND is the day after the last one.
+    expect(times(";VALUE=DATE:20260918", ";VALUE=DATE:20260919")).toBe("Friday, September 18, 2026");
+    expect(times(";VALUE=DATE:20260918", ";VALUE=DATE:20260921")).toMatch(/September 18.*September 20/);
+    expect(times(";TZID=Hall 4:20260918T140000", ";TZID=Hall 4:20260918T150000")).toMatch(/\(Hall 4\)$/);
+  });
+
+  it("undoes escapes in one pass and reads quoted colons", () => {
+    const [event] = parseIcs(
+      'BEGIN:VEVENT\r\nSUMMARY:C:\\\\neu\\, bald\r\nORGANIZER;CN="Labs: Emma":mailto:emma@example.org\r\nEND:VEVENT',
+    );
+    expect(event!.summary).toBe("C:\\neu, bald");
+  });
+
   it("parses all-day dates", () => {
     expect(parseIcalDate("20261224")).toMatchObject({ allDay: true });
     expect(parseIcalDate("gestern")).toBeNull();
@@ -116,5 +157,15 @@ describe("vCard", () => {
       organization: "Pixel Studio",
       title: "Cutter",
     });
+  });
+
+  it("reads grouped lines as Apple writes them", () => {
+    expect(
+      parseVcf(
+        "BEGIN:VCARD\r\nFN:Mia\r\nORG:Kaffee\\; Kuchen;Laden\r\nitem1.EMAIL;type=pref:mia@example.org\r\nitem1.X-ABLabel:Shop\r\nitem2.TEL:+49 30 1234567\r\nEND:VCARD",
+      ),
+    ).toEqual([
+      { name: "Mia", emails: ["mia@example.org"], phones: ["+49 30 1234567"], organization: "Kaffee; Kuchen" },
+    ]);
   });
 });

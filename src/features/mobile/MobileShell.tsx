@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useT } from "@/i18n";
 import { useBackLayer } from "@/lib/backStack";
 import { useUi } from "@/state/ui";
@@ -37,6 +37,15 @@ export function MobileShell() {
   useBackLayer(settingsOpen !== null, () => useUi.getState().closeSettings());
   useBackLayer(addAccountOpen, () => useUi.getState().setAddAccountOpen(false));
 
+  // Closing a conversation takes its focus with it: that goes back to its row in the list.
+  const opened = useRef(selectedThreadId);
+  useEffect(() => {
+    const before = opened.current;
+    opened.current = selectedThreadId;
+    if (!before || selectedThreadId || document.activeElement !== document.body) return;
+    document.querySelector<HTMLElement>(`[data-thread-id="${CSS.escape(before)}"] button`)?.focus();
+  }, [selectedThreadId]);
+
   // Whatever opens on top of the folders closes them.
   useEffect(() => {
     if (settingsOpen || addAccountOpen || compose) useUi.getState().setFolderDrawerOpen(false);
@@ -49,7 +58,7 @@ export function MobileShell() {
     if (!saved || ui.compose) return;
     if (saved.emailId) {
       // Only its id was kept: the draft itself comes back from the Drafts folder.
-      void reopenSavedDraft(saved.emailId);
+      void reopenSavedDraft(saved.emailId, saved.copyId);
       return;
     }
     ui.openCompose({ mode: saved.mode, restore: saved });

@@ -1,9 +1,10 @@
 import { Button, Icon, IconButton, ICONS, Spinner } from "@uwusuite/design";
 import clsx from "clsx";
-import { useId, useState } from "react";
+import { useId, useState, type MouseEvent } from "react";
 import { NyuThinking } from "@/components/nyu/NyuThinking";
 import { useT } from "@/i18n";
 import type { DetectedEvent } from "@/lib/dates";
+import { keepFocus } from "@/lib/focus";
 import { toast } from "@/state/toasts";
 import { EstimateTip } from "../assist/Estimate";
 import { useAssistReader } from "../assist/readerState";
@@ -82,7 +83,13 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
   const untitled = t("calendar.untitled");
   const single = events.length === 1 ? events[0]! : null;
 
-  const dismiss = () => {
+  // The bar goes away with its button: the focus stays in the mail.
+  const focusMail = (button: HTMLElement) => {
+    const mail = button.closest("section")?.parentElement;
+    keepFocus(() => mail)();
+  };
+  const dismiss = (event: MouseEvent<HTMLButtonElement>) => {
+    focusMail(event.currentTarget);
     useDismissedDates.getState().dismiss(messageId);
     toast(t("dates.dismissed"), "info", undefined, {
       action: { label: t("dates.undoDismiss"), run: () => useDismissedDates.getState().restore(messageId) },
@@ -128,7 +135,7 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
               ? t("dates.refineFailed")
               : t("dates.findNone")}
         </p>
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
           {outcome === "failed" && (
             <Button size="sm" variant="ghost" icon={ICONS.ai} onClick={found.refine}>
               {t("dates.refineAgain")}
@@ -138,7 +145,10 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
             icon={ICONS.close}
             size="sm"
             label={t("dates.findClose")}
-            onClick={() => useAssistReader.getState().stopFindEvents(messageId)}
+            onClick={(event) => {
+              focusMail(event.currentTarget);
+              useAssistReader.getState().stopFindEvents(messageId);
+            }}
           />
         </span>
       </section>
@@ -176,7 +186,7 @@ export function EventsBar({ messageId, found, onAdd }: EventsBarProps) {
             <Icon icon={ICONS.expand} className={clsx("size-3.5 transition-transform", expanded && "rotate-180")} />
           </button>
         )}
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
           {refine}
           {found.refineFailed && (
             <span role="status" className="text-caption text-muted">

@@ -64,7 +64,6 @@ export function sampleShipments(lang: Lang, now: number, pixelPartsMail: string 
     lookedUpAt: null,
     lookupError: null,
     merged: [],
-    receipts: [],
     created: ago(3 * DAY),
     updated: patch.statusAt ?? ago(3 * HOUR),
     ...patch,
@@ -313,7 +312,6 @@ export class DemoShipments {
       lookedUpAt: null,
       lookupError: null,
       merged: [],
-      receipts: [],
       created: now,
       updated: now,
     });

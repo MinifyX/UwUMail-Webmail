@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import type { BlockedSender } from "@/backend/types";
 import { useT } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { useAccounts } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { Row } from "./Row";
@@ -25,7 +26,7 @@ export function BlockedSenders() {
     void backend()
       .unblockSender(sender)
       .then(() => toast(t("toast.unblocked", { entry: sender.entry })))
-      .catch((error: unknown) => toast(error instanceof Error ? error.message : String(error), "error"))
+      .catch((error: unknown) => toast(errorText(error), "error"))
       .finally(() => void client.invalidateQueries({ queryKey: BLOCKED_SENDERS_KEY }));
 
   return (

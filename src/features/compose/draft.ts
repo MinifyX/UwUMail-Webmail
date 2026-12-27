@@ -1,4 +1,5 @@
 import type { Account, Address, Identity, Message, OutgoingAttachment } from "@/backend/types";
+import { uniqueAddresses } from "@/lib/addresses";
 import { escapeHtml, formatAddress, formatFullDate, textToHtml } from "@/lib/format";
 import { quotableHtml } from "@/lib/safeHtml";
 import type { ComposeRequest } from "@/state/ui";
@@ -125,8 +126,10 @@ export function initialDraft(
   const replyTo = source.replyTo.length > 0 ? source.replyTo : [source.from];
   // A reply to one's own sent mail goes to the people it went to, not back to oneself.
   const answered = withoutMe(replyTo, accounts, identities).length > 0 ? replyTo : source.to;
-  const to = request.mode === "replyAll" ? withoutMe([...replyTo, ...source.to], accounts, identities) : answered;
-  const cc = request.mode === "replyAll" ? withoutMe(source.cc, accounts, identities) : [];
+  const all = request.mode === "replyAll";
+  const to = all ? uniqueAddresses(withoutMe([...replyTo, ...source.to], accounts, identities)) : answered;
+  // Nobody twice, neither within a line nor in both.
+  const cc = all ? uniqueAddresses([...to, ...withoutMe(source.cc, accounts, identities)]).slice(to.length) : [];
   const header = escapeHtml(t("compose.quoteHeader", { date, name: "%%NAME%%" })).replace("%%NAME%%", name);
   return {
     ...empty,

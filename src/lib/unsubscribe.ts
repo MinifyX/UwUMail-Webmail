@@ -1,6 +1,7 @@
 import { BackendError } from "@/backend/backend";
 import type { Unsubscribe, UnsubscribeFallback, UnsubscribeOutcome } from "@/backend/types";
 import { isEmail } from "./format";
+import { readMailto } from "./mailto";
 
 /** What unsubscribing by mail would send. */
 export interface UnsubscribeMail {
@@ -18,25 +19,15 @@ export interface UnsubscribeMail {
  * going out under somebody's own name should not carry text a stranger wrote.
  */
 export function unsubscribeMail(mailto: string): UnsubscribeMail | null {
-  let target: URL;
-  try {
-    target = new URL(mailto);
-  } catch {
-    return null;
-  }
-  if (target.protocol !== "mailto:") return null;
-  let address: string;
-  try {
-    address = decodeURIComponent(target.pathname).trim();
-  } catch {
-    return null;
-  }
+  const target = readMailto(mailto);
+  if (!target?.to) return null;
+  const address = target.to.trim();
   // One recipient, and nothing in it that could turn into a second one or into a header of its own.
   if (address.includes(",") || /[\s<>;"]/.test(address) || !isEmail(address)) return null;
   // Nor anything invisible: the question names this address before the mail goes, and direction or
   // zero-width characters would make it read as another one (security-audit W-30).
   if (/[\p{Cf}\p{Cc}\p{Zl}\p{Zp}]/u.test(address)) return null;
-  const subject = (target.searchParams.get("subject") ?? "unsubscribe").replace(/\s+/g, " ").trim().slice(0, 200);
+  const subject = (target.fields.get("subject")?.[0] ?? "unsubscribe").replace(/\s+/g, " ").trim().slice(0, 200);
   return { address, subject: subject || "unsubscribe" };
 }
 

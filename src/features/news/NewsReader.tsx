@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import type { NewsItem } from "@/backend/types";
 import { dropLocalPictures, proxyCspSource, proxyRemoteImages, type ImageProxy } from "@/lib/remoteImages";
+import { LoadFailed } from "@/components/LoadFailed";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { formatLongDate } from "@/lib/format";
@@ -133,10 +134,11 @@ function FeedFrame({ html, title, link }: { html: string; title: string; link: s
 /** A newsletter: the mail itself, with its picture protection and unsubscribe. */
 function NewsletterMail({ emailId }: { emailId: string }) {
   const { t } = useT();
-  const { data, isPending } = useThread(backend().mailThreadId(emailId));
+  const { data, isPending, isError, refetch } = useThread(backend().mailThreadId(emailId));
   const { data: accounts = [] } = useAccounts();
   const message = data?.messages.find((m) => m.id === emailId) ?? data?.messages[0];
   if (isPending) return <p className="p-6 text-meta text-muted">{t("news.loading")}</p>;
+  if (isError && !data) return <LoadFailed text={t("news.contentFailed")} retry={refetch} />;
   if (!message) return <p className="p-6 text-meta text-muted">{t("news.mailGone")}</p>;
   return <MessageView message={message} accounts={accounts} collapsed={false} onExpand={() => undefined} />;
 }
@@ -154,7 +156,7 @@ export function NewsReader({
   const actions = useNewsActions();
   const { data: sources = [] } = useNewsSources();
   const isFeed = item !== null && item.emailId === null;
-  const { data: content, isError } = useNewsContent(isFeed ? item.id : null);
+  const { data: content, isError, refetch } = useNewsContent(isFeed ? item.id : null);
   // The article's full text instead of the feed's, for the item it was picked on.
   const [fullFor, setFullFor] = useState<string | null>(null);
   const fullText = item !== null && fullFor === item.id;
@@ -228,7 +230,7 @@ export function NewsReader({
               />
             )}
             {isError ? (
-              <p className="text-body text-muted">{t("news.contentFailed")}</p>
+              <LoadFailed text={t("news.contentFailed")} retry={refetch} />
             ) : content ? (
               html ? (
                 <FeedFrame html={html} title={item.title} link={item.link} />

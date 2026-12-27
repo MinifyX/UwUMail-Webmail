@@ -31,8 +31,6 @@
     "appearanceRemembered": "Got it, I'll remember that for {{email}} ✿",
     "remoteTrustedAddress": "Got it, images from {{email}} may come in now ✿",
     "remoteTrustedDomain": "Got it, images from {{domain}} may come in now ✿",
-    "remoteUntrustedAddress": "Okay, images from {{email}} stay outside again (｀・ω・´)",
-    "remoteUntrustedDomain": "Okay, images from {{domain}} stay outside again (｀・ω・´)",
     "error": {
       "title": "I got tangled in the cable (╥﹏╥)",
       "body": "This message didn't come through. Try again in a moment."
@@ -270,5 +268,10 @@
   },
   "approvals": {
     "empty": "Nothing waiting, your assistants are behaving (=^･ω･^=)"
+  },
+  "contacts": {
+    "mails": {
+      "empty": "No mail from or to this contact yet. Why not say hi (っ˘ω˘ς)"
+    }
   }
 }

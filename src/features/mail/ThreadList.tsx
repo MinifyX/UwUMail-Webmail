@@ -1,3 +1,4 @@
+import { LoadFailed } from "@/components/LoadFailed";
 import { NyuScene } from "@/components/nyu/scenes";
 import {
   Button,
@@ -147,8 +148,8 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   const runCommand = (id: ListCommandId, threadIds: string[]) => {
     const targets = threads.filter((thread) => threadIds.includes(thread.id));
     if (id === "labels") return useUi.getState().openLabelPicker(threadIds);
-    if (threadIds.some((threadId) => checked.includes(threadId))) setChecked([]);
-    const run: Record<Exclude<ListCommandId, "labels">, () => Promise<unknown>> = {
+    const untick = () => setChecked(useUi.getState().checkedThreadIds.filter((id) => !threadIds.includes(id)));
+    const run: Record<Exclude<ListCommandId, "labels" | "move" | "snooze">, () => Promise<boolean>> = {
       reply: () => selection.answer(threadIds[0]!, "reply"),
       replyAll: () => selection.answer(threadIds[0]!, "replyAll"),
       forward: () => selection.answer(threadIds[0]!, "forward"),
@@ -160,12 +161,13 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
           targets.some((thread) => thread.unreadCount > 0),
         ),
       flag: () => selection.flag(threadIds, !targets.every((thread) => thread.flagged)),
-      move: () => selection.move(threadIds),
-      snooze: () => selection.snooze(threadIds),
       unsnooze: () => selection.unsnooze(threadIds),
       spam: () => selection.spam(threadIds, !info.isJunk),
     };
-    void run[id]();
+    // These ask first; the rows stay ticked until the mail went.
+    if (id === "move") return void selection.move(threadIds, untick);
+    if (id === "snooze") return void selection.snooze(threadIds, untick);
+    void run[id]().then((done) => done && untick());
   };
   const menuThreads = menu ? threads.filter((thread) => menu.threadIds.includes(thread.id)) : [];
   const labelItems = useThreadLabelItems(menu?.threadIds ?? [], threads);
@@ -394,6 +396,7 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
       <div
         ref={listRef}
         data-thread-list
+        data-long-list
         className={clsx(
           "flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-4",
           density === "compact" ? "gap-px" : "gap-1",
@@ -402,6 +405,8 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
       >
         {query.isPending ? (
           <p className="px-6 py-10 text-center text-meta text-muted">{t("list.loading")}</p>
+        ) : query.isError && !query.data ? (
+          <LoadFailed text={t("list.loadFailed")} retry={query.refetch} className="min-h-full justify-center" />
         ) : threads.length === 0 ? (
           <EmptyState
             art={<NyuScene name={EMPTY_SCENES[empty]} />}

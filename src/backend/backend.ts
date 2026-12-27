@@ -64,13 +64,6 @@ import type {
   ShipmentNotRefreshed,
   ShipmentPatch,
   ShipmentsSupport,
-  ReceiptDocument,
-  ReceiptList,
-  ReceiptExportFile,
-  ReceiptExportInput,
-  ReceiptFilter,
-  ReceiptPatch,
-  ReceiptsSupport,
   NewsAddOutcome,
   NewsCollection,
   NewsCollectionInput,
@@ -111,41 +104,12 @@ import type {
   VerificationCode,
   ImageSizeProbe,
   ImageTextResult,
-  ContactEntry,
-  ContactEntryInput,
-  ContactMailPage,
-  ContactPrivate,
-  PrmChannel,
-  PrmChannelInput,
-  PrmHandle,
-  PrmMessage,
-  PrmMessageFilter,
-  PrmPhotoSource,
-  PrmPhotoSourceInput,
-  PrmProposal,
-  PrmSignal,
-  PrmSuggestion,
-  PrmSuggestionAccept,
-  PrmSuggestionDecision,
-  PrmSupport,
   McpApproval,
   McpDecision,
   McpOptions,
   UwuDocsPatch,
   UwuDocsStatus,
   UwuDocsTarget,
-  JournalEntry,
-  JournalFilter,
-  JournalInput,
-  SpaceNote,
-  SpaceNoteFilter,
-  SpaceLink,
-  SpaceLinkedItem,
-  SpaceLinkInfo,
-  SpaceNoteInput,
-  SpaceSupport,
-  SpaceTask,
-  SpaceTaskInput,
 } from "./types";
 import type { ImageProxy } from "@/lib/remoteImages";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
@@ -163,6 +127,8 @@ export type BackendErrorCode =
   | "webmail_disabled"
   /** The mail is already on its way and can't be taken back. */
   | "too_late"
+  /** Sending was stopped, but the mail couldn't go back to Drafts. */
+  | "stopped_in_sent"
   /** The folder's owner didn't allow this (a folder shared with the account). */
   | "forbidden"
   /** The account may only send to addresses on its own server, and the mail names others. */
@@ -356,7 +322,7 @@ export interface Backend {
   trackerPolicy(accountId: string): Promise<TrackerPolicy | null>;
   /** Saves into the Drafts folder, replacing the draft's earlier version. */
   saveDraft(draft: OutgoingMessage): Promise<DraftSaveResult>;
-  deleteDraft(accountId: string, draftKey: string): Promise<void>;
+  deleteDraft(accountId: string, draft: Pick<OutgoingMessage, "draftKey" | "draftId">): Promise<void>;
   openDraft(messageId: string): Promise<DraftContent>;
 
   /** Whether the server keeps calendars (JMAP Calendars); without it the calendar stays hidden. */
@@ -405,8 +371,12 @@ export interface Backend {
    * which saving the rules would switch off.
    */
   mailRules(accountId?: string): Promise<{ script: string | null; active: boolean; otherActive?: string | null }>;
-  /** Stores the script as "UwUMail" and makes it the active one (a server runs only one). */
-  saveMailRules(script: string, accountId?: string): Promise<void>;
+  /**
+   * Stores the script as "UwUMail" and makes it the active one (a server runs only one). With
+   * `replaces`, the script the change was made to (null: none), it fails with `state_mismatch`
+   * when another one is stored by now.
+   */
+  saveMailRules(script: string, accountId?: string, replaces?: string | null): Promise<void>;
   /** The server's complaint about a script, or null when it would take it. */
   validateMailRules(script: string, accountId?: string): Promise<string | null>;
 
@@ -425,57 +395,10 @@ export interface Backend {
   /** Changes what the editor shows and leaves the rest of the card as it is. */
   updateContact(id: string, input: ContactInput): Promise<void>;
   deleteContact(id: string): Promise<void>;
+  /** One contact, an address book or (`null`) every contact as a vCard file. */
+  exportContacts(id: string | null): Promise<Blob>;
   /** Address suggestions for the composer: the server ranks address books and mail history, older ones only the address books. */
   searchContacts(query: string): Promise<Contact[]>;
-
-  /** Whether the server keeps private notes, relationships and plans on contacts (the PRM). */
-  prmSupport(): Promise<PrmSupport>;
-  /** Changes only what the own account keeps about a card (star, archive, stay in touch, …); also on read-only books. */
-  updateContactPrivate(
-    id: string,
-    patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>,
-  ): Promise<void>;
-  /** Every entry on a contact. */
-  contactEntries(contactId: string): Promise<ContactEntry[]>;
-  /** Returns the new entry's id. A relationship to another card also appears there. */
-  createContactEntry(input: ContactEntryInput): Promise<string>;
-  /** What can't change (the kind, whom a linked relationship names) stays as it was. */
-  updateContactEntry(before: ContactEntry, input: ContactEntryInput): Promise<void>;
-  deleteContactEntry(id: string): Promise<void>;
-  /** A page of the mail to and from a contact, newest first, without junk and trash. */
-  contactMails(contactId: string, position: number): Promise<ContactMailPage>;
-  /** Where the contact's vCard downloads; null when the server doesn't offer it. */
-  contactVcardUrl(contact: ContactRecord): string | null;
-
-  // PRM 2 (only while prmSupport().channels): channels, chats, signals, suggestions.
-  /** Open tasks and open debts of every contact (Heute → "Offen"). */
-  openContactEntries(): Promise<ContactEntry[]>;
-  prmChannels(): Promise<PrmChannel[]>;
-  /** The bridge token is handed out this once. */
-  createPrmChannel(input: PrmChannelInput): Promise<{ channel: PrmChannel; token: string | null }>;
-  updatePrmChannel(id: string, patch: Partial<PrmChannelInput>): Promise<void>;
-  /** A new bridge token; the old one stops working. */
-  rotatePrmToken(id: string): Promise<string>;
-  /** Also deletes its handles, chats and signals. */
-  deletePrmChannel(id: string): Promise<void>;
-  prmHandles(filter: { unassigned?: boolean; contactId?: string; channelId?: string }): Promise<PrmHandle[]>;
-  /** Says whose a handle is (`null` gives it back to the list), or ignores it. */
-  updatePrmHandle(id: string, patch: { contactId?: string | null; ignored?: boolean }): Promise<void>;
-  /** The newest `limit` messages that match, oldest first. */
-  prmMessages(filter: PrmMessageFilter, limit?: number): Promise<PrmMessage[]>;
-  prmSignals(contactId: string, after?: string): Promise<PrmSignal[]>;
-  /** "Hab mich gemeldet": contact today, by hand or through a channel. */
-  prmCheckIn(contactIds: string[], channelId?: string): Promise<void>;
-  prmSuggestions(): Promise<PrmSuggestion[]>;
-  /** Accepting is applied by the server (`accept` says how for payments and "Wie war …?"). */
-  decidePrmSuggestion(id: string, state: PrmSuggestionDecision, accept?: PrmSuggestionAccept): Promise<void>;
-  /** Text in, proposed entries out; nothing is stored. */
-  prmCapture(text: string, contactIds: string[]): Promise<PrmProposal[]>;
-  prmCheatSheet(contactId: string): Promise<string | null>;
-  prmPhotoSources(): Promise<PrmPhotoSource[]>;
-  createPrmPhotoSource(input: PrmPhotoSourceInput): Promise<void>;
-  deletePrmPhotoSource(id: string): Promise<void>;
-  testPrmPhotoSource(id: string): Promise<{ ok: boolean; detail: string | null }>;
 
   /**
    * Whether the server makes masked addresses for the account (Fastmail's MaskedEmail extension)
@@ -523,24 +446,6 @@ export interface Backend {
   /** The senders learned that way (`Shipment/learned`, own account only). */
   learnedSenders(): Promise<IgnoredSender[]>;
   removeLearnedSenders(ids: string[]): Promise<void>;
-  /**
-   * Whether the server keeps receipts (`urn:uwumail:jmap:receipts`) for this account; it comes and
-   * goes with the parcel switch. Without `enabled` everything about receipts is hidden.
-   */
-  receiptsSupport(): Promise<ReceiptsSupport>;
-  /** The receipts the filter names, newest first (trashed ones only with `trashed: true`). */
-  receipts(filter: ReceiptFilter): Promise<ReceiptList>;
-  /** Marks it business, remembers its payee, links a parcel or takes it back from the trash. */
-  updateReceipt(id: string, patch: ReceiptPatch): Promise<void>;
-  /**
-   * Deletes it: gone at once, or (business) into the trash; returns until when it waits there,
-   * null when it is gone. Throws `forbidden` for one already in the trash.
-   */
-  deleteReceipt(id: string): Promise<string | null>;
-  /** Where the browser downloads a receipt's PDF. */
-  receiptDocumentUrl(document: ReceiptDocument): string;
-  /** Makes the CSV or ZIP on the server and says where to download it. */
-  exportReceipts(input: ReceiptExportInput): Promise<ReceiptExportFile>;
   /** The id the reader opens just the mail `emailId` by, e.g. from a parcel. */
   mailThreadId(emailId: string): string;
 
@@ -571,53 +476,6 @@ export interface Backend {
   suggestNewsSources(emailId: string): Promise<NewsMatcherSuggestion[]>;
   importNewsOpml(file: Blob): Promise<NewsImportResult>;
   exportNewsOpml(): Promise<Blob>;
-
-  /** What the server allows for Space (`urn:uwumail:jmap:space`); null without it, and Space stays hidden. */
-  spaceSupport(): Promise<SpaceSupport | null>;
-  /** Stores the raw text as a note in the inbox (`Space/capture`); returns its id. */
-  spaceCapture(text: string): Promise<string>;
-  /** The notes the filter names, newest first. */
-  spaceNotes(filter: SpaceNoteFilter): Promise<SpaceNote[]>;
-  /** Creates (`id` null) or changes a note; returns its id. */
-  saveSpaceNote(id: string | null, input: SpaceNoteInput): Promise<string>;
-  removeSpaceNote(id: string): Promise<void>;
-  /**
-   * Has the AI sort these inbox notes in the background (`SpaceNote/process`); returns the ids it
-   * sorts. Throws `not_supported` when no assistant may be used.
-   */
-  processSpaceNotes(ids: string[]): Promise<string[]>;
-  /** Takes back what the AI made of a processed note; the note goes back to the inbox. */
-  undoSpaceNote(id: string): Promise<void>;
-  /** The journal entries the filter picks, newest first. */
-  journal(filter: JournalFilter): Promise<JournalEntry[]>;
-  /**
-   * Has the AI write a review of these years (`Space/review`); returns the id of the journal entry
-   * it is written into. Throws an `AssistError` (`assistUnavailable`, `nothingFound`, `providerFailed`).
-   */
-  startYearReview(years: number[], language: string): Promise<string>;
-  /** Creates (`id` null) or changes an entry; throws `invalid_input` "alreadyExists" for a taken day. */
-  saveJournal(id: string | null, input: JournalInput): Promise<string>;
-  removeJournal(id: string): Promise<void>;
-  /** The tasks, only open or only done ones with `done`, in their order. */
-  spaceTasks(filter: { done?: boolean }): Promise<SpaceTask[]>;
-  /** Creates (`id` null) or changes a task; returns its id. */
-  saveSpaceTask(id: string | null, input: SpaceTaskInput): Promise<string>;
-  removeSpaceTask(id: string): Promise<void>;
-  /**
-   * Moves these open tasks (every open one in today with null) to tomorrow
-   * (`SpaceTask/moveToTomorrow`); returns how many moved.
-   */
-  moveSpaceTasksToTomorrow(ids: string[] | null): Promise<number>;
-  /** The writing prompt of a day (`Space/prompt`); null when the person switched prompts off. */
-  spacePrompt(date: string, language: string): Promise<string | null>;
-  /** Uploads a photo for a journal entry; returns the blob id to put into `photos`. */
-  uploadSpacePhoto(file: Blob): Promise<string>;
-  /** Where a journal photo shows from. */
-  spacePhotoUrl(blobId: string): string;
-  /** What the links point to, with titles, for showing them. */
-  spaceLinkInfo(links: SpaceLink[]): Promise<SpaceLinkInfo[]>;
-  /** The notes, journal entries and tasks linked to a contact, mail, event or document (`Space/linksFor`). */
-  spaceLinksFor(link: SpaceLink): Promise<SpaceLinkedItem[]>;
 
   /** Whether the person may search their own mail in the server's backups; false hides it. */
   backupsAvailable(): Promise<boolean>;
@@ -650,11 +508,11 @@ export interface Backend {
    */
   decideApproval(id: string, decision: "approved" | "declined"): Promise<McpDecision>;
 
-  /** The link to UwUDocs (`urn:uwumail:jmap:uwudocs`); null when the server can't file there. */
+  /** The link to a document service (`urn:uwumail:jmap:uwudocs`); null when the server can't file. */
   uwudocs(): Promise<UwuDocsStatus | null>;
   /** Connects, changes or disconnects the link; returns it as it is now. */
   setUwuDocs(patch: UwuDocsPatch): Promise<UwuDocsStatus>;
-  /** Files a mail (as .eml) or one of its attachments in UwUDocs; throws with the server's reason. */
+  /** Files a mail (as .eml) or one of its attachments in the connected service; throws with the server's reason. */
   sendToUwuDocs(target: UwuDocsTarget): Promise<void>;
 
   /** Whether the account may have a profile picture here, and what the server allows; null without. */

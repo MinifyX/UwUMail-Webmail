@@ -16,7 +16,6 @@ import { SearchHelp } from "../mail/SearchHelp";
 import { useNewMailHops } from "../mail/MailboxNav";
 import { focusSearch, SEARCH_INPUT_ID } from "./search";
 import { SECTIONS, useAvailableSections } from "./sections";
-import { openCapture } from "../space/state";
 
 /** ⌘K goes to the search everywhere, ⌘⇧K opens the command palette. */
 export function useFrameHotkeys() {
@@ -199,20 +198,11 @@ export function GlobalSearch({ className, autoFocus }: { className?: string; aut
 export function TopBar() {
   const { t } = useT();
   const openCompose = useUi((s) => s.openCompose);
-  const space = useAvailableSections().includes("space");
   return (
     <header className="grid h-14 shrink-0 grid-cols-[1fr_minmax(0,520px)_1fr] items-center gap-3 pr-3">
       <span aria-hidden />
       <GlobalSearch className="w-full" />
-      <div className="flex justify-end gap-2">
-        {space && (
-          <IconButton
-            icon={ICONS.note}
-            label={t("space.capture")}
-            title={`${t("space.capture")} (Q)`}
-            onClick={openCapture}
-          />
-        )}
+      <div className="flex justify-end">
         <Button variant="primary" icon={ICONS.compose} onClick={() => openCompose({ mode: "new" })}>
           {t("nav.compose")}
         </Button>
@@ -225,8 +215,8 @@ type PhoneTab = "inbox" | "folders" | AppSection | "more";
 
 function useActiveTab(): PhoneTab {
   return useUi((s) =>
-    // Parcels, receipts and News have no tab of their own; they open from "More".
-    s.moreOpen || s.section === "shipments" || s.section === "receipts" || s.section === "news" || s.section === "space"
+    // Parcels and News have no tab of their own; they open from "More".
+    s.moreOpen || s.section === "shipments" || s.section === "news"
       ? "more"
       : s.section !== "mail"
         ? s.section
@@ -324,12 +314,8 @@ export function MoreScreen() {
   const ui = useUi.getState();
   const sections = useAvailableSections();
   const rows: { label: string; run: () => void }[] = [
-    ...(sections.includes("space") ? [{ label: t("nav.section.space"), run: () => ui.setSection("space") }] : []),
     ...(sections.includes("shipments")
       ? [{ label: t("nav.section.shipments"), run: () => ui.setSection("shipments") }]
-      : []),
-    ...(sections.includes("receipts")
-      ? [{ label: t("nav.section.receipts"), run: () => ui.setSection("receipts") }]
       : []),
     ...(sections.includes("news") ? [{ label: t("nav.section.news"), run: () => ui.setSection("news") }] : []),
     { label: t("nav.settings"), run: () => ui.openSettings() },

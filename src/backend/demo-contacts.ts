@@ -4,10 +4,17 @@
 import { parseDay } from "@/lib/birthdays";
 import { BackendError } from "./backend";
 import { demoPortrait } from "./demo-pictures";
-import { demoPrmSeed, dueDay, EMPTY_PRM, EMPTY_PROFILE, seededPrm } from "./demo-prm";
-import type { AddressBookInfo, Contact, ContactInput, ContactPrivate, ContactRecord } from "./types";
+import type { AddressBookInfo, Contact, ContactInput, ContactProfile, ContactRecord } from "./types";
 
 type Lang = "de" | "en";
+
+const EMPTY_PROFILE: ContactProfile = {
+  nicknames: [],
+  pronouns: null,
+  socialProfiles: [],
+  websites: [],
+  department: null,
+};
 
 function sampleBooks(lang: Lang, accountId: string): AddressBookInfo[] {
   return [
@@ -24,11 +31,6 @@ function sampleBooks(lang: Lang, accountId: string): AddressBookInfo[] {
 }
 
 function sampleContacts(lang: Lang, accountId: string): ContactRecord[] {
-  const seed = demoPrmSeed(lang);
-  return plainContacts(lang, accountId).map((contact) => ({ ...contact, ...seededPrm(seed[contact.id]) }));
-}
-
-function plainContacts(lang: Lang, accountId: string): ContactRecord[] {
   const de = lang === "de";
   const person = (patch: Partial<ContactRecord> & Pick<ContactRecord, "id" | "given" | "surname">): ContactRecord => ({
     accountId,
@@ -67,6 +69,13 @@ function plainContacts(lang: Lang, accountId: string): ContactRecord[] {
       anniversary: "2021-06-12",
       reminders: [{ daysBefore: 1, time: "09:00" }],
       note: de ? "Mag Hafermilch und lange Spaziergänge." : "Likes oat milk and long walks.",
+      profile: {
+        ...EMPTY_PROFILE,
+        nicknames: ["Len"],
+        pronouns: de ? "sie/ihr" : "she/her",
+        socialProfiles: [{ service: "Mastodon", user: "@leni@social.example", uri: "https://social.example/@leni" }],
+        websites: ["https://leni.example"],
+      },
       photo: demoPortrait("#cdeee0", "#7a4a2a", "#2f9e77"),
     }),
     person({
@@ -211,7 +220,6 @@ export class DemoContacts {
       photo: input.photo !== undefined ? input.photo : (before?.photo ?? null),
       isGroup: false,
       profile: structuredClone(input.profile ?? before?.profile ?? EMPTY_PROFILE),
-      prm: { ...(before?.prm ?? EMPTY_PRM), ...structuredClone(input.prm ?? {}) },
     };
   }
 
@@ -270,7 +278,6 @@ export class DemoContacts {
       photo: null,
       isGroup: false,
       profile: EMPTY_PROFILE,
-      prm: EMPTY_PRM,
     });
     this.changed();
     return id;
@@ -278,33 +285,6 @@ export class DemoContacts {
 
   exists(id: string): boolean {
     return this.list.some((contact) => contact.id === id);
-  }
-
-  /** The private part only, like `updateContactPrivate`. */
-  updatePrivate(id: string, patch: Partial<Pick<ContactPrivate, "favorite" | "archived" | "stayInTouchDays">>) {
-    if (!this.exists(id)) throw new BackendError("not_found", "This contact is gone.");
-    this.list = this.list.map((contact) => {
-      if (contact.id !== id) return contact;
-      const prm = { ...(contact.prm ?? EMPTY_PRM), ...patch };
-      return { ...contact, prm: { ...prm, stayInTouchDue: dueDay(prm) } };
-    });
-    this.changed();
-  }
-
-  /** A contact on `date` (an activity, a mail); the last contact moves when it is newer. */
-  touched(
-    id: string,
-    date: string,
-    source: "mail" | "event" | "activity" | "channel" = "activity",
-    channelId?: string,
-  ) {
-    this.list = this.list.map((contact) => {
-      if (contact.id !== id) return contact;
-      const before = contact.prm ?? EMPTY_PRM;
-      if (before.lastContact && before.lastContact.date >= date) return contact;
-      const prm = { ...before, lastContact: { date, source, ...(channelId ? { channelId } : {}) } };
-      return { ...contact, prm: { ...prm, stayInTouchDue: dueDay(prm) } };
-    });
   }
 
   deleteContact(id: string) {

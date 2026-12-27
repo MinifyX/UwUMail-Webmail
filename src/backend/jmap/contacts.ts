@@ -17,10 +17,8 @@ import type {
   ContactKind,
   ContactPhone,
   ContactPostal,
-  ContactPrm,
   ContactProfile,
   ContactRecord,
-  HowMet,
 } from "../types";
 
 export interface JmapAddressBook {
@@ -53,24 +51,11 @@ export const CARD_PROPERTIES = [
   "anniversaries",
   "notes",
   "media",
-  "uwuReminders",
-];
-
-/** What the PRM adds, asked for only with `urn:uwumail:jmap:prm` (an older server refuses them). */
-export const PRM_CARD_PROPERTIES = [
   "nicknames",
   "speakToAs",
   "onlineServices",
   "links",
-  "uwuFavorite",
-  "uwuArchived",
-  "uwuTags",
-  "uwuStayInTouchDays",
-  "uwuHowMet",
-  "uwuFood",
-  "uwuLastContact",
-  "uwuStayInTouchDue",
-  "uwuVcardBlobId",
+  "uwuReminders",
 ];
 
 const isObject = (value: unknown): value is Json =>
@@ -278,7 +263,7 @@ export function toContactRecord(card: JmapCard, accountId: string): ContactRecor
     note: firstText(card.notes, "note")?.value ?? "",
     photo: photoOf(card),
     isGroup: card.kind === "group",
-    ...("uwuFavorite" in card ? { profile: profileOf(card), prm: prmOf(card) } : {}),
+    profile: profileOf(card),
   };
 }
 
@@ -308,67 +293,40 @@ function profileOf(card: Json): ContactProfile {
   };
 }
 
-function howMetOf(value: unknown): HowMet | null {
-  if (!isObject(value)) return null;
-  return {
-    date: nullableText(value.date),
-    context: nullableText(value.context),
-    introducedBy: nullableText(value.introducedBy),
-    introducedByName: nullableText(value.introducedByName),
-  };
+/**
+ * The map holding `wanted`. The editor's plain values have no ids: each goes on from the entry with
+ * the same values, else from the one in its place, so its key and what the editor doesn't show stay.
+ */
+function matchedMap(original: unknown, wanted: Record<string, string>[], prefix: string): Json | null {
+  const before = entries(original);
+  const taken = new Set(before.map(([key]) => key));
+  const left = new Map(before);
+  const matches = wanted.map((item) => {
+    const same = [...left].find(([, entry]) =>
+      Object.entries(item).every(([name, value]) => text(entry[name]) === value),
+    );
+    if (same) left.delete(same[0]);
+    return same;
+  });
+  const shown = before.filter(([, entry]) => Object.keys(wanted[0] ?? {}).some((name) => text(entry[name])));
+  const out = wanted.map((item, index): [string, Json] => {
+    const place = shown[index];
+    const match = matches[index] ?? (place && left.delete(place[0]) ? place : undefined);
+    const merged = Object.entries({ ...match?.[1], ...item }).filter(([name, value]) => !(name in item) || value);
+    return [match?.[0] ?? freeKey(taken, prefix), Object.fromEntries(merged)];
+  });
+  return out.length > 0 ? Object.fromEntries(out) : null;
 }
 
-function prmOf(card: Json): ContactPrm {
-  const last = card.uwuLastContact;
-  const source = isObject(last) ? text(last.source) : "";
-  return {
-    favorite: card.uwuFavorite === true,
-    archived: card.uwuArchived === true,
-    tags: Array.isArray(card.uwuTags) ? card.uwuTags.filter((tag): tag is string => typeof tag === "string") : [],
-    stayInTouchDays: typeof card.uwuStayInTouchDays === "number" ? card.uwuStayInTouchDays : null,
-    howMet: howMetOf(card.uwuHowMet),
-    food: nullableText(card.uwuFood),
-    lastContact:
-      isObject(last) && typeof last.date === "string" && ["mail", "event", "activity", "channel"].includes(source)
-        ? {
-            date: last.date,
-            source: source as "mail" | "event" | "activity" | "channel",
-            ...(source === "channel" && typeof last.channelId === "string" ? { channelId: last.channelId } : {}),
-          }
-        : null,
-    stayInTouchDue: nullableText(card.uwuStayInTouchDue),
-    vcardBlobId: nullableText(card.uwuVcardBlobId),
-  };
-}
-
-/** The tags as the server takes them: trimmed, without empty ones or doubles, at most 50. */
-export function cleanTags(tags: string[]): string[] {
-  return [...new Set(tags.map((tag) => tag.trim().slice(0, 64)).filter(Boolean))].slice(0, 50);
-}
-
-/** How we met as the server takes it: null when nothing is said, one introducer at most. */
-export function cleanHowMet(howMet: HowMet | null): HowMet | null {
-  if (!howMet) return null;
-  const clean = {
-    date: howMet.date?.trim() || null,
-    context: howMet.context?.trim() || null,
-    introducedBy: howMet.introducedBy || null,
-    introducedByName: howMet.introducedBy ? null : howMet.introducedByName?.trim() || null,
-  };
-  return Object.values(clean).some(Boolean) ? clean : null;
-}
-
-const numbered = (prefix: string, list: Json[]): Json | null =>
-  list.length > 0 ? Object.fromEntries(list.map((entry, index) => [`${prefix}${index + 1}`, entry])) : null;
-
-/** The vCard fields of the PRM into a create (`card` is {}) or a patch of `card`. */
+/** Nicknames, pronouns, profiles, websites and department into a create (`card` is {}) or a patch of `card`. */
 function profilePatch(patch: Json, card: Json, profile: ContactProfile) {
   const before = profileOf(card);
   const nicknames = profile.nicknames.map((name) => name.trim()).filter(Boolean);
   if (!same(nicknames, before.nicknames))
-    patch.nicknames = numbered(
-      "n",
+    patch.nicknames = matchedMap(
+      card.nicknames,
       nicknames.map((name) => ({ name })),
+      "n",
     );
   const pronouns = profile.pronouns?.trim() || null;
   if (pronouns !== before.pronouns) {
@@ -379,17 +337,13 @@ function profilePatch(patch: Json, card: Json, profile: ContactProfile) {
   const social = profile.socialProfiles
     .map((entry) => ({ service: entry.service.trim(), user: entry.user.trim(), uri: entry.uri.trim() }))
     .filter((entry) => entry.user || entry.uri);
-  if (!same(social, before.socialProfiles)) {
-    patch.onlineServices = numbered(
-      "s",
-      social.map((entry) => Object.fromEntries(Object.entries(entry).filter(([, value]) => value))),
-    );
-  }
+  if (!same(social, before.socialProfiles)) patch.onlineServices = matchedMap(card.onlineServices, social, "s");
   const websites = profile.websites.map((uri) => uri.trim()).filter(Boolean);
   if (!same(websites, before.websites))
-    patch.links = numbered(
-      "l",
+    patch.links = matchedMap(
+      card.links,
       websites.map((uri) => ({ uri })),
+      "l",
     );
   const department = profile.department?.trim() || null;
   if (department !== before.department) {
@@ -405,7 +359,14 @@ function profilePatch(patch: Json, card: Json, profile: ContactProfile) {
     } else if (org && patch[`organizations/${segment(org[0])}`] === null) {
       if (units) patch[`organizations/${segment(org[0])}`] = { units };
     } else if (org) {
-      patch[`organizations/${segment(org[0])}/units`] = units;
+      const key = `organizations/${segment(org[0])}`;
+      const name = `${key}/name` in patch ? patch[`${key}/name`] : org[1].name;
+      if (units || name) patch[`${key}/units`] = units;
+      else {
+        // Neither company nor department is left.
+        delete patch[`${key}/name`];
+        patch[key] = null;
+      }
     } else if (units) {
       patch.organizations = { o1: { units } };
     }
@@ -607,8 +568,12 @@ function singleText(patch: Json, card: Json, property: string, field: string, va
   const wanted = value.trim();
   if ((first?.value ?? "") === wanted) return;
   if (first && wanted) patch[`${property}/${segment(first.key)}/${field}`] = wanted;
-  else if (first) patch[`${property}/${segment(first.key)}`] = null;
-  else if (isObject(card[property])) patch[`${property}/${prefix}1`] = { [field]: wanted };
+  else if (first) {
+    // A department stays without its company.
+    const units = entries(card[property])[0]![1].units;
+    const only = Array.isArray(units) && units.length > 0 ? `/${field}` : "";
+    patch[`${property}/${segment(first.key)}${only}`] = null;
+  } else if (isObject(card[property])) patch[`${property}/${prefix}1`] = { [field]: wanted };
   else patch[property] = { [`${prefix}1`]: { [field]: wanted } };
 }
 
@@ -683,7 +648,6 @@ export function cardFromInput(input: ContactInput): Json {
     profilePatch(patch, {}, input.profile);
     for (const [key, value] of Object.entries(patch)) if (value !== null) card[key] = value;
   }
-  if (input.prm) Object.assign(card, privatePatch({}, input.prm));
   return card;
 }
 
@@ -737,18 +701,5 @@ export function patchFromInput(card: JmapCard, input: ContactInput): Json {
     patch.addressBookIds = { [input.addressBookId]: true };
   }
   if (input.profile) profilePatch(patch, card, input.profile);
-  if (input.prm) Object.assign(patch, privatePatch(card, input.prm));
-  return patch;
-}
-
-/** The `uwu*` keys the editor changed; an empty card for a new one. */
-function privatePatch(card: Json, wanted: NonNullable<ContactInput["prm"]>): Json {
-  const patch: Json = {};
-  const tags = cleanTags(wanted.tags);
-  if (!same(tags, Array.isArray(card.uwuTags) ? card.uwuTags : [])) patch.uwuTags = tags;
-  const howMet = cleanHowMet(wanted.howMet);
-  if (!same(howMet, howMetOf(card.uwuHowMet))) patch.uwuHowMet = howMet;
-  const food = wanted.food?.trim() || null;
-  if (food !== nullableText(card.uwuFood)) patch.uwuFood = food;
   return patch;
 }

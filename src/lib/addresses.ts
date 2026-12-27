@@ -8,6 +8,15 @@ export interface AddressRow {
   addresses: Address[];
 }
 
+/** Every address once, whatever its case; the first one stays. */
+export function uniqueAddresses(addresses: Address[]): Address[] {
+  const seen = new Set<string>();
+  return addresses.filter(({ email }) => {
+    const key = email.toLowerCase();
+    return !seen.has(key) && !!seen.add(key);
+  });
+}
+
 const sameAddresses = (a: Address[], b: Address[]) => {
   const key = (list: Address[]) =>
     list

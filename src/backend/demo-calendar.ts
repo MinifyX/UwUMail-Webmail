@@ -51,8 +51,6 @@ interface DemoEvent {
   invitation?: Invitation;
   /** People the demo invited to its own event, with their answers. */
   guests?: { name: string; email: string; status: ParticipationStatus }[];
-  /** Written from a contact (the PRM); read-only. */
-  prm?: CalendarOccurrence["prm"];
 }
 
 /** Occurrence ids of a series: the event's id and the occurrence's original start. */
@@ -68,7 +66,6 @@ function sampleCalendars(lang: Lang, accountId: string): CalendarInfo[] {
       color: "#ff4d8d",
       isDefault: true,
       sortOrder: 0,
-      // The demo's Space reads "today" on the device.
       timeZone: deviceTimeZone(),
     },
     { ...base, id: "cal-studio", name: "Studio", color: "#8b5cf6", isDefault: false, sortOrder: 1 },
@@ -202,14 +199,6 @@ function sampleEvents(lang: Lang): DemoEvent[] {
       end: withClock(addDays(today, 8), "00:00"),
     }),
     event({
-      id: "ev-prm-photos",
-      title: de ? "Fotos vom Ausflug schicken · Leni" : "Send the trip photos · Leni",
-      allDay: true,
-      start: withClock(addDays(today, 5), "00:00"),
-      end: withClock(addDays(today, 6), "00:00"),
-      prm: { kind: "reminder", contactId: "contact-leni" },
-    }),
-    event({
       id: "ev-birthday",
       title: de ? "Geburtstag Leni" : "Leni's birthday",
       allDay: true,
@@ -311,12 +300,6 @@ export class DemoCalendar {
   }
 
   /** Takes an event away for good (a birthday that went into a contact). */
-  /** An event's title and start, for a Space link to it. */
-  event(eventId: string): { title: string; start: string } | null {
-    const event = this.events.find((e) => e.id === eventId);
-    return event ? { title: event.title, start: event.start } : null;
-  }
-
   removeEvent(eventId: string) {
     this.events = this.events.filter((event) => event.id !== eventId);
     this.changed();
@@ -458,8 +441,7 @@ export class DemoCalendar {
         timeZone: null,
         recurrence: event.recurrence ? structuredClone(event.recurrence) : null,
         recurrenceEditable: true,
-        readOnly: !colors.get(event.calendarId)!.mayWrite || event.invitation !== undefined || !!event.prm,
-        prm: event.prm ?? null,
+        readOnly: !colors.get(event.calendarId)!.mayWrite || event.invitation !== undefined,
         color: null,
         invitation: event.invitation ? { ...event.invitation } : null,
         participants: this.participantsOf(event),
