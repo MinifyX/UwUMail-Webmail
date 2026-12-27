@@ -31,8 +31,6 @@
     "appearanceRemembered": "Begrepen, dat onthoud ik voor {{email}} ✿",
     "remoteTrustedAddress": "Begrepen, afbeeldingen van {{email}} mogen nu binnenkomen ✿",
     "remoteTrustedDomain": "Begrepen, afbeeldingen van {{domain}} mogen nu binnenkomen ✿",
-    "remoteUntrustedAddress": "Oké, afbeeldingen van {{email}} blijven weer buiten (｀・ω・´)",
-    "remoteUntrustedDomain": "Oké, afbeeldingen van {{domain}} blijven weer buiten (｀・ω・´)",
     "error": {
       "title": "Ik ben in de kabel verstrikt geraakt (╥﹏╥)",
       "body": "Dit bericht is niet doorgekomen. Probeer het zo nog eens."

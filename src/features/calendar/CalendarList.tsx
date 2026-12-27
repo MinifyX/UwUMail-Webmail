@@ -15,7 +15,6 @@ import { BirthdayHint, BirthdayImportDialog, useBirthdayImportAvailable } from "
 import { CALENDAR_COLORS, DEFAULT_COLOR } from "./format";
 import { useCalendars } from "./useCalendarData";
 
-
 /** The calendars with their colours: tick to show or hide, "…" to rename, recolour, delete. */
 export function CalendarList() {
   const { t } = useT();

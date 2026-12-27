@@ -31,8 +31,6 @@
     "appearanceRemembered": "好的，我会为 {{email}} 记住这个设置 ✿",
     "remoteTrustedAddress": "好的，来自 {{email}} 的图片现在可以进来啦 ✿",
     "remoteTrustedDomain": "好的，来自 {{domain}} 的图片现在可以进来啦 ✿",
-    "remoteUntrustedAddress": "好吧，来自 {{email}} 的图片又要待在外面了 (｀・ω・´)",
-    "remoteUntrustedDomain": "好吧，来自 {{domain}} 的图片又要待在外面了 (｀・ω・´)",
     "error": {
       "title": "我被网线缠住了 (╥﹏╥)",
       "body": "这封邮件没能送到。稍等一下再试试吧。"

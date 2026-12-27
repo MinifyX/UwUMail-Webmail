@@ -85,7 +85,7 @@ export function SignatureEditor({
         />
       )}
       <div className="overflow-hidden rounded-xl border border-line">
-        <div className="flex items-center gap-1 border-b border-hairline bg-canvas px-1.5 py-1">
+        <div className="flex flex-wrap items-center gap-1 border-b border-hairline bg-canvas px-1.5 py-1">
           <IconButton
             icon={ICONS.bold}
             size="sm"

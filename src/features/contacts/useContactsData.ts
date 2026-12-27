@@ -26,7 +26,6 @@ export function useContacts() {
   return useQuery({ queryKey: queryKeys.contacts, queryFn: () => backend().contacts(), enabled: available });
 }
 
-
 /** Saving and deleting contacts, with the toasts and the refresh after each. */
 export function useContactActions() {
   const client = useQueryClient();

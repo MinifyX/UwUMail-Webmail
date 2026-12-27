@@ -55,7 +55,6 @@ export function useOccurrences(days: DateKey[]) {
   });
 }
 
-
 /** Creating, changing and deleting events, with the toasts and the refresh after each. */
 export function useEventActions() {
   const client = useQueryClient();

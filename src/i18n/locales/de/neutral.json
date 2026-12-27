@@ -57,8 +57,6 @@
         "body": "Sobald die Verbindung wieder da ist, erscheinen hier deine Mails."
       }
     },
-    "count_one": "{{count}} Mail",
-    "count_other": "{{count}} Mails",
     "selected_one": "{{count}} ausgewählt",
     "selected_other": "{{count}} ausgewählt",
     "clearSelection": "Auswahl aufheben",
@@ -97,11 +95,7 @@
     "remoteTrustDomain": "Von allen Adressen bei {{domain}}",
     "remoteTrustedAddress": "Bilder von {{email}} werden ab jetzt geladen",
     "remoteTrustedDomain": "Bilder von {{domain}} werden ab jetzt geladen",
-    "remoteLoadingAddress": "Bilder werden geladen, weil {{email}} auf deiner Liste steht",
-    "remoteLoadingDomain": "Bilder werden geladen, weil {{domain}} auf deiner Liste steht",
     "remoteUntrust": "Nicht mehr",
-    "remoteUntrustedAddress": "Bilder von {{email}} sind wieder blockiert",
-    "remoteUntrustedDomain": "Bilder von {{domain}} sind wieder blockiert",
     "showQuote": "Zitat anzeigen ({{count}} Zeilen)",
     "remoteProgress": "Bilder werden geladen {{done}}/{{total}}",
     "attachments_one": "{{count}} Anhang",
@@ -217,7 +211,6 @@
     "draftDiscarded": "Entwurf verworfen",
     "draftOpenFailed": "Der Entwurf konnte nicht geöffnet werden. {{reason}}",
     "draftGone": "In dieser Unterhaltung liegt kein Entwurf mehr.",
-    "open": "Öffnen",
     "movedCount_one": "{{count}} Mail nach „{{folder}}“ verschoben",
     "movedCount_other": "{{count}} Mails nach „{{folder}}“ verschoben",
     "markedSpam": "Als Spam markiert",
@@ -587,7 +580,6 @@
     },
     "more": "Mehr",
     "actions": "Aktionen",
-    "replyAllShort": "Allen",
     "reader": {
       "label": "Label",
       "previous": "Vorherige Mail",
@@ -913,7 +905,7 @@
       "times_other": "{{count}}-mal"
     },
     "problem": {
-      "end": "Das Ende muss nach dem Beginn liegen.",
+      "end": "Das Ende darf nicht vor dem Beginn liegen.",
       "repeat": "Prüf die Wiederholung: Abstand, Tage und Ende.",
       "name": "Gib dem Kalender einen Namen."
     },
@@ -1035,7 +1027,6 @@
     "locality": "Ort",
     "country": "Land",
     "birthday": "Geburtstag",
-    "birthdayWithoutYear": "{{date}}, ohne Jahr",
     "clearBirthday": "Geburtstag entfernen",
     "addressBook": "Adressbuch",
     "note": "Notiz",
@@ -1797,7 +1788,6 @@
     },
     "group": {
       "on": "Nach Labels gruppieren",
-      "off": "Nicht mehr nach Labels gruppieren",
       "none": "Ohne Label"
     },
     "quick": {
@@ -2632,6 +2622,12 @@
     "failed": "Konnte nicht in {{service}} abgelegt werden: {{reason}}",
     "error": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
     "alreadyFiled": "Liegt schon in {{service}}",
-    "fileAgain": "Trotzdem erneut ablegen"
+    "fileAgain": "Trotzdem erneut ablegen",
+    "newAddress": "Neue Adresse",
+    "saveAddress": "Adresse speichern",
+    "saved": "Adresse gespeichert",
+    "disconnectTitle": "Von {{service}} trennen?",
+    "disconnectConfirm": "UwUMail legt dann nichts mehr in {{service}} ab. Schon abgelegte Dokumente bleiben dort.",
+    "disconnected": "Von {{service}} getrennt"
   }
 }

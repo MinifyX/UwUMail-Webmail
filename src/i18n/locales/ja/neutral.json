@@ -57,7 +57,6 @@
         "body": "接続が戻るとメールがここに表示されます。"
       }
     },
-    "count_other": "{{count}} 件のメール",
     "selected_other": "{{count}} 件を選択中",
     "clearSelection": "選択を解除",
     "filterMenu": "フィルターと表示",
@@ -95,11 +94,7 @@
     "remoteTrustDomain": "{{domain}} のすべてのアドレスから",
     "remoteTrustedAddress": "今後は {{email}} からの画像を読み込みます",
     "remoteTrustedDomain": "今後は {{domain}} からの画像を読み込みます",
-    "remoteLoadingAddress": "{{email}} がリストにあるため、画像を読み込んでいます",
-    "remoteLoadingDomain": "{{domain}} がリストにあるため、画像を読み込んでいます",
     "remoteUntrust": "やめる",
-    "remoteUntrustedAddress": "{{email}} からの画像は再びブロックされます",
-    "remoteUntrustedDomain": "{{domain}} からの画像は再びブロックされます",
     "showQuote": "引用を表示（{{count}} 行）",
     "remoteProgress": "画像を読み込み中 {{done}}/{{total}}",
     "attachments_other": "添付ファイル {{count}} 件",
@@ -212,7 +207,6 @@
     "draftDiscarded": "下書きを破棄しました",
     "draftOpenFailed": "下書きを開けませんでした。{{reason}}",
     "draftGone": "このスレッドには下書きが残っていません。",
-    "open": "開く",
     "movedCount_other": "{{count}} 件のメールを「{{folder}}」に移動しました",
     "markedSpam": "迷惑メールとしてマークしました",
     "markedNotSpam": "受信トレイに戻しました",
@@ -576,7 +570,6 @@
     },
     "more": "その他",
     "actions": "操作",
-    "replyAllShort": "全員",
     "reader": {
       "label": "ラベル",
       "previous": "前のメール",
@@ -886,7 +879,7 @@
       "times_other": "{{count}} 回"
     },
     "problem": {
-      "end": "終了は開始より後にしてください。",
+      "end": "終了は開始より前にできません。",
       "repeat": "繰り返しの間隔、曜日、終了を確認してください。",
       "name": "カレンダーに名前を付けてください。"
     },
@@ -1000,7 +993,6 @@
     "locality": "市区町村",
     "country": "国",
     "birthday": "誕生日",
-    "birthdayWithoutYear": "{{date}}（年なし）",
     "clearBirthday": "誕生日を削除",
     "addressBook": "アドレス帳",
     "note": "メモ",
@@ -1737,7 +1729,6 @@
     },
     "group": {
       "on": "ラベルごとにまとめる",
-      "off": "ラベルごとのまとめをやめる",
       "none": "ラベルなし"
     },
     "quick": {
@@ -2543,6 +2534,12 @@
     "failed": "{{service}} に保管できませんでした: {{reason}}",
     "error": "うまくいきませんでした。もう一度お試しください。",
     "alreadyFiled": "すでに {{service}} に保管されています",
-    "fileAgain": "もう一度保管"
+    "fileAgain": "もう一度保管",
+    "newAddress": "新しいアドレス",
+    "saveAddress": "アドレスを保存",
+    "saved": "アドレスを保存しました",
+    "disconnectTitle": "{{service}} との接続を解除しますか？",
+    "disconnectConfirm": "以後、UwUMail は {{service}} に保存しません。保存済みの文書はそのまま残ります。",
+    "disconnected": "{{service}} との接続を解除しました"
   }
 }

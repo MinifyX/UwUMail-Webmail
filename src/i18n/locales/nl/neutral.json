@@ -57,8 +57,6 @@
         "body": "Je mail verschijnt hier zodra de verbinding terug is."
       }
     },
-    "count_one": "{{count}} bericht",
-    "count_other": "{{count}} berichten",
     "selected_one": "{{count}} geselecteerd",
     "selected_other": "{{count}} geselecteerd",
     "clearSelection": "Selectie opheffen",
@@ -97,11 +95,7 @@
     "remoteTrustDomain": "Van elk adres bij {{domain}}",
     "remoteTrustedAddress": "Afbeeldingen van {{email}} worden voortaan geladen",
     "remoteTrustedDomain": "Afbeeldingen van {{domain}} worden voortaan geladen",
-    "remoteLoadingAddress": "Afbeeldingen worden geladen omdat {{email}} op je lijst staat",
-    "remoteLoadingDomain": "Afbeeldingen worden geladen omdat {{domain}} op je lijst staat",
     "remoteUntrust": "Stoppen",
-    "remoteUntrustedAddress": "Afbeeldingen van {{email}} worden weer geblokkeerd",
-    "remoteUntrustedDomain": "Afbeeldingen van {{domain}} worden weer geblokkeerd",
     "showQuote": "Citaat tonen ({{count}} regels)",
     "remoteProgress": "Afbeeldingen laden {{done}}/{{total}}",
     "attachments_one": "{{count}} bijlage",
@@ -217,7 +211,6 @@
     "draftDiscarded": "Concept weggegooid",
     "draftOpenFailed": "Het concept kon niet worden geopend. {{reason}}",
     "draftGone": "Er is geen concept meer in dit gesprek.",
-    "open": "Openen",
     "movedCount_one": "{{count}} mail verplaatst naar “{{folder}}”",
     "movedCount_other": "{{count}} mails verplaatst naar “{{folder}}”",
     "markedSpam": "Gemarkeerd als spam",
@@ -587,7 +580,6 @@
     },
     "more": "Meer",
     "actions": "Acties",
-    "replyAllShort": "Allen",
     "reader": {
       "label": "Label",
       "previous": "Vorige mail",
@@ -913,7 +905,7 @@
       "times_other": "{{count}} keer"
     },
     "problem": {
-      "end": "Het einde moet na het begin liggen.",
+      "end": "Het einde mag niet vóór het begin liggen.",
       "repeat": "Controleer de herhaling: interval, dagen en einde.",
       "name": "Geef de agenda een naam."
     },
@@ -1035,7 +1027,6 @@
     "locality": "Plaats",
     "country": "Land",
     "birthday": "Verjaardag",
-    "birthdayWithoutYear": "{{date}}, zonder jaar",
     "clearBirthday": "Verjaardag verwijderen",
     "addressBook": "Adresboek",
     "note": "Notitie",
@@ -1797,7 +1788,6 @@
     },
     "group": {
       "on": "Groeperen op label",
-      "off": "Niet meer groeperen op label",
       "none": "Zonder label"
     },
     "quick": {
@@ -2632,6 +2622,12 @@
     "failed": "Archiveren in {{service}} is mislukt: {{reason}}",
     "error": "Dat is niet gelukt. Probeer het opnieuw.",
     "alreadyFiled": "Staat al in {{service}}",
-    "fileAgain": "Toch opnieuw archiveren"
+    "fileAgain": "Toch opnieuw archiveren",
+    "newAddress": "Nieuw adres",
+    "saveAddress": "Adres opslaan",
+    "saved": "Adres opgeslagen",
+    "disconnectTitle": "Ontkoppelen van {{service}}?",
+    "disconnectConfirm": "UwUMail archiveert dan niets meer in {{service}}. Al gearchiveerde documenten blijven daar.",
+    "disconnected": "Ontkoppeld van {{service}}"
   }
 }

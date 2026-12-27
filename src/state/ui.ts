@@ -74,9 +74,6 @@ export type SettingsSection =
   | "assistant"
   | "news"
   | "uwudocs"
-  | "templates"
-  | "security"
-  | "accounts"
   | "about";
 
 /** The parts of the app the switch at the top of the sidebar leads to. */

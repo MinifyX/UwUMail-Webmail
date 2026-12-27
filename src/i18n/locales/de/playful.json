@@ -31,8 +31,6 @@
     "appearanceRemembered": "Merk ich mir für {{email}} ✿",
     "remoteTrustedAddress": "Merk ich mir: Bilder von {{email}} dürfen rein ✿",
     "remoteTrustedDomain": "Merk ich mir: Bilder von {{domain}} dürfen rein ✿",
-    "remoteUntrustedAddress": "Okay, Bilder von {{email}} bleiben wieder draußen (｀・ω・´)",
-    "remoteUntrustedDomain": "Okay, Bilder von {{domain}} bleiben wieder draußen (｀・ω・´)",
     "error": {
       "title": "Ich hab mich im Kabel verheddert (╥﹏╥)",
       "body": "Die Mail kam nicht durch. Versuch es gleich nochmal."

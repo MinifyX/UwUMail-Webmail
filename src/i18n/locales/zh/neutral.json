@@ -57,7 +57,6 @@
         "body": "连接恢复后，你的邮件会显示在这里。"
       }
     },
-    "count_other": "{{count}} 封邮件",
     "selected_other": "已选择 {{count}} 项",
     "clearSelection": "取消选择",
     "filterMenu": "筛选和视图",
@@ -95,11 +94,7 @@
     "remoteTrustDomain": "来自 {{domain}} 的所有地址",
     "remoteTrustedAddress": "今后将加载来自 {{email}} 的图片",
     "remoteTrustedDomain": "今后将加载来自 {{domain}} 的图片",
-    "remoteLoadingAddress": "已加载图片，因为 {{email}} 在你的列表中",
-    "remoteLoadingDomain": "已加载图片，因为 {{domain}} 在你的列表中",
     "remoteUntrust": "停止",
-    "remoteUntrustedAddress": "来自 {{email}} 的图片已重新被阻止",
-    "remoteUntrustedDomain": "来自 {{domain}} 的图片已重新被阻止",
     "showQuote": "显示引用（{{count}} 行）",
     "remoteProgress": "正在加载图片 {{done}}/{{total}}",
     "attachments_other": "{{count}} 个附件",
@@ -212,7 +207,6 @@
     "draftDiscarded": "草稿已舍弃",
     "draftOpenFailed": "无法打开草稿。{{reason}}",
     "draftGone": "此会话中已没有草稿。",
-    "open": "打开",
     "movedCount_other": "已将 {{count}} 封邮件移至“{{folder}}”",
     "markedSpam": "已标为垃圾邮件",
     "markedNotSpam": "已移回收件箱",
@@ -576,7 +570,6 @@
     },
     "more": "更多",
     "actions": "操作",
-    "replyAllShort": "全部",
     "reader": {
       "label": "标签",
       "previous": "上一封邮件",
@@ -886,7 +879,7 @@
       "times_other": "{{count}} 次"
     },
     "problem": {
-      "end": "结束时间必须晚于开始时间。",
+      "end": "结束时间不能早于开始时间。",
       "repeat": "请检查重复设置：间隔、日期和结束条件。",
       "name": "请为日历命名。"
     },
@@ -1000,7 +993,6 @@
     "locality": "城市",
     "country": "国家/地区",
     "birthday": "生日",
-    "birthdayWithoutYear": "{{date}}（无年份）",
     "clearBirthday": "移除生日",
     "addressBook": "通讯录",
     "note": "备注",
@@ -1737,7 +1729,6 @@
     },
     "group": {
       "on": "按标签分组",
-      "off": "取消按标签分组",
       "none": "无标签"
     },
     "quick": {
@@ -2543,6 +2534,12 @@
     "failed": "无法存入 {{service}}:{{reason}}",
     "error": "操作未成功,请重试。",
     "alreadyFiled": "已存在于 {{service}}",
-    "fileAgain": "仍要再次存入"
+    "fileAgain": "仍要再次存入",
+    "newAddress": "新地址",
+    "saveAddress": "保存地址",
+    "saved": "地址已保存",
+    "disconnectTitle": "断开与 {{service}} 的连接？",
+    "disconnectConfirm": "之后 UwUMail 不再向 {{service}} 归档。已归档的文档会保留在那里。",
+    "disconnected": "已断开与 {{service}} 的连接"
   }
 }

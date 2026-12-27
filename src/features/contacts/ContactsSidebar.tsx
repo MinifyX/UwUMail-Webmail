@@ -14,7 +14,6 @@ import { toast } from "@/state/toasts";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
 
-
 /** Beside the contacts: a new contact and the address books. */
 export function ContactsSidebar({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
   const { t } = useT();

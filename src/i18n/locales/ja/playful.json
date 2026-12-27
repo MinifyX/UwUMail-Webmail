@@ -31,8 +31,6 @@
     "appearanceRemembered": "了解です、{{email}} のことは覚えておきます ✿",
     "remoteTrustedAddress": "了解です、{{email}} からの画像はこれから入れてあげます ✿",
     "remoteTrustedDomain": "了解です、{{domain}} からの画像はこれから入れてあげます ✿",
-    "remoteUntrustedAddress": "わかりました、{{email}} からの画像はまた外で待ってもらいます (｀・ω・´)",
-    "remoteUntrustedDomain": "わかりました、{{domain}} からの画像はまた外で待ってもらいます (｀・ω・´)",
     "error": {
       "title": "ケーブルに絡まっちゃいました (╥﹏╥)",
       "body": "このメールは届きませんでした。少ししてからもう一度お試しください。"

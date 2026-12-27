@@ -57,8 +57,6 @@
         "body": "Your mail shows up here once the connection is back."
       }
     },
-    "count_one": "{{count}} message",
-    "count_other": "{{count}} messages",
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
     "clearSelection": "Clear selection",
@@ -97,11 +95,7 @@
     "remoteTrustDomain": "From every address at {{domain}}",
     "remoteTrustedAddress": "Images from {{email}} will load from now on",
     "remoteTrustedDomain": "Images from {{domain}} will load from now on",
-    "remoteLoadingAddress": "Images load because {{email}} is on your list",
-    "remoteLoadingDomain": "Images load because {{domain}} is on your list",
     "remoteUntrust": "Stop",
-    "remoteUntrustedAddress": "Images from {{email}} are blocked again",
-    "remoteUntrustedDomain": "Images from {{domain}} are blocked again",
     "showQuote": "Show quoted text ({{count}} lines)",
     "remoteProgress": "Loading pictures {{done}}/{{total}}",
     "attachments_one": "{{count}} attachment",
@@ -217,7 +211,6 @@
     "draftDiscarded": "Draft discarded",
     "draftOpenFailed": "The draft couldn't be opened. {{reason}}",
     "draftGone": "There is no draft left in this conversation.",
-    "open": "Open",
     "movedCount_one": "{{count}} mail moved to “{{folder}}”",
     "movedCount_other": "{{count}} mails moved to “{{folder}}”",
     "markedSpam": "Marked as spam",
@@ -587,7 +580,6 @@
     },
     "more": "More",
     "actions": "Actions",
-    "replyAllShort": "All",
     "reader": {
       "label": "Label",
       "previous": "Previous mail",
@@ -913,7 +905,7 @@
       "times_other": "{{count}} times"
     },
     "problem": {
-      "end": "The end has to come after the start.",
+      "end": "The end must not be before the start.",
       "repeat": "Check the repetition: interval, days and end.",
       "name": "Give the calendar a name."
     },
@@ -1035,7 +1027,6 @@
     "locality": "City",
     "country": "Country",
     "birthday": "Birthday",
-    "birthdayWithoutYear": "{{date}}, without year",
     "clearBirthday": "Remove birthday",
     "addressBook": "Address book",
     "note": "Note",
@@ -1797,7 +1788,6 @@
     },
     "group": {
       "on": "Group by label",
-      "off": "Stop grouping by label",
       "none": "No label"
     },
     "quick": {
@@ -2632,6 +2622,12 @@
     "failed": "Couldn't file in {{service}}: {{reason}}",
     "error": "That didn't work. Please try again.",
     "alreadyFiled": "Already filed in {{service}}",
-    "fileAgain": "File again"
+    "fileAgain": "File again",
+    "newAddress": "New address",
+    "saveAddress": "Save address",
+    "saved": "Address saved",
+    "disconnectTitle": "Disconnect from {{service}}?",
+    "disconnectConfirm": "UwUMail then files nothing more in {{service}}. Documents already filed stay there.",
+    "disconnected": "Disconnected from {{service}}"
   }
 }

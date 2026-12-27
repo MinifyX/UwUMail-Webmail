@@ -211,10 +211,23 @@ function TrustedSenders() {
 
 const SWIPE_ACTIONS: SwipeAction[] = ["read", "archive", "spam", "trash", "flag", "none"];
 
-function SwipeSelect({ value, onChange }: { value: SwipeAction; onChange: (value: SwipeAction) => void }) {
+function SwipeSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: SwipeAction;
+  onChange: (value: SwipeAction) => void;
+}) {
   const { t } = useT();
   return (
-    <Select value={value} onChange={(event) => onChange(event.target.value as SwipeAction)} className="max-w-[240px]">
+    <Select
+      aria-label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value as SwipeAction)}
+      className="max-w-[240px]"
+    >
       {SWIPE_ACTIONS.map((action) => (
         <option key={action} value={action}>
           {t(`mobile.swipe.${action}`)}
@@ -331,9 +344,17 @@ function Reading() {
       <ShipmentsSetting />
       {phone && (
         <Row label={t("settings.swipeRight")} description={t("settings.swipeDesc")}>
-          <SwipeSelect value={settings.swipeRight} onChange={(swipeRight) => settings.update({ swipeRight })} />
+          <SwipeSelect
+            label={t("settings.swipeRight")}
+            value={settings.swipeRight}
+            onChange={(swipeRight) => settings.update({ swipeRight })}
+          />
           <p className="pt-1 text-body font-semibold">{t("settings.swipeLeft")}</p>
-          <SwipeSelect value={settings.swipeLeft} onChange={(swipeLeft) => settings.update({ swipeLeft })} />
+          <SwipeSelect
+            label={t("settings.swipeLeft")}
+            value={settings.swipeLeft}
+            onChange={(swipeLeft) => settings.update({ swipeLeft })}
+          />
         </Row>
       )}
     </>

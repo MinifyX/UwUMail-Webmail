@@ -105,7 +105,8 @@ choice made on one device holds on all of them.
   organization ID). After that the message menu files the whole mail (as .eml)
   and the attachment viewer the open attachment; the buttons name the connected
   service. The server sends the files and never hands the token back. Your own
-  mail only, not shared folders.
+  mail only, not shared folders. UwUDocs moved? _New address_ changes it without
+  connecting again.
 
 ## Writing
 

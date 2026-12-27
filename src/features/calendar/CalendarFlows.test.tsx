@@ -135,8 +135,43 @@ describe("calendar flows", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("End time"), { target: { value: "09:00" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
-    expect(await within(dialog).findByText("The end has to come after the start.")).toBeTruthy();
+    expect(await within(dialog).findByText("The end must not be before the start.")).toBeTruthy();
     expect(fake.createEvent).not.toHaveBeenCalled();
+  });
+
+  it("keeps the length and the weekday when the start is emptied and set anew", async () => {
+    renderCalendarParts();
+    act(() => useCalendarUi.getState().openEditor({ occurrence: YOGA }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Starts"), { target: { value: "" } });
+    fireEvent.change(within(dialog).getByLabelText("Starts"), { target: { value: "2026-09-24" } });
+    fireEvent.change(within(dialog).getByLabelText("Start time"), { target: { value: "" } });
+    fireEvent.change(within(dialog).getByLabelText("Start time"), { target: { value: "19:00" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(fake.updateEvent).toHaveBeenCalledTimes(1));
+    expect(fake.updateEvent.mock.calls[0]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          start: "2026-09-24T19:00:00",
+          end: "2026-09-24T20:00:00",
+          recurrence: expect.objectContaining({ byDay: ["th"] }),
+        }),
+      ]),
+    );
+  });
+
+  it("saves an event without a length", async () => {
+    renderCalendarParts();
+    act(() =>
+      useCalendarUi.getState().openEditor({
+        occurrence: null,
+        draft: { start: "2026-09-23T10:00:00", end: "2026-09-23T10:00:00", allDay: false },
+      }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(within(dialog).getByLabelText<HTMLSelectElement>("Calendar").value).toBe("home"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(fake.createEvent).toHaveBeenCalledTimes(1));
   });
 
   it("asks whether only this occurrence or the whole series goes", async () => {
