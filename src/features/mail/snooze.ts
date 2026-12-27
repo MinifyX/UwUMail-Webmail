@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import type { Account, Folder, MailboxView, Message } from "@/backend/types";
 import { i18n, translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { queryKeys, useAccounts, useFolders } from "@/lib/queries";
 import { accountAddress, folderBySyncPath, syncFolderPath } from "@/lib/arrangement";
 import { dueSnoozes, findSnooze, isSnoozedFolder, newSnoozeId, snoozedUntil, toUtc } from "@/lib/snooze";
@@ -15,8 +16,6 @@ import { useUi } from "@/state/ui";
 const CHECK_EVERY_MS = 30_000;
 /** How long a snooze that failed to come back waits before the next try. */
 const RETRY_AFTER_MS = 60_000;
-
-const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function formatSnoozeTime(iso: string): string {
   return new Date(iso).toLocaleString(i18n.language, {
@@ -125,7 +124,7 @@ export function useSnooze() {
         );
         void moveBack(back)
           .then(() => toast(translate("toast.moveUndone")))
-          .catch((error: unknown) => toast(reason(error), "error"))
+          .catch((error: unknown) => toast(errorText(error), "error"))
           .finally(() => void refresh());
       };
       rememberUndo(undo);
@@ -134,13 +133,13 @@ export function useSnooze() {
         action: { label: translate("toast.undo"), run: undo },
       });
     } catch (error) {
-      toast(translate("snooze.failed", { reason: reason(error) }), "error");
+      toast(translate("snooze.failed", { reason: errorText(error) }), "error");
     } finally {
       await refresh();
     }
   };
 
-  /** Brings snoozed mail back now, to where it came from (the inbox when that's unknown). */
+  /** Brings snoozed mail back now, to where it came from (the inbox when that's unknown); resolves whether it did. */
   const unsnooze = async (messages: Message[], threadIds: string[] = []) => {
     try {
       const byFolder = new Map<string, Message[]>();
@@ -168,8 +167,10 @@ export function useSnooze() {
       }
       withoutKeys(done, snoozes);
       toast(translate("snooze.back"), "success");
+      return true;
     } catch (error) {
-      toast(translate("snooze.failed", { reason: reason(error) }), "error");
+      toast(translate("snooze.failed", { reason: errorText(error) }), "error");
+      return false;
     } finally {
       await refresh();
     }

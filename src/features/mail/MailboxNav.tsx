@@ -249,7 +249,7 @@ function FolderItem({ node, accountId, owner }: { node: FolderNode; accountId: s
       const restore = () => showThreads(threadIds);
       const name = folders ? folderDisplayPath(folder, folders, (f) => folderLabel(f, t)) : label;
       void selection.messagesOf(threadIds).then((messages) => {
-        const here = messages.filter((message) => message.accountId === accountId).map((message) => message.id);
+        const here = messages.filter((message) => message.accountId === accountId);
         if (here.length === 0) {
           restore();
           toast(t("move.mixedAccounts"), "error");

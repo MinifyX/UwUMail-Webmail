@@ -15,6 +15,7 @@ import type {
 } from "@/backend/types";
 import { scopeFor, type ListScope } from "@/lib/arrangement";
 import { errorText } from "@/lib/errorText";
+import { movableMessages } from "@/lib/movable";
 import { translate, useT } from "@/i18n";
 import { confirmDeleteForever } from "@/state/deleteForever";
 import { useSettings } from "@/state/settings";
@@ -366,6 +367,12 @@ export function leaveThread(threadId: string) {
   if (useUi.getState().selectedThreadId === threadId) ui.selectThread(null);
 }
 
+/** Closes the reader, unless it shows another conversation by now. */
+export function closeThread(threadId: string) {
+  const ui = useUi.getState();
+  if (ui.selectedThreadId === threadId) ui.selectThread(null);
+}
+
 /**
  * Whether trashing from the list on screen may mean deleting for good, which asks first: in a
  * trash or a shared folder, or in a search.
@@ -447,40 +454,52 @@ export async function trashMail(
 
 /** Actions on messages with cache invalidation and friendly feedback. */
 export function useMessageActions() {
-  const { t } = useT();
-  const client = useQueryClient();
+  return messageActions(useQueryClient());
+}
+
+/** The same outside of React. What fails says so here; the promises resolve whether it worked. */
+export function messageActions(client: QueryClient) {
   const invalidate = () => invalidateMail(client);
 
-  const run = async (action: () => Promise<void>, success?: string) => {
+  const run = async (action: () => Promise<void>) => {
     try {
       await action();
-      if (success) toast(success, "success");
+      return true;
     } catch (error) {
       toast(errorText(error), "error");
       // Undo what the screen already showed; success reloads through the backend's change event.
       await invalidate();
+      return false;
     }
   };
 
   /**
    * Moves mail and offers to put it back (also with "z"). `restore` runs when the move failed or
-   * is undone, e.g. to show the rows the list hid right away.
+   * is undone, e.g. to show the rows the list hid right away. Takes whole conversations, and
+   * leaves in place what `movableMessages` leaves out of them.
    */
   const moveWithUndo = async (
-    ids: string[],
-    move: () => Promise<MovedMessage[]>,
+    messages: Message[],
+    move: (ids: string[]) => Promise<MovedMessage[]>,
     success: string,
     cameo?: CameoName,
     restore?: () => void,
   ) => {
-    hideMessages(client, ids);
+    const folders = client.getQueryData<Folder[]>(queryKeys.folders) ?? [];
+    const moving = movableMessages(messages, folders, useUi.getState().view);
+    hideMessages(
+      client,
+      messages.map((message) => message.id),
+    );
     try {
-      announceMove(await move(), success, invalidate, restore);
+      announceMove(await move(moving.map((message) => message.id)), success, invalidate, restore);
       if (cameo) playNyu(cameo);
+      return true;
     } catch (error) {
       restore?.();
       toast(errorText(error), "error");
       await invalidate();
+      return false;
     }
   };
 
@@ -489,25 +508,30 @@ export function useMessageActions() {
       applyFlags(client, ids, change);
       return run(() => backend().setFlags(ids, change));
     },
-    archive: (ids: string[]) => moveWithUndo(ids, () => backend().archive(ids), t("toast.archived"), "archived"),
+    archive: (messages: Message[]) =>
+      moveWithUndo(messages, (ids) => backend().archive(ids), translate("toast.archived"), "archived"),
     /** Into the trash, or out of it for good after asking; see `trashMail`. */
     trash: (messages: Message[] | Promise<Message[]>, options?: Parameters<typeof trashMail>[2]) =>
       trashMail(client, messages, options),
     /** `folder.name` is the path as the sidebar shows it; `count` what the toast counts (default: the messages). */
     move: (
-      ids: string[],
+      messages: Message[],
       folder: { id: string; name: string },
       options: { count?: number; restore?: () => void } = {},
     ) =>
       moveWithUndo(
-        ids,
-        () => backend().moveMessages(ids, folder.id),
-        t("toast.movedCount", { count: options.count ?? ids.length, folder: folder.name }),
+        messages,
+        (ids) => backend().moveMessages(ids, folder.id),
+        translate("toast.movedCount", { count: options.count ?? messages.length, folder: folder.name }),
         undefined,
         options.restore,
       ),
-    spam: (ids: string[], spam: boolean) =>
-      moveWithUndo(ids, () => backend().markSpam(ids, spam), t(spam ? "toast.markedSpam" : "toast.markedNotSpam")),
+    spam: (messages: Message[], spam: boolean) =>
+      moveWithUndo(
+        messages,
+        (ids) => backend().markSpam(ids, spam),
+        translate(spam ? "toast.markedSpam" : "toast.markedNotSpam"),
+      ),
     refresh: () => run(() => backend().syncNow()),
   };
 }
@@ -540,7 +564,7 @@ export function useThreadActions() {
       hideThreads(client, [thread.id]);
       return withMessages(thread, (messages) => {
         leaveThread(thread.id);
-        return actions.archive(ids(messages));
+        return actions.archive(messages);
       });
     },
     /** Into junk (and the filter learns where the server does), or back out of it with `spam` false. */
@@ -548,7 +572,7 @@ export function useThreadActions() {
       hideThreads(client, [thread.id]);
       return withMessages(thread, (messages) => {
         leaveThread(thread.id);
-        return actions.spam(ids(messages), spam);
+        return actions.spam(messages, spam);
       });
     },
     trash: (thread: ThreadSummary) =>

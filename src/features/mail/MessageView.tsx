@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { createContext, Fragment, useContext, useEffect, useId, useMemo, useState } from "react";
 import type { Account, Message } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
+import { errorText } from "@/lib/errorText";
 import { translate, useT } from "@/i18n";
 import { addressRows, fullAddress, type AddressRole } from "@/lib/addresses";
 import { displayName, formatFullDate, formatListDate, formatLongDate } from "@/lib/format";
@@ -609,7 +610,7 @@ function useMessageMenu(message: Message, accounts: Account[], onPrint: () => vo
         void backend()
           .saveMessage(message.id)
           .then((saved) => saved && toast(t("toast.messageSaved"), "success"))
-          .catch((error: unknown) => toast(error instanceof Error ? error.message : String(error), "error")),
+          .catch((error: unknown) => toast(errorText(error), "error")),
     },
     // The link to the document service is the own account's, so mail of shared folders stays out.
     ...(uwudocs?.kind && ownMail

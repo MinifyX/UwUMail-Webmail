@@ -230,7 +230,8 @@
     "undoTooLate": "間に合いませんでした。メールはすでに送信されています。",
     "sending": "メールを送信中…",
     "scheduled": "{{time}} に送信します",
-    "undoFailed": "メールを取り消せませんでした。{{reason}}"
+    "undoFailed": "メールを取り消せませんでした。{{reason}}",
+    "unsubscribeArchiveFailed": "登録は解除しましたが、アーカイブできませんでした：{{reason}}"
   },
   "status": {
     "syncing": "メールを確認中",

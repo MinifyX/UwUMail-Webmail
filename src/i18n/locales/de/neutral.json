@@ -238,7 +238,8 @@
     "undoTooLate": "Zu spät — die Mail ist schon unterwegs.",
     "sending": "Mail wird gesendet …",
     "scheduled": "Wird gesendet: {{time}}",
-    "undoFailed": "Die Mail konnte nicht zurückgeholt werden. {{reason}}"
+    "undoFailed": "Die Mail konnte nicht zurückgeholt werden. {{reason}}",
+    "unsubscribeArchiveFailed": "Abgemeldet, aber das Archivieren hat nicht geklappt: {{reason}}"
   },
   "status": {
     "syncing": "Suche nach neuen Mails",

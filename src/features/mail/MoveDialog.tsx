@@ -19,7 +19,9 @@ export function MoveDialog() {
   const close = useUi((s) => s.closeMove);
   return (
     <Dialog open={request !== null} onClose={close} title={t("move.title")} width="sm">
-      {request && <MoveChoices key={request.messageIds.join("|")} request={request} onDone={close} />}
+      {request && (
+        <MoveChoices key={request.messages.map((message) => message.id).join("|")} request={request} onDone={close} />
+      )}
     </Dialog>
   );
 }
@@ -106,6 +108,6 @@ function MoveChoices({ request, onDone }: { request: MoveRequest; onDone: () => 
   function pick(folder: Folder) {
     onDone();
     const name = folderDisplayPath(folder, folders, label);
-    void actions.move(request.messageIds, { id: folder.id, name }).then(() => request.onMoved?.());
+    void actions.move(request.messages, { id: folder.id, name }).then((moved) => moved && request.onMoved?.());
   }
 }

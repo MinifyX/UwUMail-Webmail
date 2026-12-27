@@ -230,7 +230,8 @@
     "undoTooLate": "太迟了——邮件已经发出。",
     "sending": "正在发送邮件…",
     "scheduled": "将于 {{time}} 发送",
-    "undoFailed": "无法撤回邮件。{{reason}}"
+    "undoFailed": "无法撤回邮件。{{reason}}",
+    "unsubscribeArchiveFailed": "已退订，但归档失败：{{reason}}"
   },
   "status": {
     "syncing": "正在检查邮件",

@@ -1,12 +1,11 @@
-import { applyFlags, hideThreads } from "@/lib/optimistic";
+import { hideThreads } from "@/lib/optimistic";
 import { ICONS } from "@uwusuite/design";
 import type { LucideIcon } from "lucide-react";
 import { backend } from "@/backend/backend";
-import { playNyu } from "@/components/nyu/cameo";
 import { i18n } from "@/i18n";
-import { leaveThread, queryKeys, trashMail } from "@/lib/queries";
+import { closeThread, leaveThread, messageActions, queryKeys, trashMail } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
-import { announceMove, runLastUndo } from "@/state/undo";
+import { runLastUndo } from "@/state/undo";
 import { useUi } from "@/state/ui";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ThreadDetail } from "@/backend/types";
@@ -112,9 +111,7 @@ export function buildCommands(
       run: withThread(async (thread) => {
         leaveThread(thread.thread.id);
         hideThreads(client, [thread.thread.id]);
-        announceMove(await backend().archive(ids(thread)), t("toast.archived"), () => afterChange(client));
-        playNyu("archived");
-        await afterChange(client);
+        await messageActions(client).archive(thread.messages);
       }),
     },
     {
@@ -137,7 +134,7 @@ export function buildCommands(
       icon: ICONS.move,
       keys: ["v"],
       needsThread: true,
-      run: withThread((thread) => requestMove(thread.messages, () => ui.selectThread(null))),
+      run: withThread((thread) => requestMove(thread.messages, () => closeThread(thread.thread.id))),
     },
     {
       id: "snooze",
@@ -145,7 +142,7 @@ export function buildCommands(
       icon: ICONS.reminder,
       keys: ["b"],
       needsThread: true,
-      run: withThread((thread) => requestSnooze(thread.messages, () => ui.selectThread(null))),
+      run: withThread((thread) => requestSnooze(thread.messages, () => closeThread(thread.thread.id))),
     },
     {
       id: "spam",
@@ -156,8 +153,7 @@ export function buildCommands(
       run: withThread(async (thread) => {
         leaveThread(thread.thread.id);
         hideThreads(client, [thread.thread.id]);
-        announceMove(await backend().markSpam(ids(thread), true), t("toast.markedSpam"), () => afterChange(client));
-        await afterChange(client);
+        await messageActions(client).spam(thread.messages, true);
       }),
     },
     {
@@ -235,9 +231,7 @@ export function buildCommands(
       keys: ["s"],
       needsThread: true,
       run: withThread(async (thread) => {
-        applyFlags(client, ids(thread), { flagged: !thread.thread.flagged });
-        await backend().setFlags(ids(thread), { flagged: !thread.thread.flagged });
-        await afterChange(client);
+        await messageActions(client).setFlags(ids(thread), { flagged: !thread.thread.flagged });
       }),
     },
     {

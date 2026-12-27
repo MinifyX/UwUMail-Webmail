@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { useEffect, useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
 import { useT } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { emptyRuleSet, newRule, type MailRule, type RuleSet } from "@/lib/sieveRules";
 import { useFolders } from "@/lib/queries";
 import { toast } from "@/state/toasts";
@@ -64,7 +65,7 @@ function AccountRules({ accountId }: { accountId: string }) {
     return (
       <div className="flex flex-col items-start gap-2">
         <p className="text-meta text-danger-ink">
-          {t("rules.loadFailed", { reason: query.error instanceof Error ? query.error.message : "" })}
+          {t("rules.loadFailed", { reason: errorText(query.error) })}
         </p>
         <Button size="sm" onClick={() => void query.refetch()}>
           {t("common.retry")}
@@ -304,7 +305,7 @@ function ForeignScript({
       const problem = await backend().validateMailRules(draft, accountId);
       toast(problem ? t("rules.invalid", { reason: problem }) : t("rules.valid"), problem ? "error" : "success");
     } catch (error) {
-      toast(error instanceof Error ? error.message : String(error), "error");
+      toast(errorText(error), "error");
     } finally {
       setChecking(false);
     }

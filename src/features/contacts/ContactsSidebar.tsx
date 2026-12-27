@@ -6,6 +6,7 @@ import { useState } from "react";
 import { backend } from "@/backend/backend";
 import type { AddressBookInfo } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
+import { errorText } from "@/lib/errorText";
 import { ContextMenu } from "@/components/ui/ContextMenu";
 import { useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
@@ -13,7 +14,6 @@ import { toast } from "@/state/toasts";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
 
-const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Beside the contacts: a new contact and the address books. */
 export function ContactsSidebar({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
@@ -56,7 +56,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
       if (success) toast(success, "success");
       return true;
     } catch (error) {
-      toast(t("contacts.toast.failed", { reason: reason(error) }), "error");
+      toast(t("contacts.toast.failed", { reason: errorText(error) }), "error");
       return false;
     } finally {
       await Promise.all([

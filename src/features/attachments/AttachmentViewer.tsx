@@ -1,4 +1,5 @@
 import { NyuScene } from "@/components/nyu/scenes";
+import { errorText } from "@/lib/errorText";
 import { Button, Dialog, EmptyState, Icon, IconButton, ICONS } from "@uwusuite/design";
 import { useState } from "react";
 import { backend } from "@/backend/backend";
@@ -65,7 +66,7 @@ function ViewerBody({
         toast(t("attachment.saved", { name: attachment.filename }), "success");
       }
     } catch (reason) {
-      toast(t("attachment.failed", { reason: reason instanceof Error ? reason.message : String(reason) }), "error");
+      toast(t("attachment.failed", { reason: errorText(reason) }), "error");
     } finally {
       setBusy(null);
     }
@@ -139,7 +140,7 @@ function ViewerBody({
           <p className="grid h-full place-items-center text-meta text-muted">{t("attachment.loading")}</p>
         ) : error || !file ? (
           <p className="grid h-full place-items-center px-6 text-center text-meta text-danger-ink">
-            {t("attachment.failed", { reason: error instanceof Error ? error.message : "" })}
+            {t("attachment.failed", { reason: errorText(error) })}
           </p>
         ) : (
           <AttachmentPreview file={file} kind={kind} />

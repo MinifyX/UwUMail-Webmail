@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { backend } from "@/backend/backend";
 import type { Signature } from "@/backend/types";
 import { useT } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { queryKeys, useDomainSignatures, useIdentities, useSignatureStore, useSignatures } from "@/lib/queries";
 import { DomainSignatures } from "./DomainSignatures";
 import { SignatureEditor } from "./SignatureEditor";
@@ -53,7 +54,7 @@ function SignatureList({ perAddress }: { perAddress: boolean }) {
   }, [editing, setSettingsFormDirty]);
 
   const refresh = () => client.invalidateQueries({ queryKey: queryKeys.signatures });
-  const failed = (reason: unknown) => toast(reason instanceof Error ? reason.message : String(reason), "error");
+  const failed = (reason: unknown) => toast(errorText(reason), "error");
 
   return (
     <Row

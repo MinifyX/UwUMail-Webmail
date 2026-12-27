@@ -111,8 +111,7 @@ export function MobileList() {
 
   const chosen = threads.filter((thread) => selected.has(thread.id));
   const runOnSelection = (action: "read" | "archive" | "trash" | "flag") => {
-    void threadActions.run(action, chosen);
-    setSelected(new Set());
+    void threadActions.run(action, chosen).then((done) => done && setSelected(new Set()));
   };
   // A long press opens every action a swipe or the selection bar has, and "Select" to start one.
   const [pressed, setPressed] = useState<ThreadSummary | null>(null);
@@ -186,8 +185,10 @@ export function MobileList() {
     ];
   };
   const moveSelection = () => {
-    void selectionActions.move(chosen.map((thread) => thread.id));
-    setSelected(new Set());
+    void selectionActions.move(
+      chosen.map((thread) => thread.id),
+      () => setSelected(new Set()),
+    );
   };
 
   return (

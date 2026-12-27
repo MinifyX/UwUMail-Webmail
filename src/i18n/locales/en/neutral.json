@@ -238,7 +238,8 @@
     "undoTooLate": "Too late — the mail is already on its way.",
     "sending": "Sending mail …",
     "scheduled": "Sends {{time}}",
-    "undoFailed": "The mail couldn't be taken back. {{reason}}"
+    "undoFailed": "The mail couldn't be taken back. {{reason}}",
+    "unsubscribeArchiveFailed": "Unsubscribed, but archiving didn't work: {{reason}}"
   },
   "status": {
     "syncing": "Checking for mail",

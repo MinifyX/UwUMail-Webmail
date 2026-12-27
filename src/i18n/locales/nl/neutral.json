@@ -238,7 +238,8 @@
     "undoTooLate": "Te laat — de mail is al onderweg.",
     "sending": "Mail verzenden …",
     "scheduled": "Wordt verzonden: {{time}}",
-    "undoFailed": "De mail kon niet worden teruggehaald. {{reason}}"
+    "undoFailed": "De mail kon niet worden teruggehaald. {{reason}}",
+    "unsubscribeArchiveFailed": "Afgemeld, maar archiveren is niet gelukt: {{reason}}"
   },
   "status": {
     "syncing": "Op mail controleren",

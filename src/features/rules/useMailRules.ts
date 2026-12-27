@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { backend } from "@/backend/backend";
 import { translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { emptyRuleSet, parseRulesScript, rulesToSieve, type ParsedRules, type RuleSet } from "@/lib/sieveRules";
 import { useAccounts } from "@/lib/queries";
 import { toast } from "@/state/toasts";
@@ -67,7 +68,7 @@ export function useMailRules(accountId: string) {
       client.setQueryData<MailRulesState>(key, { parsed: next, active: true, exists: true, otherActive: null });
       return true;
     } catch (error) {
-      toast(translate("rules.saveFailed", { reason: error instanceof Error ? error.message : String(error) }), "error");
+      toast(translate("rules.saveFailed", { reason: errorText(error) }), "error");
       return false;
     } finally {
       setSaving(false);

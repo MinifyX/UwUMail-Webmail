@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import type { CalendarOccurrence, EventInput } from "@/backend/types";
 import { translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import {
   addDays,
   atMidnight,
@@ -54,7 +55,6 @@ export function useOccurrences(days: DateKey[]) {
   });
 }
 
-const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Creating, changing and deleting events, with the toasts and the refresh after each. */
 export function useEventActions() {
@@ -68,7 +68,7 @@ export function useEventActions() {
         toast(translate("calendar.toast.created"), "success");
         return true;
       } catch (error) {
-        toast(translate("calendar.toast.failed", { reason: reason(error) }), "error");
+        toast(translate("calendar.toast.failed", { reason: errorText(error) }), "error");
         return false;
       } finally {
         await refresh();
@@ -80,7 +80,7 @@ export function useEventActions() {
         if (!quiet) toast(translate("calendar.toast.saved"), "success");
         return true;
       } catch (error) {
-        toast(translate("calendar.toast.failed", { reason: reason(error) }), "error");
+        toast(translate("calendar.toast.failed", { reason: errorText(error) }), "error");
         return false;
       } finally {
         await refresh();
@@ -95,7 +95,7 @@ export function useEventActions() {
         toast(translate("calendar.toast.deleted"), "success");
         return true;
       } catch (error) {
-        toast(translate("calendar.toast.failed", { reason: reason(error) }), "error");
+        toast(translate("calendar.toast.failed", { reason: errorText(error) }), "error");
         return false;
       } finally {
         await refresh();

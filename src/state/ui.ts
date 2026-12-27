@@ -49,7 +49,7 @@ export interface SavedDraft {
 
 /** Mail waiting for "Move to…". */
 export interface MoveRequest {
-  messageIds: string[];
+  messages: Message[];
   accountIds: string[];
   /** Runs once moved, e.g. to close the conversation. */
   onMoved?: () => void;

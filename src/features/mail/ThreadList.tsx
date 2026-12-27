@@ -147,8 +147,8 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
   const runCommand = (id: ListCommandId, threadIds: string[]) => {
     const targets = threads.filter((thread) => threadIds.includes(thread.id));
     if (id === "labels") return useUi.getState().openLabelPicker(threadIds);
-    if (threadIds.some((threadId) => checked.includes(threadId))) setChecked([]);
-    const run: Record<Exclude<ListCommandId, "labels">, () => Promise<unknown>> = {
+    const untick = () => setChecked(useUi.getState().checkedThreadIds.filter((id) => !threadIds.includes(id)));
+    const run: Record<Exclude<ListCommandId, "labels" | "move" | "snooze">, () => Promise<boolean>> = {
       reply: () => selection.answer(threadIds[0]!, "reply"),
       replyAll: () => selection.answer(threadIds[0]!, "replyAll"),
       forward: () => selection.answer(threadIds[0]!, "forward"),
@@ -160,12 +160,13 @@ export function ThreadList({ variant, className, showMenu = false }: ThreadListP
           targets.some((thread) => thread.unreadCount > 0),
         ),
       flag: () => selection.flag(threadIds, !targets.every((thread) => thread.flagged)),
-      move: () => selection.move(threadIds),
-      snooze: () => selection.snooze(threadIds),
       unsnooze: () => selection.unsnooze(threadIds),
       spam: () => selection.spam(threadIds, !info.isJunk),
     };
-    void run[id]();
+    // These ask first; the rows stay ticked until the mail went.
+    if (id === "move") return void selection.move(threadIds, untick);
+    if (id === "snooze") return void selection.snooze(threadIds, untick);
+    void run[id]().then((done) => done && untick());
   };
   const menuThreads = menu ? threads.filter((thread) => menu.threadIds.includes(thread.id)) : [];
   const labelItems = useThreadLabelItems(menu?.threadIds ?? [], threads);

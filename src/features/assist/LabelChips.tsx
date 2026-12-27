@@ -69,7 +69,7 @@ export function MessageLabels({ message, canEdit }: MessageLabelsProps) {
   const put = (label: AssistLabel) =>
     void actions
       .setFlags([message.id], { keywords: { [label.keyword]: true } })
-      .then(() => toast(t("assist.labels.added", { name: label.name }), "success"));
+      .then((done) => done && toast(t("assist.labels.added", { name: label.name }), "success"));
 
   return (
     <div className="-mt-1 flex flex-wrap items-center gap-1.5">

@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import type { MailboxView, MarkReadScope } from "@/backend/types";
 import { translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { listScopeNow, queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { rememberUndo } from "@/state/undo";
@@ -13,8 +14,6 @@ function refresh(client: QueryClient) {
     client.invalidateQueries({ queryKey: queryKeys.folders }),
   ]);
 }
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** "Mark all as read" for a view: what its list shows, without the search and list filters. */
 export function viewScope(client: QueryClient, view: MailboxView): MarkReadScope {
@@ -28,7 +27,7 @@ export async function markAllRead(client: QueryClient, scope: MarkReadScope) {
   try {
     ids = await backend().markAllRead(scope);
   } catch (error) {
-    toast(message(error), "error");
+    toast(errorText(error), "error");
     return;
   } finally {
     void refresh(client);
@@ -41,7 +40,7 @@ export async function markAllRead(client: QueryClient, scope: MarkReadScope) {
     void backend()
       .setFlags(ids, { seen: false })
       .then(() => toast(translate("toast.moveUndone")))
-      .catch((error: unknown) => toast(message(error), "error"))
+      .catch((error: unknown) => toast(errorText(error), "error"))
       .finally(() => void refresh(client));
   };
   rememberUndo(undo);

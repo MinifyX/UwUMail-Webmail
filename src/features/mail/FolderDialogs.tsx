@@ -4,6 +4,7 @@ import { useState } from "react";
 import { backend } from "@/backend/backend";
 import type { Folder } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
+import { errorText } from "@/lib/errorText";
 import { useT } from "@/i18n";
 import { queryKeys, useFolders } from "@/lib/queries";
 import { closeFolderDialog, useFolderDialog, type FolderDialog } from "@/state/folderDialog";
@@ -12,7 +13,6 @@ import { useUi } from "@/state/ui";
 import { folderNameProblem } from "./folderName";
 import { armedActivation } from "./LinkWarning";
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** New folder, rename, delete and empty: one question at a time, see state/folderDialog. */
 export function FolderDialogs() {

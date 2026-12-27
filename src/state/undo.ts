@@ -1,6 +1,7 @@
 import { backend } from "@/backend/backend";
 import type { MovedMessage } from "@/backend/types";
 import { translate } from "@/i18n";
+import { errorText } from "@/lib/errorText";
 import { toast } from "@/state/toasts";
 
 /** How long "z" can still take back the last move. */
@@ -42,7 +43,7 @@ export function announceMove(moved: MovedMessage[], message: string, refresh: ()
     onUndo?.();
     void moveBack(moved)
       .then(() => toast(translate("toast.moveUndone")))
-      .catch((error: unknown) => toast(error instanceof Error ? error.message : String(error), "error"))
+      .catch((error: unknown) => toast(errorText(error), "error"))
       .finally(() => void refresh());
   };
   rememberUndo(undo);
