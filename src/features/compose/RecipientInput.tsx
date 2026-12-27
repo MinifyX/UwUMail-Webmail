@@ -1,17 +1,24 @@
 import { Icon, ICONS } from "@uwusuite/design";
 import clsx from "clsx";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useImperativeHandle, useState, type Ref } from "react";
 import { backend } from "@/backend/backend";
 import type { Address, Contact, SendPolicy } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
+import { uniqueAddresses } from "@/lib/addresses";
 import { displayName, parseAddress } from "@/lib/format";
 import { canSendTo, OPEN_SEND_POLICY } from "@/lib/internalOnly";
 
 /** Milliseconds of quiet typing before suggestions are asked for. */
 const SUGGEST_DELAY = 180;
 
+export interface RecipientHandle {
+  /** Takes in what is still being typed and answers every recipient; null when that is no address. */
+  flush: () => Address[] | null;
+}
+
 interface RecipientInputProps {
+  ref?: Ref<RecipientHandle>;
   label: string;
   value: Address[];
   onChange: (value: Address[]) => void;
@@ -23,6 +30,7 @@ interface RecipientInputProps {
 }
 
 export function RecipientInput({
+  ref,
   label,
   value,
   onChange,
@@ -77,11 +85,14 @@ export function RecipientInput({
       .map((part) => part.trim())
       .filter(Boolean);
     const parsed = parts.map(parseAddress);
-    if (parsed.length === 0 || parsed.some((p) => p === null)) return false;
-    onChange([...value, ...(parsed as Address[])]);
+    if (parsed.length === 0) return value;
+    if (parsed.some((p) => p === null)) return null;
+    const all = uniqueAddresses([...value, ...(parsed as Address[])]);
+    onChange(all);
     setText("");
-    return true;
+    return all;
   };
+  useImperativeHandle(ref, () => ({ flush: commitText }));
 
   const listId = `${id}-suggestions`;
   const open = focused && text.trim().length > 0 && suggestions.length > 0;
@@ -139,6 +150,8 @@ export function RecipientInput({
           }}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
+            // Ctrl+Enter sends; the composer takes in what is typed here (see flush).
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) return;
             if (open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
               event.preventDefault();
               const step = event.key === "ArrowDown" ? 1 : -1;

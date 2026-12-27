@@ -200,7 +200,9 @@
     },
     "companyFooter": "Beim Senden hängt der Server die Fußzeile deiner Organisation an.",
     "attachFailed": "Die Datei ließ sich nicht lesen, deshalb wurde nichts angehängt.",
-    "attachTooBig": "{{name}} ist größer, als der Server annimmt ({{limit}})."
+    "attachTooBig": "{{name}} ist größer, als der Server annimmt ({{limit}}).",
+    "unfinishedRecipient": "Hinter einem Empfänger steht noch etwas, das keine E-Mail-Adresse ist. Bitte vervollständigen oder löschen.",
+    "attachReading": "Dateien werden noch eingelesen …"
   },
   "toast": {
     "sent": "Mail gesendet",
@@ -2150,7 +2152,8 @@
     "webmailDisabled": "Das Webmail ist für dieses Konto ausgeschaltet.",
     "tooLate": "Die Mail ist schon unterwegs und lässt sich nicht mehr zurückholen.",
     "internalOnly": "Dieses Konto darf nur an Adressen auf dem eigenen Server senden.",
-    "stateMismatch": "Das wurde inzwischen woanders geändert. Bitte versuch es noch einmal."
+    "stateMismatch": "Das wurde inzwischen woanders geändert. Bitte versuch es noch einmal.",
+    "stoppedInSent": "Der Versand wurde gestoppt, aber die Mail liegt noch in „Gesendet“. Bitte versuch es noch einmal."
   },
   "backups": {
     "open": "In Backups suchen",
@@ -2623,6 +2626,8 @@
     "file": "In {{service}} ablegen",
     "filed": "In {{service}} abgelegt",
     "failed": "Konnte nicht in {{service}} abgelegt werden: {{reason}}",
-    "error": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+    "error": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "alreadyFiled": "Liegt schon in {{service}}",
+    "fileAgain": "Trotzdem erneut ablegen"
   }
 }

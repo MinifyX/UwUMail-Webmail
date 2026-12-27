@@ -13,6 +13,9 @@ import { deviceTimeZone } from "@/lib/calendarDates";
 import { newestFirst } from "@/lib/maskedAddresses";
 import { offerDownload } from "@/lib/download";
 import { textToHtml } from "@/lib/format";
+import { uniqueAddresses } from "@/lib/addresses";
+import { readAsDataUrl } from "@/lib/files";
+import { isInlinePicture, normalizeContentId, referencedContentIds, replaceContentIds } from "@/lib/inlineImages";
 import { cleanSignatureHtml } from "@/lib/signatures";
 import type { DomainSignatureChange, DomainSignatureOverview, SignatureText } from "@/lib/domainSignatures";
 import { SIGNATURES, overviewFrom } from "./domainSignatures";
@@ -26,6 +29,7 @@ import { oneClickResultOf, runUnsubscribe, type OneClickResult } from "@/lib/uns
 import { AssistError, BackendError, type Backend, type SignatureStore } from "../backend";
 import type {
   Account,
+  Attachment,
   BackupMailContent,
   BackupQuery,
   BackupRestoreResult,
@@ -183,7 +187,6 @@ import {
   WEBMAIL,
   accountCapability,
   call,
-  csrfToken,
   downloadBlob,
   onOwnOrigin,
   jmapSession,
@@ -470,6 +473,21 @@ export function firstError(response: SetResponse): BackendError | null {
 function throwOnError(response: SetResponse): void {
   const error = firstError(response);
   if (error) throw error;
+}
+
+/** Everything a deletion refused; mail that was gone already is as good as deleted. */
+export function throwOnNotDestroyed(response: SetResponse): void {
+  const problems = Object.entries(response.notDestroyed ?? {}).filter(([, problem]) => problem.type !== "notFound");
+  if (problems.some(([, problem]) => problem.type === "forbidden")) {
+    throw new BackendError("forbidden", "The owner of this folder didn't allow that.");
+  }
+  throwOnError({ notDestroyed: Object.fromEntries(problems) });
+}
+
+/** Takes a mail out of a folder that goes away; only what lies nowhere else moves to the trash. */
+export function outOfFolder(mailboxIds: Record<string, boolean>, folderId: string, trashId: string) {
+  const elsewhere = Object.keys(mailboxIds).some((id) => id !== folderId && mailboxIds[id]);
+  return { [`mailboxIds/${folderId}`]: null, ...(elsewhere ? {} : { [`mailboxIds/${trashId}`]: true }) };
 }
 
 /** ContactCard/set refusals the contact editor shows as they are: they name what to fix. */
@@ -796,7 +814,11 @@ export class JmapBackend implements Backend {
     const mail = unscopeId(emailId, this.accountId);
     // The link belongs to the own account; mail of a shared mailbox isn't the server's to hand on from here.
     if (mail.accountId !== this.accountId) throw new BackendError("not_supported", "Only your own mail can be filed.");
-    await one<unknown>("UwUDocs/send", { emailId: mail.id, ...(blobId ? { blobId } : {}) }, [CORE, UWUDOCS]);
+    await one<unknown>(
+      "UwUDocs/send",
+      { emailId: mail.id, ...(blobId ? { blobId } : {}), ...(target.again ? { again: true } : {}) },
+      [CORE, UWUDOCS],
+    );
   }
 
   async listAccounts(): Promise<Account[]> {
@@ -1102,9 +1124,13 @@ export class JmapBackend implements Backend {
         calculateTotal: false,
       });
       if (found.ids.length === 0) break;
-      const patch = { [`mailboxIds/${folderId}`]: null, [`mailboxIds/${trash.id}`]: true };
+      const mails = await this.getEmails(this.accountId, found.ids, { properties: ["id", "mailboxIds"] });
       throwOnError(
-        await one<SetResponse>("Email/set", { update: Object.fromEntries(found.ids.map((id) => [id, patch])) }),
+        await one<SetResponse>("Email/set", {
+          update: Object.fromEntries(
+            mails.map((mail) => [mail.id, outOfFolder(mail.mailboxIds, folderId, trash.id)] as const),
+          ),
+        }),
       );
     }
     throwOnMailboxError(await one<SetResponse>("Mailbox/set", { destroy: [folderId], onDestroyRemoveEmails: false }));
@@ -1642,6 +1668,8 @@ export class JmapBackend implements Backend {
     await this.start();
     const own = this.accountId;
     let count = 0;
+    // One refused mail doesn't keep the rest; what was refused is said once everything was tried.
+    let refused: unknown = null;
     for (const [accountId, ids] of groupByAccount(messageIds, own)) {
       let destroy = ids;
       if (accountId === own) {
@@ -1661,14 +1689,17 @@ export class JmapBackend implements Backend {
           accountId,
           destroy: destroy.slice(start, start + SET_BATCH),
         });
-        if (Object.values(response.notDestroyed ?? {}).some((problem) => problem.type === "forbidden")) {
-          throw new BackendError("forbidden", "The owner of this folder didn't allow that.");
-        }
         count += response.destroyed?.length ?? 0;
+        try {
+          throwOnNotDestroyed(response);
+        } catch (error) {
+          refused ??= error;
+        }
       }
       this.emit({ type: "mail:changed", accountId });
     }
     await this.loadFolders();
+    if (refused) throw refused;
     return count;
   }
 
@@ -1868,7 +1899,7 @@ export class JmapBackend implements Backend {
     const email = await this.buildEmail(message, drafts.id, true);
     const envelope = {
       mailFrom: { email: message.fromEmail ?? identities.find((i) => i.primary)?.email ?? "" },
-      rcptTo: [...message.to, ...message.cc, ...message.bcc].map((address) => ({ email: address.email })),
+      rcptTo: uniqueAddresses([...message.to, ...message.cc, ...message.bcc]).map(({ email }) => ({ email })),
     };
     if (envelope.rcptTo.length === 0) throw new BackendError("invalid_input", "There is nobody to send this to.");
     // The server would refuse them one by one and send to the rest; nobody is left out quietly.
@@ -1917,9 +1948,9 @@ export class JmapBackend implements Backend {
     throwOnError(submitted);
     const created = submitted.created?.send as JmapCreatedSubmission | undefined;
     if (!created) throw new BackendError("internal", "The server didn't take the mail.");
-    // An earlier version of this draft, from another device or a previous save.
-    if (message.draftKey) await this.destroyDrafts(message.draftKey, drafts.id);
-    await this.loadFolders();
+    // The mail is on its way: a failed cleanup must not look like a failed send, or it goes out twice.
+    await this.destroyDrafts(message, drafts.id).catch(console.warn);
+    await this.loadFolders().catch(console.warn);
     this.emit({ type: "mail:changed", accountId: this.accountId });
     const receipt = submissionReceipt(created);
     if (receipt.pending) this.emit({ type: "scheduled:changed" });
@@ -1935,7 +1966,11 @@ export class JmapBackend implements Backend {
     const drafts = this.folderOrFail("drafts");
     const body = await call(
       [
-        ["EmailSubmission/get", { accountId: this.accountId, ids: [submissionId], properties: ["id", "emailId"] }, "g"],
+        [
+          "EmailSubmission/get",
+          { accountId: this.accountId, ids: [submissionId], properties: ["id", "emailId", "undoStatus"] },
+          "g",
+        ],
         [
           "EmailSubmission/set",
           { accountId: this.accountId, update: { [submissionId]: { undoStatus: "canceled" } } },
@@ -1944,21 +1979,36 @@ export class JmapBackend implements Backend {
       ],
       [CORE, MAIL, SUBMISSION],
     );
-    const cancelled = responseOf<SetResponse>(body, "c");
-    const problem = cancelled.notUpdated?.[submissionId];
-    if (problem?.type === "cannotUnsend") throw new BackendError("too_late", "This mail is already on its way.");
-    if (problem?.type === "notFound") throw new BackendError("too_late", "This mail is already on its way.");
-    throwOnError(cancelled);
-    const emailId = responseOf<GetResponse<JmapSubmission>>(body, "g").list[0]?.emailId;
+    const submission = responseOf<GetResponse<JmapSubmission>>(body, "g").list[0];
+    // Stopped by an earlier try whose move back failed: only the move is left to do.
+    if (submission?.undoStatus !== "canceled") {
+      const cancelled = responseOf<SetResponse>(body, "c");
+      const problem = cancelled.notUpdated?.[submissionId]?.type;
+      if (problem === "cannotUnsend" || problem === "notFound") {
+        throw new BackendError("too_late", "This mail is already on its way.");
+      }
+      throwOnError(cancelled);
+    }
+    const emailId = submission?.emailId;
     if (!emailId) throw new BackendError("not_found", "The mail is gone.");
-    throwOnError(
-      await one<SetResponse>("Email/set", {
-        update: { [emailId]: { mailboxIds: { [drafts.id]: true }, "keywords/$draft": true, "keywords/$seen": true } },
-      }),
-    );
+    const moveBack = async () =>
+      throwOnError(
+        await one<SetResponse>("Email/set", {
+          update: {
+            [emailId]: { mailboxIds: { [drafts.id]: true }, "keywords/$draft": true, "keywords/$seen": true },
+          },
+        }),
+      );
+    try {
+      await moveBack().catch(moveBack);
+    } catch (error) {
+      console.warn(error);
+      throw new BackendError("stopped_in_sent", "The mail was stopped, but it still lies in Sent.");
+    } finally {
+      this.emit({ type: "mail:changed", accountId: this.accountId });
+      this.emit({ type: "scheduled:changed" });
+    }
     await this.loadFolders();
-    this.emit({ type: "mail:changed", accountId: this.accountId });
-    this.emit({ type: "scheduled:changed" });
     return this.openDraft(emailId);
   }
 
@@ -2055,10 +2105,24 @@ export class JmapBackend implements Backend {
     );
   }
 
-  private async destroyDrafts(draftKey: string, draftsId: string, keep?: string): Promise<void> {
-    const found = await this.draftsWithKey(draftKey, draftsId);
-    const destroy = found.map((email) => email.id).filter((id) => id !== keep);
-    if (destroy.length > 0) await one<SetResponse>("Email/set", { destroy });
+  /** Removes a draft's versions: the one it was opened from by its id, others by its key. */
+  private async destroyDrafts(
+    { draftKey, draftId }: Pick<OutgoingMessage, "draftKey" | "draftId">,
+    draftsId: string,
+    keep?: string,
+  ): Promise<void> {
+    const found = draftKey ? await this.draftsWithKey(draftKey, draftsId) : [];
+    const ids = new Set(found.map((email) => email.id));
+    // Only while it is a draft: sent from another app it is the same mail, in Sent.
+    if (draftId && !ids.has(draftId)) {
+      const { list } = await one<GetResponse<JmapEmail>>("Email/get", {
+        ids: [draftId],
+        properties: ["mailboxIds", "keywords"],
+      });
+      if (list[0]?.mailboxIds?.[draftsId] && list[0].keywords?.$draft) ids.add(draftId);
+    }
+    if (keep) ids.delete(keep);
+    if (ids.size > 0) throwOnNotDestroyed(await one<SetResponse>("Email/set", { destroy: [...ids] }));
   }
 
   /** Writes the newest version of a draft and removes every older one with the same key. */
@@ -2075,7 +2139,8 @@ export class JmapBackend implements Backend {
     // A part's blob lives only as long as its mail: the older drafts go once nothing points at them.
     // shortcut: while the new parts can't be read, older drafts stay (one per save), cleaned up on the next good save.
     if (attachments || !draft.attachments.some((attachment) => attachment.source.kind === "blob")) {
-      await this.destroyDrafts(key, drafts.id, created.id);
+      // The new version is safe either way; what stays behind goes with the next save or the send.
+      await this.destroyDrafts({ draftKey: key, draftId: draft.draftId }, drafts.id, created.id).catch(console.warn);
     }
     this.emit({ type: "mail:changed", accountId: this.accountId });
     return { draftKey: key, savedAt: new Date().toISOString(), emailId: created.id, attachments };
@@ -2099,11 +2164,11 @@ export class JmapBackend implements Backend {
     }));
   }
 
-  async deleteDraft(_accountId: string, draftKey: string): Promise<void> {
+  async deleteDraft(_accountId: string, draft: Pick<OutgoingMessage, "draftKey" | "draftId">): Promise<void> {
     await this.start();
     const drafts = this.folderWithRole("drafts");
     if (!drafts) return;
-    await this.destroyDrafts(draftKey, drafts.id);
+    await this.destroyDrafts(draft, drafts.id);
     this.emit({ type: "mail:changed", accountId: this.accountId });
   }
 
@@ -2118,8 +2183,10 @@ export class JmapBackend implements Backend {
     if (!email) throw new BackendError("not_found", "That draft is gone.");
     const message = toMessage(email, this.accountId, this.folderMap);
     // The draft's own parts, used as they are: the next save stores them without a download.
+    const html = message.bodyHtml ?? (message.bodyText ? textToHtml(message.bodyText) : "");
+    const pictures = await this.inlinePictures(message.attachments, html);
     const attachments = message.attachments
-      .filter((part) => !part.inline)
+      .filter((part) => !pictures.has(normalizeContentId(part.contentId ?? "")))
       .map((attachment) => ({
         filename: attachment.filename,
         mimeType: attachment.mimeType,
@@ -2130,6 +2197,7 @@ export class JmapBackend implements Backend {
       accountId: this.accountId,
       fromEmail: message.from.email || null,
       draftKey: email.messageId?.[0] ?? null,
+      draftId: email.id,
       to: message.to,
       cc: message.cc,
       // Bcc recipients saved with the draft come back too, so continuing a draft does not silently
@@ -2138,11 +2206,27 @@ export class JmapBackend implements Backend {
       subject: message.subject,
       // A draft without HTML is plain text, and plain text is not markup: the reader escapes it
       // the same way before it shows it.
-      html: message.bodyHtml ?? (message.bodyText ? textToHtml(message.bodyText) : ""),
+      html: replaceContentIds(html, pictures),
       // Sending looks the answered mail up again, so a reopened reply keeps its threading.
       inReplyTo: await this.answeredMailOf(email),
       attachments,
     };
+  }
+
+  /** The pictures a draft shows through `cid:`, as data URLs the composer can show and save again. */
+  private async inlinePictures(parts: Attachment[], html: string): Promise<Map<string, string>> {
+    const shown = referencedContentIds(html);
+    const pictures = new Map<string, string>();
+    for (const part of parts) {
+      const id = normalizeContentId(part.contentId ?? "");
+      if (!part.blobId || !shown.has(id) || !isInlinePicture(part.mimeType)) continue;
+      // One that can't be loaded stays with the draft as an attachment.
+      const url = await downloadBlob(part.blobId, part.filename)
+        .then(readAsDataUrl)
+        .catch(() => null);
+      if (url) pictures.set(id, url);
+    }
+    return pictures;
   }
 
   /** The mail a saved draft answers, looked up in the draft's conversation. */
@@ -3069,7 +3153,7 @@ export class JmapBackend implements Backend {
     await this.start();
     const url = streamUrlFrom(jmapSession().capabilities);
     if (url && handlers) {
-      return streamAssist(onOwnOrigin(url), csrfToken(), method, { accountId: this.accountId, ...args }, handlers);
+      return streamAssist(onOwnOrigin(url), method, { accountId: this.accountId, ...args }, handlers);
     }
     const answer = await this.assistCall<Record<string, unknown>>(method, args);
     if (handlers?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
@@ -3605,8 +3689,7 @@ export class JmapBackend implements Backend {
     const path = imageSizesPath();
     if (!path) return null;
     return async (urls, onSize, signal) => {
-      const { csrfToken } = (await import("../server")).currentSession();
-      await probeImageSizes(path, csrfToken, urls, onSize, signal);
+      await probeImageSizes(path, urls, onSize, signal);
     };
   }
 

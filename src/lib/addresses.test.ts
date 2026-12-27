@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressRows, fullAddress } from "./addresses";
+import { addressRows, fullAddress, uniqueAddresses } from "./addresses";
 
 const leni = { name: "Leni Wanders", email: "leni@wanders.example" };
 const mia = { name: "Mia", email: "mia@mood.example" };
@@ -22,6 +22,12 @@ describe("addressRows", () => {
     const rows = addressRows({ from: leni, replyTo: [], to: [mia], cc: [], bcc: [{ email: "noah@zockt.example" }] });
     expect(rows.at(-1)).toEqual({ role: "bcc", addresses: [{ email: "noah@zockt.example" }] });
     expect(addressRows({ from: leni, replyTo: [], to: [], cc: [] }).map((row) => row.role)).toEqual(["from"]);
+  });
+});
+
+describe("uniqueAddresses", () => {
+  it("keeps the first of each address, whatever its case", () => {
+    expect(uniqueAddresses([leni, mia, { email: "LENI@wanders.example" }])).toEqual([leni, mia]);
   });
 });
 

@@ -7,7 +7,8 @@ import type { Invitation, MailScheduling, Message, ParticipationStatus } from "@
 import { Avatar } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
 import { visibleText } from "@/lib/links";
-import { errorText, queryKeys } from "@/lib/queries";
+import { errorText } from "@/lib/errorText";
+import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { useCalendarsAvailable } from "./useCalendarData";
 

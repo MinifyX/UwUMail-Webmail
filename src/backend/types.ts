@@ -324,6 +324,8 @@ export interface OutgoingMessage {
   attachments: OutgoingAttachment[];
   /** The draft this was written in: saving replaces it, sending removes it. */
   draftKey?: string;
+  /** The id of that draft's version in the Drafts folder this was opened from or last saved as. */
+  draftId?: string;
   /** One of the account's addresses; its own when left out. */
   fromEmail?: string;
 }
@@ -408,6 +410,8 @@ export interface DraftContent {
   accountId: string;
   fromEmail: string | null;
   draftKey: string | null;
+  /** Its id in the Drafts folder. */
+  draftId: string;
   to: Address[];
   cc: Address[];
   bcc: Address[];
@@ -2051,4 +2055,7 @@ export type UwuDocsPatch =
   | { disconnect: true };
 
 /** What gets filed: a whole mail, or one attachment of it. */
-export type UwuDocsTarget = { messageId: string } | { attachmentId: string };
+export type UwuDocsTarget = ({ messageId: string } | { attachmentId: string }) & {
+  /** Files it once more although the service has it already. */
+  again?: boolean;
+};

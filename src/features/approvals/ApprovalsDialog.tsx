@@ -11,7 +11,8 @@ import type {
 } from "@/backend/types";
 import { useT } from "@/i18n";
 import { formatFullDate, formatSize } from "@/lib/format";
-import { errorText, queryKeys } from "@/lib/queries";
+import { errorText } from "@/lib/errorText";
+import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import {

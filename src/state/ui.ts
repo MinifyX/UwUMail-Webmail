@@ -32,6 +32,10 @@ export interface SavedDraft {
   inReplyTo?: string;
   /** Its Message-ID in the Drafts folder, once saved there. */
   draftKey?: string;
+  /** Its mail id there, for drafts of other apps that have no Message-ID. */
+  draftId?: string;
+  /** Which composer's copy on this device it is (see compose/localDraft). */
+  copyId?: string;
   /** The sender address when it isn't the mailbox's own. */
   fromEmail?: string;
   /** False while the newest text only exists on this device. */

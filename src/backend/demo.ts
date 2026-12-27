@@ -1,7 +1,9 @@
 import type { TrackerPolicy } from "@/features/mail/trackers";
 import { BackendError, type Backend } from "./backend";
 import { textToHtml } from "@/lib/format";
+import { uniqueAddresses } from "@/lib/addresses";
 import { isDangerous } from "@/lib/attachments";
+import { readAsDataUrl } from "@/lib/files";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import { demoAttachmentBlob } from "./demo-attachments";
 import { DemoCalendar } from "./demo-calendar";
@@ -33,6 +35,7 @@ import {
   welcomeMessage,
 } from "./demo-data";
 import { DEMO_LINKED_PHOTOS, DEMO_PROFILE_PICTURES, DEMO_REMOTE_PICTURES, demoSenderPicture } from "./demo-pictures";
+import { JmapMethodError } from "./jmap/client";
 import { contactPhotoSource } from "./jmap/contacts";
 import type {
   BirthdayImportEntry,
@@ -105,6 +108,7 @@ import type {
   UnsubscribeOutcome,
   UwuDocsPatch,
   UwuDocsStatus,
+  UwuDocsTarget,
 } from "./types";
 
 const DEMO_FREEMAIL = new Set(["gmail.com", "gmx.de", "web.de", "outlook.com", "icloud.com", "posteo.de", "proton.me"]);
@@ -117,16 +121,6 @@ const TRASHED_THREAD = "trash:";
 /** The sample data exists in German and English; every other language gets the English one. */
 function lang(): "de" | "en" {
   return resolveLanguage(useSettings.getState().language) === "de" ? "de" : "en";
-}
-
-function uniqueAddresses(addresses: Address[]): Address[] {
-  const seen = new Set<string>();
-  return addresses.filter((a) => {
-    const key = a.email.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
 
 /**
@@ -829,7 +823,7 @@ export class DemoBackend implements Backend {
     const account = this.accounts.find((a) => a.id === draft.accountId);
     if (!account) throw new BackendError("not_found", "Account not found");
     const draftKey = draft.draftKey ?? `demo-${this.nextId++}@${account.email.split("@")[1] ?? "uwumail.example"}`;
-    this.removeDraftMessage(draftKey);
+    this.removeDraftMessage(draftKey, draft.draftId);
     const original = draft.inReplyTo ? this.messages.find((m) => m.id === draft.inReplyTo) : undefined;
     const id = `msg-${this.nextId++}`;
     this.messages.push({
@@ -862,9 +856,9 @@ export class DemoBackend implements Backend {
     return { draftKey, savedAt: new Date().toISOString(), emailId: id };
   }
 
-  async deleteDraft(accountId: string, draftKey: string) {
+  async deleteDraft(accountId: string, { draftKey, draftId }: Pick<OutgoingMessage, "draftKey" | "draftId">) {
     await wait(150);
-    this.removeDraftMessage(draftKey);
+    this.removeDraftMessage(draftKey, draftId);
     this.emit({ type: "mail:changed", accountId });
   }
 
@@ -878,6 +872,7 @@ export class DemoBackend implements Backend {
       accountId: message.accountId,
       fromEmail: draft?.fromEmail ?? null,
       draftKey: draft?.draftKey ?? null,
+      draftId: messageId,
       to: message.to,
       cc: message.cc,
       bcc: draft?.bcc ?? [],
@@ -897,18 +892,17 @@ export class DemoBackend implements Backend {
       : { name: account.displayName, email: account.email };
   }
 
-  private removeDraftMessage(draftKey: string) {
-    const entry = this.drafts.get(draftKey);
-    if (!entry) return;
-    this.messages = this.messages.filter((m) => m.id !== entry.messageId);
-    this.drafts.delete(draftKey);
+  private removeDraftMessage(draftKey: string | undefined, draftId?: string) {
+    const entry = draftKey ? this.drafts.get(draftKey) : undefined;
+    this.messages = this.messages.filter((m) => m.id !== entry?.messageId && m.id !== draftId);
+    if (draftKey) this.drafts.delete(draftKey);
   }
 
   /** Files the mail into Sent and returns its id. */
   private deliver(outgoing: OutgoingMessage): string {
     const account = this.accounts.find((a) => a.id === outgoing.accountId);
     if (!account) throw new BackendError("not_found", "Account not found");
-    if (outgoing.draftKey) this.removeDraftMessage(outgoing.draftKey);
+    this.removeDraftMessage(outgoing.draftKey, outgoing.draftId);
     const original = outgoing.inReplyTo ? this.messages.find((m) => m.id === outgoing.inReplyTo) : undefined;
     const id = `msg-${this.nextId++}`;
     if (original) original.flags.answered = true;
@@ -1022,7 +1016,7 @@ export class DemoBackend implements Backend {
 
   async setProfilePicture(picture: Blob | null): Promise<ProfilePicture> {
     await wait(300);
-    const url = picture ? await blobToDataUrl(picture) : null;
+    const url = picture ? await readAsDataUrl(picture) : null;
     this.profile = { ...this.profile, url, updated: new Date().toISOString() };
     this.emit({ type: "profile:changed" });
     return { ...this.profile };
@@ -1585,6 +1579,7 @@ export class DemoBackend implements Backend {
   private newsStore = new DemoNews(lang(), () => this.emit({ type: "news:changed" }));
 
   private uwudocsLink: UwuDocsStatus = NOT_FILING;
+  private filed = new Set<string>();
 
   async uwudocs() {
     await wait(60);
@@ -1621,9 +1616,12 @@ export class DemoBackend implements Backend {
     return { ...this.uwudocsLink };
   }
 
-  async sendToUwuDocs() {
+  async sendToUwuDocs(target: UwuDocsTarget) {
     await wait(300);
     if (!this.uwudocsLink.connected) throw new BackendError("invalid_input", "Kein Dokumentendienst verbunden.");
+    const id = "attachmentId" in target ? target.attachmentId : target.messageId;
+    if (this.filed.has(id) && !target.again) throw new JmapMethodError("internal", "alreadyFiled", "alreadyFiled");
+    this.filed.add(id);
     this.uwudocsLink = { ...this.uwudocsLink, lastSentAt: new Date().toISOString() };
   }
 
@@ -1988,16 +1986,6 @@ export class DemoBackend implements Backend {
       ...(keywords.length > 0 ? { keywords } : {}),
     };
   }
-}
-
-/** A picture as a data: URI the demo can keep and show. */
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new BackendError("invalid_input", "That picture couldn't be read."));
-    reader.readAsDataURL(blob);
-  });
 }
 
 /** The demo's mail has no headers; a Message-ID made from its id stands in. */

@@ -5,7 +5,8 @@ import { backend } from "@/backend/backend";
 import type { BackupMail, BackupQuery, BackupRestoreProblem, BackupRestoreResult, Folder } from "@/backend/types";
 import { useT } from "@/i18n";
 import { formatAddress, formatFullDate, formatSize } from "@/lib/format";
-import { errorText, queryKeys } from "@/lib/queries";
+import { errorText } from "@/lib/errorText";
+import { queryKeys } from "@/lib/queries";
 
 /** Whether the server lets the person search their own mail in its backups. */
 export function useBackupsAvailable(enabled = true) {

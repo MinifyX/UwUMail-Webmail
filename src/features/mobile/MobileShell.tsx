@@ -49,7 +49,7 @@ export function MobileShell() {
     if (!saved || ui.compose) return;
     if (saved.emailId) {
       // Only its id was kept: the draft itself comes back from the Drafts folder.
-      void reopenSavedDraft(saved.emailId);
+      void reopenSavedDraft(saved.emailId, saved.copyId);
       return;
     }
     ui.openCompose({ mode: saved.mode, restore: saved });

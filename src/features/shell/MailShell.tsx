@@ -112,9 +112,9 @@ export function MailShell() {
   // The phone brings back every kept draft as its bar (MobileShell).
   useEffect(() => {
     if (phone) return;
-    const saved = loadLocalDraft();
+    const saved = loadLocalDraft({ unsaved: true });
     const ui = useUi.getState();
-    if (!saved || saved.savedToServer !== false || ui.compose) return;
+    if (!saved || ui.compose) return;
     ui.openCompose({ mode: saved.mode, restore: saved });
     ui.setComposeMinimized(true);
   }, [phone]);

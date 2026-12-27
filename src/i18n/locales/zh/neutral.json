@@ -196,7 +196,9 @@
     },
     "companyFooter": "发送时服务器会添加你所在组织的页脚。",
     "attachFailed": "无法读取该文件，因此未添加任何附件。",
-    "attachTooBig": "{{name}} 超过了服务器允许的大小（{{limit}}）。"
+    "attachTooBig": "{{name}} 超过了服务器允许的大小（{{limit}}）。",
+    "unfinishedRecipient": "收件人栏中仍有不是邮箱地址的文字。请补全或删除。",
+    "attachReading": "正在添加文件…"
   },
   "toast": {
     "sent": "邮件已发送",
@@ -2079,7 +2081,8 @@
     "webmailDisabled": "此账户的网页邮箱已关闭。",
     "tooLate": "邮件已在发送途中，无法撤回。",
     "internalOnly": "此账户只能发送到本服务器上的地址。",
-    "stateMismatch": "该内容在此期间已在别处被更改。请重试。"
+    "stateMismatch": "该内容在此期间已在别处被更改。请重试。",
+    "stoppedInSent": "已停止发送，但邮件仍在“已发送”中。请重试。"
   },
   "backups": {
     "open": "在备份中搜索",
@@ -2534,6 +2537,8 @@
     "file": "存入 {{service}}",
     "filed": "已存入 {{service}}",
     "failed": "无法存入 {{service}}:{{reason}}",
-    "error": "操作未成功,请重试。"
+    "error": "操作未成功,请重试。",
+    "alreadyFiled": "已存在于 {{service}}",
+    "fileAgain": "仍要再次存入"
   }
 }

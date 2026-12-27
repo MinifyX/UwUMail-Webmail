@@ -204,7 +204,9 @@
     },
     "companyFooter": "Le serveur ajoute le pied de page de votre organisation à l'envoi.",
     "attachFailed": "Le fichier n'a pas pu être lu, rien n'a donc été joint.",
-    "attachTooBig": "{{name}} dépasse la taille acceptée par le serveur ({{limit}})."
+    "attachTooBig": "{{name}} dépasse la taille acceptée par le serveur ({{limit}}).",
+    "unfinishedRecipient": "Un champ de destinataires contient encore un texte qui n'est pas une adresse e-mail. Complétez-le ou supprimez-le.",
+    "attachReading": "Ajout des fichiers en cours…"
   },
   "toast": {
     "sent": "Message envoyé",
@@ -2218,7 +2220,8 @@
     "webmailDisabled": "Le webmail est désactivé pour ce compte.",
     "tooLate": "Le message est déjà en route et ne peut plus être repris.",
     "internalOnly": "Ce compte ne peut envoyer qu'à des adresses de son propre serveur.",
-    "stateMismatch": "Cela a été modifié ailleurs entre-temps. Veuillez réessayer."
+    "stateMismatch": "Cela a été modifié ailleurs entre-temps. Veuillez réessayer.",
+    "stoppedInSent": "L'envoi a été arrêté, mais le message est encore dans les messages envoyés. Veuillez réessayer."
   },
   "backups": {
     "open": "Chercher dans les sauvegardes",
@@ -2699,6 +2702,8 @@
     "file": "Classer dans {{service}}",
     "filed": "Classé dans {{service}}",
     "failed": "Impossible de classer dans {{service}} : {{reason}}",
-    "error": "Cela n’a pas fonctionné. Veuillez réessayer."
+    "error": "Cela n’a pas fonctionné. Veuillez réessayer.",
+    "alreadyFiled": "Déjà classé dans {{service}}",
+    "fileAgain": "Classer à nouveau"
   }
 }

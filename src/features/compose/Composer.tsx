@@ -11,6 +11,8 @@ import { insertDroppedHtml } from "./droppedHtml";
 import { clearLocalDraft, markLocalDraftSaved, saveLocalDraft } from "./localDraft";
 import { AccountDot } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
+import { errorText } from "@/lib/errorText";
+import { readAsDataUrl } from "@/lib/files";
 import { escapeHtml, formatSize } from "@/lib/format";
 import { modKey } from "@/lib/platform";
 import { htmlToPlainText, isSafeLinkTarget, quotableHtml } from "@/lib/safeHtml";
@@ -29,7 +31,7 @@ import { companyFooterFor } from "@/lib/domainSignatures";
 import { toast } from "@/state/toasts";
 import { useUi, type ComposeRequest } from "@/state/ui";
 import { forwardedAttachments, initialDraft, replyFrom, type DraftState } from "./draft";
-import { RecipientInput } from "./RecipientInput";
+import { RecipientInput, type RecipientHandle } from "./RecipientInput";
 import { SendLaterDialog } from "./SendLater";
 import { announceSent } from "./undoSend";
 import {
@@ -52,15 +54,6 @@ const DRAFT_SAVE_DELAY = 2500;
 const DRAFT_SAVE_MAX_WAIT = 15_000;
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: string } | { kind: "local" };
-
-function readAsBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
 
 export function Composer() {
   const request = useUi((s) => s.compose);
@@ -97,19 +90,36 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   // An account limited to its own server: other recipients are marked and block sending.
   const queryClient = useQueryClient();
   const { data: sendPolicy = OPEN_SEND_POLICY } = useSendPolicy(accountId);
-  const undeliverable = undeliverableRecipients([...draft.to, ...draft.cc, ...draft.bcc], sendPolicy);
   const internalNoteId = useId();
-  /** Says which recipients stop the mail; true when there are none. */
-  const checkRecipients = () => {
-    if (draft.to.length + draft.cc.length + draft.bcc.length === 0) {
-      setError(t("compose.noRecipients"));
-      return false;
+  const toInput = useRef<RecipientHandle>(null);
+  const ccInput = useRef<RecipientHandle>(null);
+  const bccInput = useRef<RecipientHandle>(null);
+  /** The recipients with what is still being typed; null, and says why, when the mail can't go to them. */
+  const takeRecipients = () => {
+    const to = toInput.current ? toInput.current.flush() : draft.to;
+    const cc = ccInput.current ? ccInput.current.flush() : draft.cc;
+    const bcc = bccInput.current ? bccInput.current.flush() : draft.bcc;
+    if (!to || !cc || !bcc) {
+      setError(t("compose.unfinishedRecipient"));
+      return null;
     }
+    const all = [...to, ...cc, ...bcc];
+    if (all.length === 0) {
+      setError(t("compose.noRecipients"));
+      return null;
+    }
+    const undeliverable = undeliverableRecipients(all, sendPolicy);
     if (undeliverable.length > 0) {
       setError(t("compose.externalBlocked", { list: undeliverable.map((a) => a.email).join(", ") }));
-      return false;
+      return null;
     }
-    return true;
+    return { to, cc, bcc };
+  };
+  /** Files still being read into the draft: sending or closing now would leave them out. */
+  const [reading, setReading] = useState(0);
+  const filesReady = () => {
+    if (reading > 0) setError(t("compose.attachReading"));
+    return reading === 0;
   };
   /** Sending waits for an answer: the text speaks of an attachment, and there is none. */
   const [reminding, setReminding] = useState<{ sendAt?: string } | null>(null);
@@ -152,7 +162,11 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   // Drafts: changed since the last save, the key of the server copy and where it lives.
   const dirty = useRef(request.restore?.savedToServer === false);
   const draftKey = useRef(request.restore?.draftKey);
-  const savedAccount = useRef(request.restore?.draftKey ? request.restore.accountId : undefined);
+  const draftId = useRef(request.restore?.draftId);
+  const [copyId] = useState(() => request.restore?.copyId ?? crypto.randomUUID());
+  const savedAccount = useRef(
+    request.restore?.draftKey || request.restore?.draftId ? request.restore.accountId : undefined,
+  );
   const lastSave = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
   /** Each attachment as the server keeps it after a save, so it is uploaded once, not on every save. */
@@ -222,10 +236,12 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         html: body.current,
         inReplyTo,
         draftKey: draftKey.current,
+        draftId: draftId.current,
+        copyId,
         savedToServer,
       });
     },
-    [request.mode, inReplyTo],
+    [request.mode, inReplyTo, copyId],
   );
 
   /** Saves the draft into the Drafts folder, one save after the other. */
@@ -250,17 +266,19 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           inReplyTo,
           attachments: onServer(files),
           draftKey: draftKey.current,
+          draftId: savedAccount.current === account ? draftId.current : undefined,
         });
         saved.attachments?.forEach((attachment, index) => stored.current.set(files[index]!, attachment));
         // Written from another mailbox now: the old copy goes.
         const previous = savedAccount.current;
         if (previous && previous !== account)
           void backend()
-            .deleteDraft(previous, saved.draftKey)
+            .deleteDraft(previous, { draftKey: saved.draftKey, draftId: draftId.current })
             .catch(() => {});
         draftKey.current = saved.draftKey;
+        draftId.current = saved.emailId;
         savedAccount.current = account;
-        if (!dirty.current) markLocalDraftSaved(saved.draftKey, saved.emailId);
+        if (!dirty.current) markLocalDraftSaved(copyId, saved.draftKey, saved.emailId);
         setSaveState({ kind: "saved", at: saved.savedAt });
       } catch {
         // Kept on this device; the next change or closing tries again.
@@ -270,7 +288,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     };
     saving.current = saving.current.then(run);
     return saving.current;
-  }, [inReplyTo]);
+  }, [inReplyTo, copyId]);
 
   const changed = () => {
     dirty.current = true;
@@ -303,10 +321,11 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
   /** Closes the window; the draft stays in the Drafts folder. */
   const close = () => {
-    const worthKeeping = dirty.current || draftKey.current !== undefined;
+    if (sending || !filesReady()) return;
+    const worthKeeping = dirty.current || savedAccount.current !== undefined;
     closeCompose();
     if (!worthKeeping) {
-      clearLocalDraft();
+      clearLocalDraft(copyId);
       return;
     }
     if (dirty.current) localCopy(false);
@@ -314,7 +333,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       if (dirty.current) {
         toast(t("toast.draftLocal"), "error");
       } else {
-        clearLocalDraft();
+        clearLocalDraft(copyId);
         toast(t("toast.draftSaved"), "success");
       }
     });
@@ -322,21 +341,40 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
   /** Throws the draft away, also from the Drafts folder. */
   const discard = () => {
-    const hadDraft = draftKey.current !== undefined || dirty.current;
+    if (sending) return;
+    const hadDraft = savedAccount.current !== undefined || dirty.current;
     finished.current = true;
-    clearLocalDraft();
+    clearLocalDraft(copyId);
     closeCompose();
     // After a save that may still be on its way, so it can't bring the draft back.
     void saving.current.then(async () => {
-      const key = draftKey.current;
-      const account = savedAccount.current;
-      if (key && account)
+      if (savedAccount.current)
         await backend()
-          .deleteDraft(account, key)
+          .deleteDraft(savedAccount.current, { draftKey: draftKey.current, draftId: draftId.current })
           .catch(() => {});
     });
     if (hadDraft) toast(t("toast.draftDiscarded"));
   };
+
+  // Closed: the focus goes back to what opened the composer instead of getting lost.
+  const [opener] = useState(() => document.activeElement);
+  useEffect(
+    () => () => {
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body && opener instanceof HTMLElement) opener.focus();
+      });
+    },
+    [opener],
+  );
+  // Minimized with the keyboard, the focus moves to the bar, and back into the text.
+  const bar = useRef<HTMLButtonElement>(null);
+  const wasMinimized = useRef(minimized);
+  useEffect(() => {
+    if (wasMinimized.current === minimized) return;
+    wasMinimized.current = minimized;
+    if (document.activeElement !== document.body) return;
+    (minimized ? bar : editor).current?.focus();
+  }, [minimized]);
 
   useEffect(() => {
     if (request.mode !== "new") {
@@ -440,11 +478,15 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     }
   };
 
+  /** False once another mail took this composer's place. */
+  const stillOpen = () => useUi.getState().compose?.key === request.key;
+
   /** Hands the mail to the server: it goes after the undo window, or at `sendAt`. */
   const send = async (sendAt?: string, remindedAlready = false) => {
     // Already on its way (a second Ctrl+Enter): one mail, not two.
     if (finished.current) return;
-    if (!checkRecipients()) return;
+    const recipients = takeRecipients();
+    if (!recipients || !filesReady()) return;
     // Before the undo window too: undoing is for second thoughts, this is for a forgotten file.
     if (
       !remindedAlready &&
@@ -466,36 +508,43 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       const message = {
         accountId,
         fromEmail: fromEmail || undefined,
-        to: draft.to,
-        cc: draft.cc,
-        bcc: draft.bcc,
+        ...recipients,
         subject: draft.subject,
         html,
         text: htmlToPlainText(html),
         inReplyTo,
         attachments: onServer(attachments),
-        draftKey: savedAccount.current === accountId ? draftKey.current : undefined,
+        ...(savedAccount.current === accountId ? { draftKey: draftKey.current, draftId: draftId.current } : {}),
       };
       // The server holds it back for the undo window (or until `sendAt`) and says until when.
       const receipt = await backend().send(message, sendAt ? { sendAt } : {});
       // Written in another mailbox before: sending there doesn't remove that copy.
-      if (draftKey.current && savedAccount.current && savedAccount.current !== accountId) {
+      if (savedAccount.current && savedAccount.current !== accountId) {
         void backend()
-          .deleteDraft(savedAccount.current, draftKey.current)
+          .deleteDraft(savedAccount.current, { draftKey: draftKey.current, draftId: draftId.current })
           .catch(() => {});
       }
-      clearLocalDraft();
-      closeCompose();
+      clearLocalDraft(copyId);
+      if (stillOpen()) closeCompose();
       announceSent(receipt, sendAt !== undefined);
       void refresh();
     } catch (reason) {
       finished.current = false;
       // A refusal may come from a limit an administrator set after the composer looked: read it anew.
       if (reason instanceof BackendError) void queryClient.invalidateQueries({ queryKey: ["sendPolicy"] });
-      if (reason instanceof BackendError && reason.code === "internal_only") {
-        setError(t("compose.internalOnlyRefused"));
+      const message =
+        reason instanceof BackendError && reason.code === "internal_only"
+          ? t("compose.internalOnlyRefused")
+          : t("toast.sendFailed", { reason: errorText(reason) });
+      if (stillOpen()) {
+        setError(message);
+        setMinimized(false);
       } else {
-        setError(t("toast.sendFailed", { reason: reason instanceof Error ? reason.message : String(reason) }));
+        // Another mail was opened meanwhile: this one stays a draft.
+        dirty.current = true;
+        localCopy(false);
+        void saveDraft();
+        toast(message, "error");
       }
     } finally {
       setSending(false);
@@ -571,7 +620,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     return (
       <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex animate-slide-up items-center gap-2 rounded-card bg-window-bar py-1.5 pr-1.5 pl-4 text-window-bar-ink shadow-float">
         <Icon icon={ICONS.compose} className="shrink-0 text-window-bar-accent" />
-        <button type="button" onClick={() => setMinimized(false)} className="min-w-0 flex-1 py-1 text-left">
+        <button ref={bar} type="button" onClick={() => setMinimized(false)} className="min-w-0 flex-1 py-1 text-left">
           <span className="block truncate text-body font-bold">
             {names ? t("mobile.draft.to", { names }) : title}
             {names && draft.subject ? `: ${draft.subject}` : ""}
@@ -581,9 +630,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         <button
           type="button"
           onClick={discard}
+          disabled={sending}
           aria-label={t("compose.discard")}
           title={t("compose.discard")}
-          className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/10"
+          className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/10 disabled:opacity-50"
         >
           <Icon icon={ICONS.close} />
         </button>
@@ -594,6 +644,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   if (minimized) {
     return (
       <button
+        ref={bar}
         type="button"
         onClick={() => setMinimized(false)}
         className="fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-window-bar px-4 text-left text-body font-semibold text-window-bar-ink shadow-float"
@@ -673,9 +724,10 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         <button
           type="button"
           onClick={close}
+          disabled={sending}
           aria-label={t("compose.close")}
           title={t("compose.close")}
-          className="grid size-8 place-items-center rounded-full hover:bg-white/10"
+          className="grid size-8 place-items-center rounded-full hover:bg-white/10 disabled:opacity-50"
         >
           <Icon icon={ICONS.close} />
         </button>
@@ -718,6 +770,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
       <div className="relative">
         <RecipientInput
+          ref={toInput}
           label={t("compose.to")}
           value={draft.to}
           onChange={(to) => update({ to })}
@@ -738,6 +791,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       {showCc && (
         <>
           <RecipientInput
+            ref={ccInput}
             label={t("compose.cc")}
             value={draft.cc}
             onChange={(cc) => update({ cc })}
@@ -745,6 +799,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             describedBy={sendPolicy.internalOnly ? internalNoteId : undefined}
           />
           <RecipientInput
+            ref={bccInput}
             label={t("compose.bcc")}
             value={draft.bcc}
             onChange={(bcc) => update({ bcc })}
@@ -894,13 +949,19 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </ul>
       )}
 
+      {reading > 0 && (
+        <p role="status" className="border-t border-hairline px-4 py-2 text-meta text-muted">
+          {t("compose.attachReading")}
+        </p>
+      )}
+
       {error && (
         <p role="alert" className="mx-4 mb-2 rounded-xl bg-danger-tint px-3 py-2 text-meta font-medium text-danger-ink">
           {error}
         </p>
       )}
 
-      <footer className="@container flex min-w-0 items-center gap-1 border-t border-hairline px-3 py-2.5">
+      <footer className="@container flex min-w-0 flex-wrap items-center gap-1 border-t border-hairline px-3 py-2.5">
         <Button
           variant="primary"
           icon={ICONS.send}
@@ -918,7 +979,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               label={t("compose.later.open")}
               disabled={sending}
               onClick={() => {
-                if (checkRecipients()) setPickingTime(true);
+                if (takeRecipients()) setPickingTime(true);
               }}
             />
             {/* Keys in the dialog are its own: Escape must not shrink the composer behind it. */}
@@ -1082,25 +1143,30 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               );
               return;
             }
+            setReading((count) => count + files.length);
             try {
               const added = await Promise.all(
                 files.map(async (file) => ({
                   filename: file.name,
                   mimeType: file.type || "application/octet-stream",
                   size: file.size,
-                  source: { kind: "base64" as const, data: await readAsBase64(file) },
+                  source: { kind: "base64" as const, data: (await readAsDataUrl(file)).split(",")[1] ?? "" },
                 })),
               );
               changed();
               setAttachments((current) => [...current, ...added]);
+              setError(null);
             } catch {
               setError(t("compose.attachFailed"));
+            } finally {
+              setReading((count) => count - files.length);
             }
           }}
         />
-        <span className="flex-1" />
-        <DraftStatus state={saveState} />
-        <IconButton icon={ICONS.delete} size="sm" label={t("compose.discard")} onClick={discard} />
+        <div className="ml-auto flex items-center gap-1">
+          <DraftStatus state={saveState} />
+          <IconButton icon={ICONS.delete} size="sm" label={t("compose.discard")} disabled={sending} onClick={discard} />
+        </div>
       </footer>
     </section>
   );

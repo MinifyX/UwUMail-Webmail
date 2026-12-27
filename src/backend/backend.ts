@@ -127,6 +127,8 @@ export type BackendErrorCode =
   | "webmail_disabled"
   /** The mail is already on its way and can't be taken back. */
   | "too_late"
+  /** Sending was stopped, but the mail couldn't go back to Drafts. */
+  | "stopped_in_sent"
   /** The folder's owner didn't allow this (a folder shared with the account). */
   | "forbidden"
   /** The account may only send to addresses on its own server, and the mail names others. */
@@ -320,7 +322,7 @@ export interface Backend {
   trackerPolicy(accountId: string): Promise<TrackerPolicy | null>;
   /** Saves into the Drafts folder, replacing the draft's earlier version. */
   saveDraft(draft: OutgoingMessage): Promise<DraftSaveResult>;
-  deleteDraft(accountId: string, draftKey: string): Promise<void>;
+  deleteDraft(accountId: string, draft: Pick<OutgoingMessage, "draftKey" | "draftId">): Promise<void>;
   openDraft(messageId: string): Promise<DraftContent>;
 
   /** Whether the server keeps calendars (JMAP Calendars); without it the calendar stays hidden. */

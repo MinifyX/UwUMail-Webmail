@@ -6,6 +6,7 @@ import type { ScheduledSend } from "@/backend/types";
 import { useT } from "@/i18n";
 import { displayName } from "@/lib/format";
 import { queryKeys, useScheduledSends } from "@/lib/queries";
+import { errorText } from "@/lib/errorText";
 import { toast } from "@/state/toasts";
 import { undoSend, undoWindowSends } from "./undoSend";
 
@@ -56,7 +57,7 @@ function ScheduledList({ sends, onEdit }: { sends: ScheduledSend[]; onEdit: () =
       toast(t("scheduled.stopped"), "success");
     } catch (reason) {
       const late = reason instanceof BackendError && reason.code === "too_late";
-      toast(late ? t("toast.undoTooLate") : reason instanceof Error ? reason.message : String(reason), "error");
+      toast(late ? t("toast.undoTooLate") : errorText(reason), "error");
     } finally {
       setBusy(null);
       await client.invalidateQueries({ queryKey: queryKeys.scheduled });

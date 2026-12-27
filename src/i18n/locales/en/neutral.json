@@ -200,7 +200,9 @@
     },
     "companyFooter": "The server adds your organisation's footer when sending.",
     "attachFailed": "The file couldn't be read, so nothing was attached.",
-    "attachTooBig": "{{name}} is larger than the server accepts ({{limit}})."
+    "attachTooBig": "{{name}} is larger than the server accepts ({{limit}}).",
+    "unfinishedRecipient": "One recipient field still holds text that isn't an email address. Complete it or remove it.",
+    "attachReading": "Files are still being added…"
   },
   "toast": {
     "sent": "Message sent",
@@ -2150,7 +2152,8 @@
     "webmailDisabled": "The webmail is switched off for this account.",
     "tooLate": "The mail is already on its way and can't be taken back.",
     "internalOnly": "This account may only send to addresses on its own server.",
-    "stateMismatch": "That changed elsewhere in the meantime. Please try again."
+    "stateMismatch": "That changed elsewhere in the meantime. Please try again.",
+    "stoppedInSent": "Sending was stopped, but the mail is still in Sent. Please try again."
   },
   "backups": {
     "open": "Search backups",
@@ -2623,6 +2626,8 @@
     "file": "File in {{service}}",
     "filed": "Filed in {{service}}",
     "failed": "Couldn't file in {{service}}: {{reason}}",
-    "error": "That didn't work. Please try again."
+    "error": "That didn't work. Please try again.",
+    "alreadyFiled": "Already filed in {{service}}",
+    "fileAgain": "File again"
   }
 }

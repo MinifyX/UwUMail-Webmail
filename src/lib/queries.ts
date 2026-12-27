@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
-import { backend, BackendError, type BackendErrorCode } from "@/backend/backend";
+import { backend } from "@/backend/backend";
 import { playNyu, type CameoName } from "@/components/nyu/cameo";
 import type {
   Account,
@@ -14,6 +14,7 @@ import type {
   ThreadSummary,
 } from "@/backend/types";
 import { scopeFor, type ListScope } from "@/lib/arrangement";
+import { errorText } from "@/lib/errorText";
 import { translate, useT } from "@/i18n";
 import { confirmDeleteForever } from "@/state/deleteForever";
 import { useSettings } from "@/state/settings";
@@ -66,28 +67,6 @@ export const queryKeys = {
   approvals: ["approvals"] as const,
   pendingApprovals: ["approvals", "pending"] as const,
 };
-
-const ERROR_KEYS: Partial<Record<BackendErrorCode, string>> = {
-  auth_failed: "errors.authFailed",
-  connection_failed: "errors.connectionFailed",
-  not_found: "errors.notFound",
-  invalid_input: "errors.invalidInput",
-  not_supported: "errors.notSupported",
-  internal: "errors.internal",
-  signed_out: "errors.signedOut",
-  webmail_disabled: "errors.webmailDisabled",
-  too_late: "errors.tooLate",
-  forbidden: "sharing.notAllowed",
-  internal_only: "errors.internalOnly",
-  state_mismatch: "errors.stateMismatch",
-};
-
-/** What went wrong, for a toast, in the reader's language; the English message only goes to the console. */
-export function errorText(error: unknown): string {
-  console.warn(error);
-  const key = error instanceof BackendError ? ERROR_KEYS[error.code] : undefined;
-  return translate(key ?? "errors.generic");
-}
 
 /** People who share folders with the account; their folders come with useFolders. */
 export function useSharedAccounts() {

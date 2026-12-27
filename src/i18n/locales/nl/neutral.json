@@ -200,7 +200,9 @@
     },
     "companyFooter": "De server voegt bij verzenden de voettekst van je organisatie toe.",
     "attachFailed": "Het bestand kon niet worden gelezen, dus er is niets bijgevoegd.",
-    "attachTooBig": "{{name}} is groter dan de server toestaat ({{limit}})."
+    "attachTooBig": "{{name}} is groter dan de server toestaat ({{limit}}).",
+    "unfinishedRecipient": "In een ontvangersveld staat nog tekst die geen e-mailadres is. Maak die af of verwijder hem.",
+    "attachReading": "Bestanden worden nog toegevoegd…"
   },
   "toast": {
     "sent": "Bericht verzonden",
@@ -2150,7 +2152,8 @@
     "webmailDisabled": "De webmail is uitgeschakeld voor dit account.",
     "tooLate": "De mail is al onderweg en kan niet meer worden teruggehaald.",
     "internalOnly": "Dit account mag alleen naar adressen op de eigen server sturen.",
-    "stateMismatch": "Dat is intussen ergens anders gewijzigd. Probeer het opnieuw."
+    "stateMismatch": "Dat is intussen ergens anders gewijzigd. Probeer het opnieuw.",
+    "stoppedInSent": "Het verzenden is gestopt, maar de mail staat nog in Verzonden. Probeer het opnieuw."
   },
   "backups": {
     "open": "Zoeken in back-ups",
@@ -2623,6 +2626,8 @@
     "file": "In {{service}} archiveren",
     "filed": "In {{service}} gearchiveerd",
     "failed": "Archiveren in {{service}} is mislukt: {{reason}}",
-    "error": "Dat is niet gelukt. Probeer het opnieuw."
+    "error": "Dat is niet gelukt. Probeer het opnieuw.",
+    "alreadyFiled": "Staat al in {{service}}",
+    "fileAgain": "Toch opnieuw archiveren"
   }
 }
