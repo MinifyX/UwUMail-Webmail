@@ -1020,6 +1020,12 @@
     "nameless": "（名前なし）",
     "pick": "左から連絡先を選んでください。",
     "groupReadOnly": "これはグループです。グループはここでは閲覧のみできます。",
+    "export": "vCard として書き出す",
+    "mails": {
+      "title": "この連絡先とのメール",
+      "empty": "この連絡先とのメールはまだありません。",
+      "failed": "メールを読み込めませんでした。"
+    },
     "showContact": "連絡先を表示",
     "addSender": "連絡先に追加",
     "addCard": "連絡先に追加",
@@ -1032,6 +1038,7 @@
     "toast": {
       "created": "連絡先を保存しました",
       "saved": "連絡先を更新しました",
+      "exported": "vCard を保存しました",
       "deleted": "「{{name}}」を削除しました",
       "failed": "うまくいきませんでした。{{reason}}",
       "show": "表示",

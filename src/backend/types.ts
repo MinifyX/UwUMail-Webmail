@@ -131,10 +131,16 @@ export type MailboxView =
   /** Every mail with one label (its keyword), across the folders, without trash and junk. */
   | { kind: "label"; keyword: string };
 
+/** Every mail from, to or in copy to one of these addresses, without trash and junk; the contact page lists it. */
+export interface ContactMailView {
+  kind: "contact";
+  addresses: string[];
+}
+
 export type ListFilter = "all" | "unread" | "flagged" | "attachments";
 
 export interface ThreadQuery {
-  view: MailboxView;
+  view: MailboxView | ContactMailView;
   filter: ListFilter;
   search?: string;
   /** Only mail with every one of these label keywords (the chips above the list, `label:` in the search). */

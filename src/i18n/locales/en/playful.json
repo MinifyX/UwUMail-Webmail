@@ -268,5 +268,10 @@
   },
   "approvals": {
     "empty": "Nothing waiting, your assistants are behaving (=^･ω･^=)"
+  },
+  "contacts": {
+    "mails": {
+      "empty": "No mail from or to this contact yet. Why not say hi (っ˘ω˘ς)"
+    }
   }
 }

@@ -1158,6 +1158,10 @@ export class JmapBackend implements Backend {
     } else if (view.kind === "label") {
       // Across the folders: a label is a keyword, wherever its mail lies.
       conditions.push({ hasKeyword: view.keyword });
+    } else if (view.kind === "contact") {
+      // In quotes the server finds the whole address only: "ann@…" is not "joann@…".
+      const quoted = view.addresses.map((address) => `"${address}"`);
+      conditions.push({ operator: "OR", conditions: quoted.flatMap((a) => [{ from: a }, { to: a }, { cc: a }]) });
     } else {
       const role = view.role === "unread" || view.role === "flagged" ? "inbox" : view.role;
       const folder = this.folderWithRole(role);
@@ -2777,6 +2781,12 @@ export class JmapBackend implements Backend {
     await this.start();
     throwOnError(await this.contactCall<SetResponse>("ContactCard/set", { destroy: [id] }));
     this.emit({ type: "contacts:changed" });
+  }
+
+  /** The cards as the server stores them, so nothing a phone put on one is missing. */
+  async exportContacts(id: string | null): Promise<Blob> {
+    await this.start();
+    return downloadBlob(`V${id ?? "all"}`, "contacts.vcf");
   }
 
   async maskedOptions(): Promise<MaskedOptions | null> {

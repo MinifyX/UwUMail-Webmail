@@ -268,5 +268,10 @@
   },
   "approvals": {
     "empty": "Niets wacht, je assistenten gedragen zich (=^･ω･^=)"
+  },
+  "contacts": {
+    "mails": {
+      "empty": "Nog geen post van of aan dit contact. Stuur eens een berichtje (っ˘ω˘ς)"
+    }
   }
 }

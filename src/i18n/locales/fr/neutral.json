@@ -1088,6 +1088,12 @@
     "nameless": "(Sans nom)",
     "pick": "Choisissez un contact à gauche.",
     "groupReadOnly": "Ceci est un groupe. Les groupes ne peuvent être que consultés ici.",
+    "export": "Exporter en vCard",
+    "mails": {
+      "title": "E-mails avec ce contact",
+      "empty": "Aucun e-mail de ou à ce contact pour l'instant.",
+      "failed": "Les e-mails n'ont pas pu être chargés."
+    },
     "showContact": "Afficher le contact",
     "addSender": "Ajouter aux contacts",
     "addCard": "Ajouter aux contacts",
@@ -1100,6 +1106,7 @@
     "toast": {
       "created": "Contact enregistré",
       "saved": "Contact mis à jour",
+      "exported": "vCard enregistrée",
       "deleted": "« {{name}} » supprimé",
       "failed": "Ça n'a pas fonctionné. {{reason}}",
       "show": "Afficher",

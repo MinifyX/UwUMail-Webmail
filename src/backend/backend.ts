@@ -395,6 +395,8 @@ export interface Backend {
   /** Changes what the editor shows and leaves the rest of the card as it is. */
   updateContact(id: string, input: ContactInput): Promise<void>;
   deleteContact(id: string): Promise<void>;
+  /** One contact, an address book or (`null`) every contact as a vCard file. */
+  exportContacts(id: string | null): Promise<Blob>;
   /** Address suggestions for the composer: the server ranks address books and mail history, older ones only the address books. */
   searchContacts(query: string): Promise<Contact[]>;
 

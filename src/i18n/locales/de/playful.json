@@ -268,5 +268,10 @@
   },
   "approvals": {
     "empty": "Nichts wartet, deine Assistenten sind brav (=^･ω･^=)"
+  },
+  "contacts": {
+    "mails": {
+      "empty": "Noch keine Post von oder an diesen Kontakt. Schreib doch mal (っ˘ω˘ς)"
+    }
   }
 }

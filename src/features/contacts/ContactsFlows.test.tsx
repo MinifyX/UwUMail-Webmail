@@ -2,12 +2,14 @@ import "@/test/dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AddressBookInfo, ContactRecord } from "@/backend/types";
+import type { AddressBookInfo, ContactRecord, ThreadPage, ThreadSummary } from "@/backend/types";
 import { i18n } from "@/i18n";
 import { useSettings } from "@/state/settings";
+import { useToasts } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { ContactEditor } from "./ContactEditor";
 import { ContactsShell } from "./ContactsShell";
+import { ContactsSidebar } from "./ContactsSidebar";
 import { DeleteContactQuestion } from "./DeleteContactQuestion";
 import { draftFromSender } from "./format";
 import { startNewContact, useContactsUi } from "./state";
@@ -50,7 +52,26 @@ const CONTACTS = [
   }),
 ];
 
+const MAIL: ThreadSummary = {
+  id: "m42",
+  accountIds: ["acc"],
+  subject: "Quarterly numbers",
+  participants: [{ name: "Otto Beispiel", email: "otto@example.com" }],
+  snippet: "Attached.",
+  lastDate: "2026-12-01T10:00:00Z",
+  messageCount: 1,
+  unreadCount: 0,
+  flagged: false,
+  hasAttachments: false,
+  hasDraft: false,
+};
+
 const fake = {
+  listAccounts: vi.fn(async () => []),
+  listThreads: vi.fn(async (query: { view: { addresses?: string[] } }): Promise<ThreadPage> => ({
+    threads: query.view.addresses?.includes("otto@example.com") ? [MAIL] : [],
+  })),
+  exportContacts: vi.fn(async () => new Blob(["BEGIN:VCARD"])),
   contactsAvailable: vi.fn(async () => true),
   calendarsAvailable: vi.fn(async () => false),
   addressBooks: vi.fn(async () => BOOKS),
@@ -72,11 +93,12 @@ async function findDialog(title: string | RegExp) {
   return heading.closest("dialog")!;
 }
 
-function renderContacts({ shell = true } = {}) {
+function renderContacts({ shell = true, sidebar = false } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       {shell && <ContactsShell />}
+      {sidebar && <ContactsSidebar />}
       <ContactEditor />
       <DeleteContactQuestion />
     </QueryClientProvider>,
@@ -123,10 +145,59 @@ describe("contacts flows", () => {
     const detail = await screen.findByRole("region", { name: "Otto Beispiel" });
     expect(within(detail).getByText("otto@example.com")).toBeTruthy();
 
-    fireEvent.click(within(detail).getByRole("button", { name: "Delete" }));
+    // The first one; the mail rows below have their own.
+    fireEvent.click(within(detail).getAllByRole("button", { name: "Delete" })[0]!);
     const question = await findDialog(/Delete “Otto Beispiel”/);
     fireEvent.click(within(question).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(fake.deleteContact).toHaveBeenCalledWith("k2"));
+  });
+
+  it("lists the mail from and to a contact's addresses and opens it", async () => {
+    renderContacts();
+    fireEvent.click(await screen.findByText("Otto Beispiel"));
+    const mails = await screen.findByRole("region", { name: "Mail with this contact" });
+    const row = await within(mails).findByRole("button", { name: /Quarterly numbers/ });
+    expect(fake.listThreads).toHaveBeenCalledWith(
+      expect.objectContaining({ view: { kind: "contact", addresses: ["otto@example.com"] }, conversations: false }),
+    );
+    fireEvent.click(row);
+    expect(useUi.getState()).toMatchObject({ section: "mail", selectedThreadId: "m42" });
+    act(() => useUi.getState().selectThread(null));
+  });
+
+  it("says when there is no mail with a contact, and offers a retry when the list fails", async () => {
+    renderContacts();
+    fireEvent.click(await screen.findByText("Mina Sommer"));
+    expect(await screen.findByText("No mail from or to this contact here yet.")).toBeTruthy();
+
+    fake.listThreads.mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(screen.getByText("Otto Beispiel"));
+    const mails = await screen.findByRole("region", { name: "Mail with this contact" });
+    fireEvent.click(within(await within(mails).findByRole("alert")).getByRole("button"));
+    expect(await screen.findByRole("button", { name: /Quarterly numbers/ })).toBeTruthy();
+  });
+
+  it("exports one contact, an address book and every contact as vCard", async () => {
+    useToasts.setState({ toasts: [] });
+    const saved: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push(this.download);
+    });
+    URL.createObjectURL ??= () => "";
+    const url = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:x");
+    renderContacts({ sidebar: true });
+    fireEvent.click(await screen.findByText("Otto Beispiel"));
+    fireEvent.click(await screen.findByRole("button", { name: "Export as vCard" }));
+    await waitFor(() => expect(useToasts.getState().toasts[0]?.message).toBe("vCard saved"));
+
+    for (const list of ["Friends", "All contacts"]) {
+      fireEvent.click(screen.getByRole("button", { name: `Actions for ${list}` }));
+      fireEvent.click(await screen.findByRole("menuitem", { name: "Export as vCard" }));
+    }
+    await waitFor(() => expect(saved).toEqual(["Otto Beispiel.vcf", "Friends.vcf", "Contacts.vcf"]));
+    expect(fake.exportContacts.mock.calls).toEqual([["k2"], ["b1"], [null]]);
+    click.mockRestore();
+    url.mockRestore();
   });
 
   it("saves the sender of a mail as a new contact in the default address book", async () => {

@@ -273,5 +273,10 @@
   },
   "approvals": {
     "empty": "Rien en attente, vos assistants sont sages (=^･ω･^=)"
+  },
+  "contacts": {
+    "mails": {
+      "empty": "Pas encore de courrier avec ce contact. Et si vous lui écriviez (っ˘ω˘ς)"
+    }
   }
 }

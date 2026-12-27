@@ -1271,6 +1271,22 @@ export class DemoBackend implements Backend {
     this.addressBook.deleteContact(id);
   }
 
+  async exportContacts(id: string | null) {
+    await wait(120);
+    const cards = this.addressBook
+      .contacts()
+      .filter((contact) => !id || contact.id === id || contact.addressBookId === id)
+      .map((contact) =>
+        ["BEGIN:VCARD", "VERSION:3.0", `FN:${contact.displayName}`]
+          .concat(
+            contact.emails.map((email) => `EMAIL:${email.address}`),
+            "END:VCARD\r\n",
+          )
+          .join("\r\n"),
+      );
+    return new Blob(cards, { type: "text/vcard" });
+  }
+
   /** Only the demo's JMAP mailbox plays a server with mail rules; its script starts with examples. */
   private sieveScripts = new Map<string, { script: string; active: boolean }>([
     [DEMO_ACCOUNTS[0]!.id, { script: rulesToSieve(demoRules(lang(), DEMO_ACCOUNTS[0]!.id)), active: true }],
@@ -1917,6 +1933,15 @@ export class DemoBackend implements Backend {
     const role = this.roleOf(message);
     if (view.kind === "label") {
       return message.keywords?.includes(view.keyword) === true && role !== "trash" && role !== "junk";
+    }
+    if (view.kind === "contact") {
+      return (
+        role !== "trash" &&
+        role !== "junk" &&
+        [message.from, ...message.to, ...message.cc].some((person) =>
+          view.addresses.some((address) => address.toLowerCase() === person.email.toLowerCase()),
+        )
+      );
     }
     const included = query.includeFolderIds?.includes(message.folderId) ?? false;
     switch (view.role) {

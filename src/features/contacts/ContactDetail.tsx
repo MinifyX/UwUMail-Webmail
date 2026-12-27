@@ -7,7 +7,9 @@ import type { ContactRecord } from "@/backend/types";
 import { useT } from "@/i18n";
 import { useUi } from "@/state/ui";
 import { ContactAvatar } from "./ContactAvatar";
+import { ContactMails } from "./ContactMails";
 import { describeDay, reminderLabel } from "./DateFields";
+import { exportContacts } from "./exportContacts";
 import { addressLines, formatBirthday } from "./format";
 import { useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
@@ -200,6 +202,11 @@ export function ContactDetail({
           />
         )}
         <span className="flex-1" />
+        <IconButton
+          icon={ICONS.export}
+          label={t("contacts.export")}
+          onClick={() => void exportContacts(contact.id, contact.displayName || t("contacts.nameless"))}
+        />
         {!contact.isGroup && (
           <IconButton icon={ICONS.edit} label={t("contacts.edit")} onClick={() => openEditor({ contact })} />
         )}
@@ -223,6 +230,7 @@ export function ContactDetail({
 
         <ContactInfo contact={contact} className="mx-auto max-w-[560px]" />
         {contact.isGroup && <p className="mt-4 text-center text-meta text-muted">{t("contacts.groupReadOnly")}</p>}
+        {contact.emails.length > 0 && <ContactMails key={contact.id} contact={contact} />}
       </div>
     </section>
   );

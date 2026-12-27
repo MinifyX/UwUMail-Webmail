@@ -1055,6 +1055,12 @@
     "nameless": "(Geen naam)",
     "pick": "Kies links een contact.",
     "groupReadOnly": "Dit is een groep. Groepen kunnen hier alleen worden bekeken.",
+    "export": "Exporteren als vCard",
+    "mails": {
+      "title": "E-mail met dit contact",
+      "empty": "Hier is nog geen e-mail van of aan dit contact.",
+      "failed": "De e-mail kon niet worden geladen."
+    },
     "showContact": "Contact tonen",
     "addSender": "Aan contacten toevoegen",
     "addCard": "Aan contacten toevoegen",
@@ -1067,6 +1073,7 @@
     "toast": {
       "created": "Contact opgeslagen",
       "saved": "Contact bijgewerkt",
+      "exported": "vCard opgeslagen",
       "deleted": "“{{name}}” verwijderd",
       "failed": "Dat is niet gelukt. {{reason}}",
       "show": "Tonen",

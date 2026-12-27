@@ -245,7 +245,7 @@ export function useFolders() {
 
 const PAGE_SIZE = 50;
 /** How many conversations the server hands out at once. */
-const PAGE_MAX = 500;
+export const PAGE_MAX = 500;
 
 /** The pages of the loaded lists become one, so loading them anew is one request, not one per page. */
 function joinPages(client: QueryClient) {

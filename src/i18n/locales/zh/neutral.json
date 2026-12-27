@@ -1020,6 +1020,12 @@
     "nameless": "（无姓名）",
     "pick": "请在左侧选择一个联系人。",
     "groupReadOnly": "这是一个群组。群组在这里只能查看。",
+    "export": "导出为 vCard",
+    "mails": {
+      "title": "与此联系人的邮件",
+      "empty": "还没有与此联系人往来的邮件。",
+      "failed": "无法加载邮件。"
+    },
     "showContact": "显示联系人",
     "addSender": "添加到联系人",
     "addCard": "添加到联系人",
@@ -1032,6 +1038,7 @@
     "toast": {
       "created": "联系人已保存",
       "saved": "联系人已更新",
+      "exported": "vCard 已保存",
       "deleted": "已删除“{{name}}”",
       "failed": "操作失败。{{reason}}",
       "show": "显示",

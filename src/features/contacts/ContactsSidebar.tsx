@@ -11,6 +11,7 @@ import { ContextMenu } from "@/components/ui/ContextMenu";
 import { useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
+import { exportContacts } from "./exportContacts";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
 
@@ -37,7 +38,7 @@ export function ContactsSidebar({ className, onNavigate }: { className?: string;
   );
 }
 
-/** All contacts, then each address book with its count; "…" to rename, make default or delete. */
+/** All contacts, then each address book with its count; "…" to export, rename, make default or delete. */
 function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useT();
   const client = useQueryClient();
@@ -45,7 +46,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
   const { data: contacts = [] } = useContacts();
   const bookId = useContactsUi((s) => s.bookId);
   const setBook = useContactsUi((s) => s.setBook);
-  const [menu, setMenu] = useState<{ book: AddressBookInfo; at: { x: number; y: number } } | null>(null);
+  const [menu, setMenu] = useState<{ book: AddressBookInfo | null; at: { x: number; y: number } } | null>(null);
   const [editing, setEditing] = useState<AddressBookInfo | "new" | null>(null);
   const [deleting, setDeleting] = useState<AddressBookInfo | null>(null);
 
@@ -69,8 +70,10 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
     setBook(id);
     onNavigate?.();
   };
-  const entry = (id: string | null, name: string, icon: LucideIcon, book?: AddressBookInfo) => {
+  const entry = (id: string | null, name: string, icon: LucideIcon, book: AddressBookInfo | null = null) => {
     const Glyph = icon;
+    // Without a contact there is nothing to export, and "All contacts" offers nothing else.
+    const hasMenu = book !== null || count(null) > 0;
     return (
       <li
         key={id ?? "all"}
@@ -79,7 +82,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
           bookId === id ? "bg-accent-tint text-accent-ink" : "hover:bg-accent-tint/50",
         )}
         onContextMenu={
-          book
+          hasMenu
             ? (event) => {
                 event.preventDefault();
                 setMenu({ book, at: { x: event.clientX, y: event.clientY } });
@@ -103,11 +106,11 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
           )}
           <span className="shrink-0 text-caption text-muted tabular-nums">{count(id)}</span>
         </button>
-        {book && (
+        {hasMenu && (
           <IconButton
             icon={ICONS.more}
             size="sm"
-            label={t("contacts.bookActions", { name: book.name })}
+            label={t("contacts.bookActions", { name })}
             aria-haspopup="menu"
             onClick={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
@@ -120,6 +123,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
     );
   };
 
+  const menuBook = menu?.book ?? null;
   return (
     <section className="flex flex-col gap-0.5" aria-labelledby="uwu-address-books">
       <ul className="flex flex-col gap-0.5">{entry(null, t("contacts.all"), ICONS.contacts)}</ul>
@@ -137,21 +141,30 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
         items={
           menu
             ? [
-                { label: t("contacts.renameBook"), onSelect: () => setEditing(menu.book) },
-                ...(!menu.book.isDefault
+                ...(menuBook ? [{ label: t("contacts.renameBook"), onSelect: () => setEditing(menuBook) }] : []),
+                ...(count(menuBook?.id ?? null) > 0
+                  ? [
+                      {
+                        label: t("contacts.export"),
+                        onSelect: () =>
+                          void exportContacts(menuBook?.id ?? null, menuBook?.name ?? t("contacts.title")),
+                      },
+                    ]
+                  : []),
+                ...(menuBook && !menuBook.isDefault
                   ? [
                       {
                         label: t("contacts.makeDefault"),
                         onSelect: () =>
                           void run(
-                            () => backend().setDefaultAddressBook(menu.book.id),
-                            t("contacts.toast.defaultSet", { name: menu.book.name }),
+                            () => backend().setDefaultAddressBook(menuBook.id),
+                            t("contacts.toast.defaultSet", { name: menuBook.name }),
                           ),
                       },
                     ]
                   : []),
-                ...(menu.book.mayDelete && books.length > 1
-                  ? [{ label: t("contacts.deleteBook"), danger: true, onSelect: () => setDeleting(menu.book) }]
+                ...(menuBook?.mayDelete && books.length > 1
+                  ? [{ label: t("contacts.deleteBook"), danger: true, onSelect: () => setDeleting(menuBook) }]
                   : []),
               ]
             : []
