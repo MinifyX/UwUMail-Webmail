@@ -30,6 +30,14 @@ export async function fileInUwuDocs(kind: FilingKind, target: UwuDocsTarget): Pr
     await backend().sendToUwuDocs(target);
     toast(translate("uwudocs.filed", { service }), "success");
   } catch (error) {
+    if (error instanceof JmapMethodError && error.type === "alreadyFiled") {
+      const run = () => void fileInUwuDocs(kind, { ...target, again: true });
+      toast(translate("uwudocs.alreadyFiled", { service }), "info", undefined, {
+        action: { label: translate("uwudocs.fileAgain"), run },
+        duration: 8000,
+      });
+      return;
+    }
     toast(translate("uwudocs.failed", { service, reason: uwudocsErrorText(error) }), "error");
   }
 }
