@@ -168,7 +168,7 @@ export function filterLabels(labels: readonly AssistLabel[], query: string): Ass
   return [...starts, ...contains];
 }
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = { (key: string): string; (key: string, options: Record<string, unknown>): string };
 
 function param(params: Record<string, unknown>, key: string): string | null {
   const value = params[key];

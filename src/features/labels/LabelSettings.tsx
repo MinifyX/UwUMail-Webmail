@@ -317,7 +317,10 @@ function MissingBases({ missing }: { missing: LabelBase[] }) {
 }
 
 /** What puts a label on by itself, in a few words: "Detector: invoices · 2 conditions · learns". */
-function automationSummary(label: AssistLabel, t: (key: string, options?: Record<string, unknown>) => string) {
+function automationSummary(
+  label: AssistLabel,
+  t: { (key: string): string; (key: string, options: Record<string, unknown>): string },
+) {
   // A base label shows its own switch; an own one says it here.
   if (!label.auto && !label.base) return t("labels.base.autoOff");
   const parts: string[] = [];
