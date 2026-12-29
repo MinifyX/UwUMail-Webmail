@@ -12,7 +12,7 @@ export interface MailOrigin {
   threadId: string | null;
 }
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = { (key: string): string; (key: string, options: Record<string, unknown>): string };
 
 /** At most this much of the mail goes into the notes. */
 const MAX_QUOTE = 400;

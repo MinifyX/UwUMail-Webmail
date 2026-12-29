@@ -15,7 +15,7 @@ export interface DraftState {
   html: string;
 }
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = { (key: string): string; (key: string, options: Record<string, unknown>): string };
 
 function prefixed(prefix: string, subject: string) {
   const pattern = new RegExp(`^(${prefix}|re|aw|fwd|wg):\\s*`, "i");
